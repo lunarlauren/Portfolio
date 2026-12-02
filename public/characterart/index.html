@@ -275,7 +275,11 @@
 .clip-contact {display:flex;align-items:center;gap:6px;border:0;background:none;color:#252139;padding:0;min-height:44px;}
 .clip-contact span {background:#fff6cc;border:1px solid #8c8094;border-radius:9px;padding:8px 12px;font:12px/1.35 var(--sans);text-align:left;}
 .clip-contact strong {display:block;color:#79316b;}
-.clip-dismiss {position:absolute;right:0;top:-22px;width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:20px;z-index:1;transform:translate(8px,-8px);}
+.clip-contact:hover span {background:#fffbe5;}
+.clip-contact:focus-visible,.clip-dismiss:focus-visible {outline:2px solid #72eaff;outline-offset:3px;border-radius:8px;}
+.paperclip-assistant[hidden]{display:none;}
+@media(prefers-reduced-motion:no-preference){.clip-contact svg{transition:transform .18s ease;}.clip-contact:hover svg{transform:rotate(-8deg) translateY(-3px);}}
+.clip-dismiss {position:absolute;right:0;top:-44px;width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:20px;z-index:1;transform:none;}
 html body {
   background-color:#11152c;
   background-image:radial-gradient(circle, #a6b4db25 .8px, transparent 1px), radial-gradient(ellipse at 12% 0%, #52284b44, transparent 45%), radial-gradient(ellipse at 95% 30%, #16475b44, transparent 48%);
@@ -285,7 +289,7 @@ html body {
   .paperclip-assistant{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));margin:0;width:fit-content;max-width:calc(100vw - 20px);}
   .clip-contact svg{width:40px;height:50px;flex-shrink:0;}
   .clip-contact span{font-size:11px;padding:6px 9px;}
-  .clip-dismiss{top:-18px;right:2px;transform:none;width:44px;height:44px;line-height:1;display:grid;place-items:center;}
+  .clip-dismiss{top:-44px;right:0;transform:none;width:44px;height:44px;line-height:1;display:grid;place-items:center;}
   .page{padding-bottom:100px;}
 }
 </style>
@@ -529,6 +533,6 @@ html body {
 </div></dialog>
 
 
-<script>document.querySelector('.clip-dismiss').addEventListener('click',()=>{document.querySelector('.paperclip-assistant').hidden=true;document.querySelector('.paperclip-assistant').style.display='none';});</script>
+<script>document.querySelector('.clip-dismiss').addEventListener('click',()=>{document.querySelector('.paperclip-assistant').hidden=true;});</script>
 </body>
 </html>
