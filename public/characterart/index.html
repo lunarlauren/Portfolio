@@ -248,6 +248,8 @@
 }
   </script>
   <style>
+    .gallery-subheading { font: 400 clamp(1.2rem, 2.4vw, 1.6rem)/1.2 var(--serif); text-align:center; margin: 1.5rem 0 .75rem; }
+    @media(max-width:720px) { .hero { padding: 16px 0 20px; } .hero h1 { font-size: clamp(1.65rem, 6vw, 2.4rem); } .hero .kicker { margin-bottom: .5rem; } .hero .tagline { margin-top: .75rem; } .hero-intro { font-size: .85rem; } #gallery > .gallery-grid:first-of-type > .tile:last-child { grid-column: 1 / -1; } #gallery > .gallery-grid:first-of-type > .tile:last-child .thumb { aspect-ratio: 1.9; } #gallery > .gallery-grid:nth-of-type(2) > .tile:last-child { grid-column: 1 / -1; width: calc((100% - clamp(9px, 2.4vw, 16px))/2); justify-self: center; } }
     .hero-intro { color: var(--muted); margin: .65rem auto .85rem; max-width: 42ch; line-height: 1.45; }
     .gallery-heading { font: 400 clamp(1.3rem, 2.5vw, 1.8rem)/1.2 var(--serif); margin: 0 0 .35rem; text-align: center; }
     .gallery-intro { color: var(--muted); text-align: center; margin: 0 auto 1rem; max-width: 60ch; font-size: .9rem; line-height: 1.45; }
@@ -280,35 +282,11 @@
     </section>
 
     <section id="gallery" aria-label="Artwork and starting prices in USD">
-      <h2 class="gallery-heading">Commission styles</h2>
+      <h2 class="gallery-heading">Featured illustrations</h2>
       <p class="gallery-intro">Choose a style to see the full illustration and request something similar. All prices are starting prices in USD.</p>
       <div class="gallery-grid">
-<button class="tile" type="button" data-art="lineart-coloring-page" data-description="A clean, uncolored character drawing, ready to print and color." data-alt="Uncolored full-body line art of a character in a dark dress and boots." aria-haspopup="dialog">
-        <span class="thumb"><img src="/characterart/images/lineart-coloring-page.webp" alt="Uncolored full-body line art of a character in a dark dress and boots." width="1500" height="1500" loading="lazy" decoding="async"></span>
-        <span class="tile-meta">
-          <span class="caption">Coloring page</span>
-          <span class="category-chip" aria-hidden="true">Lineart</span>
-          <span class="price"><span class="sr-only">Starting at </span>$30<span aria-hidden="true">+</span></span>
-        </span>
-      </button>
-<button class="tile" type="button" data-art="bust" data-description="A portrait focused on your character&#x27;s face and expression." data-alt="A winged blonde fantasy character portrait." aria-haspopup="dialog">
-        <span class="thumb"><img src="/characterart/images/bust.webp" alt="A winged blonde fantasy character portrait." width="1000" height="1000" loading="eager" decoding="async"></span>
-        <span class="tile-meta">
-          <span class="caption">Simple bust</span>
-          <span class="category-chip" aria-hidden="true">Portraits</span>
-          <span class="price"><span class="sr-only">Starting at </span>$40<span aria-hidden="true">+</span></span>
-        </span>
-      </button>
-<button class="tile" type="button" data-art="full-body" data-description="A full-body character illustration with simple color." data-alt="A dark-haired sword-wielding character, full body." aria-haspopup="dialog">
-        <span class="thumb"><img src="/characterart/images/full-body.webp" alt="A dark-haired sword-wielding character, full body." width="1000" height="1000" loading="lazy" decoding="async"></span>
-        <span class="tile-meta">
-          <span class="caption">Simple full body</span>
-          <span class="category-chip" aria-hidden="true">Characters</span>
-          <span class="price"><span class="sr-only">Starting at </span>$50<span aria-hidden="true">+</span></span>
-        </span>
-      </button>
 <button class="tile" type="button" data-art="rendered" data-description="A fully rendered character illustration with added lighting and detail." data-alt="An orange-haired character surrounded by flames." aria-haspopup="dialog">
-        <span class="thumb"><img src="/characterart/images/rendered.webp" alt="An orange-haired character surrounded by flames." width="1000" height="1000" loading="lazy" decoding="async"></span>
+        <span class="thumb"><img src="/characterart/images/rendered.webp" alt="An orange-haired character surrounded by flames." width="1000" height="1000" loading="eager" decoding="async"></span>
         <span class="tile-meta">
           <span class="caption">Rendered full body</span>
           <span class="category-chip" aria-hidden="true">Rendered</span>
@@ -329,6 +307,33 @@
           <span class="caption">Multi-character scene</span>
           <span class="category-chip" aria-hidden="true">Scenes</span>
           <span class="price"><span class="sr-only">Starting at </span>$160<span aria-hidden="true">+</span></span>
+        </span>
+      </button>
+</div>
+<h3 class="gallery-subheading">Simple character art</h3>
+<div class="gallery-grid">
+<button class="tile" type="button" data-art="lineart-coloring-page" data-description="A clean, uncolored character drawing, ready to print and color." data-alt="Uncolored full-body line art of a character in a dark dress and boots." aria-haspopup="dialog">
+        <span class="thumb"><img src="/characterart/images/lineart-coloring-page.webp" alt="Uncolored full-body line art of a character in a dark dress and boots." width="1500" height="1500" loading="lazy" decoding="async"></span>
+        <span class="tile-meta">
+          <span class="caption">Coloring page</span>
+          <span class="category-chip" aria-hidden="true">Lineart</span>
+          <span class="price"><span class="sr-only">Starting at </span>$30<span aria-hidden="true">+</span></span>
+        </span>
+      </button>
+<button class="tile" type="button" data-art="bust" data-description="A portrait focused on your character&#x27;s face and expression." data-alt="A winged blonde fantasy character portrait." aria-haspopup="dialog">
+        <span class="thumb"><img src="/characterart/images/bust.webp" alt="A winged blonde fantasy character portrait." width="1000" height="1000" loading="lazy" decoding="async"></span>
+        <span class="tile-meta">
+          <span class="caption">Simple bust</span>
+          <span class="category-chip" aria-hidden="true">Portraits</span>
+          <span class="price"><span class="sr-only">Starting at </span>$40<span aria-hidden="true">+</span></span>
+        </span>
+      </button>
+<button class="tile" type="button" data-art="full-body" data-description="A full-body character illustration with simple color." data-alt="A dark-haired sword-wielding character, full body." aria-haspopup="dialog">
+        <span class="thumb"><img src="/characterart/images/full-body.webp" alt="A dark-haired sword-wielding character, full body." width="1000" height="1000" loading="lazy" decoding="async"></span>
+        <span class="tile-meta">
+          <span class="caption">Simple full body</span>
+          <span class="category-chip" aria-hidden="true">Characters</span>
+          <span class="price"><span class="sr-only">Starting at </span>$50<span aria-hidden="true">+</span></span>
         </span>
       </button>
 </div>
