@@ -313,7 +313,7 @@ html body .hero{margin-top:8px;margin-bottom:18px;}
 html body .hero .tagline{font-size:14px;line-height:1.4;max-width:290px;}
 html body #gallery{padding-top:0;}
 }
-.rate-list{display:grid;gap:0;margin:.5rem 0;}.rate-list button{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;min-height:44px;padding:8px 4px;border:0;border-bottom:1px solid #a6b4db25;background:transparent;color:inherit;font:inherit;}.rate-list strong{color:var(--rose);white-space:nowrap;}.rate-list button:hover{background:#ffffff0a;}.commission-guide{scroll-margin-top:16px;}.commission-guide details summary{min-height:44px;align-content:center;}</style>
+.rate-list{display:grid;gap:0;margin:.5rem 0;}.rate-list button{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;min-height:44px;padding:8px 4px;border:0;border-bottom:1px solid #a6b4db25;background:transparent;color:inherit;font:inherit;}.rate-list strong{color:var(--rose);white-space:nowrap;}.rate-list button:hover{background:#ffffff0a;}.commission-guide{scroll-margin-top:16px;}.commission-guide details summary{min-height:44px;align-content:center;}.page .tile-meta{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px;}.page .tile-meta .caption{grid-column:1;grid-row:1;min-width:0;white-space:normal;line-height:1.3;}.page .tile-meta .price{grid-column:2;grid-row:1;white-space:nowrap;}.page .tile:focus-visible{outline:2px solid #72eaff;outline-offset:4px;}.page .booking{display:flex;flex-direction:column;align-items:center;gap:8px;}.quiet-rates{color:var(--muted);font:400 .85rem/1.4 var(--sans);text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center;}@media(max-width:720px){.page #gallery>.gallery-grid:nth-of-type(2)>.tile:last-child .thumb{aspect-ratio:1.35;}.page .tile-meta{padding:10px 8px;}.page .tile-meta .caption{font-size:.85rem;}.page .tile-meta .price{font-size:.85rem;}}</style>
 </head>
 <body>
   <a class="skip" href="#gallery">Skip to artwork</a>
@@ -354,7 +354,7 @@ html body #gallery{padding-top:0;}
         <span class="thumb"><img src="/characterart/images/rendered.webp" alt="An orange-haired character surrounded by flames." width="1000" height="1000" loading="eager" decoding="async"></span>
         <span class="tile-meta">
           <span class="caption">Rendered full body</span>
-          <span class="category-chip" aria-hidden="true">Rendered</span>
+          
           <span class="price"><span class="sr-only">Starting at </span>$60<span aria-hidden="true">+</span></span>
         </span>
       </button>
@@ -362,7 +362,7 @@ html body #gallery{padding-top:0;}
         <span class="thumb"><img src="/characterart/images/scene.webp" alt="A hooded character over a glowing magic circle." width="1000" height="1000" loading="eager" decoding="async"></span>
         <span class="tile-meta">
           <span class="caption">Character scene</span>
-          <span class="category-chip" aria-hidden="true">Scenes</span>
+          
           <span class="price"><span class="sr-only">Starting at </span>$75<span aria-hidden="true">+</span></span>
         </span>
       </button>
@@ -370,18 +370,18 @@ html body #gallery{padding-top:0;}
         <span class="thumb"><img src="/characterart/images/full-scene.webp" alt="Two fantasy characters in a glowing nighttime landscape." width="1000" height="1000" loading="eager" fetchpriority="high" decoding="async"></span>
         <span class="tile-meta">
           <span class="caption">Multi-character scene</span>
-          <span class="category-chip" aria-hidden="true">Scenes</span>
+          
           <span class="price"><span class="sr-only">Starting at </span>$120<span aria-hidden="true">+</span></span>
         </span>
       </button>
 </div>
-<h3 class="gallery-subheading">Simple character art</h3>
+<h2 class="gallery-subheading">Simple character art</h2>
 <div class="gallery-grid">
 <button class="tile" type="button" data-art="lineart-coloring-page" data-description="A clean, uncolored character drawing, ready to print and color." data-alt="Uncolored full-body line art of a character in a dark dress and boots." aria-haspopup="dialog">
         <span class="thumb"><img src="/characterart/images/lineart-coloring-page.webp" alt="Uncolored full-body line art of a character in a dark dress and boots." width="1500" height="1500" loading="lazy" decoding="async"></span>
         <span class="tile-meta">
           <span class="caption">Coloring page</span>
-          <span class="category-chip" aria-hidden="true">Lineart</span>
+          
           <span class="price"><span class="sr-only">Starting at </span>$30<span aria-hidden="true">+</span></span>
         </span>
       </button>
@@ -389,7 +389,7 @@ html body #gallery{padding-top:0;}
         <span class="thumb"><img src="/characterart/images/bust.webp" alt="A winged blonde fantasy character portrait." width="1000" height="1000" loading="lazy" decoding="async"></span>
         <span class="tile-meta">
           <span class="caption">Simple bust</span>
-          <span class="category-chip" aria-hidden="true">Portraits</span>
+          
           <span class="price"><span class="sr-only">Starting at </span>$40<span aria-hidden="true">+</span></span>
         </span>
       </button>
@@ -397,13 +397,13 @@ html body #gallery{padding-top:0;}
         <span class="thumb"><img src="/characterart/images/full-body.webp" alt="A dark-haired sword-wielding character, full body." width="1000" height="1000" loading="lazy" decoding="async"></span>
         <span class="tile-meta">
           <span class="caption">Simple full body</span>
-          <span class="category-chip" aria-hidden="true">Characters</span>
+          
           <span class="price"><span class="sr-only">Starting at </span>$50<span aria-hidden="true">+</span></span>
         </span>
       </button>
 </div>
       <div class="booking">
-        <button class="pearl commission" type="button" data-dialog="contact">Commission Me</button>
+        <button class="pearl commission" type="button" data-dialog="contact">Request a commission</button><a class="quiet-rates" href="#price-list">Compare all prices</a>
       </div>
       <details class="more" id="commission-extras">
         <summary><span class="when-closed">View Discord commission styles</span><span class="when-open">Show featured styles only</span><span class="chevron" aria-hidden="true"></span></summary>
@@ -413,7 +413,7 @@ html body #gallery{padding-top:0;}
         <span class="thumb"><img src="/characterart/images/discord-sticker.webp" alt="A turquoise-haired cartoon pirate sticker." width="1123" height="1200" loading="lazy" decoding="async"></span>
         <span class="tile-meta">
           <span class="caption">Discord sticker</span>
-          <span class="category-chip" aria-hidden="true">Stickers</span>
+          
           <span class="price"><span class="sr-only">Starting at </span>$30<span aria-hidden="true">+</span></span>
         </span>
       </button>
@@ -421,7 +421,7 @@ html body #gallery{padding-top:0;}
         <span class="thumb"><img src="/characterart/images/cat-icon.webp" alt="A character in a dark cap holding an orange kitten." width="800" height="800" loading="lazy" decoding="async"></span>
         <span class="tile-meta">
           <span class="caption">Discord icon</span>
-          <span class="category-chip" aria-hidden="true">Icons</span>
+          
           <span class="price"><span class="sr-only">Starting at </span>$30<span aria-hidden="true">+</span></span>
         </span>
       </button>
@@ -531,5 +531,5 @@ html body #gallery{padding-top:0;}
 
 
 <script>document.querySelector('.clip-dismiss').addEventListener('click',()=>{document.querySelector('.paperclip-assistant').hidden=true;});</script>
-<script>document.querySelector('[data-open-extras]').addEventListener('click',()=>{document.getElementById('commission-extras').open=true;});</script></body>
+<script>document.querySelector('[data-open-extras]').addEventListener('click',()=>{document.getElementById('commission-extras').open=true;});</script><script>document.querySelectorAll('a[href="#price-list"]').forEach(a=>a.addEventListener('click',()=>{const d=document.getElementById('price-list');if(d)d.open=true;}));</script></body>
 </html>
