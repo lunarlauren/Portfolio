@@ -22,7 +22,7 @@
   <link rel="canonical" href="https://laur3n.net/characterart/">
   <link rel="icon" href="/neutral-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/characterart/style.css?v=commission-refine-2">
-  <link rel="preload" as="image" href="/characterart/images/underwater-waves.webp">
+  <link rel="preload" as="image" href="/characterart/images/full-scene.webp" fetchpriority="high">
   <script src="/characterart/gallery.js?v=inquiry-3" defer></script>
   <script type="application/ld+json">
 {
@@ -248,6 +248,7 @@
 }
   </script>
   <style>
+    @media (max-width: 420px) { .tile-meta { grid-template-columns: minmax(0,1fr) auto; } .category-chip { overflow-wrap:anywhere; white-space:normal; } .viewer-actions { justify-content:center; } }
     .extra-request { background: none; border: 0; color: var(--rose); text-decoration: underline; text-underline-offset: .2em; padding: .35rem .2rem; min-height: 44px; }
     .gallery-subheading { font: 400 clamp(1.2rem, 2.4vw, 1.6rem)/1.2 var(--serif); text-align:center; margin: 1.5rem 0 .75rem; }
     @media(max-width:720px) { .hero { padding: 16px 0 20px; } .hero h1 { font-size: clamp(1.65rem, 6vw, 2.4rem); } .hero .kicker { margin-bottom: .5rem; } .hero .tagline { margin-top: .75rem; } .hero-intro { font-size: .85rem; } #gallery > .gallery-grid:first-of-type > .tile:last-child { grid-column: 1 / -1; } #gallery > .gallery-grid:first-of-type > .tile:last-child .thumb { aspect-ratio: 1.9; } #gallery > .gallery-grid:nth-of-type(2) > .tile:last-child { grid-column: 1 / -1; width: calc((100% - clamp(9px, 2.4vw, 16px))/2); justify-self: center; } }
@@ -265,7 +266,7 @@
         <span>Illustration &amp; Design</span>
       </a>
       <nav class="studio-nav" aria-label="Main navigation">
-        <a class="pearl nav-current" href="#gallery" aria-current="page">Commissions</a>
+        <a class="pearl nav-current" href="#gallery">Commissions</a>
         <button type="button" data-dialog="details">Terms</button>
         <button type="button" data-dialog="contact-options">Contact</button>
       </nav>
