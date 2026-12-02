@@ -296,3 +296,14 @@ body,button,input,select,textarea,summary,.kicker,.tagline,.category-chip,.price
 footer button{background:none;border:0;box-shadow:none;color:var(--muted);font:500 13px/1.2 var(--sans);padding:5px 6px;min-height:34px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 footer button::before,footer button::after{content:none}
 footer button:hover{color:white;background:none;box-shadow:none;filter:none}
+
+/* Readable commission information below the artwork. */
+.commission-guide { max-width: 760px; margin: 3rem auto 0; padding: clamp(20px, 4vw, 36px); background: #111630ed; border: 1px solid #f8aded55; border-radius: 20px; }
+.commission-guide h2 { margin: 1.75rem 0 .75rem; font: 500 clamp(1.5rem, 3vw, 2rem)/1.2 var(--serif); color: var(--ink); }
+.commission-guide h2:first-child { margin-top: 0; }
+.commission-guide p, .commission-guide li { color: var(--muted); font-size: 1rem; line-height: 1.65; }
+.commission-guide ol { padding-left: 1.4rem; }
+.commission-guide li + li { margin-top: .6rem; }
+.commission-guide details { border-top: 1px solid #f8aded40; }
+.commission-guide summary { padding: .85rem 0; min-height: 44px; font-weight: 600; }
+.commission-guide details p { margin-top: 0; }
