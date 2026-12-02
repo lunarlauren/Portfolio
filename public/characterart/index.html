@@ -276,7 +276,18 @@
 .clip-contact span {background:#fff6cc;border:1px solid #8c8094;border-radius:9px;padding:8px 12px;font:12px/1.35 var(--sans);text-align:left;}
 .clip-contact strong {display:block;color:#79316b;}
 .clip-dismiss {position:absolute;right:0;top:-22px;width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:20px;z-index:1;transform:translate(8px,-8px);}
-@media(max-width:720px){.paperclip-assistant{position:relative;right:auto;bottom:auto;justify-content:center;margin:24px auto 0;width:fit-content;}.clip-dismiss{top:-14px;}}
+html body {
+  background-color:#11152c;
+  background-image:radial-gradient(circle, #a6b4db25 .8px, transparent 1px), radial-gradient(ellipse at 12% 0%, #52284b44, transparent 45%), radial-gradient(ellipse at 95% 30%, #16475b44, transparent 48%);
+  background-size:18px 18px,100% 100%,100% 100%;
+}
+@media(max-width:720px){
+  .paperclip-assistant{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));margin:0;width:fit-content;max-width:calc(100vw - 20px);}
+  .clip-contact svg{width:40px;height:50px;flex-shrink:0;}
+  .clip-contact span{font-size:11px;padding:6px 9px;}
+  .clip-dismiss{top:-18px;right:2px;transform:none;width:44px;height:44px;line-height:1;display:grid;place-items:center;}
+  .page{padding-bottom:100px;}
+}
 </style>
 </head>
 <body>
