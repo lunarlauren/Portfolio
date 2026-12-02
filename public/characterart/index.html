@@ -23,7 +23,7 @@
   <link rel="icon" href="/neutral-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/characterart/style.css?v=commission-refine-2">
   <link rel="preload" as="image" href="/characterart/images/underwater-waves.webp">
-  <script src="/characterart/gallery.js" defer></script>
+  <script src="/characterart/gallery.js?v=inquiry-3" defer></script>
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -248,6 +248,7 @@
 }
   </script>
   <style>
+    .extra-request { background: none; border: 0; color: var(--rose); text-decoration: underline; text-underline-offset: .2em; padding: .35rem .2rem; min-height: 44px; }
     .gallery-subheading { font: 400 clamp(1.2rem, 2.4vw, 1.6rem)/1.2 var(--serif); text-align:center; margin: 1.5rem 0 .75rem; }
     @media(max-width:720px) { .hero { padding: 16px 0 20px; } .hero h1 { font-size: clamp(1.65rem, 6vw, 2.4rem); } .hero .kicker { margin-bottom: .5rem; } .hero .tagline { margin-top: .75rem; } .hero-intro { font-size: .85rem; } #gallery > .gallery-grid:first-of-type > .tile:last-child { grid-column: 1 / -1; } #gallery > .gallery-grid:first-of-type > .tile:last-child .thumb { aspect-ratio: 1.9; } #gallery > .gallery-grid:nth-of-type(2) > .tile:last-child { grid-column: 1 / -1; width: calc((100% - clamp(9px, 2.4vw, 16px))/2); justify-self: center; } }
     .hero-intro { color: var(--muted); margin: .65rem auto .85rem; max-width: 42ch; line-height: 1.45; }
@@ -342,7 +343,7 @@
       </div>
       <details class="more">
         <summary><span class="when-closed">View Discord commission styles</span><span class="when-open">Show featured styles only</span><span class="chevron" aria-hidden="true"></span></summary>
-        <div class="discord-rates" style="display:flex;justify-content:center;flex-wrap:wrap;gap:12px 24px;margin:16px 0;color:var(--muted)"><span>Discord emote: $10+</span><span>Animated emote: $20+</span></div>
+        <div class="discord-rates" style="display:flex;justify-content:center;flex-wrap:wrap;gap:12px 24px;margin:16px 0;color:var(--muted)"><button class="extra-request" type="button" data-dialog="contact" data-commission-style="discord-emote">Discord emote: $10+</button><button class="extra-request" type="button" data-dialog="contact" data-commission-style="discord-emote-animated">Animated emote: $20+</button></div>
 <div class="gallery-grid">
 <button class="tile" type="button" data-art="discord-sticker" data-description="A custom character sticker for Discord." data-alt="A turquoise-haired cartoon pirate sticker." aria-haspopup="dialog">
         <span class="thumb"><img src="/characterart/images/discord-sticker.webp" alt="A turquoise-haired cartoon pirate sticker." width="1123" height="1200" loading="lazy" decoding="async"></span>
@@ -367,7 +368,7 @@
     <section class="commission-guide" id="commission-guide" aria-labelledby="guide-title">
       <h2 id="guide-title">Custom art for your characters</h2>
       <p>I'm Laur3n. I draw original characters, fanart and fantasy illustrations, from a portrait of your OC to a scene with your whole cast. Choose a simple bust, full-body illustration or a more detailed rendered piece from the gallery above.</p>
-      <p>Looking for something smaller? I also make custom Discord icons, stickers and emotes. Character reference sheets start at $55, with a quote based on the views and details you need.</p>
+      <p>Looking for something smaller? I also make custom Discord icons, stickers and emotes. Character reference sheets start at $55, with a quote based on the views and details you need. <button class="extra-request" type="button" data-dialog="contact" data-commission-style="reference-sheet">Request a reference sheet</button>.</p>
       <h2>How to request a commission</h2>
       <ol>
         <li>Pick an art style from the gallery, or tell me what you have in mind.</li>
