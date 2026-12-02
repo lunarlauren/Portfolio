@@ -21,7 +21,7 @@
   <meta name="twitter:image:alt" content="Two fantasy characters in a glowing nighttime landscape, illustrated by Laur3n.">
   <link rel="canonical" href="https://laur3n.net/characterart/">
   <link rel="icon" href="/neutral-mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/characterart/style.css?v=commission-seo-1">
+  <link rel="stylesheet" href="/characterart/style.css?v=commission-refine-2">
   <link rel="preload" as="image" href="/characterart/images/underwater-waves.webp">
   <script src="/characterart/gallery.js" defer></script>
   <script type="application/ld+json">
@@ -247,6 +247,11 @@
   ]
 }
   </script>
+  <style>
+    .hero-intro { color: var(--muted); margin: .65rem auto .85rem; max-width: 42ch; line-height: 1.45; }
+    .gallery-heading { font: 400 clamp(1.3rem, 2.5vw, 1.8rem)/1.2 var(--serif); margin: 0 0 .35rem; text-align: center; }
+    .gallery-intro { color: var(--muted); text-align: center; margin: 0 auto 1rem; max-width: 60ch; font-size: .9rem; line-height: 1.45; }
+  </style>
 </head>
 <body>
   <a class="skip" href="#gallery">Skip to artwork</a>
@@ -264,15 +269,19 @@
     </header>
 
     <section class="hero" aria-labelledby="hero-title">
-      <img class="hero-art" src="/characterart/images/mermaid-scene.webp" alt="" width="1300" height="1300">
+      <img class="hero-art" loading="lazy" src="/characterart/images/mermaid-scene.webp" alt="" width="1300" height="1300">
       <div class="hero-copy">
         <p class="kicker"> Character art commissions </p>
         <h1 id="hero-title">Bring your characters <em>to life </em></h1>
         <p class="tagline">For characters that live rent-free in your head.</p>
+        <p class="hero-intro">Custom OC art, fantasy characters, fanart and romantic character scenes.</p>
+        <button class="pearl" type="button" data-dialog="contact">Request a commission</button>
       </div>
     </section>
 
     <section id="gallery" aria-label="Artwork and starting prices in USD">
+      <h2 class="gallery-heading">Commission styles</h2>
+      <p class="gallery-intro">Choose a style to see the full illustration and request something similar. All prices are starting prices in USD.</p>
       <div class="gallery-grid">
 <button class="tile" type="button" data-art="lineart-coloring-page" data-description="A clean, uncolored character drawing, ready to print and color." data-alt="Uncolored full-body line art of a character in a dark dress and boots." aria-haspopup="dialog">
         <span class="thumb"><img src="/characterart/images/lineart-coloring-page.webp" alt="Uncolored full-body line art of a character in a dark dress and boots." width="1500" height="1500" loading="lazy" decoding="async"></span>
@@ -456,6 +465,7 @@
 <option data-style="discord-emote-animated">Discord emote animated, $20+</option>
 <option data-style="discord-sticker">Discord sticker, $30+</option>
 <option data-style="cat-icon">Discord icon, $30+</option>
+<option data-style="reference-sheet">Character reference sheet, $55+</option>
 <option>Something else / not sure yet</option></select></label>
 <label for="inquiry-message">Tell me your idea<textarea id="inquiry-message" name="message" rows="5" maxlength="6000" required placeholder="Tell me about the character, pose, expression, and anything important to include."></textarea></label>
 <label for="inquiry-references">Reference links <span>(optional)</span><textarea id="inquiry-references" name="reference_links" rows="2" maxlength="3000" placeholder="Paste links to your character sheet or reference images."></textarea></label>
