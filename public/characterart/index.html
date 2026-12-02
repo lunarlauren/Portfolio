@@ -269,6 +269,8 @@
       #gallery > .gallery-grid:nth-of-type(2) > .tile:last-child .thumb { aspect-ratio: 2.1; }
       .studio-nav > :is(a,button) { font: 600 .95rem/1.2 var(--sans); }
     }
+    .brand .brand-wordmark { display:block; width:min(100%,300px); height:auto; overflow:visible; }
+    @media(max-width:720px) { .page .brand .brand-wordmark { max-width:175px; } }
   </style>
 </head>
 <body>
@@ -276,7 +278,12 @@
   <main class="page">
     <header class="masthead">
       <a class="brand" href="/" aria-label="Laur3n home">
-        <img src="/characterart/images/laur3n-approved-logo.png" width="300" height="100" alt="Laur3n">
+        <svg class="brand-wordmark" viewBox="0 0 300 100" width="300" height="100" role="img" aria-label="Laur3n" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="wordmark-ink" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9bdc"/><stop offset=".55" stop-color="#f75bbf"/><stop offset="1" stop-color="#72eaff"/></linearGradient></defs>
+<g transform="translate(150 66) rotate(-5) skewX(-8)">
+<text x="0" y="0" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="bold" font-size="65" letter-spacing="-4" fill="url(#wordmark-ink)">Laur3n</text>
+<path d="M-103 12 Q-25 -1 27 8 T103 3" fill="none" stroke="#75e7f7" stroke-width="3" stroke-linecap="round"/>
+</g></svg>
         <span>Illustration &amp; Design</span>
       </a>
       <nav class="studio-nav" aria-label="Main navigation">
