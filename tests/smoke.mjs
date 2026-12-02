@@ -14,6 +14,7 @@ const server=createServer(async(req,res)=>{
   let file=resolve(root,"."+decodeURIComponent(path));
   if(!file.startsWith(root+"/")&&file!==root)throw Error("Invalid path");
   let info=await stat(file).catch(()=>null);
+  if(info?.isDirectory()){const index=join(file,"index.html");const entry=await stat(index).catch(()=>null);if(entry?.isFile()){file=index;info=entry}}
   if(!info?.isFile()){file=join(root,"ux/index.html");info=await stat(file)}
   res.writeHead(200,{"content-type":types[extname(file)]||"application/octet-stream"});
   res.end(await readFile(file));
@@ -38,6 +39,29 @@ const readMetadata=page=>page.evaluate(()=>{
  };
 });
 try{
+ // Independent commission-page checks before the UX regression suite.
+ const art=await browser.newPage({viewport:{width:390,height:844},reducedMotion:"reduce"});
+ art.on("pageerror",error=>errors.push(error.message));
+ await art.goto(origin+"/characterart/");
+ assert.equal(await art.locator("#gallery > .gallery-grid").first().locator("[data-art]").count(),3);
+ assert.equal(await art.locator("[data-art]").first().getAttribute("data-art"),"rendered");
+ for(const width of [320,390,1280]){
+  await art.setViewportSize({width,height:844});
+  assert.ok(await art.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"Commission page overflow at "+width);
+ }
+ assert.match(await art.locator(".hero .pearl").evaluate(el=>getComputedStyle(el).backgroundImage),/gradient/);
+ await art.locator('[data-art="rendered"]').click();
+ await art.locator("#viewer[open]").waitFor();
+ assert.match(await art.locator("#viewer-description").innerText(),/60/);
+ await art.locator("#viewer-request").click();
+ await art.locator("#contact[open]").waitFor();
+ assert.match(await art.locator("#inquiry-type").inputValue(),/Rendered full body/);
+ await art.keyboard.press("Escape");
+ await art.locator(".more > summary").click();
+ await art.locator('[data-commission-style="discord-emote"]').click();
+ assert.match(await art.locator("#inquiry-type").inputValue(),/Discord emote/);
+ await art.keyboard.press("Escape");
+ await art.close();
  const page=await browser.newPage();
  page.on("pageerror",error=>errors.push(error.message));
  // Count real image requests, not markup occurrences: a mistaken preload URL
