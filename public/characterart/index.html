@@ -313,7 +313,7 @@ html body .hero{margin-top:8px;margin-bottom:18px;}
 html body .hero .tagline{font-size:14px;line-height:1.4;max-width:290px;}
 html body #gallery{padding-top:0;}
 }
-</style>
+.rate-list{display:grid;gap:0;margin:.5rem 0;}.rate-list button{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;min-height:44px;padding:8px 4px;border:0;border-bottom:1px solid #a6b4db25;background:transparent;color:inherit;font:inherit;}.rate-list strong{color:var(--rose);white-space:nowrap;}.rate-list button:hover{background:#ffffff0a;}.commission-guide{scroll-margin-top:16px;}.commission-guide details summary{min-height:44px;align-content:center;}</style>
 </head>
 <body>
   <a class="skip" href="#gallery">Skip to artwork</a>
@@ -330,7 +330,7 @@ html body #gallery{padding-top:0;}
       </a>
       <nav class="studio-nav" aria-label="Main navigation">
         <a class="nav-current" href="#gallery" aria-current="page">Commissions</a>
-        <button type="button" data-dialog="details">Terms</button>
+        <a href="#commission-guide">Prices &amp; FAQs</a>
         <button type="button" data-dialog="contact-options">Contact</button>
       </nav>
     </header>
@@ -430,38 +430,14 @@ html body #gallery{padding-top:0;}
     </section>
 
     <section class="commission-guide" id="commission-guide" aria-labelledby="guide-title">
-      <h2 id="guide-title">Custom art for your characters</h2>
-      <p>I'm Laur3n. I draw original characters, fanart and fantasy illustrations, from a portrait of your OC to a scene with your whole cast. Choose a simple bust, full-body illustration or a more detailed rendered piece from the gallery above.</p>
-      <p>Looking for something smaller? I also make custom Discord icons, stickers and emotes. Character reference sheets start at $55, with a quote based on the views and details you need. <button class="extra-request" type="button" data-dialog="contact" data-commission-style="reference-sheet">Request a reference sheet</button>.</p>
-      <h2>How to request a commission</h2>
-      <ol>
-        <li>Pick an art style from the gallery, or tell me what you have in mind.</li>
-        <li>Send your character references, a description of the idea, your budget and any deadline.</li>
-        <li>I'll reply by email and confirm the total with you before starting. Sending a request doesn't book a spot or ask for payment.</li>
-      </ol>
-      <p><button class="pearl" type="button" data-dialog="contact">Request a commission</button> or <a href="https://www.instagram.com/aphrosanimation/">message me on Instagram</a>.</p>
-      <h2>Commission questions</h2>
-      <details>
-        <summary>How much does a character art commission cost?</summary>
-        <p>Simple busts start at $40, simple full-body illustrations at $50 and rendered full-body art at $60. Character scenes start at $75 and multi-character scenes at $160. Coloring pages start at $30. These are starting prices in USD; extra detail can affect the final quote.</p>
-      </details>
-      <details>
-        <summary>Can I commission my OC or a fanart character?</summary>
-        <p>Yes, I draw original characters and fanart, including portraits, full-body illustrations and character scenes. Send references and tell me about the character, pose and expression you want.</p>
-      </details>
-      <details>
-        <summary>Do you make custom Discord art?</summary>
-        <p>Yes. Discord emotes start at $10, animated emotes at $20, and stickers and profile icons at $30. You can see the sticker and icon examples under “View Discord commission styles” above.</p>
-      </details>
-      <details>
-        <summary>What should I include in my request?</summary>
-        <p>Send any reference images or links you have, what you'd like drawn, your budget and any deadline. You don't need to have everything figured out. I'll confirm the details and price with you before starting.</p>
-      </details>
-      <details>
-        <summary>Do you accept NSFW commissions?</summary>
-        <p>I accept NSFW furry art, fetish art, nudity and explicit content for adults 18 and over. Ask me about your specific request.</p>
-      </details>
-    </section>
+<h2 id="guide-title">Prices &amp; FAQs</h2>
+<details id="price-list"><summary>Full price list (USD)</summary><p>Starting prices. I'll confirm your quote before starting.</p><div class="rate-list"><button type="button" data-dialog="contact" data-commission-style="discord-emote"><span>Discord emote</span><strong>$10+</strong></button><button type="button" data-dialog="contact" data-commission-style="discord-emote-animated"><span>Animated emote</span><strong>$20+</strong></button><button type="button" data-dialog="contact" data-commission-style="lineart-coloring-page"><span>Coloring page</span><strong>$30+</strong></button><button type="button" data-dialog="contact" data-commission-style="discord-sticker"><span>Discord sticker</span><strong>$30+</strong></button><button type="button" data-dialog="contact" data-commission-style="cat-icon"><span>Discord icon</span><strong>$30+</strong></button><button type="button" data-dialog="contact" data-commission-style="bust"><span>Simple bust</span><strong>$40+</strong></button><button type="button" data-dialog="contact" data-commission-style="full-body"><span>Simple full body</span><strong>$50+</strong></button><button type="button" data-dialog="contact" data-commission-style="reference-sheet"><span>Character reference sheet</span><strong>$55+</strong></button><button type="button" data-dialog="contact" data-commission-style="rendered"><span>Rendered full body</span><strong>$60+</strong></button><button type="button" data-dialog="contact" data-commission-style="scene"><span>Character scene</span><strong>$75+</strong></button><button type="button" data-dialog="contact" data-commission-style="full-scene"><span>Multi-character scene</span><strong>$160+</strong></button></div></details>
+<details><summary>How do I commission you?</summary><p>Pick a style or tell me your idea. Send a request with any references, budget and deadline. I'll reply by email to confirm the details and price.</p></details>
+<details><summary>What can I commission?</summary><p>Original characters, fanart, fantasy illustrations, portraits, character scenes, reference sheets and Discord art.</p></details>
+<details><summary>Do you accept NSFW commissions?</summary><p>Yes, I accept adult NSFW commissions, including furry art, fetish art and nudity. You must be 18 or older.</p></details>
+<details><summary>What if I need something different?</summary><p>Send me your idea! I can quote custom requests based on the complexity and details.</p></details>
+<details><summary>Does sending a request book a commission?</summary><p>No. I'll confirm the details and final price with you before starting. You don't pay when submitting the request.</p></details>
+</section>
 
     <footer>
       <div class="divider" aria-hidden="true"><img src="/characterart/images/shell.webp" width="73" height="58" alt=""></div>
@@ -472,7 +448,7 @@ html body #gallery{padding-top:0;}
 <button class="clip-contact" type="button" data-dialog="contact-options" aria-label="Contact me">
 <svg viewBox="0 0 64 80" width="48" height="60" aria-hidden="true"><defs><linearGradient id="clip-metal"><stop stop-color="#69758b"/><stop offset=".45" stop-color="#f4f8ff"/><stop offset="1" stop-color="#8796b1"/></linearGradient></defs><path d="M40 57V19C40 4 13 4 13 21v40c0 22 38 22 38 0V28M24 26v33c0 10 16 10 16 0" fill="none" stroke="#263044" stroke-width="9" stroke-linecap="round"/><path d="M40 57V19C40 4 13 4 13 21v40c0 22 38 22 38 0V28M24 26v33c0 10 16 10 16 0" fill="none" stroke="url(#clip-metal)" stroke-width="5" stroke-linecap="round"/><g fill="#fff" stroke="#29334a" stroke-width="1.5"><ellipse cx="24" cy="19" rx="8" ry="11"/><ellipse cx="39" cy="19" rx="8" ry="11"/></g><g fill="#20263b"><circle cx="26" cy="21" r="3"/><circle cx="41" cy="21" r="3"/></g><path d="M17 5l12-3M34 2l12 3" stroke="#263044" stroke-width="3" stroke-linecap="round"/></svg>
 <span>Need a commission?<strong>Contact me!</strong></span></button></aside>
-<nav class="mobile-dock" aria-label="Mobile commission shortcuts"><a href="#gallery"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 6-5 4 3 4-5 4 5"/></svg><span>Artwork</span></a><a href="#commission-extras" data-open-extras><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h7l2 2h9v11H3zM3 7V4h7l2 3"/></svg><span>Extras</span></a><button type="button" data-dialog="details"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span>Info</span></button><button type="button" data-dialog="contact-options"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg><span>Contact</span></button></nav></main>
+<nav class="mobile-dock" aria-label="Mobile commission shortcuts"><a href="#gallery"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 6-5 4 3 4-5 4 5"/></svg><span>Artwork</span></a><a href="#commission-extras" data-open-extras><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h7l2 2h9v11H3zM3 7V4h7l2 3"/></svg><span>Extras</span></a><a href="#commission-guide"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span>FAQs</span></a><button type="button" data-dialog="contact-options"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg><span>Contact</span></button></nav></main>
 <dialog class="viewer" id="viewer" aria-labelledby="viewer-title"><div class="dialog-head">
 <h2 id="viewer-title" tabindex="-1" autofocus></h2>
 <span id="viewer-counter" class="viewer-counter" aria-live="polite"></span><button class="close" data-close aria-label="Close dialog">Close</button>
