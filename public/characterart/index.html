@@ -304,6 +304,15 @@ html body {
 #gallery,#commission-extras{scroll-margin-top:16px;}
 }
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth;}}
+html body .hero{margin-top:8px;margin-bottom:16px;padding-top:0;padding-bottom:0;min-height:0;}
+html body .hero-copy{padding-top:0;padding-bottom:0;}
+html body .hero .tagline{margin:0 auto 12px;}
+@media(max-width:720px){
+html body .studio-nav{display:none;}
+html body .hero{margin-top:8px;margin-bottom:18px;}
+html body .hero .tagline{font-size:14px;line-height:1.4;max-width:290px;}
+html body #gallery{padding-top:0;}
+}
 </style>
 </head>
 <body>
@@ -329,8 +338,8 @@ html body {
     <section class="hero" aria-labelledby="hero-title">
       <img class="hero-art" loading="lazy" src="/characterart/images/mermaid-scene.webp" alt="" width="1300" height="1300">
       <div class="hero-copy">
-        <p class="kicker"> Character art commissions </p>
-        <h1 id="hero-title">Bring your characters <em>to life </em></h1>
+        
+        <h1 id="hero-title" class="sr-only">Character art commissions by Laur3n</h1>
         <p class="tagline">For characters that live rent-free in your head.</p>
         
         <button class="pearl" type="button" data-dialog="contact">Request a commission</button>
@@ -338,8 +347,8 @@ html body {
     </section>
 
     <section id="gallery" aria-label="Artwork and starting prices in USD">
-      <h2 class="gallery-heading">Featured illustrations</h2>
-      <p class="gallery-intro">Tap an illustration to explore. Starting prices in USD.</p>
+      <h2 class="gallery-heading sr-only">Featured illustrations</h2>
+      
       <div class="gallery-grid">
 <button class="tile" type="button" data-art="rendered" data-description="A fully rendered character illustration with added lighting and detail." data-alt="An orange-haired character surrounded by flames." aria-haspopup="dialog">
         <span class="thumb"><img src="/characterart/images/rendered.webp" alt="An orange-haired character surrounded by flames." width="1000" height="1000" loading="eager" decoding="async"></span>
