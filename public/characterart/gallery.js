@@ -19,7 +19,8 @@ function showArt(position) {
   image.src = card.querySelector('img').src;
   image.alt = card.dataset.alt;
   document.getElementById('viewer-title').textContent = card.querySelector('.caption').textContent;
-  document.getElementById('viewer-description').textContent = card.dataset.description;
+  const price = card.querySelector('.price');
+  document.getElementById('viewer-description').textContent = card.dataset.description + (price ? ' ' + price.textContent.trim().replace(/\s+/g, ' ') + ' USD.' : '');
   document.getElementById('viewer-counter').textContent = (current + 1) + ' / ' + cards.length;
 }
 
@@ -55,13 +56,20 @@ viewerArt.addEventListener('touchend', event => {
 
 document.getElementById('viewer-request').addEventListener('click', () => {
   const style = cards[current].dataset.art;
-  typeSelect.value = typeSelect.querySelector('[data-style="' + style + '"]').value;
+  const option = Array.from(typeSelect.options).find(item => item.dataset.style === style);
+  if (option) typeSelect.value = option.value;
   openDialog(document.getElementById('contact'));
   typeSelect.focus();
 });
 
 document.querySelectorAll('[data-dialog]').forEach(button => {
-  button.addEventListener('click', () => openDialog(document.getElementById(button.dataset.dialog), button));
+  button.addEventListener('click', () => {
+    if (button.dataset.commissionStyle) {
+      const option = Array.from(typeSelect.options).find(item => item.dataset.style === button.dataset.commissionStyle);
+      if (option) typeSelect.value = option.value;
+    }
+    openDialog(document.getElementById(button.dataset.dialog), button);
+  });
 });
 
 document.querySelectorAll('dialog').forEach(dialog => {
