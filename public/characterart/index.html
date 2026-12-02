@@ -255,6 +255,20 @@
     .hero-intro { color: var(--muted); margin: .65rem auto .85rem; max-width: 42ch; line-height: 1.45; }
     .gallery-heading { font: 400 clamp(1.3rem, 2.5vw, 1.8rem)/1.2 var(--serif); margin: 0 0 .35rem; text-align: center; }
     .gallery-intro { color: var(--muted); text-align: center; margin: 0 auto 1rem; max-width: 60ch; font-size: .9rem; line-height: 1.45; }
+    .studio-nav > a.nav-current { font: inherit; font-weight: 600; border: 0; background: transparent; color: var(--rose); }
+    @media(max-width:720px) {
+      body { background: radial-gradient(ellipse at 10% 0%, #40204b66, transparent 35%), radial-gradient(ellipse at 95% 24%, #16475b44, transparent 42%); }
+      .page .masthead { gap: .35rem; }
+      .page .brand img { max-width: 175px; }
+      .page .hero { min-height: 0; padding: 8px 0 14px; margin-top: 0; }
+      .page .hero-copy { padding: .25rem 0 .5rem; }
+      .page .hero .kicker { margin: 0 0 .35rem; }
+      .page .hero .tagline { margin: .55rem auto .7rem; max-width: none; font-size: .9rem; }
+      .page .gallery-intro { margin-bottom: .65rem; font-size: .8rem; }
+      #gallery > .gallery-grid:nth-of-type(2) > .tile:last-child { width:100%; }
+      #gallery > .gallery-grid:nth-of-type(2) > .tile:last-child .thumb { aspect-ratio: 2.1; }
+      .studio-nav > :is(a,button) { font: 600 .95rem/1.2 var(--sans); }
+    }
   </style>
 </head>
 <body>
@@ -266,7 +280,7 @@
         <span>Illustration &amp; Design</span>
       </a>
       <nav class="studio-nav" aria-label="Main navigation">
-        <a class="pearl nav-current" href="#gallery">Commissions</a>
+        <a class="nav-current" href="#gallery" aria-current="page">Commissions</a>
         <button type="button" data-dialog="details">Terms</button>
         <button type="button" data-dialog="contact-options">Contact</button>
       </nav>
@@ -278,14 +292,14 @@
         <p class="kicker"> Character art commissions </p>
         <h1 id="hero-title">Bring your characters <em>to life </em></h1>
         <p class="tagline">For characters that live rent-free in your head.</p>
-        <p class="hero-intro">Custom OC art, fantasy characters, fanart and romantic character scenes.</p>
+        
         <button class="pearl" type="button" data-dialog="contact">Request a commission</button>
       </div>
     </section>
 
     <section id="gallery" aria-label="Artwork and starting prices in USD">
       <h2 class="gallery-heading">Featured illustrations</h2>
-      <p class="gallery-intro">Choose a style to see the full illustration and request something similar. All prices are starting prices in USD.</p>
+      <p class="gallery-intro">Tap an illustration to explore. Starting prices in USD.</p>
       <div class="gallery-grid">
 <button class="tile" type="button" data-art="rendered" data-description="A fully rendered character illustration with added lighting and detail." data-alt="An orange-haired character surrounded by flames." aria-haspopup="dialog">
         <span class="thumb"><img src="/characterart/images/rendered.webp" alt="An orange-haired character surrounded by flames." width="1000" height="1000" loading="eager" decoding="async"></span>
