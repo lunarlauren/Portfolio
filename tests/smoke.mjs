@@ -52,13 +52,53 @@ try{
  assert.match(await art.locator(".hero .pearl").evaluate(el=>getComputedStyle(el).backgroundImage),/gradient/);
  await art.locator('[data-art="rendered"]').click();
  await art.locator("#viewer[open]").waitFor();
- assert.match(await art.locator("#viewer-description").innerText(),/60/);
+ const renderedPrice=(await art.locator('[data-art="rendered"] .price').innerText()).match(/\$\d+\+?/)[0];
+ assert.ok((await art.locator("#viewer-description").innerText()).includes(renderedPrice));
  await art.locator("#viewer-request").click();
  await art.locator("#contact[open]").waitFor();
  assert.match(await art.locator("#inquiry-type").inputValue(),/Rendered full body/);
- await art.keyboard.press("Escape");
+ // Cover the phone form while filling it, then with a keyboard-sized viewport.
+ await art.setViewportSize({width:390,height:844});
+ await art.locator("#inquiry-name").fill("Browser test");
+ await art.locator("#inquiry-email").fill("not-an-email");
+ await art.locator("#inquiry-usage").selectOption("Personal use");
+ await art.locator("#inquiry-message").fill("A sample commission request.");
+ await art.locator("#inquiry-date").fill("No rush");
+ await art.setViewportSize({width:390,height:420});
+ const submit=art.getByRole("button",{name:"Send request"});
+ const email=art.locator("#inquiry-email");
+ await submit.click();
+ assert.equal(await email.evaluate(el=>el.validity.typeMismatch),true);
+ assert.equal(await submit.isEnabled(),true,"Invalid input must leave Send request enabled");
+ await email.fill("test@example.com");
+ await submit.scrollIntoViewIfNeeded();
+ assert.ok(await submit.evaluate(el=>{
+  const {left,top,width,height}=el.getBoundingClientRect();
+  const hit=document.elementFromPoint(left+width/2,top+height/2);
+  return el.form.checkValidity()&&height>=44&&el.contains(hit);
+ }),"The filled commission form has a reachable submit button");
+ // Hold the first valid submission locally to inspect feedback without navigation.
+ await art.locator(".commission-form").evaluate(form=>{
+  form.addEventListener("submit",event=>event.preventDefault(),{once:true});
+ });
+ await submit.click();
+ assert.equal(await art.getByRole("button",{name:"Sending…",exact:true}).isDisabled(),true);
+ assert.match(await art.locator("#inquiry-status").innerText(),/Keep this page open/);
+ await art.evaluate(()=>window.dispatchEvent(new Event("pageshow")));
+ assert.equal(await submit.isEnabled(),true,"Returning to the form must re-enable submission");
+ await art.route("https://formsubmit.co/**",async route=>{
+  assert.equal(route.request().method(),"POST");
+  const fields=new URLSearchParams(route.request().postData());
+  assert.equal(fields.get("_next"),"https://laur3n.net/characterart/thanks/");
+  assert.equal(fields.get("deadline"),"No rush");
+  await route.fulfill({status:303,headers:{location:origin+"/characterart/thanks/"}});
+ });
+ await submit.click();
+ await art.getByRole("heading",{name:"Request submitted"}).waitFor();
+ await art.getByRole("link",{name:"Back to commissions"}).click();
+ await art.setViewportSize({width:1280,height:844});
  await art.locator(".more > summary").click();
- await art.locator('[data-commission-style="discord-emote"]').click();
+ await art.locator('#commission-extras [data-commission-style="discord-emote"]').click();
  assert.match(await art.locator("#inquiry-type").inputValue(),/Discord emote/);
  await art.keyboard.press("Escape");
  await art.close();

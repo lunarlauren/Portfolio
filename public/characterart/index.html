@@ -21,9 +21,9 @@
   <meta name="twitter:image:alt" content="Two fantasy characters in a glowing nighttime landscape, illustrated by Laur3n.">
   <link rel="canonical" href="https://laur3n.net/characterart/">
   <link rel="icon" href="/neutral-mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/characterart/style.css?v=commission-refine-2">
+  <link rel="stylesheet" href="/characterart/style.css?v=inquiry-submit-1">
   <link rel="preload" as="image" href="/characterart/images/full-scene.webp" fetchpriority="high">
-  <script src="/characterart/gallery.js?v=inquiry-3" defer></script>
+  <script src="/characterart/gallery.js?v=inquiry-feedback-1" defer></script>
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -501,6 +501,7 @@ html body #gallery{padding-top:0;}
 <form class="commission-form" action="https://formsubmit.co/aphrosanimation@gmail.com" method="POST">
 <input type="hidden" name="_subject" value="New character art commission inquiry">
 <input type="hidden" name="_template" value="table">
+<input type="hidden" name="_next" value="https://laur3n.net/characterart/thanks/">
 <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
 <div class="form-row">
 <label for="inquiry-name">Name or nickname<input id="inquiry-name" name="name" autocomplete="name" maxlength="120" required></label><label for="inquiry-email">Your email<input id="inquiry-email" name="email" type="email" autocomplete="email" maxlength="254" required></label>
@@ -523,7 +524,10 @@ html body #gallery{padding-top:0;}
 <div class="form-row">
 <label for="inquiry-budget">Budget <span>(optional)</span><input id="inquiry-budget" name="budget" maxlength="120" placeholder="Amount and currency"></label><label for="inquiry-date">Deadline <span>(optional)</span><input id="inquiry-date" name="deadline" maxlength="120" placeholder="A date, or no rush"></label>
 </div>
-<button class="pearl" type="submit">Send request</button>
+<div class="inquiry-actions">
+<button class="inquiry-submit" type="submit">Send request</button>
+<p id="inquiry-status" role="status"></p>
+</div>
 <p class="form-note">I’ll reply by email. This doesn’t book a spot or ask for money yet.<br>Your message is sent through <a href="https://formsubmit.co/privacy.pdf">FormSubmit</a>.</p>
 </form>
 <p>Or <a href="mailto:aphrosanimation@gmail.com">email me directly</a> or <a href="https://www.instagram.com/aphrosanimation/">DM me on Instagram</a>.</p>

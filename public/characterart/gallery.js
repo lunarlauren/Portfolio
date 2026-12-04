@@ -85,3 +85,28 @@ document.querySelectorAll('dialog').forEach(dialog => {
     if (!document.querySelector('dialog[open]')) opener?.focus();
   });
 });
+
+
+const inquiry = document.querySelector('.commission-form');
+const submitRequest = inquiry.querySelector('[type="submit"]');
+const inquiryStatus = document.getElementById('inquiry-status');
+let inquiryTimeout;
+function resetInquiry(message = '') {
+  window.clearTimeout(inquiryTimeout);
+  submitRequest.disabled = false;
+  submitRequest.textContent = 'Send request';
+  inquiryStatus.textContent = message;
+}
+inquiry.addEventListener('submit', event => {
+  if (submitRequest.disabled) {
+    event.preventDefault();
+    return;
+  }
+  submitRequest.disabled = true;
+  submitRequest.textContent = 'Sending…';
+  inquiryStatus.textContent = 'Keep this page open. You may be asked to confirm you’re human.';
+  inquiryTimeout = window.setTimeout(() => {
+    resetInquiry('No confirmation yet. If this page stays open, you can email me directly below.');
+  }, 20000);
+});
+window.addEventListener('pageshow', () => resetInquiry());
