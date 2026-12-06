@@ -21,7 +21,7 @@
   <meta name="twitter:image:alt" content="Two fantasy characters in a glowing nighttime landscape, illustrated by Laur3n.">
   <link rel="canonical" href="https://laur3n.net/characterart/">
   <link rel="icon" href="/neutral-mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/characterart/style.css?v=inquiry-submit-1">
+  <link rel="stylesheet" href="/characterart/style.css?v=type-pass-1">
   <link rel="preload" as="image" href="/characterart/images/full-scene.webp" fetchpriority="high">
   <script src="/characterart/gallery.js?v=inquiry-web3forms-1" defer></script>
   <script type="application/ld+json">
@@ -251,6 +251,7 @@
     @media (max-width: 420px) { .tile-meta { grid-template-columns: minmax(0,1fr) auto; } .category-chip { overflow-wrap:anywhere; white-space:normal; } .viewer-actions { justify-content:center; } }
     .extra-request { background: none; border: 0; color: var(--rose); text-decoration: underline; text-underline-offset: .2em; padding: .35rem .2rem; min-height: 44px; }
     .gallery-subheading { font: 400 clamp(1.2rem, 2.4vw, 1.6rem)/1.2 var(--serif); text-align:center; margin: 1.5rem 0 .75rem; }
+    #gallery > .gallery-subheading:first-child { margin-top: .25rem; }
     @media(max-width:720px) { .hero { padding: 16px 0 20px; } .hero h1 { font-size: clamp(1.65rem, 6vw, 2.4rem); } .hero .kicker { margin-bottom: .5rem; } .hero .tagline { margin-top: .75rem; } .hero-intro { font-size: .85rem; } #gallery > .gallery-grid:first-of-type > .tile:last-child { grid-column: 1 / -1; } #gallery > .gallery-grid:first-of-type > .tile:last-child .thumb { aspect-ratio: 1.9; } #gallery > .gallery-grid:nth-of-type(2) > .tile:last-child { grid-column: 1 / -1; width: calc((100% - clamp(9px, 2.4vw, 16px))/2); justify-self: center; } }
     .hero-intro { color: var(--muted); margin: .65rem auto .85rem; max-width: 42ch; line-height: 1.45; }
     .gallery-heading { font: 400 clamp(1.3rem, 2.5vw, 1.8rem)/1.2 var(--serif); margin: 0 0 .35rem; text-align: center; }
@@ -313,7 +314,16 @@ html body .hero{margin-top:8px;margin-bottom:18px;}
 html body .hero .tagline{font-size:14px;line-height:1.4;max-width:290px;}
 html body #gallery{padding-top:0;}
 }
-.rate-list{display:grid;gap:0;margin:.5rem 0;}.rate-list button{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;min-height:44px;padding:8px 4px;border:0;border-bottom:1px solid #a6b4db25;background:transparent;color:inherit;font:inherit;}.rate-list strong{color:var(--rose);white-space:nowrap;}.rate-list button:hover{background:#ffffff0a;}.commission-guide{scroll-margin-top:16px;}.commission-guide details summary{min-height:44px;align-content:center;}.page .tile-meta{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px;}.page .tile-meta .caption{grid-column:1;grid-row:1;min-width:0;white-space:normal;line-height:1.3;}.page .tile-meta .price{grid-column:2;grid-row:1;white-space:nowrap;}.page .tile:focus-visible{outline:2px solid #72eaff;outline-offset:4px;}.page .booking{display:flex;flex-direction:column;align-items:center;gap:8px;}.quiet-rates{color:var(--muted);font:400 .85rem/1.4 var(--sans);text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center;}@media(max-width:720px){.page #gallery>.gallery-grid:nth-of-type(2)>.tile:last-child .thumb{aspect-ratio:1.35;}.page .tile-meta{padding:10px 8px;}.page .tile-meta .caption{font-size:.85rem;}.page .tile-meta .price{font-size:.85rem;}}</style>
+.rate-list{display:grid;gap:0;margin:.5rem 0;}.rate-list button{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;min-height:44px;padding:8px 4px;border:0;border-bottom:1px solid #a6b4db25;background:transparent;color:inherit;font:inherit;}.rate-list strong{color:var(--rose);white-space:nowrap;}.rate-list button:hover{background:#ffffff0a;}.commission-guide{scroll-margin-top:16px;}.commission-guide details summary{min-height:44px;align-content:center;}.page .tile-meta{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px;}.page .tile-meta .caption{grid-column:1;grid-row:1;min-width:0;white-space:normal;line-height:1.3;}.page .tile-meta .price{grid-column:2;grid-row:1;white-space:nowrap;}.page .tile:focus-visible{outline:2px solid #72eaff;outline-offset:4px;}.page .booking{display:flex;flex-direction:column;align-items:center;gap:8px;}.quiet-rates{color:var(--muted);font:400 .85rem/1.4 var(--sans);text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center;}@media(max-width:720px){.page #gallery>.gallery-grid:nth-of-type(2)>.tile:last-child .thumb{aspect-ratio:1.35;}.page .tile-meta{padding:10px 8px;}.page .tile-meta .caption{font-size:.85rem;}.page .tile-meta .price{font-size:.85rem;}}
+/* Typography pass: one sans for UI and prices, one serif for titles. */
+html body .studio-nav>:is(a,button),html body .studio-nav .nav-current{font:500 .95rem/1.2 var(--sans);letter-spacing:0}
+html body .studio-nav .nav-current{font-weight:600}
+html body .page .tile-meta{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:.3rem}
+html body .page .tile-meta .caption{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;line-height:1.2}
+html body .page .tile-meta .price{display:flex;align-items:baseline;gap:.4em;font:700 clamp(1.05rem,1.8vw,1.4rem)/1.1 var(--sans);letter-spacing:-.01em;color:var(--ink)}
+html body .page .tile-meta .price-from{font:600 .7rem/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+@media(max-width:720px){html body .page .tile-meta{gap:.2rem}html body .page .tile-meta .caption{white-space:normal}html body .page .tile-meta .price{font-size:.95rem}html body .page .tile-meta .price-from{font-size:.6rem;letter-spacing:.06em}}
+</style>
 </head>
 <body>
   <a class="skip" href="#gallery">Skip to artwork</a>
@@ -349,13 +359,14 @@ html body #gallery{padding-top:0;}
     <section id="gallery" aria-label="Artwork and starting prices in USD">
       <h2 class="gallery-heading sr-only">Featured illustrations</h2>
       
+      <h2 class="gallery-subheading">Detailed illustrations</h2>
       <div class="gallery-grid">
 <button class="tile" type="button" data-art="rendered" data-description="A fully rendered character illustration with added lighting and detail." data-alt="An orange-haired character surrounded by flames." aria-haspopup="dialog">
         <span class="thumb"><img src="/characterart/images/rendered.webp" alt="An orange-haired character surrounded by flames." width="1000" height="1000" loading="eager" decoding="async"></span>
         <span class="tile-meta">
           <span class="caption">Rendered full body</span>
           
-          <span class="price"><span class="sr-only">Starting at </span>$100<span aria-hidden="true">+</span></span>
+          <span class="price"><span class="price-from">Starting at</span> $100</span>
         </span>
       </button>
 <button class="tile" type="button" data-art="scene" data-description="A character illustration with a detailed scene." data-alt="A hooded character over a glowing magic circle." aria-haspopup="dialog">
@@ -363,7 +374,7 @@ html body #gallery{padding-top:0;}
         <span class="tile-meta">
           <span class="caption">Character scene</span>
           
-          <span class="price"><span class="sr-only">Starting at </span>$140<span aria-hidden="true">+</span></span>
+          <span class="price"><span class="price-from">Starting at</span> $140</span>
         </span>
       </button>
 <button class="tile" type="button" data-art="full-scene" data-description="An illustrated scene featuring multiple characters." data-alt="Two fantasy characters in a glowing nighttime landscape." aria-haspopup="dialog">
@@ -371,7 +382,7 @@ html body #gallery{padding-top:0;}
         <span class="tile-meta">
           <span class="caption">Multi-character scene</span>
           
-          <span class="price"><span class="sr-only">Starting at </span>$200</span>
+          <span class="price"><span class="price-from">Starting at</span> $200</span>
         </span>
       </button>
 </div>
@@ -382,7 +393,7 @@ html body #gallery{padding-top:0;}
         <span class="tile-meta">
           <span class="caption">Coloring page</span>
           
-          <span class="price"><span class="sr-only">Starting at </span>$40<span aria-hidden="true">+</span></span>
+          <span class="price"><span class="price-from">Starting at</span> $40</span>
         </span>
       </button>
 <button class="tile" type="button" data-art="bust" data-description="A portrait focused on your character&#x27;s face and expression." data-alt="A winged blonde fantasy character portrait." aria-haspopup="dialog">
@@ -390,7 +401,7 @@ html body #gallery{padding-top:0;}
         <span class="tile-meta">
           <span class="caption">Simple bust</span>
           
-          <span class="price"><span class="sr-only">Starting at </span>$60<span aria-hidden="true">+</span></span>
+          <span class="price"><span class="price-from">Starting at</span> $60</span>
         </span>
       </button>
 <button class="tile" type="button" data-art="full-body" data-description="A full-body character illustration with simple color." data-alt="A dark-haired sword-wielding character, full body." aria-haspopup="dialog">
@@ -398,7 +409,7 @@ html body #gallery{padding-top:0;}
         <span class="tile-meta">
           <span class="caption">Simple full body</span>
           
-          <span class="price"><span class="sr-only">Starting at </span>$80<span aria-hidden="true">+</span></span>
+          <span class="price"><span class="price-from">Starting at</span> $80</span>
         </span>
       </button>
 </div>
@@ -414,7 +425,7 @@ html body #gallery{padding-top:0;}
         <span class="tile-meta">
           <span class="caption">Discord sticker</span>
           
-          <span class="price"><span class="sr-only">Starting at </span>$40<span aria-hidden="true">+</span></span>
+          <span class="price"><span class="price-from">Starting at</span> $40</span>
         </span>
       </button>
 <button class="tile" type="button" data-art="cat-icon" data-description="A character portrait sized for your profile." data-alt="A character in a dark cap holding an orange kitten." aria-haspopup="dialog">
@@ -422,7 +433,7 @@ html body #gallery{padding-top:0;}
         <span class="tile-meta">
           <span class="caption">Discord icon</span>
           
-          <span class="price"><span class="sr-only">Starting at </span>$40<span aria-hidden="true">+</span></span>
+          <span class="price"><span class="price-from">Starting at</span> $40</span>
         </span>
       </button>
 </div>
@@ -431,7 +442,7 @@ html body #gallery{padding-top:0;}
 
     <section class="commission-guide" id="commission-guide" aria-labelledby="guide-title">
 <h2 id="guide-title">Prices &amp; FAQs</h2>
-<details id="price-list"><summary>Full price list (USD)</summary><p>Starting prices for personal use. Commercial-use commissions start at $100 USD. I'll confirm your quote before starting.</p><div class="rate-list"><button type="button" data-dialog="contact" data-commission-style="discord-emote"><span>Discord emote</span><strong>$40+</strong></button><button type="button" data-dialog="contact" data-commission-style="discord-emote-animated"><span>Animated emote</span><strong>$40+</strong></button><button type="button" data-dialog="contact" data-commission-style="lineart-coloring-page"><span>Coloring page</span><strong>$40+</strong></button><button type="button" data-dialog="contact" data-commission-style="discord-sticker"><span>Discord sticker</span><strong>$40+</strong></button><button type="button" data-dialog="contact" data-commission-style="cat-icon"><span>Discord icon</span><strong>$40+</strong></button><button type="button" data-dialog="contact" data-commission-style="bust"><span>Simple bust</span><strong>$60+</strong></button><button type="button" data-dialog="contact" data-commission-style="full-body"><span>Simple full body</span><strong>$80+</strong></button><button type="button" data-dialog="contact" data-commission-style="reference-sheet"><span>Character reference sheet</span><strong>$90+</strong></button><button type="button" data-dialog="contact" data-commission-style="rendered"><span>Rendered full body</span><strong>$100+</strong></button><button type="button" data-dialog="contact" data-commission-style="scene"><span>Character scene</span><strong>$140+</strong></button><button type="button" data-dialog="contact" data-commission-style="full-scene"><span>Multi-character scene</span><strong>$200</strong></button></div></details>
+<details id="price-list"><summary>Full price list (USD)</summary><p>Starting prices for personal use. Commercial-use commissions start at $100 USD. I'll confirm your quote before starting.</p><div class="rate-list"><button type="button" data-dialog="contact" data-commission-style="discord-emote"><span>Discord emote</span><strong>$40+</strong></button><button type="button" data-dialog="contact" data-commission-style="discord-emote-animated"><span>Animated emote</span><strong>$40+</strong></button><button type="button" data-dialog="contact" data-commission-style="lineart-coloring-page"><span>Coloring page</span><strong>$40+</strong></button><button type="button" data-dialog="contact" data-commission-style="discord-sticker"><span>Discord sticker</span><strong>$40+</strong></button><button type="button" data-dialog="contact" data-commission-style="cat-icon"><span>Discord icon</span><strong>$40+</strong></button><button type="button" data-dialog="contact" data-commission-style="bust"><span>Simple bust</span><strong>$60+</strong></button><button type="button" data-dialog="contact" data-commission-style="full-body"><span>Simple full body</span><strong>$80+</strong></button><button type="button" data-dialog="contact" data-commission-style="reference-sheet"><span>Character reference sheet</span><strong>$90+</strong></button><button type="button" data-dialog="contact" data-commission-style="rendered"><span>Rendered full body</span><strong>$100+</strong></button><button type="button" data-dialog="contact" data-commission-style="scene"><span>Character scene</span><strong>$140+</strong></button><button type="button" data-dialog="contact" data-commission-style="full-scene"><span>Multi-character scene</span><strong>$200+</strong></button></div></details>
 <details><summary>How do I commission you?</summary><p>Pick a style or tell me your idea. Send a request with any references, budget and deadline. I'll reply by email to confirm the details and price.</p></details>
 <details><summary>What can I commission?</summary><p>Original characters, fanart, fantasy illustrations, portraits, character scenes, reference sheets and Discord art.</p></details>
 <details><summary>Do you accept NSFW commissions?</summary><p>Yes, I accept NSFW commissions for clients aged 18 and older.</p></details>
@@ -513,7 +524,7 @@ html body #gallery{padding-top:0;}
 <option data-style="full-body">Simple full body, $80+</option>
 <option data-style="rendered">Rendered full body, $100+</option>
 <option data-style="scene">Character scene, $140+</option>
-<option data-style="full-scene">Multi-character scene, $200</option>
+<option data-style="full-scene">Multi-character scene, $200+</option>
 <option data-style="discord-emote">Discord emote, $40+</option>
 <option data-style="discord-emote-animated">Discord emote animated, $40+</option>
 <option data-style="discord-sticker">Discord sticker, $40+</option>
