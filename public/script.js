@@ -52,7 +52,7 @@ const navigateCase = (url) => {
   routeWithMotion();
 };
 // PROJECT CARDS: build the archive from the editable project data.
-const imageMarkup = (p) =>
+const imageMarkup = (p, group) =>
   p.image
     ? '<img loading="lazy" src="' +
       esc(p.image) +
@@ -60,12 +60,9 @@ const imageMarkup = (p) =>
       esc(p.imageAlt || p.title + " project preview") +
       '">' +
       illustrativeImageStatus(p.imageBrief)
-    : '<span class="visual-label visual-brief"><span class="brief-kicker">' +
-      esc(visualBriefKicker(p.imageBrief)) +
-      "</span><span>" +
-      esc(p.imageBrief || "Add an approved project image or design mockup here.") +
-      "</span></span>";
-const visual = (p) => '<div class="project-visual">' + imageMarkup(p) + "</div>";
+    : coverMarkup(p, coverAccents[group]);
+const visual = (p, group) =>
+  '<div class="project-visual' + (p.image ? "" : " has-cover") + '">' + imageMarkup(p, group) + "</div>";
 // Prefer a reviewed archiveApproach when the case study opens with a question
 // or context rather than an action. Otherwise reuse the first process sentence.
 // These are editorial excerpts, never inferred research, decisions, or results.
@@ -108,7 +105,7 @@ const projectCard = (p, i, group, evidence) => {
     processId = cardId + "-process";
   const title =
     '<h3 id="' + titleId + '"' + (professional ? ' class="archive-project-title"' : "") + ">" + esc(p.title) + "</h3>";
-  const preview = professional ? title : visual(p);
+  const preview = professional ? title : visual(p, group);
   const meta = '<div class="project-meta"><span>' + esc(p.type) + '</span><span aria-hidden="true">↗</span></div>';
   const summary =
     '<p id="' +
@@ -147,7 +144,7 @@ const projectCard = (p, i, group, evidence) => {
     summary +
     archiveFactsMarkup(evidence, factsId) +
     process +
-    (professional ? visual(p) : "") +
+    (professional ? visual(p, group) : "") +
     cta +
     "</a></article>"
   );

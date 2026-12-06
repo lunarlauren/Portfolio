@@ -28,3 +28,7 @@ Commits to GitHub `main` run the browser checks and feed the Cloudflare deployme
 ## Personal homepage and art
 
 `public/index.html` is the business card; `public/art/index.html` is the art landing page. Both use `public/components/personal-pages.css`, which inherits colors, typography, focus styles, and dark mode from `public/components/foundations.css`. The complete design portfolio is at `/ux/`. `worker.js` redirects old case-study links and serves new deep links. Root hash bookmarks forward through a small script in the business-card head.
+
+## Project covers
+
+Until a project has an approved `image`, its card and case-study hero show an abstract, textless cover in the client color (`coverMarkup` in `public/components/project-content.js`). The `imageBrief` and `galleryBriefs` notes in `content.js` are not shown on the site; they describe the real artwork to make. Add an approved image path to `image` (or entries to `gallery`) and it replaces the cover automatically. A case-study gallery only appears once it has at least one real image.

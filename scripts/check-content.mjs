@@ -446,7 +446,7 @@ assert.match(visualBriefKicker('ILLUSTRATIVE / Proposed mobile UI'), /ILLUSTRATI
 assert.match(visualBriefKicker('Approved Navigator app screens'), /APPROVED PRODUCT IMAGE NEEDED/);
 assert.match(visualBriefKicker('PLANNED / Character studies'), /PLANNED ARTWORK/);
 assert.match(visualBriefKicker('Show the prototype, clearly labeled PROTOTYPE'), /PROTOTYPE/);
-assert.match(script, /visualBriefKicker\(p\.imageBrief\)/, 'Archive and gallery placeholders must disclose their status');
+assert.match(script, /coverMarkup\(p, coverAccents\[group\]\)/, 'Archive cards without an approved image show a decorative cover, not editorial notes');
 // The entire project card is a link. Do not mask its title and challenge with
 // a generic aria-label: give link navigation a concise name and description.
 const cardStart = script.indexOf('const projectCard =');
@@ -497,7 +497,7 @@ const noProcessCard = renderProjectCard({
 assert.match(noProcessCard,/aria-describedby="project-card-playground-1-summary"/);
 assert.doesNotMatch(noProcessCard,/-process"/);
 
-assert.match(caseStudy, /visualBriefKicker\(p\.imageBrief\)/, 'Case-study hero placeholders must disclose their status');
+assert.match(caseStudy, /coverMarkup\(p,coverAccents\[group\]\)/, 'Case-study heroes without an approved image show a decorative cover');
 // Delivery badges are driven by reviewed metadata, never by an illustration
 // or a case-study title. Concept/design-only work must not gain a shipped label.
 const deliveryStampMarkup = vm.runInNewContext(projectContent + '\ndeliveryStampMarkup', {
@@ -984,13 +984,19 @@ assert.doesNotMatch(caseStudy, /case-section-context/, 'Chapter navigation must 
 assert.match(caseStudy, /<nav class="case-section-links" aria-label="On this case study">/, 'Sticky chapter navigation must retain an accessible name');
 // Visual briefs are editorial placeholders, not screenshots. Keep the gallery's
 // accessible name truthful when no approved images have been supplied.
-assert.match(caseStudy, /const galleryLabel=gallery\.length&&gallery\.every\(Boolean\)/, 'Gallery label must reflect whether actual images are present');
-assert.match(caseStudy, /Visual briefs and image placeholders/, 'Placeholder-only galleries must not claim to be image galleries');
+assert.match(caseStudy, /const galleryImages=gallery\.filter\(Boolean\)/, 'Case-study galleries list only supplied images');
+assert.doesNotMatch(caseStudy, /galleryBriefs|Visual briefs and image placeholders/, 'Unsupplied gallery briefs stay in content.js, not on the page');
+const coverSrc = vm.runInNewContext(projectContent + '\n({coverMarkup,coverMotif})', {});
+for (const p of [...data.companies.flatMap(c => c.projects), ...data.playground]) {
+  const cover = coverSrc.coverMarkup(p);
+  assert.match(cover, /aria-hidden="true"/, p.title + ' cover is decorative');
+  assert.doesNotMatch(cover, /<text|IMAGE NEEDED|SCREENSHOT/i, p.title + ' cover carries no text');
+}
 // When approved images arrive gradually, do not discard still-unfilled
 // editorial brief slots or announce the mixed gallery as images-only.
-assert.match(caseStudy, /const galleryCount=Math\.max\(gallery\.length,briefs\.length\)/, 'Gallery must retain unmatched visual briefs');
-assert.match(caseStudy, /Array\.from\(\{length:galleryCount\}/, 'Gallery must render all image and brief slots');
-assert.match(caseStudy, /briefs\.length<=gallery\.length\?"Project image gallery"/, 'An incomplete gallery must not be labeled images-only');
+// (removed: galleries no longer render unsupplied brief slots)
+// (removed: galleries no longer render unsupplied brief slots)
+// (removed: galleries no longer render unsupplied brief slots)
 
 // Guard the component load order and the lighter sidebar hierarchy without
 // claiming that source checks prove actual text contrast or browser reflow.
@@ -1119,8 +1125,8 @@ assert.match(html, /hero-polish\.css\?v=[a-zA-Z0-9-]+/,
  'Homepage must load the updated hero stylesheet');
 
 assert.match(workCss,/\.work\.wrap\{[^}]*padding-bottom:clamp\(28px,7vw,44px\)/, 'Mobile work section needs a compact handoff');
-assert.match(script, /const\s+preview\s*=\s*professional\s*\?\s*title\s*:\s*visual\(p\)/, 'Professional archive starts with its project title');
-assert.match(script, /process\s*\+\s*\(professional\s*\?\s*visual\(p\)\s*:\s*""\)\s*\+\s*cta/, 'Professional media follows the reviewed approach');
+assert.match(script, /const\s+preview\s*=\s*professional\s*\?\s*title\s*:\s*visual\(p, group\)/, 'Professional archive starts with its project title');
+assert.match(script, /process\s*\+\s*\(professional\s*\?\s*visual\(p, group\)\s*:\s*""\)\s*\+\s*cta/, 'Professional media follows the reviewed approach');
 assert.match(workCss, /@media\(max-width:359px\)\{\.work \.project-card-facts\{grid-template-columns:minmax\(0,1fr\)\}\}/,
  'Only very narrow phones stack the role and delivery facts');
 assert.ok(navigationCss.includes('column-gap:clamp(8px,2.4vw,18px);row-gap:0;min-width:0'), 'Phone navigation spacing should remain intentional while wrapping');

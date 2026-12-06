@@ -1261,7 +1261,7 @@ try{
     buttonTransition:getComputedStyle(button).transitionProperty,
     coverAnimation:getComputedStyle(cover).animationName,
     bodyAnimation:getComputedStyle(body).animationName,
-    galleryAnimation:getComputedStyle(gallery).animationName
+    galleryAnimation:gallery?getComputedStyle(gallery).animationName:"none"
    };
   });
   assert.equal(navMotion.scroll,"auto",theme+": reduced-motion chapter strip must not smooth-scroll");
@@ -1967,32 +1967,26 @@ try{
   "Case-study cover must contain a meaningful authored design rationale");
  assert.equal(await approach.evaluate(node=>Boolean(node.compareDocumentPosition(document.querySelector(".case-hero-visual"))&Node.DOCUMENT_POSITION_FOLLOWING)),true,
   "The design approach must precede the visual brief in reading order");
- assert.equal(await page.locator('.case-gallery').getAttribute('aria-label'),'Visual briefs and image placeholders','Planned case-study visuals must not be announced as an image gallery');
- // Until approved screenshots arrive, a descriptive visual brief should not
- // occupy the same 640px cover height as a real image. Check both breakpoints
- // and preserve the explicit illustrative-art label and readable brief text.
- const brief=page.locator(".case-hero-visual:not(:has(img))");
- assert.equal(await brief.count(),1,"An unsupplied case hero should retain its editorial brief");
- assert.match(await brief.innerText(),/ILLUSTRATIVE.*NOT A PRODUCT SCREENSHOT/);
+ assert.equal(await page.locator('.case-gallery').count(),0,'Case studies without supplied images must not show a placeholder gallery');
+ // Until approved screenshots arrive, the hero shows a decorative, textless cover.
+ const brief=page.locator(".case-hero-visual.has-cover");
+ assert.equal(await brief.count(),1,"An unsupplied case hero should show a project cover");
+ assert.equal((await brief.innerText()).trim(),"","Project covers carry no visible text");
+ assert.equal(await brief.locator(".project-cover[aria-hidden='true'] svg").count(),1,"Project covers are decorative SVG");
  const desktopBriefHeight=await brief.evaluate(node=>node.getBoundingClientRect().height);
- assert.ok(desktopBriefHeight>=200&&desktopBriefHeight<=340,"Desktop brief should be compact without clipping its copy");
- // The old light-only !important surface leaked into dark mode.
- // Check computed surfaces and keep the no-image border visible.
+ assert.ok(desktopBriefHeight>=200&&desktopBriefHeight<=460,"Desktop cover should stay compact: "+desktopBriefHeight);
  const heroThemeSurfaces=await page.evaluate(()=>{
-  const node=document.querySelector(".case-hero-visual:not(:has(img))");
+  const node=document.querySelector(".case-hero-visual.has-cover .project-cover");
   return ["light","dark"].map(theme=>{
    document.documentElement.dataset.theme=theme;
-   const css=getComputedStyle(node);
-   return {theme,bg:css.backgroundColor,borderStyle:css.borderTopStyle};
+   return {theme,bg:getComputedStyle(node).backgroundColor};
   });
  });
- assert.notEqual(heroThemeSurfaces[0].bg,heroThemeSurfaces[1].bg,"Hero placeholder must adapt to dark theme");
- assert.ok(heroThemeSurfaces.every(surface=>surface.borderStyle==="dashed"),"Missing hero artwork needs a dashed editorial border in both themes");
+ assert.notEqual(heroThemeSurfaces[0].bg,heroThemeSurfaces[1].bg,"Hero cover must adapt to dark theme");
  await page.evaluate(()=>{document.documentElement.dataset.theme="light"});
  await page.setViewportSize({width:390,height:844});
  const phoneBriefHeight=await brief.evaluate(node=>node.getBoundingClientRect().height);
- assert.ok(phoneBriefHeight>=190&&phoneBriefHeight<=320,"Phone brief should not bury the UX narrative");
- assert.equal(await brief.evaluate(node=>node.scrollHeight<=node.clientHeight+2),true,"Brief text should not be vertically clipped");
+ assert.ok(phoneBriefHeight>=190&&phoneBriefHeight<=320,"Phone cover should not bury the UX narrative: "+phoneBriefHeight);
  await page.setViewportSize({width:1280,height:720});
  // Check computed evidence/gallery geometry and theme paint after removing dead overrides.
  for(const width of [390,1280]){
@@ -2002,13 +1996,12 @@ try{
    const metrics=await page.evaluate(theme=>{
     document.documentElement.dataset.theme=theme;
     const evidence=getComputedStyle(document.querySelector(".case-evidence"));
-    const gallery=getComputedStyle(document.querySelector(".case-gallery"));
+    const galleryNode=document.querySelector(".case-gallery");
+    const gallery=galleryNode?getComputedStyle(galleryNode):null;
     return {evidenceCols:evidence.gridTemplateColumns.trim().split(/\s+/).length,
-     galleryCols:gallery.gridTemplateColumns.trim().split(/\s+/).length,
-     evidenceGap:evidence.gap,galleryGap:gallery.gap,
+     galleryCols:gallery?gallery.gridTemplateColumns.trim().split(/\s+/).length:null,
+     evidenceGap:evidence.gap,galleryGap:gallery?gallery.gap:null,
      surface:getComputedStyle(document.querySelector(".case-evidence-item")).backgroundColor,
-     heroBorder:getComputedStyle(document.querySelector(".case-hero-visual:not(:has(img))")).borderTopStyle,
-     heroBriefSize:parseFloat(getComputedStyle(document.querySelector(".case-hero-visual .hero-image-brief")).fontSize),
      factLabelFont:getComputedStyle(document.querySelector(".case-fact-label")).fontFamily,
      factValueFont:getComputedStyle(document.querySelector(".case-fact-value")).fontFamily,
      factLabelWeight:getComputedStyle(document.querySelector(".case-fact-label")).fontWeight,
@@ -2017,15 +2010,13 @@ try{
      factValueSize:getComputedStyle(document.querySelector(".case-fact-value")).fontSize};
    },theme);
    assert.equal(metrics.evidenceCols,width===390?1:3,theme+": evidence columns at "+width+"px");
-   assert.equal(metrics.galleryCols,width===390?1:2,theme+": gallery columns at "+width+"px");
-   assert.equal(metrics.heroBorder,"dashed",theme+": missing hero must retain dashed border at "+width+"px");
+   if(metrics.galleryCols!==null)assert.equal(metrics.galleryCols,width===390?1:2,theme+": gallery columns at "+width+"px");
     assert.equal(metrics.factLabelFont,metrics.factValueFont,theme+": fact label and value share body type");
     assert.match(metrics.factLabelFont,/DM Sans/,theme+": facts retain the authored body font");
     assert.equal(metrics.factLabelWeight,"650",theme+": fact labels retain their hierarchy");
     assert.equal(metrics.factValueWeight,"400",theme+": fact values stay supporting copy");
     assert.equal(metrics.factLabelSize,"12px",theme+": fact label meta size");
     assert.equal(metrics.factValueSize,"14px",theme+": fact value size");
-   assert.ok(metrics.heroBriefSize>=16&&metrics.heroBriefSize<=20,theme+": visual brief must stay caption-sized at "+width+"px");
    samples.push(metrics);
   }
   assert.equal(samples[0].evidenceGap,samples[1].evidenceGap,"Evidence spacing must not shift with theme");
@@ -2080,7 +2071,7 @@ try{
    }
    const metrics=await page.evaluate(theme=>{
     document.documentElement.dataset.theme=theme;
-    const columns=selector=>getComputedStyle(document.querySelector(selector)).gridTemplateColumns.trim().split(/\s+/).length;
+    const columns=selector=>{const node=document.querySelector(selector);return node?getComputedStyle(node).gridTemplateColumns.trim().split(/\s+/).length:null};
     const facts=getComputedStyle(document.querySelector(".case-facts"));
     return {
      factsDisplay:facts.display,factCols:columns(".case-facts"),
@@ -2095,7 +2086,7 @@ try{
     assert.equal(metrics.factCols,width<=480?1:2,width+"px "+theme+": facts columns");
    }else assert.equal(metrics.factsDisplay,"flex",width+"px "+theme+": desktop facts remain flex");
    assert.equal(metrics.evidenceCols,width<=760?1:3,width+"px "+theme+": evidence columns");
-   assert.equal(metrics.galleryCols,width<=760?1:2,width+"px "+theme+": gallery columns");
+   if(metrics.galleryCols!==null)assert.equal(metrics.galleryCols,width<=760?1:2,width+"px "+theme+": gallery columns");
    if(width<=650){
     assert.ok(Math.abs(metrics.stickyTop-Math.ceil(metrics.headerHeight))<=1,
      width+"px "+theme+": phone chapter offset follows actual sticky header height (offset="+metrics.stickyTop+", height="+metrics.headerHeight+")");
