@@ -77,21 +77,24 @@ try{
   const hit=document.elementFromPoint(left+width/2,top+height/2);
   return el.form.checkValidity()&&height>=44&&el.contains(hit);
  }),"The filled commission form has a reachable submit button");
- // Hold the first valid submission locally to inspect feedback without navigation.
- await art.locator(".commission-form").evaluate(form=>{
-  form.addEventListener("submit",event=>event.preventDefault(),{once:true});
- });
+ // A failed send keeps the details and offers a prefilled email instead.
+ await art.route("https://api.web3forms.com/**",route=>route.fulfill({status:503,contentType:"application/json",body:JSON.stringify({success:false,message:"Invalid access key"})}));
  await submit.click();
- assert.equal(await art.getByRole("button",{name:"Sending…",exact:true}).isDisabled(),true);
- assert.match(await art.locator("#inquiry-status").innerText(),/Keep this page open/);
- await art.evaluate(()=>window.dispatchEvent(new Event("pageshow")));
- assert.equal(await submit.isEnabled(),true,"Returning to the form must re-enable submission");
- await art.route("https://formsubmit.co/**",async route=>{
+ await art.locator("#inquiry-status a[href^='mailto:aphrosanimation@gmail.com']").waitFor();
+ assert.match(await art.locator("#inquiry-status").innerText(),/didn’t go through/);
+ assert.match(await art.locator("#inquiry-status a").getAttribute("href"),/No%20rush/);
+ assert.equal(await submit.isEnabled(),true,"A failed send must re-enable submission");
+ assert.equal(await email.inputValue(),"test@example.com");
+ await art.unroute("https://api.web3forms.com/**");
+ // Only FormSubmit's confirmed success leads to the thanks page.
+ await art.route("https://api.web3forms.com/**",async route=>{
   assert.equal(route.request().method(),"POST");
-  const fields=new URLSearchParams(route.request().postData());
-  assert.equal(fields.get("_next"),"https://laur3n.net/characterart/thanks/");
-  assert.equal(fields.get("deadline"),"No rush");
-  await route.fulfill({status:303,headers:{location:origin+"/characterart/thanks/"}});
+  assert.equal(new URL(route.request().url()).pathname,"/submit");
+  const body=route.request().postData();
+  assert.match(body,/name="deadline"\r\n\r\nNo rush/);
+  assert.match(body,/name="email"\r\n\r\ntest@example.com/);
+  assert.match(body,/name="subject"\r\n\r\nNew character art commission inquiry/);
+  await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({success:true})});
  });
  await submit.click();
  await art.getByRole("heading",{name:"Request submitted"}).waitFor();
