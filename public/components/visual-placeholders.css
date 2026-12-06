@@ -87,7 +87,7 @@ html body :is(.project-visual,.case-hero-visual).has-cover.has-cover{
 .project-cover .cv-node{fill:var(--paper);stroke:var(--cover-accent);stroke-width:3}
 .project-cover .cv-focus{stroke:var(--ink);stroke-width:3}
 .case-view .case-hero-visual.has-cover{aspect-ratio:16/7;min-height:0;max-height:440px}
-@media(max-width:720px){.case-view .case-hero-visual.has-cover{aspect-ratio:4/3}}
+@media(max-width:720px){.case-view .case-hero-visual.has-cover{aspect-ratio:auto;height:240px}}
 /* Card owners style no-image frames with high specificity; covers opt out here. */
 html body .work .featured-project.client-file .project-visual.has-cover{
  aspect-ratio:16/10;min-height:0;padding:0;border:1px solid var(--editorial-card-edge,var(--line));border-radius:4px;background:var(--paper)}
