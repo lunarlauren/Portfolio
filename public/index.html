@@ -1,9 +1,133 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laur3n — Artist & Designer</title><meta name="description" content="Laur3n is a multidisciplinary artist and designer based in Central Florida, with a background in experimental animation."><meta name="theme-color" content="#14141b"><link rel="canonical" href="https://laur3n.net/"><link rel="icon" href="/neutral-mark.svg" type="image/svg+xml"><style>
-*{box-sizing:border-box}body{margin:0;background:#faf8f6;color:#26242b;font:16px/1.7 Arial,sans-serif}main{min-height:100svh;display:grid;place-items:center;padding:32px 24px}.profile{width:min(100%,560px)}.eyebrow{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#756d7d;margin:0 0 18px}.wordmark{font:400 clamp(64px,13vw,104px)/1 Georgia,serif;letter-spacing:-.07em;margin:0;color:#27212e}.subtitle{font:400 clamp(20px,4vw,25px)/1.4 Georgia,serif;margin:20px 0 26px}.bio{max-width:55ch;color:#514b57;margin:0 0 12px}.interests{display:flex;flex-wrap:wrap;gap:8px 18px;padding:0;list-style:none;margin:24px 0;color:#756d7d;font-size:13px}.commission-link{display:inline-flex;align-items:center;gap:20px;border:1px solid #302936;border-radius:999px;padding:10px 20px;color:#302936;text-decoration:none;font-size:14px;transition:background .2s,color .2s}.commission-link:hover{background:#302936;color:white}.commission-link:focus-visible{outline:2px solid #a45d91;outline-offset:4px}.footer{font-size:11px;letter-spacing:.12em;color:#756d7d;margin:32px 0 0}.titlebar,.rule{display:none}@media(max-width:480px){main{padding:32px 24px}.bio{font-size:15px}}
-.contacts{display:flex;flex-wrap:wrap;gap:8px 24px;margin:22px 0;color:#514b57;font-size:14px}.contacts a{color:inherit;text-underline-offset:4px}.contacts strong{font-weight:600}body{background:#14141b;color:#f5f1f7;color-scheme:dark}main{padding:24px}.profile{width:min(100%,480px)}.wordmark{color:#fff;font-size:clamp(52px,10vw,76px)}.eyebrow{color:#aaa1b2;margin-bottom:10px}.subtitle{margin:12px 0 16px;font-size:21px}.bio{color:#c5bfcb;margin-bottom:8px;line-height:1.5}.interests{margin:14px 0;gap:5px 14px;color:#aaa1b2}.commission-link{border-color:#746b80;color:#f5f1f7;padding:8px 16px}.commission-link:hover{background:#f5f1f7;color:#14141b}.contacts{margin:14px 0;gap:4px 16px;color:#c5bfcb}.footer{margin-top:16px;color:#aaa1b2}/* Centered editorial profile */ .profile{text-align:center;width:min(100%,520px)}.wordmark{font-family:Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.06em;color:#fff3fa}.eyebrow{letter-spacing:.18em;color:#e4a9ce}.subtitle{font-family:Georgia,serif;font-weight:400}.bio{margin-inline:auto;max-width:48ch}.interests,.contacts{justify-content:center}.contacts{gap:6px 18px}.commission-link{border-color:#a58ba9;background:#242335;box-shadow:inset 0 1px 0 #ffffff20;transition:background .25s,box-shadow .25s,transform .25s}.commission-link:hover{background:#35304a;color:white;box-shadow:0 0 14px #df8bc833;transform:translateY(-2px)}.wordmark::after{content:"";display:block;width:64px;height:2px;margin:16px auto 0;border-radius:2px;background:linear-gradient(90deg,#ef87c4,#80dbe9)}.footer{margin-top:22px}@media(prefers-reduced-motion:reduce){.commission-link{transition:none}.commission-link:hover{transform:none}}.wordmark{line-height:0;margin:0}.wordmark::after{display:none}.wordmark .brand-wordmark{display:block;width:min(100%,340px);height:auto;margin:0 auto}.subtitle{margin-top:8px}</style></head><body><main><section class="profile" aria-labelledby="name"><div class="content"><p class="eyebrow">Independent creative · Central Florida</p><h1 class="wordmark" id="name" aria-label="Laur3n"><svg class="brand-wordmark" viewBox="0 0 340 130" width="340" height="130" role="img" aria-label="Laur3n" xmlns="http://www.w3.org/2000/svg">
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laur3n — Links &amp; Portfolio</title>
+  <meta name="description" content="Explore Laur3n’s art commissions, UX portfolio, 3D work, Instagram, and Amazon wishlist.">
+  <meta name="theme-color" content="#14141b">
+  <link rel="canonical" href="https://laur3n.net/">
+  <link rel="icon" href="/neutral-mark.svg" type="image/svg+xml">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100svh;
+      color: #f6eff8;
+      font: 16px/1.55 Arial, sans-serif;
+      background-color: #14141b;
+      background-image:
+        radial-gradient(ellipse at 15% 8%, rgba(122, 50, 119, .28), transparent 38%),
+        radial-gradient(ellipse at 88% 82%, rgba(41, 117, 143, .24), transparent 34%);
+    }
+    main { min-height: 100svh; display: grid; place-items: center; padding: 32px 18px; }
+    .profile {
+      width: min(100%, 500px);
+      padding: clamp(22px, 5vw, 34px);
+      text-align: center;
+      border: 1px solid rgba(225, 187, 226, .22);
+      border-radius: 28px;
+      background: rgba(24, 22, 33, .72);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .07);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .eyebrow {
+      margin: 0 0 8px;
+      color: #e9a9d4;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
+    .wordmark { margin: 0; line-height: 0; }
+    .brand-wordmark { display: block; width: min(100%, 320px); height: auto; margin: 0 auto; }
+    .subtitle { margin: 7px 0 10px; font: 400 clamp(19px, 4vw, 23px)/1.35 Georgia, serif; }
+    .bio { max-width: 42ch; margin: 0 auto 25px; color: #c9c1d0; font-size: 15px; }
+    .section-label {
+      margin: 0 0 11px;
+      color: #aaa1b2;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .links { display: grid; gap: 10px; }
+    .hub-link {
+      display: block;
+      min-height: 62px;
+      padding: 13px 17px;
+      border: 1px solid rgba(187, 156, 199, .4);
+      border-radius: 16px;
+      color: #f8f1fa;
+      text-align: left;
+      text-decoration: none;
+      background: linear-gradient(135deg, rgba(62, 47, 75, .86), rgba(35, 38, 55, .9));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07);
+      transition: border-color .2s ease, background .2s ease, transform .2s ease, box-shadow .2s ease;
+    }
+    .hub-link strong { display: block; font-size: 16px; font-weight: 700; }
+    .hub-link small { display: block; margin-top: 2px; color: #c8c0d0; font-size: 13px; line-height: 1.4; }
+    .hub-link--featured { border-color: rgba(239, 139, 207, .72); background: linear-gradient(135deg, rgba(82, 43, 87, .94), rgba(47, 38, 65, .94)); }
+    .hub-link--wishlist { border-color: rgba(113, 213, 229, .62); background: linear-gradient(135deg, rgba(34, 66, 82, .84), rgba(37, 40, 61, .92)); }
+    .hub-link:hover { border-color: #f0a9dc; background-color: rgba(73, 55, 83, .95); box-shadow: 0 8px 24px rgba(194, 103, 184, .13), inset 0 1px 0 rgba(255, 255, 255, .1); transform: translateY(-2px); }
+    .hub-link--wishlist:hover { border-color: #8de8f3; box-shadow: 0 8px 24px rgba(91, 218, 239, .12), inset 0 1px 0 rgba(255, 255, 255, .1); }
+    .hub-link:focus-visible, .social-links a:focus-visible { outline: 3px solid #83e7f3; outline-offset: 3px; }
+    .social-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; margin: 18px 0 0; }
+    .social-links a, .social-links span { display: inline-flex; min-height: 44px; align-items: center; color: #d7cfdb; font-size: 14px; text-underline-offset: 4px; }
+    .social-links a:hover { color: #ffb6e1; }
+    .footer { margin: 17px 0 0; color: #9d95a5; font-size: 11px; letter-spacing: .15em; }
+    @media (max-width: 480px) {
+      main { padding: 18px 12px; }
+      .profile { border-radius: 22px; padding: 24px 18px; }
+      .bio { margin-bottom: 21px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hub-link { transition: none; }
+      .hub-link:hover { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="profile" aria-labelledby="name">
+      <p class="eyebrow">Independent creative · Central Florida</p>
+      <h1 class="wordmark" id="name" aria-label="Laur3n"><svg class="brand-wordmark" viewBox="0 0 340 130" width="340" height="130" role="img" aria-label="Laur3n" xmlns="http://www.w3.org/2000/svg">
 <defs><linearGradient id="wordmark-ink" x1="0" y1="0" x2=".15" y2="1"><stop stop-color="#fff0fa"/><stop offset=".28" stop-color="#ff9de7"/><stop offset=".53" stop-color="#ed4cba"/><stop offset=".57" stop-color="#9973e3"/><stop offset="1" stop-color="#60e8ff"/></linearGradient></defs>
 <g transform="translate(166 89) rotate(-8) skewX(-12)" font-family="Georgia, serif" font-weight="bold" font-style="italic" font-size="76" letter-spacing="-5" text-anchor="middle">
 <text x="4" y="5" fill="#523b83">Laur3n</text><text x="0" y="0" fill="url(#wordmark-ink)" stroke="#ffc6ec" stroke-width=".65">Laur3n</text>
 <path d="M-113 13 Q-20 0 112 5" fill="none" stroke="#72eaff" stroke-width="3" stroke-linecap="round"/>
-</g></svg></h1><p class="subtitle">Artist, designer, storyteller &amp; worldbuilder.</p><p class="bio">Multidisciplinary artist and designer with a background in experimental animation. I love character illustration, digital design and building imaginative worlds.</p><ul class="interests" aria-label="Interests"><li>Illustration</li><li>Design</li><li>Animation</li><li>Worldbuilding</li><li>Gaming</li></ul><a class="commission-link" href="/characterart/">Art &amp; commissions </a><div class="contacts"><span><strong>Email:</strong> <a href="mailto:Aphrosanimation@gmail.com">Aphrosanimation@gmail.com</a></span><span><strong>Discord:</strong> LunarLauren</span></div><p class="footer">LAUR3N.NET</p></div></section></main></body></html>
+</g></svg></h1>
+      <p class="subtitle">Artist, designer, storyteller &amp; worldbuilder.</p>
+      <p class="bio">I make character art, design digital experiences, and build imaginative worlds. Find what you’re looking for below.</p>
+      <nav aria-label="Laur3n’s links">
+        <p class="section-label">Explore my work</p>
+        <div class="links">
+          <a class="hub-link hub-link--featured" href="/characterart/">
+            <strong>Art commissions &amp; character art</strong>
+            <small>Browse artwork, pricing, and commission details.</small>
+          </a>
+          <a class="hub-link" href="/ux/">
+            <strong>UX &amp; product design</strong>
+            <small>Selected projects and case studies.</small>
+          </a>
+          <a class="hub-link" href="/3d/">
+            <strong>3D work</strong>
+            <small>Models and experiments.</small>
+          </a>
+          <a class="hub-link hub-link--wishlist" href="https://www.amazon.com/hz/wishlist/ls/3NGFZ3CEJMA9B?type=wishlist&amp;filter=unpurchased&amp;sort=price-asc&amp;viewType=list" target="_blank" rel="noopener noreferrer">
+            <strong>Amazon wishlist</strong>
+            <small>View my wishlist on Amazon.</small>
+          </a>
+        </div>
+      </nav>
+      <div class="social-links" aria-label="Get in touch">
+        <a href="https://www.instagram.com/aphrosanimation/" target="_blank" rel="noopener noreferrer">Instagram · @aphrosanimation</a>
+        <a href="mailto:Aphrosanimation@gmail.com">Email Laur3n</a>
+        <span>Discord · LunarLauren</span>
+      </div>
+      <p class="footer">LAUR3N.NET</p>
+    </section>
+  </main>
+</body>
+</html>
