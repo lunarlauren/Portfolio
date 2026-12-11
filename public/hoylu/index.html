@@ -3,94 +3,186 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Hoylu website concept | Lauren Leven</title>
-  <meta name="description" content="A work-in-progress website concept for Hoylu, designed by Lauren Leven.">
-  <!-- Concept workspace: keep it out of search so it never competes with hoylu.com. -->
+  <title>Hoylu Website Concept | Laur3n</title>
+  <meta name="description" content="A scroll-driven Hoylu website concept by Laur3n: adaptive workspaces, construction planning, collaboration and project insights.">
   <meta name="robots" content="noindex,nofollow">
   <link rel="canonical" href="https://laur3n.net/hoylu/">
   <meta name="theme-color" content="#0f1b2d">
-  <link rel="stylesheet" href="/hoylu/styles.css?v=1">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Hoylu — Complex Projects, Simplified">
+  <meta property="og:description" content="An info-dense scrollytelling website concept for Hoylu.">
+  <meta property="og:url" content="https://laur3n.net/hoylu/">
+  <link rel="stylesheet" href="/hoylu/styles.css?v=2-scrollytelling">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="read-progress" aria-hidden="true"><span></span></div>
   <div class="concept-banner" role="note">
-    Website concept by <a href="/">Lauren Leven</a> · work in progress · not the official Hoylu site
+    Website concept by <a href="mailto:Aphrosanimation@gmail.com">Laur3n</a> · Work in progress · Not the official Hoylu site
   </div>
 
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="wordmark" href="/hoylu/" aria-label="Hoylu concept home">Hoylu</a>
+      <a class="wordmark" href="#top" aria-label="Hoylu concept home">Hoylu<span class="wordmark-dot">.</span></a>
       <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
       <nav id="site-nav" class="site-nav" aria-label="Primary">
-        <a href="#product">Product</a>
-        <a href="#solutions">Solutions</a>
-        <a href="#why">Why Hoylu</a>
-        <a class="btn btn-small" href="#contact">Get a demo</a>
+        <a href="#story">How it works</a>
+        <a href="#capabilities">Workspace</a>
+        <a href="#teams">Who it’s for</a>
+        <a class="btn btn-small" href="https://www.hoylu.com/meet/" target="_blank" rel="noopener noreferrer">Request a demo</a>
       </nav>
     </div>
   </header>
 
   <main id="main">
-    <section class="hero">
-      <div class="wrap hero-inner">
-        <p class="eyebrow">Placeholder headline</p>
-        <h1>Plan together. See everything. Move as one.</h1>
-        <p class="lede">Connected workspaces that bring every team, board and plan into one shared view. Replace this with the real value proposition.</p>
-        <div class="actions">
-          <a class="btn" href="#contact">Get a demo</a>
-          <a class="btn btn-ghost" href="#product">See how it works</a>
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="wrap hero-copy">
+        <p class="eyebrow">Adaptive workspaces for construction</p>
+        <h1 id="hero-title">Complex projects.<br><em>Simplified.</em></h1>
+        <p class="lede">Bring planning, whiteboarding, task management, and project insights into one adaptable workspace—so teams can see the work, coordinate changes, and keep moving.</p>
+        <div class="hero-actions">
+          <a class="btn" href="https://www.hoylu.com/meet/" target="_blank" rel="noopener noreferrer">Request a demo <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="#story">Follow the project story <span aria-hidden="true">↓</span></a>
         </div>
+        <ul class="hero-tags" aria-label="Platform capabilities">
+          <li>Plan</li><li>Visualize</li><li>Coordinate</li><li>Adapt</li>
+        </ul>
       </div>
-      <div class="wrap">
-        <div class="hero-visual placeholder" aria-label="Hero product visual placeholder">Hero product visual</div>
+      <div class="wrap hero-art-wrap">
+        <figure class="hero-art">
+          <div class="hero-art-top"><span>ONE ADAPTIVE WORKSPACE</span><span>PLAN <i>→</i> RESPOND</span></div>
+          <div class="hero-art-scene" aria-hidden="true">
+            <div class="input-pile">
+              <div class="floating-card card-schedule"><small>Schedule</small><b>Phase 02</b><span class="line line-short"></span><span class="line"></span></div>
+              <div class="floating-card card-drawing"><small>Drawing</small><b>Area B</b><span class="drawing-shape"></span></div>
+              <div class="floating-card card-task"><small>Task</small><b>Install + inspect</b><span class="line"></span></div>
+            </div>
+            <div class="flow-connector"><span></span><span></span><span></span></div>
+            <div class="workspace-board">
+              <div class="board-head"><b>Project workspace</b><span>● ● ●</span></div>
+              <div class="board-lanes">
+                <div><small>UPCOMING</small><i></i><i></i></div>
+                <div><small>IN PROGRESS</small><i></i><i></i></div>
+                <div><small>READY NEXT</small><i></i></div>
+              </div>
+              <div class="board-foot"><span>Milestones</span><span>Tasks</span><span>Reports</span></div>
+            </div>
+          </div>
+          <figcaption><b>Animation placeholder · Hero</b> Schedule, drawing, and task details flow into one project workspace. Keep interface details conceptual until approved product footage is available.</figcaption>
+        </figure>
       </div>
     </section>
 
-    <section id="product" class="section">
+    <section class="story-intro wrap" id="story" aria-labelledby="story-title">
+      <div>
+        <p class="eyebrow">A project, in motion</p>
+        <h2 id="story-title">From plan to progress,<br>one connected story.</h2>
+      </div>
+      <p class="story-intro-copy">Scroll through a construction planning cycle: bring the work together, shape a workspace, coordinate the team, read progress, and adapt the plan.</p>
+    </section>
+
+    <section class="scrolly wrap" aria-label="Hoylu project story">
+      <div class="story-steps">
+        <article class="story-step" data-story-step="1">
+          <span class="step-label">01 / Bring it together</span>
+          <h3>Start with the work already in motion.</h3>
+          <p>Bring plans, task information, and project references into a shared workspace. Flexible whiteboard-style planning keeps the details visible in context.</p>
+          <p class="animation-note"><b>Animation slot · 01</b> Separate plan elements enter the canvas; the workspace expands around them. Use approved UI or clearly illustrative content.</p>
+        </article>
+        <article class="story-step" data-story-step="2">
+          <span class="step-label">02 / Shape the workspace</span>
+          <h3>Start from a template. Adapt as needed.</h3>
+          <p>Built-in templates support workflows such as Design Plan, Production Plan, and Daily Huddle. Teams can structure the workspace around the project’s process.</p>
+          <p class="animation-note"><b>Animation slot · 02</b> A template opens, then lanes, tasks, and milestones arrange into a project-specific plan. Avoid invented feature labels.</p>
+        </article>
+        <article class="story-step" data-story-step="3">
+          <span class="step-label">03 / Coordinate the team</span>
+          <h3>Make the next handoff visible.</h3>
+          <p>Break work into tasks, connect supporting information, mark up project files, and keep collaborators oriented around the same plan.</p>
+          <p class="animation-note"><b>Animation slot · 03</b> A task links to its reference and next handoff; a field update appears in the shared workspace. Show only verified product behavior.</p>
+        </article>
+        <article class="story-step" data-story-step="4">
+          <span class="step-label">04 / Read the signals</span>
+          <h3>See progress, milestones, and risks.</h3>
+          <p>Smart Reports turn project activity into progress insights, milestone tracking, and potential roadblocks—helping teams spot where attention is needed.</p>
+          <p class="animation-note"><b>Animation slot · 04</b> Progress indicators resolve from sample activity. Use fictional values unless Hoylu approves a real, sourced metric.</p>
+        </article>
+        <article class="story-step" data-story-step="5">
+          <span class="step-label">05 / Adapt and move</span>
+          <h3>Update the plan as reality changes.</h3>
+          <p>Keep the current plan connected to the work on site. Teams can respond to updates, discuss changes, and replan from a shared view.</p>
+          <p class="animation-note"><b>Animation slot · 05</b> A change moves through the plan and returns to a clear next step. Do not imply guaranteed schedule savings.</p>
+        </article>
+      </div>
+
+      <figure class="story-visual" data-story-visual data-current="1" aria-label="Illustrative storyboard stage; visual changes as the story scrolls">
+        <div class="visual-heading"><span>THE PROJECT STORY</span><span class="visual-counter"><i data-counter>01</i> / 05</span></div>
+        <div class="visual-stage" aria-hidden="true">
+          <div class="visual-scene" data-visual-scene="1">
+            <p class="visual-kicker">Gather</p><h3>One place<br>to see the work.</h3>
+            <div class="scene-pile"><i>PLAN</i><i>TASKS</i><i>REFERENCES</i><b>SHARED<br>WORKSPACE</b></div>
+          </div>
+          <div class="visual-scene" data-visual-scene="2">
+            <p class="visual-kicker">Shape</p><h3>A workspace<br>that fits the plan.</h3>
+            <div class="scene-template"><b>PRODUCTION PLAN</b><i></i><i></i><i></i><span>Milestones → tasks → owners</span></div>
+          </div>
+          <div class="visual-scene" data-visual-scene="3">
+            <p class="visual-kicker">Coordinate</p><h3>Keep the next<br>handoff visible.</h3>
+            <div class="scene-handoff"><span>TEAM A</span><b>Task ready</b><i>→</i><span>TEAM B</span><small>Shared plan · updated</small></div>
+          </div>
+          <div class="visual-scene" data-visual-scene="4">
+            <p class="visual-kicker">Understand</p><h3>Turn activity<br>into insight.</h3>
+            <div class="scene-report"><div><b>PROGRESS</b><i></i><i></i><i></i></div><div class="report-ring">↗<small>Trend</small></div><div class="report-foot">Milestones · risks · next review</div></div>
+          </div>
+          <div class="visual-scene" data-visual-scene="5">
+            <p class="visual-kicker">Adapt</p><h3>Replan with<br>the team in view.</h3>
+            <div class="scene-loop"><span>UPDATE</span><i>→</i><span>DISCUSS</span><i>→</i><b>REPLAN</b><small>One shared project view</small></div>
+          </div>
+        </div>
+        <figcaption>Illustrative animation placeholder · Fictional project data; not a product screenshot.</figcaption>
+      </figure>
+    </section>
+
+    <section class="capabilities section" id="capabilities" aria-labelledby="capabilities-title">
       <div class="wrap">
-        <h2>Product</h2>
-        <div class="grid grid-3">
-          <article class="card"><h3>Connected workspaces</h3><p>Placeholder: one sentence on linking boards across teams.</p></article>
-          <article class="card"><h3>Live planning</h3><p>Placeholder: one sentence on real-time collaborative planning.</p></article>
-          <article class="card"><h3>Insights</h3><p>Placeholder: one sentence on dashboards and reporting.</p></article>
+        <div class="section-heading">
+          <div><p class="eyebrow">The workspace toolkit</p><h2 id="capabilities-title">Structure when you need it.<br>Flexibility when you don’t.</h2></div>
+          <p>Three parts work together: adaptable canvases, useful planning tools, and a live view of progress.</p>
+        </div>
+        <div class="capability-grid">
+          <article class="capability-card"><span class="capability-num">01</span><h3>Adaptive workspaces</h3><p>Combine visual whiteboarding with structured planning and task management in one project space.</p><div class="mini-tags"><span>Plan</span><span>Visualize</span><span>Collaborate</span></div></article>
+          <article class="capability-card"><span class="capability-num">02</span><h3>Templates + tools</h3><p>Start with a Design Plan, Production Plan, or Daily Huddle. Break down tasks, mark up files, and centralize references.</p><div class="mini-tags"><span>Templates</span><span>Task breakdowns</span><span>Markup</span></div></article>
+          <article class="capability-card"><span class="capability-num">03</span><h3>Smart Reports</h3><p>Follow progress, milestones, trends, and possible roadblocks with reporting based on project activity.</p><div class="mini-tags"><span>Progress</span><span>Milestones</span><span>Risks</span></div></article>
+        </div>
+        <p class="proof-placeholder"><b>Proof point slot:</b> Add an approved customer story or result with its source, date, and project context.</p>
+      </div>
+    </section>
+
+    <section class="teams section" id="teams" aria-labelledby="teams-title">
+      <div class="wrap">
+        <p class="eyebrow">Construction planning for every role</p>
+        <div class="section-heading"><h2 id="teams-title">One project.<br>Different perspectives.</h2><p>Keep each team’s needs clear while their work stays connected.</p></div>
+        <div class="team-grid">
+          <article><span>01</span><h3>General contractors</h3><p>Plan and replan schedules, monitor progress, and keep project details in view.</p></article>
+          <article><span>02</span><h3>Trade contractors</h3><p>Adapt plans to site conditions and keep field teams informed of changes.</p></article>
+          <article><span>03</span><h3>Owners</h3><p>Follow the project across phases, from pre-construction through completion.</p></article>
+          <article><span>04</span><h3>Design + build teams</h3><p>Share drawings, mark up plans, and connect design feedback to construction work.</p></article>
         </div>
       </div>
     </section>
 
-    <section id="solutions" class="section section-alt">
-      <div class="wrap">
-        <h2>Solutions</h2>
-        <div class="grid grid-2">
-          <article class="card"><h3>Construction</h3><p>Placeholder: pull planning and lean construction.</p></article>
-          <article class="card"><h3>Agile teams</h3><p>Placeholder: PI planning and program boards.</p></article>
-        </div>
-      </div>
-    </section>
-
-    <section id="why" class="section">
-      <div class="wrap split">
-        <div>
-          <h2>Why Hoylu</h2>
-          <p>Placeholder for the key differentiators, proof points or customer logos (only approved ones).</p>
-        </div>
-        <div class="placeholder" aria-label="Supporting visual placeholder">Supporting visual</div>
-      </div>
-    </section>
-
-    <section id="contact" class="section section-cta">
-      <div class="wrap">
-        <h2>Ready to see it?</h2>
-        <p>Placeholder call to action. In this concept, the button points back to Lauren.</p>
-        <a class="btn" href="/#contact">Contact Lauren</a>
+    <section class="closing section" id="contact" aria-labelledby="contact-title">
+      <div class="wrap closing-inner">
+        <p class="eyebrow">See the story in your project</p>
+        <h2 id="contact-title">Make the next plan easier to follow.</h2>
+        <p>Explore how Hoylu’s adaptive workspace could support your team’s planning process.</p>
+        <a class="btn btn-light" href="https://www.hoylu.com/meet/" target="_blank" rel="noopener noreferrer">Request a demo <span aria-hidden="true">↗</span></a>
+        <p class="concept-footnote">Concept website by Laur3n · Claims, customer proof, and product visuals should be reviewed by Hoylu before production.</p>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="wrap">
-      <p>Hoylu website concept · designed by <a href="/">Lauren Leven</a>. Hoylu is a trademark of its owner.</p>
-    </div>
-  </footer>
-
-  <script src="/hoylu/script.js?v=1" defer></script>
+  <footer class="site-footer"><div class="wrap">Hoylu website concept · Laur3n · Not an official Hoylu property</div></footer>
+  <script src="/hoylu/script.js?v=2-scrollytelling" defer></script>
 </body>
 </html>
