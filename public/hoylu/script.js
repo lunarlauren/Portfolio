@@ -44,11 +44,18 @@ const setScene = number => {
 };
 
 if (visual && steps.length) {
+  // Scene 1 is marked active in the HTML for no-JS visitors; with JS, scenes
+  // start only once the story is on screen so their motion is actually seen.
+  scenes.forEach(scene => scene.classList.remove("is-active"));
+  steps.forEach(step => step.classList.remove("is-active"));
+  const story = visual.closest(".scrolly") || visual;
   // A frame-throttled midpoint check never skips a step on fast scrolls,
   // unlike threshold-based observers.
   let ticking = false;
   const pick = () => {
     ticking = false;
+    const box = story.getBoundingClientRect();
+    if (box.top > window.innerHeight * 0.8 || box.bottom < 0) return;
     const mid = window.innerHeight * 0.5;
     let best = steps[0], bestDistance = Infinity;
     for (const step of steps) {
@@ -80,7 +87,20 @@ revealGroups.forEach(group => {
     revealTargets.push(el);
   }));
 });
+document.querySelectorAll(".capabilities, .teams, .closing-inner").forEach(el => {
+  if (el.querySelector(".hex-field")) {
+    el.setAttribute("data-reveal-hex", "");
+    revealTargets.push(el);
+  }
+});
+
 if ("IntersectionObserver" in window) {
+  // Freeze looping illustration motion while it is off-screen.
+  const pauser = new IntersectionObserver(entries => {
+    entries.forEach(entry => entry.target.classList.toggle("iso-paused", !entry.isIntersecting));
+  }, { rootMargin: "80px 0px" });
+  document.querySelectorAll(".hero-art, .story-visual").forEach(el => pauser.observe(el));
+
   const revealer = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
