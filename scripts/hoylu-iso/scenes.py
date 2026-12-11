@@ -341,23 +341,39 @@ def scene_hero():
 
 # ================================================================= 1 gather
 def scene_gather():
+    """Drawings, photos, a schedule, a checklist and an RFI drop onto one board."""
     uid = "s1"
     iso = Iso(ox=410, oy=150, U=34)
-    hc = (5.0, 5.0)
-    hub(iso, *hc, R=1.0, H=1.7, cls="hub hub-pop")
-    drawing = lambda m, w, d: rq(iso, m, .3, .3, w - .6, d - .6, "#2c4aa6") + "".join(rq(iso, m, .5, .55 + k * .35, w - 1.2 - (k % 2) * .5, .05, "#c3d0ff") for k in range(4))
-    photos = lambda m, w, h: rq(iso, m, .3, .3, w * .5, h - .6, "#9fb8f0") + rq(iso, m, w * .58, .3, w * .3, h - .6, "#f6c3cd")
-    items = [
-        (lambda st: board(iso, .8, 1.0, 3.0, 2.2, z=.9, cls="item dock", style=st, content=drawing), (-2.5, -1.0)),
-        (lambda st: monitor(iso, 5.8, 1.0, w=3.0, h=2.0, cls="item dock", style=st, content=lambda m, w, h: gantt(iso, m, w, h)), (2.5, -2.0)),
-        (lambda st: tablet(iso, 1.6, 6.2, w=1.6, h=2.3, cls="item dock", style=st, content=lambda m, w, h: checklist(iso, m, w, h)), (-2.4, 2.0)),
-        (lambda st: monitor(iso, 8.5, 4.4, w=2.6, h=1.8, facing="side", cls="item dock", style=st, content=photos), (2.6, 2.4)),
-    ]
-    for i, (fn, (ox, oy)) in enumerate(items):
-        dx, dy = iso.vec(ox, oy, 0)
-        fn(f"--i:{i};--fx:{f(dx)}px;--fy:{f(dy)}px")
-    links = link(iso, hc, (2.3, 3.2), i=0) + link(iso, hc, (7.3, 2.6), i=1) + link(iso, (2.0, 7.0), hc, i=2) + link(iso, hc, (8.2, 5.7), i=3)
-    iso.add(-100, f'<g class="flows">{links}</g>')
+    # the shared workspace: one large dark board lying on low legs
+    with iso.group(0, cls="item", style="--i:0"):
+        for (lx, ly) in ((1.4, 1.6), (8.2, 1.6), (1.4, 7.8), (8.2, 7.8)):
+            lbox(iso, lx, ly, 0, .2, .2, .55, depth=lx + ly)
+        lbox(iso, 1.0, 1.2, .55, 7.8, 7.0, .14, depth=20)
+        mb = lambda u, v: iso.P(1.0 + u, 1.2 + v, .69)
+        g = rq(iso, mb, .2, .2, 7.4, 6.6, "#1b2133")
+        for k in range(1, 4):
+            g += rq(iso, mb, .2 + k * 1.85, .3, .02, 6.4, "#2c3654")
+        iso.add(21, g)
+    z = .69
+    def sheet(x, y, w, d, i, fy, fill, content):
+        with iso.group(30 + i, cls="dock", style=f"--i:{i};--fx:0px;--fy:{fy}px"):
+            lbox(iso, x, y, z, w, d, .06, depth=0, top=fill)
+            m = lambda u, v: iso.P(x + u, y + v, z + .06)
+            iso.add(1, content(m, w, d))
+    blue_lines = lambda m, w, d: "".join(rq(iso, m, .3, .35 + k * .42, w - .6 - (k % 2) * .6, .05, "#c3d0ff") for k in range(int((d - .4) / .42)))
+    photo = lambda m, w, d: rq(iso, m, .2, .2, w - .4, d - .4, "#9fb8f0") + rq(iso, m, .5, .5, w * .45, d * .45, "#e9edf5") + rq(iso, m, w * .55, .4, .1, d - .8, YELLOW)
+    sched = lambda m, w, d: "".join(rq(iso, m, .3 + (k % 3) * .4, .35 + k * .38, 1.3, .16, [BLUE, CORAL][k % 2]) for k in range(int((d - .4) / .38)))
+    checks = lambda m, w, d: "".join(rq(iso, m, .3, .35 + k * .45, .22, .22, TEAL if k < 2 else "#c4cbe0") + rq(iso, m, .65, .4 + k * .45, w - 1.0, .12, NAVY) for k in range(3))
+    rfi = lambda m, w, d: rq(iso, m, .25, .25, w - .5, .25, NAVY) + rq(iso, m, .25, .7, w - .9, .12, "#fff") + rq(iso, m, .25, .95, w - 1.3, .12, "#fff")
+    sheet(1.5, 1.6, 3.2, 2.4, 1, -150, "#2c4aa6", blue_lines)
+    sheet(5.2, 1.6, 3.2, 2.0, 2, -190, WHITE, sched)
+    sheet(1.5, 4.5, 2.0, 2.6, 3, -170, WHITE, photo)
+    sheet(4.0, 4.1, 2.2, 1.9, 4, -210, WHITE, checks)
+    sheet(6.6, 4.3, 1.8, 1.5, 5, -160, CORAL, rfi)
+    # three people's cursors arranging the board
+    iso.add(60, cursor(iso.P(3.2, 3.1, z + .1), cls="cursor cur-a") + cursor(iso.P(7.2, 5.0, z + .1), cls="cursor cur-b"))
+    hub(iso, 8.6, 8.6, R=.7, H=1.1, cls="hub hub-pop")
+    iso.add(-100, '<g class="flows">' + link(iso, (8.6, 8.6), (8.0, 7.4), i=0) + '</g>')
     return iso.render(820, 720, "iso-gather", pad=26, uid=uid)
 
 
@@ -501,18 +517,18 @@ def scene_backdrop():
     c = iso.Pq(5, 5, 0)
     def hexpts(cx, cy, r):
         return " ".join(f"{f(cx + r * math.cos(math.radians(a)))},{f(cy + r * math.sin(math.radians(a)))}" for a in range(-90, 270, 60))
-    R = 318
-    hx, hy = c[0], c[1] - 46
+    R = 262
+    hx, hy = c[0] + 70, c[1] - 120
     back = (f'<defs><linearGradient id="bd-sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/>'
             f'<stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#0c1022" stop-opacity=".25"/></linearGradient>'
             f'<pattern id="bd-hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><rect width="2.6" height="12" fill="#b8c6fb" fill-opacity=".5"/></pattern>'
             f'<radialGradient id="bd-fade"><stop offset=".1" stop-color="#fff"/><stop offset=".85" stop-color="#fff" stop-opacity="0"/></radialGradient>'
             f'<mask id="bd-soft" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#bd-fade)"/></mask></defs>'
-            f'<polygon class="bd-hatch" points="{hexpts(hx - 300, hy + 170, 230)}" fill="url(#bd-hatch)" mask="url(#bd-soft)"/>'
+            f'<polygon class="bd-hatch" points="{hexpts(hx + 170, hy + 440, 160)}" fill="url(#bd-hatch)" mask="url(#bd-soft)"/>'
             f'<polygon class="bd-main" points="{hexpts(hx, hy, R)}"/>'
             f'<polygon points="{hexpts(hx, hy, R)}" fill="url(#bd-sheen)"/>'
-            f'<polygon class="bd-accent" points="{hexpts(hx + 300, hy + 250, 70)}"/>'
-            f'<polygon points="{hexpts(hx + 300, hy + 250, 70)}" fill="url(#bd-sheen)"/>')
+            f'<polygon class="bd-accent" points="{hexpts(hx + 255, hy - 120, 52)}"/>'
+            f'<polygon points="{hexpts(hx + 255, hy - 120, 52)}" fill="url(#bd-sheen)"/>')
     iso.add(-1000, back)
     platform(iso, 0, 0, 10, 10)
     return iso.render(820, 720, "iso-backdrop", pad=8, uid=uid)
