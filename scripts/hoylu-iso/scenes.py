@@ -314,7 +314,6 @@ def tiles(iso, m, w, d, cls="ptile", new=None):
 def scene_hero():
     uid = "hero"
     iso = Iso(ox=410, oy=150, U=34)
-    platform(iso, 0, 0, 10, 10)
     hc = (5.0, 5.0)
     hub(iso, *hc, R=1.0, H=1.7)
     m_board = board(iso, .6, 1.4, 3.0, 2.3, z=.95, cls="item", style="--i:0",
@@ -344,7 +343,6 @@ def scene_hero():
 def scene_gather():
     uid = "s1"
     iso = Iso(ox=410, oy=150, U=34)
-    platform(iso, 0, 0, 10, 10)
     hc = (5.0, 5.0)
     hub(iso, *hc, R=1.0, H=1.7, cls="hub hub-pop")
     drawing = lambda m, w, d: rq(iso, m, .3, .3, w - .6, d - .6, "#2c4aa6") + "".join(rq(iso, m, .5, .55 + k * .35, w - 1.2 - (k % 2) * .5, .05, "#c3d0ff") for k in range(4))
@@ -367,7 +365,6 @@ def scene_gather():
 def scene_shape():
     uid = "s2"
     iso = Iso(ox=410, oy=150, U=34)
-    platform(iso, 0, 0, 10, 10)
     with iso.group(5, cls="item", style="--i:0"):
         lbox(iso, 1.2, 2.2, 0, .2, .2, 1.2, depth=0)
         lbox(iso, 7.0, 2.2, 0, .2, .2, 1.2, depth=0)
@@ -406,7 +403,6 @@ def scene_shape():
 def scene_handoff():
     uid = "s3"
     iso = Iso(ox=410, oy=150, U=34)
-    platform(iso, 0, 0, 10, 10)
     with iso.group(8, cls="item", style="--i:0"):
         lbox(iso, .8, 5.0, 0, 1.0, .5, 1.6, depth=0)
         mp = on_front(iso, .8, 5.5, 0)
@@ -439,7 +435,6 @@ def scene_handoff():
 def scene_signals():
     uid = "s4"
     iso = Iso(ox=410, oy=150, U=34)
-    platform(iso, 0, 0, 10, 10)
     tower(iso, 1.4, 1.4, floors=6, w=2.0, d=2.0, fh=.6, cls="item signal-tower", style="--i:0")
     tp = iso.P(3.4, 2.4, 3.0)
     iso.add(40, f'<g class="risk-ping"><g transform="translate({f(tp[0] + 22)} {f(tp[1])})"><circle r="11" fill="{CORAL}" class="ping-ring"/><circle r="10" fill="{CORAL}"/>'
@@ -459,7 +454,6 @@ def scene_signals():
 def scene_adapt():
     uid = "s5"
     iso = Iso(ox=410, oy=150, U=34)
-    platform(iso, 0, 0, 10, 10)
     with iso.group(6, cls="item", style="--i:0"):
         lbox(iso, 4.6, 1.6, 0, .2, .2, 1.0, depth=0)
         lbox(iso, 1.2, 1.4, 1.0, 7.0, .16, 3.2, depth=.1)
@@ -495,3 +489,30 @@ def scene_adapt():
     iso.add(71, f'<g class="updated-badge"><g transform="translate({f(up[0])} {f(up[1] - 18)})"><rect x="-48" y="-11" width="96" height="22" rx="11" fill="{TEAL}"/>'
                 f'<text y="4" text-anchor="middle" font-size="9" font-weight="700" letter-spacing=".12em" fill="{NAVY}">PLAN UPDATED</text></g></g>')
     return iso.render(820, 720, "iso-adapt", pad=26, uid=uid)
+
+
+# ================================================================== backdrop
+def scene_backdrop():
+    """The fixed diorama every scene sits on: a hexagon slightly behind a
+    gridded platform, a soft hatched hexagon and a small accent hexagon.
+    Drawn once; only the hexagon colours change per step (CSS)."""
+    uid = "bd"
+    iso = Iso(ox=410, oy=150, U=34)
+    c = iso.Pq(5, 5, 0)
+    def hexpts(cx, cy, r):
+        return " ".join(f"{f(cx + r * math.cos(math.radians(a)))},{f(cy + r * math.sin(math.radians(a)))}" for a in range(-90, 270, 60))
+    R = 318
+    hx, hy = c[0], c[1] - 46
+    back = (f'<defs><linearGradient id="bd-sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/>'
+            f'<stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#0c1022" stop-opacity=".25"/></linearGradient>'
+            f'<pattern id="bd-hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><rect width="2.6" height="12" fill="#b8c6fb" fill-opacity=".5"/></pattern>'
+            f'<radialGradient id="bd-fade"><stop offset=".1" stop-color="#fff"/><stop offset=".85" stop-color="#fff" stop-opacity="0"/></radialGradient>'
+            f'<mask id="bd-soft" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#bd-fade)"/></mask></defs>'
+            f'<polygon class="bd-hatch" points="{hexpts(hx - 300, hy + 170, 230)}" fill="url(#bd-hatch)" mask="url(#bd-soft)"/>'
+            f'<polygon class="bd-main" points="{hexpts(hx, hy, R)}"/>'
+            f'<polygon points="{hexpts(hx, hy, R)}" fill="url(#bd-sheen)"/>'
+            f'<polygon class="bd-accent" points="{hexpts(hx + 300, hy + 250, 70)}"/>'
+            f'<polygon points="{hexpts(hx + 300, hy + 250, 70)}" fill="url(#bd-sheen)"/>')
+    iso.add(-1000, back)
+    platform(iso, 0, 0, 10, 10)
+    return iso.render(820, 720, "iso-backdrop", pad=8, uid=uid)

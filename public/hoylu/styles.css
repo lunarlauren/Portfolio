@@ -92,13 +92,7 @@ h3 { font-size: clamp(1.2rem, 2.5vw, 1.8rem); font-weight: 600; }
 .hx-teams-hatch { width: clamp(240px, 28vw, 400px); right: 2%; top: -8%; }
 .hx-cap-hatch { width: clamp(220px, 26vw, 360px); left: 30%; bottom: -30%; }
 .hx-close-hatch { width: clamp(200px, 22vw, 320px); right: 16%; top: -40%; }
-.sh-hatch { width: 70%; left: 0; top: 18%; transition: transform 1.3s var(--ease);
   transform: translate(var(--tx, 0), var(--ty, 0)); }
-.journey-stage[data-step="1"] { --tx: 8%; --ty: -6%; }
-.journey-stage[data-step="2"] { --tx: 30%; --ty: 10%; }
-.journey-stage[data-step="3"] { --tx: -4%; --ty: -10%; }
-.journey-stage[data-step="4"] { --tx: 34%; --ty: -8%; }
-.journey-stage[data-step="5"] { --tx: 4%; --ty: 12%; }
 
 /* Header */
 .site-header { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--line); background: rgba(37,45,67,.94); backdrop-filter: blur(12px); }
@@ -339,26 +333,23 @@ h3 { font-size: clamp(1.2rem, 2.5vw, 1.8rem); font-weight: 600; }
 .js .j-step.is-active > :nth-child(3) { transition-delay: .12s; }
 
 .journey-stage { grid-column: 2; grid-row: 1 / span 6; align-self: start; position: sticky; top: 68px; height: calc(100vh - 68px); min-height: 520px; margin: 0 -6% 0 0; }
-.stage-hex { position: absolute; inset: 0; pointer-events: none; }
-.stage-hex .hex { transition: background-color 1s var(--ease), transform 1.3s var(--ease); }
-.sh-main { width: 74%; left: 13%; top: 8%; background-color: var(--blue);
-  transform: translate(var(--hx, 0), var(--hy, 0)) scale(var(--hs, 1)); }
-.sh-accent { width: 20%; right: 2%; bottom: 10%; background-color: var(--coral);
-  transform: translate(var(--ax, 0), var(--ay, 0)); }
-.journey-stage[data-step="1"] { --hx: -4%; --hy: 2%; --hs: .96; --ax: -320%; --ay: -260%; }
-.journey-stage[data-step="2"] { --hx: 6%; --hy: -2%; --hs: 1.02; --ax: -10%; --ay: -300%; }
-.journey-stage[data-step="3"] { --hx: -2%; --hy: 4%; --hs: .94; --ax: -330%; --ay: -40%; }
-.journey-stage[data-step="4"] { --hx: 4%; --hy: 0%; --hs: 1; --ax: -40%; --ay: -320%; }
-.journey-stage[data-step="5"] { --hx: -5%; --hy: -3%; --hs: 1.04; --ax: -300%; --ay: -20%; }
-.journey-stage[data-step="2"] .sh-main, .journey-stage[data-step="5"] .sh-main { background-color: var(--coral); }
-.journey-stage[data-step="2"] .sh-accent, .journey-stage[data-step="5"] .sh-accent { background-color: var(--blue); }
-.journey-stage[data-step="3"] .sh-main { background-color: #10b9b0; }
-.journey-stage[data-step="3"] .sh-accent { background-color: var(--yellow); }
-.journey-stage[data-step="4"] .sh-accent { background-color: #b8c6fb; }
 .stage-art { position: absolute; inset: 2% 0 11% 0; }
-.stage-scene { position: absolute; inset: 0; opacity: 0; visibility: hidden; transform: translateY(36px) scale(.92);
-  transition: opacity .5s var(--ease), transform .8s var(--ease), visibility 0s linear .8s; }
-.stage-scene.is-active { opacity: 1; visibility: visible; transform: none; transition: opacity .7s var(--ease) .12s, transform 1s cubic-bezier(.2, .9, .25, 1.08) .12s, visibility 0s; }
+.stage-backdrop { position: absolute; inset: 0; }
+.stage-backdrop .iso { display: block; width: 100%; height: 100%; overflow: visible; }
+.stage-backdrop :is(.bd-main, .bd-accent) { transition: fill 1s var(--ease); }
+.stage-backdrop .bd-main { fill: var(--blue); }
+.stage-backdrop .bd-accent { fill: var(--coral); }
+.journey-stage:is([data-step="2"], [data-step="5"]) .bd-main { fill: var(--coral); }
+.journey-stage:is([data-step="2"], [data-step="5"]) .bd-accent { fill: var(--blue); }
+.journey-stage[data-step="3"] .bd-main { fill: #10b9b0; }
+.journey-stage[data-step="3"] .bd-accent { fill: var(--yellow); }
+.journey-stage[data-step="4"] .bd-accent { fill: #b8c6fb; }
+.js .stage-backdrop { animation: rise-in 1s var(--ease) .1s both; }
+/* Scenes share the backdrop's footprint and simply crossfade in place;
+   their objects rise onto the platform on their own. */
+.stage-scene { position: absolute; inset: 0; opacity: 0; visibility: hidden;
+  transition: opacity .45s var(--ease), visibility 0s linear .45s; }
+.stage-scene.is-active { opacity: 1; visibility: visible; transition: opacity .6s var(--ease) .1s, visibility 0s; }
 .stage-scene .iso { display: block; width: 100%; height: 100%; overflow: visible; }
 .stage-scene:not(.is-active), .stage-scene:not(.is-active) * { animation-play-state: paused !important; }
 .stage-meter { position: absolute; left: 10%; bottom: 6.5%; display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .2em; }
@@ -378,10 +369,8 @@ h3 { font-size: clamp(1.2rem, 2.5vw, 1.8rem); font-weight: 600; }
   .stage-meter { left: 20px; bottom: 4%; }
   .journey-stage { overflow: hidden; }
   .journey-stage figcaption { display: none; }
-  .sh-main { width: 62%; left: 19%; top: 4%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .stage-hex .hex { transform: none !important; }
 }
 
 /* Capabilities — the one light panel, like hoylu.com's #F1F4FB blocks */
@@ -500,5 +489,4 @@ h3 { font-size: clamp(1.2rem, 2.5vw, 1.8rem); font-weight: 600; }
   .js .iso-adapt :is(.abar-slip, .abar-follow, .cur-slip) { transform: translate(var(--sx), var(--sy)) !important; }
   .iso :is(.tick, .trend, .check) { stroke-dashoffset: 0 !important; }
   .js .iso :is(.pulse, .cur-board, .cur-gantt) { opacity: 0 !important; }
-  .stage-hex .hex { transform: none !important; }
 }
