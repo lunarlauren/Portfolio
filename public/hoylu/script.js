@@ -19,13 +19,12 @@ if (toggle && nav) {
 }
 
 // Journey: the hero illustration pins beside the copy. The step nearest the
-// middle of the viewport picks the scene; the whole section's scroll progress
-// (--scroll, 0–1) gives the backdrop hexagon a slow continuous turn.
+// middle of the viewport picks the scene. The backdrop hexagon changes colour
+// and position per step (it never rotates: Hoylu's hexagons stay upright).
 const stage = document.querySelector("[data-stage]");
 const steps = [...document.querySelectorAll(".j-step[data-step]")];
 const scenes = stage ? [...stage.querySelectorAll(".stage-scene")] : [];
 const counter = stage && stage.querySelector("[data-count]");
-const journey = stage && stage.closest(".journey");
 let current = null;
 const narrow = window.matchMedia("(max-width: 960px)");
 
@@ -65,11 +64,6 @@ if (stage && steps.length) {
       if (distance < bestDistance) { best = step; bestDistance = distance; }
     }
     setStep(best.dataset.step);
-    if (journey) {
-      const box = journey.getBoundingClientRect();
-      const range = Math.max(1, box.height - window.innerHeight);
-      stage.style.setProperty("--scroll", Math.min(1, Math.max(0, -box.top / range)).toFixed(3));
-    }
   };
   const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(pick); } };
   window.addEventListener("scroll", onScroll, { passive: true });
