@@ -256,6 +256,63 @@ def callout(iso, n, x, y, text, color, anchor):
             f'<text x="{f(-w / 2 + 40)}" y="5" font-size="14.5" font-weight="600" fill="#fff">{text}</text></g></g>')
 
 
+def ncursor(pt, name, color, cls="ncur", style=""):
+    """Multiplayer cursor: coloured arrow with a name tag, floats in place."""
+    x, y = pt
+    w = len(name) * 6.6 + 18
+    return (f'<g class="{cls}" style="{style}"><g transform="translate({f(x)} {f(y)})">'
+            f'<path d="M0 0V18L5 13.4L8.4 21L11.4 19.7L8 12.3H14Z" fill="{color}" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/>'
+            f'<rect x="13" y="18" width="{f(w)}" height="19" rx="9.5" fill="{color}"/>'
+            f'<text x="{f(13 + w / 2)}" y="31" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">{name}</text></g></g>')
+
+
+def phone(iso, x, y, z=0, w=1.1, h=2.2, depth=None, content=None, cls="item", style=""):
+    """Upright smartphone on a small dock, screen looking to +x."""
+    dp = depth if depth is not None else x + y + 1
+    with iso.group(dp, cls=cls, style=style):
+        lbox(iso, x - .25, y - .15, z, .7, w + .3, .1, depth=0)
+        lbox(iso, x, y, z + .1, .12, w, h, depth=.1, top=WHITE)
+        m = on_side(iso, x + .12, y, z + .1)
+        g = rq(iso, m, .08, .1, w - .16, h - .2, WHITE)
+        g += rq(iso, m, w / 2 - .14, h - .2, .28, .05, NAVY)
+        iso.add(.2, g + (content(m, w, h) if content else ""))
+    return m
+
+
+def status_list(iso, m, w, h, rows=4, flip=1, cls="status"):
+    """Task rows with status chips; row `flip` changes from in-progress to done."""
+    s = rq(iso, m, .14, h - .55, w - .28, .22, NAVY)
+    step = (h - .9) / rows
+    for i in range(rows):
+        v = h - .9 - (i + 1) * step + .12
+        s += rq(iso, m, .16, v, w - .32, step - .12, "#eef2fa")
+        s += rq(iso, m, .26, v + step * .45, (w - .6) * .55, .07, NAVY)
+        cw = (w - .6) * .3
+        cu = w - .2 - cw
+        base = [TEAL, BLUE, CORAL, BLUE][i % 4]
+        if i == flip:
+            s += (f'<g class="chip-was">' + rq(iso, m, cu, v + step * .3, cw, step * .4, BLUE) + "</g>"
+                  + f'<g class="chip-now">' + rq(iso, m, cu, v + step * .3, cw, step * .4, TEAL) + "</g>")
+            tp = m(cu + cw / 2, v + step * .5)
+            s += f'<circle class="tap" cx="{f(tp[0])}" cy="{f(tp[1])}" r="9" fill="none" stroke="{TEAL}" stroke-width="2"/>'
+        else:
+            s += rq(iso, m, cu, v + step * .3, cw, step * .4, base)
+    return s
+
+
+def trailer(iso, x, y, z=0, w=4.6, d=2.0, h=1.8, depth=None, cls="item", style=""):
+    """Site office trailer: white body, blue windows, door and steps."""
+    with iso.group(depth if depth is not None else x + y + 2, cls=cls, style=style):
+        for (lx, ly) in ((x + .3, y + .3), (x + w - .5, y + .3), (x + .3, y + d - .5), (x + w - .5, y + d - .5)):
+            lbox(iso, lx, ly, z, .2, .2, .3, depth=lx + ly - 20)
+        lbox(iso, x, y, z + .3, w, d, h, depth=0, top="#e9edf6", l=WHITE, r="#d3daea")
+        mf = on_front(iso, x, y + d, z + .3)
+        g = rq(iso, mf, .4, .55, 1.0, .7, BLUE) + rq(iso, mf, 1.7, .55, 1.0, .7, BLUE) + rq(iso, mf, 3.3, 0, .8, 1.45, "#c4cbe0")
+        g += rq(iso, mf, 0, h - .25, w, .12, CORAL)
+        iso.add(1, g)
+        lbox(iso, x + 3.3, y + d, z, .8, .5, .3, depth=2)
+
+
 # --- screen contents -------------------------------------------------------
 def chart(iso, m, w, h, cls="cbar"):
     s = ""
@@ -320,16 +377,18 @@ def scene_hero():
                     content=lambda m, w, d: tiles(iso, m, w, d, new=(2.2, 1.55)))
     monitor(iso, 3.6, .6, w=3.0, h=2.1, cls="item", style="--i:1", content=lambda m, w, h: chart(iso, m, w, h))
     tower(iso, 7.2, 1.4, floors=5, cls="item", style="--i:2")
-    tablet(iso, 2.2, 6.0, w=1.6, h=2.3, cls="item", style="--i:3", content=lambda m, w, h: checklist(iso, m, w, h))
-    m_g = monitor(iso, 8.5, 3.9, w=2.8, h=1.9, facing="side", cls="item", style="--i:4", dark_screen=True,
+    phone(iso, 2.4, 6.3, w=1.3, h=2.5, cls="item", style="--i:3", content=lambda m, w, h: status_list(iso, m, w, h))
+    m_g = monitor(iso, 8.5, 3.9, w=2.8, h=1.9, facing="side", cls="item", style="--i:4",
                   content=lambda m, w, h: gantt(iso, m, w, h, react=2))
     links = (link(iso, (2.6, 6.0), hc, cls="flow f-tab", i=0) + link(iso, hc, (2.6, 3.0), cls="flow f-board", i=1)
              + link(iso, hc, (5.1, 1.7), cls="flow f-chart", i=2) + link(iso, hc, (7.9, 3.2), cls="flow f-tower", i=3)
              + link(iso, hc, (8.2, 5.3), cls="flow f-gantt", i=4))
     iso.add(-100, f'<g class="flows">{links}</g>')
     # cursors working on the board and the schedule
-    iso.add(150, cursor(m_board(2.5, 1.8), cls="cursor cur-board") + cursor(m_g(1.4 + .45, .9), cls="cursor cur-gantt"))
-    tab_pt = iso.Pq(2.4, 7.0, 2.0)
+    bp, gp = m_board(2.5, 1.8), m_g(1.4 + .45, .9)
+    iso.add(150, ncursor(bp, "Ana · PM", CORAL, cls="ncur cur-board") + ncursor(gp, "Sam · Super", BLUE, cls="ncur cur-gantt"))
+    iso._t(bp[0] + 80, bp[1] + 40); iso._t(gp[0] + 90, gp[1] + 40)
+    tab_pt = iso.Pq(2.6, 7.4, 2.2)
     board_pt = m_board(2.45, 1.75)
     g_pt = iso.Pq(8.6, 5.6, 2.2)
     co = callout(iso, 1, tab_pt[0] - 60, tab_pt[1] + 160, "Field update", YELLOW, (tab_pt[0] + 4, tab_pt[1] + 30))
@@ -350,9 +409,9 @@ def scene_gather():
             lbox(iso, lx, ly, 0, .2, .2, .55, depth=lx + ly)
         lbox(iso, 1.0, 1.2, .55, 7.8, 7.0, .14, depth=20)
         mb = lambda u, v: iso.P(1.0 + u, 1.2 + v, .69)
-        g = rq(iso, mb, .2, .2, 7.4, 6.6, "#1b2133")
+        g = rq(iso, mb, .2, .2, 7.4, 6.6, WHITE)
         for k in range(1, 4):
-            g += rq(iso, mb, .2 + k * 1.85, .3, .02, 6.4, "#2c3654")
+            g += rq(iso, mb, .2 + k * 1.85, .3, .02, 6.4, "#dfe4f2")
         iso.add(21, g)
     z = .69
     def sheet(x, y, w, d, i, fy, fill, content):
@@ -386,19 +445,19 @@ def scene_shape():
         lbox(iso, 7.0, 2.2, 0, .2, .2, 1.2, depth=0)
         lbox(iso, .8, 2.2, 1.2, 6.8, .16, 3.4, depth=.1)
         m = on_front(iso, .8, 2.36, 1.2)
-        s = rq(iso, m, .16, .16, 6.48, 3.08, "#1b2133")
+        s = rq(iso, m, .16, .16, 6.48, 3.08, WHITE)
         for c in range(6):
-            s += rq(iso, m, .5 + c * 1.0, .3, .02, 2.6, "#34405f")
+            s += rq(iso, m, .5 + c * 1.0, .3, .02, 2.6, "#d6dcef")
         for r in range(3):
             s += rq(iso, m, .3, .45 + r * .85, .25, .6, [BLUE, CORAL, TEAL][r])
         for c in range(5):
-            s += rq(iso, m, .65 + c * 1.0, 2.85, .7, .14, "#c4cbe0", f' class="week" style="--i:{c}"')
+            s += rq(iso, m, .65 + c * 1.0, 2.85, .7, .14, NAVY, f' class="week" style="--i:{c}"')
         notes = [(0, 2), (1, 2), (1, 1), (2, 1), (2, 2), (3, 1), (2, 0), (3, 0), (4, 0), (4, 2)]
         for i, (c, r) in enumerate(notes):
             s += f'<g class="note" style="--i:{i}">' + rq(iso, m, .7 + c * 1.0, .5 + r * .85, .6, .5, [TEAL, CORAL, BLUE][r]) + "</g>"
         mp = m(5.95, 3.0)
         s += f'<g class="milestone"><path transform="translate({f(mp[0])} {f(mp[1])})" d="M0 -8L8 0L0 8L-8 0Z" fill="{YELLOW}"/></g>'
-        s += cursor(m(3.25, 2.2), cls="cursor cur-note")
+        s += ncursor(m(3.25, 2.2), "Dev · Electrical", TEAL, cls="ncur cur-note")
         iso.add(.2, s)
     with iso.group(20, cls="item", style="--i:1"):
         lbox(iso, 6.2, 6.0, 0, 2.6, 2.6, .12, depth=0)
@@ -417,33 +476,27 @@ def scene_shape():
 
 # ================================================================ 3 handoff
 def scene_handoff():
+    """Status from the field: a foreman taps a task done on a phone; the
+    update flows through the hub to the building going up."""
     uid = "s3"
     iso = Iso(ox=410, oy=150, U=34)
-    with iso.group(8, cls="item", style="--i:0"):
-        lbox(iso, .8, 5.0, 0, 1.0, .5, 1.6, depth=0)
-        mp = on_front(iso, .8, 5.5, 0)
-        iso.add(.1, rq(iso, mp, .2, .9, .6, .45, WHITE) + rq(iso, mp, .3, 1.05, .12, .15, CORAL) + rq(iso, mp, .5, 1.05, .12, .15, BLUE))
-        lbox(iso, 1.8, 5.18, 1.3, 2.4, .14, .14, depth=.2)
-        spool(iso, 2.6, 7.6, 0, depth=.5)
-    tablet(iso, 3.6, 6.2, w=1.5, h=2.1, cls="item", style="--i:1", content=lambda m, w, h: checklist(iso, m, w, h))
-    with iso.group(4, cls="item", style="--i:2"):
-        studs(iso, 5.4, 1.2, 0, n=6, h=1.8, depth=0)
-        sheets(iso, 6.0, 2.6, 0, n=5, depth=1)
-    monitor(iso, 8.0, 3.2, w=2.6, h=1.8, facing="side", cls="item", style="--i:3", dark_screen=True, content=lambda m, w, h: gantt(iso, m, w, h))
-    hub(iso, 5.0, 5.4, R=.85, H=1.4, cls="hub hub-pop")
-    a = iso.Pq(3.0, 5.6, 0)
-    b = iso.Pq(6.8, 2.2, 1.0)
-    with iso.group(60, cls="handoff-tile", style=f"--hx:{f(b[0] - a[0])}px;--hy:{f(b[1] - a[1])}px"):
-        lbox(iso, 2.6, 5.4, .02, .9, .6, .14, depth=0, top=YELLOW, l="#e0b600", r="#b38f00", stroke=None)
-        c = iso.Pq(3.05, 5.7, .16)
-        iso.add(1, f'<circle cx="{f(c[0])}" cy="{f(c[1])}" r="6" fill="{NAVY}"/><path class="check" d="M{f(c[0] - 3)} {f(c[1])}l2 2 4-4.2" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>')
-    mid = ((a[0] + b[0]) / 2 - 10, min(a[1], b[1]) - 70)
-    iso.add(59, f'<path class="handoff-path" d="M{f(a[0])} {f(a[1])}Q{f(mid[0])} {f(mid[1])} {f(b[0])} {f(b[1])}" stroke="{YELLOW}" stroke-width="1.5" stroke-dasharray="3 5" fill="none"/>')
-    rb = (b[0], b[1] - 34)
-    iso.add(61, f'<g class="ready-badge"><g transform="translate({f(rb[0])} {f(rb[1])})"><rect x="-28" y="-11" width="56" height="22" rx="11" fill="{YELLOW}"/>'
-                f'<text y="4" text-anchor="middle" font-size="9.5" font-weight="700" letter-spacing=".12em" fill="{NAVY}">READY</text></g></g>')
-    links = link(iso, (5.0, 5.4), (2.2, 5.6), i=0) + link(iso, (5.0, 5.4), (6.6, 2.4), i=1) + link(iso, (5.0, 5.4), (4.3, 6.8), i=2) + link(iso, (5.0, 5.4), (8.4, 4.4), i=3)
+    tower(iso, 6.6, .9, floors=4, w=1.8, d=1.8, fh=.6, cls="item", style="--i:0")
+    crane(iso, 9.0, 3.2, H=3.2, jib=2.2, cls="item crane", style="--i:1")
+    with iso.group(6, cls="item", style="--i:2"):
+        studs(iso, 2.0, 1.0, 0, n=5, h=1.6, depth=0)
+        sheets(iso, 2.4, 2.4, 0, n=4, depth=1)
+    m = phone(iso, 3.0, 5.2, w=2.0, h=3.9, cls="item phone-big", style="--i:3",
+              content=lambda m, w, h: status_list(iso, m, w, h, rows=4, flip=1))
+    hub(iso, 6.6, 6.8, R=.8, H=1.3, cls="hub hub-pop")
+    links = link(iso, (3.4, 6.2), (6.6, 6.8), cls="flow f-phone", i=0) + link(iso, (6.6, 6.8), (7.4, 2.8), cls="flow f-site", i=1)
     iso.add(-100, f'<g class="flows">{links}</g>')
+    cone(iso, 8.8, 8.6); cone(iso, 9.4, 9.2)
+    # the status pill that rises off the phone once the task is marked done
+    tp = m(1.6, 2.4)
+    iso.add(80, f'<g class="done-badge"><g transform="translate({f(tp[0] + 40)} {f(tp[1] - 40)})"><rect x="-38" y="-12" width="76" height="24" rx="12" fill="{TEAL}"/>'
+                f'<path d="M-26 0l4 4 7-8" stroke="{NAVY}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+                f'<text x="6" y="4" text-anchor="middle" font-size="10" font-weight="700" letter-spacing=".1em" fill="{NAVY}">DONE</text></g></g>')
+    iso._t(tp[0] + 90, tp[1] - 60)
     return iso.render(820, 720, "iso-handoff", pad=26, uid=uid)
 
 
@@ -456,7 +509,7 @@ def scene_signals():
     iso.add(40, f'<g class="risk-ping"><g transform="translate({f(tp[0] + 22)} {f(tp[1])})"><circle r="11" fill="{CORAL}" class="ping-ring"/><circle r="10" fill="{CORAL}"/>'
                 f'<rect x="-1.3" y="-6" width="2.6" height="7" rx="1.2" fill="#fff"/><circle cy="4" r="1.4" fill="#fff"/></g></g>')
     monitor(iso, 5.0, 1.0, w=3.6, h=2.4, cls="item", style="--i:1", content=lambda m, w, h: chart(iso, m, w, h))
-    monitor(iso, 8.5, 3.8, w=2.6, h=1.8, facing="side", cls="item", style="--i:2", dark_screen=True,
+    monitor(iso, 8.5, 3.8, w=2.6, h=1.8, facing="side", cls="item", style="--i:2",
             content=lambda m, w, h: "".join(f'<g class="dash-bar" style="--i:{k}">' + rq(iso, m, .3, h - .6 - k * .42, (w - .6) * v, .2, c) + "</g>"
                                            for k, (v, c) in enumerate([(.62, TEAL), (.8, BLUE), (.35, CORAL)])))
     hub(iso, 4.6, 6.0, R=.85, H=1.4, cls="hub hub-pop")
@@ -468,42 +521,57 @@ def scene_signals():
 
 # ================================================================== 5 adapt
 def scene_adapt():
+    """Back in the trailer: two trades clash on the lookahead; a suggested fix
+    pops up; team leads accept it together and the bars untangle."""
     uid = "s5"
     iso = Iso(ox=410, oy=150, U=34)
-    with iso.group(6, cls="item", style="--i:0"):
+    trailer(iso, .6, 6.4, w=4.4, d=1.9, h=1.7, cls="item", style="--i:0")
+    with iso.group(6, cls="item", style="--i:1"):
         lbox(iso, 4.6, 1.6, 0, .2, .2, 1.0, depth=0)
         lbox(iso, 1.2, 1.4, 1.0, 7.0, .16, 3.2, depth=.1)
         m = on_front(iso, 1.2, 1.56, 1.0)
-        s = rq(iso, m, .16, .16, 6.68, 2.88, "#1b2133")
+        s = rq(iso, m, .16, .16, 6.68, 2.88, WHITE)
         for c in range(6):
-            s += rq(iso, m, .5 + c * 1.05, 2.65, .8, .14, "#c4cbe0")
-        s += rq(iso, m, 3.2, .3, .03, 2.2, CORAL, ' opacity=".7"')
-        rows = [(.5, 1.6, BLUE, "keep"), (1.4, 1.8, CORAL, "slip"), (2.9, 1.5, BLUE, "follow"), (4.0, 1.9, BLUE, "follow"), (.9, 2.2, TEAL, "keep")]
-        a = m(0, 0); b = m(1.1, 0)
-        sx, sy = b[0] - a[0], b[1] - a[1]
-        for r, (u, w, c, role) in enumerate(rows):
-            v = 2.2 - r * .42
-            s += f'<g class="abar abar-{role}" style="--sx:{f(sx)}px;--sy:{f(sy)}px;--i:{r}">' + rq(iso, m, u, v, w, .2, c) + "</g>"
-        s += cursor(m(3.0, 1.62), cls="cursor cur-slip", style=f"--sx:{f(sx)}px;--sy:{f(sy)}px")
+            s += rq(iso, m, .5 + c * 1.05, 2.65, .8, .14, NAVY)
+        for r in range(5):
+            s += rq(iso, m, .3, 2.25 - r * .42, 6.4, .02, "#e3e8f3")
+        # steady rows
+        s += rq(iso, m, .5, 2.2, 1.6, .2, BLUE) + rq(iso, m, .9, .52, 2.2, .2, BLUE) + rq(iso, m, 4.6, .94, 1.6, .2, TEAL)
+        # the clash: drywall overlaps electrical on the same level
+        s += rq(iso, m, 2.2, 1.78, 1.8, .2, CORAL)
+        a0 = m(3.2, 1.36); a1 = m(4.6, 1.36)
+        s += (f'<g class="clash" style="--cx:{f(a1[0] - a0[0])}px;--cy:{f(a1[1] - a0[1])}px">' + rq(iso, m, 3.2, 1.36, 1.6, .2, YELLOW) + "</g>")
+        zone = rq(iso, m, 3.15, 1.3, .9, .72, CORAL, ' opacity=".18"')
+        s += f'<g class="clash-zone">{zone}</g>'
+        wp = m(3.6, 2.15)
+        s += (f'<g class="warn"><g transform="translate({f(wp[0])} {f(wp[1])})"><circle r="9" fill="{CORAL}"/><rect x="-1.2" y="-5.5" width="2.4" height="6.5" rx="1" fill="#fff"/><circle cy="3.6" r="1.3" fill="#fff"/></g></g>'
+              f'<g class="ok"><g transform="translate({f(wp[0])} {f(wp[1])})"><circle r="9" fill="{TEAL}"/><path d="M-4 0l3 3 5-6" stroke="{NAVY}" stroke-width="1.8" fill="none" stroke-linecap="round"/></g></g>')
         iso.add(.2, s)
-        up = m(6.0, 3.3)
-    truck(iso, 1.6, 6.4, cls="item truck", style="--i:1")
-    tp = iso.P(1.6 + 4.45 * .6, 6.4, 1.3)
-    iso.add(30, f'<g class="delay-ping"><g transform="translate({f(tp[0] + 6)} {f(tp[1] - 12)})"><circle r="11" fill="{CORAL}" class="ping-ring"/><circle r="10" fill="{CORAL}"/>'
-                f'<path d="M0 -5.5V0.5L3.2 2.6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></g></g>')
-    crane(iso, 8.6, 6.0, H=3.4, jib=2.2, cls="item crane", style="--i:2")
-    hub(iso, 6.0, 6.4, R=.8, H=1.3, cls="hub hub-pop")
-    links = link(iso, (6.0, 6.4), (4.8, 2.0), i=0) + link(iso, (6.0, 6.4), (3.4, 7.0), i=1) + link(iso, (6.0, 6.4), (8.4, 6.6), i=2)
+    # suggested fix card floating by the screen
+    sp = iso.Pq(7.4, .6, 3.9)
+    sug = (f'<g class="suggest"><g transform="translate({f(sp[0] + 10)} {f(sp[1] - 40)})">'
+           f'<rect x="0" y="0" width="150" height="84" rx="10" fill="#fff" stroke="{CORAL}" stroke-width="1.6"/>'
+           f'<circle cx="20" cy="20" r="9" fill="{YELLOW}"/><path d="M17 24h6M18 27h4" stroke="{NAVY}" stroke-width="1.4"/>'
+           f'<text x="36" y="24" font-size="10.5" font-weight="700" fill="{NAVY}">Suggested fix</text>'
+           f'<rect x="14" y="38" width="112" height="6" rx="3" fill="#c4cbe0"/><rect x="14" y="50" width="80" height="6" rx="3" fill="#c4cbe0"/>'
+           f'<g class="accept"><rect x="80" y="60" width="58" height="18" rx="9" fill="{BLUE}"/><text x="109" y="73" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">Accept</text></g></g></g>')
+    iso._t(sp[0] + 170, sp[1] - 50); iso._t(sp[0], sp[1] + 50)
+    iso.add(90, sug)
+    # team leads' cursors converge on the clash and the suggestion
+    cp = m(3.6, 1.5); ap = (sp[0] + 10 + 112, sp[1] - 40 + 70)
+    iso.add(95, ncursor(cp, "Ana · PM", CORAL, cls="ncur cur-a", style="--tx:-40px;--ty:60px")
+                + ncursor((cp[0] + 30, cp[1] + 40), "Dev · Electrical", TEAL, cls="ncur cur-b", style="--tx:30px;--ty:70px")
+                + ncursor((ap[0] - 70, ap[1] + 4), "Lee · Drywall", BLUE, cls="ncur cur-c", style="--tx:40px;--ty:50px"))
+    hub(iso, 6.6, 7.0, R=.8, H=1.3, cls="hub hub-pop")
+    links = link(iso, (6.6, 7.0), (5.0, 7.4), i=0) + link(iso, (6.6, 7.0), (4.8, 2.0), i=1)
     iso.add(-100, f'<g class="flows">{links}</g>')
-    cx, cy = iso.P(3.0, 6.6, 3.8)
+    cx, cy = iso.P(1.8, 6.6, 4.4)
     cloud = (f'<g class="cloud"><g transform="translate({f(cx)} {f(cy)})">'
-             f'<path d="M-42 8Q-46 -10 -26 -10Q-20 -28 0 -24Q18 -34 30 -16Q50 -14 46 4Q46 14 32 14H-30Q-44 14 -42 8Z" fill="{T_FILL}" stroke="{LINE}" stroke-width="1.3"/>'
-             + "".join(f'<line class="drop" style="--i:{i}" x1="{-28 + i * 10}" y1="20" x2="{-32 + i * 10}" y2="30" stroke="{BLUE}" stroke-width="1.6" stroke-linecap="round"/>' for i in range(7))
+             f'<path d="M-30 6Q-33 -7 -19 -7Q-14 -20 0 -17Q13 -24 21 -11Q36 -10 33 3Q33 10 23 10H-21Q-31 10 -30 6Z" fill="#fff" stroke="{LINE}" stroke-width="1.3"/>'
+             + "".join(f'<line class="drop" style="--i:{i}" x1="{-18 + i * 9}" y1="15" x2="{-21 + i * 9}" y2="23" stroke="{BLUE}" stroke-width="1.6" stroke-linecap="round"/>' for i in range(5))
              + "</g></g>")
-    iso._t(cx - 48, cy - 34); iso._t(cx + 50, cy + 32)
+    iso._t(cx - 36, cy - 26)
     iso.add(70, cloud)
-    iso.add(71, f'<g class="updated-badge"><g transform="translate({f(up[0])} {f(up[1] - 18)})"><rect x="-48" y="-11" width="96" height="22" rx="11" fill="{TEAL}"/>'
-                f'<text y="4" text-anchor="middle" font-size="9" font-weight="700" letter-spacing=".12em" fill="{NAVY}">PLAN UPDATED</text></g></g>')
     return iso.render(820, 720, "iso-adapt", pad=26, uid=uid)
 
 

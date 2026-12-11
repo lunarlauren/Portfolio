@@ -284,6 +284,41 @@ h3 { font-size: clamp(1.2rem, 2.5vw, 1.8rem); font-weight: 600; }
 .js .iso-adapt .updated-badge { opacity: 0; }
 .js .is-active .iso-adapt .updated-badge { animation: iso-pop .6s var(--ease) 2.9s both; }
 
+/* Named floating cursors (collaboration) */
+@keyframes ncur-float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(3px, -4px); } }
+@keyframes ncur-in { from { opacity: 0; transform: translate(var(--tx, 20px), var(--ty, 30px)); } to { opacity: 1; transform: none; } }
+.iso .ncur { transform-box: fill-box; }
+.js .stage-scene:not(.hero-art) .ncur { opacity: 0; }
+.js .stage-scene.is-active:not(.hero-art) .ncur { animation: ncur-in 1s var(--ease) 1.3s both, ncur-float 3.4s var(--ease-in-out) 2.4s infinite; }
+.js .stage-scene.is-active .cur-b { animation-delay: 1.5s, 2.7s; }
+.js .stage-scene.is-active .cur-c { animation-delay: 1.7s, 3s; }
+.js .is-active .iso-shape .ncur { animation: ncur-in 1s var(--ease) 1.6s both, cur-nudge 2.6s var(--ease-in-out) 2.6s infinite; }
+
+/* 3 · Field status — a task on the phone flips from in progress to done, loops */
+@keyframes chip-now { 0%, 34% { opacity: 0; } 40%, 92% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes chip-was { 0%, 34% { opacity: 1; } 40%, 92% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes tap { 0%, 30% { opacity: 0; transform: scale(.4); } 36% { opacity: 1; transform: scale(.9); } 48%, 100% { opacity: 0; transform: scale(1.8); } }
+@keyframes done-badge { 0%, 40% { opacity: 0; transform: translateY(10px) scale(.6); } 48% { opacity: 1; transform: scale(1.08); } 54%, 90% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes pulse-phone { 0%, 44% { opacity: 0; transform: none; } 48% { opacity: 1; } 66% { opacity: 1; transform: translate(var(--dx), var(--dy)); } 70%, 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+.iso :is(.tap, .done-badge, .suggest, .ok, .warn, .clash, .clash-zone) { transform-box: fill-box; transform-origin: center; }
+.js .iso-handoff .chip-now, .js .iso-handoff .tap, .js .iso-handoff .done-badge { opacity: 0; }
+.js .is-active .iso-handoff .chip-now { animation: chip-now 5s linear 1.2s infinite both; }
+.js .is-active .iso-handoff .chip-was { animation: chip-was 5s linear 1.2s infinite both; }
+.js .is-active .iso-handoff .tap { animation: tap 5s var(--ease) 1.2s infinite both; }
+.js .is-active .iso-handoff .done-badge { animation: done-badge 5s var(--ease) 1.2s infinite both; }
+.js .is-active .iso-handoff .f-phone .pulse { animation: pulse-phone 5s linear 1.2s infinite both; }
+
+/* 5 · Trailer — clash flagged, a suggested fix pops, it's accepted, bars untangle */
+@keyframes accept { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+.js .iso-adapt .suggest, .js .iso-adapt .ok { opacity: 0; }
+.js .is-active .iso-adapt .suggest { animation: iso-pop .6s var(--ease) 1.1s both; }
+.js .is-active .iso-adapt .accept { animation: accept .4s linear 2.3s 2; }
+.js .iso-adapt .clash { transition: transform 1s var(--ease-in-out); }
+.js .is-active .iso-adapt .clash { transform: translate(var(--cx), var(--cy)); transition-delay: 2.8s; }
+.js .iso-adapt :is(.warn, .clash-zone) { transition: opacity .4s var(--ease); }
+.js .is-active .iso-adapt :is(.warn, .clash-zone) { opacity: 0; transition-delay: 3.4s; }
+.js .is-active .iso-adapt .ok { animation: iso-pop .5s var(--ease) 3.6s both; }
+
 /* Hero — assemble once, then loop: field update → pull plan → schedule */
 @keyframes pulse-a { 0% { opacity: 0; transform: none; } 3% { opacity: 1; } 24% { opacity: 1; transform: translate(var(--dx), var(--dy)); } 27%, 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
 @keyframes pulse-b { 0%, 27% { opacity: 0; transform: none; } 30% { opacity: 1; } 44% { opacity: 1; transform: translate(var(--dx), var(--dy)); } 47%, 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
@@ -493,4 +528,7 @@ h3 { font-size: clamp(1.2rem, 2.5vw, 1.8rem); font-weight: 600; }
   .js .iso-adapt :is(.abar-slip, .abar-follow, .cur-slip) { transform: translate(var(--sx), var(--sy)) !important; }
   .iso :is(.tick, .trend, .check) { stroke-dashoffset: 0 !important; }
   .js .iso :is(.pulse, .cur-board, .cur-gantt) { opacity: 0 !important; }
+  .js .iso :is(.ncur, .suggest, .ok, .chip-now, .done-badge) { opacity: 1 !important; transform: none !important; }
+  .js .iso :is(.warn, .clash-zone, .chip-was, .tap) { opacity: 0 !important; }
+  .js .iso-adapt .clash { transform: translate(var(--cx), var(--cy)) !important; }
 }
