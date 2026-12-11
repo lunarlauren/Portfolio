@@ -59,7 +59,7 @@ def schedule(iso, m, W, D, cls="sched", bars=None, dep=True, extra_cls=""):
                     (4.4, 2.96, 1.4, CORAL), (1.2, 3.58, 1.6, BLUE), (5.2, 4.2, 1.1, CORAL)]
     out = []
     for i, (u, v, w, c) in enumerate(bars):
-        out.append(bar(iso, m, u, v, w, .26, c, cls=f"gbar", extra=f' style="--i:{i}"'))
+        out.append(bar(iso, m, u, v, w, .26, c, cls="gbar" + (" gbar-react" if i == 3 else ""), extra=f' style="--i:{i}"'))
     if dep:
         pts = []
         for (u, v, w, c) in bars[:4]:
@@ -185,8 +185,26 @@ def scene_hero():
     iso.add(31, f'<g class="field-card" style="--dx:{f(b[0] - a[0])}px;--dy:{f(b[1] - a[1])}px"><g transform="translate({f(a[0] - 15)} {f(a[1] - 10)})">'
                 f'<rect width="30" height="20" rx="4" fill="#fff"/><rect width="4" height="20" rx="2" fill="{YELLOW}"/>'
                 f'<rect x="9" y="6" width="14" height="3" rx="1.5" fill="{NAVY}"/><rect x="9" y="12" width="9" height="3" rx="1.5" fill="#9aa3b5"/></g></g>')
-    return iso.render(1100, 600, "iso-hero", pad=24, uid=uid,
-                      under=under_hex(BLUE, "tl", .5, second=(CORAL, "br")))
+    # numbered callouts that narrate the loop: field -> pull plan -> schedule
+    def callout(n, x, y, text, color, anchor):
+        w = len(text) * 8.4 + 58
+        ax, ay = anchor
+        self_x = x - w / 2 if x > ax else x + w / 2
+        line = f'<path d="M{f(ax)} {f(ay)}L{f(self_x)} {f(y)}" stroke="{color}" stroke-width="1.4" stroke-dasharray="2 3"/><circle cx="{f(ax)}" cy="{f(ay)}" r="3.5" fill="{color}"/>'
+        iso._t(x - w / 2 - 4, y - 22); iso._t(x + w / 2 + 4, y + 22)
+        return (f'<g class="callout c{n}">{line}<g class="callout-pill" transform="translate({f(x)} {f(y)})">'
+                f'<rect x="{f(-w / 2)}" y="-19" width="{f(w)}" height="38" rx="19" fill="#1d2335" stroke="{color}" stroke-width="2"/>'
+                f'<circle cx="{f(-w / 2 + 19)}" r="13" fill="{color}"/>'
+                f'<text x="{f(-w / 2 + 19)}" y="5" text-anchor="middle" font-size="14" font-weight="700" fill="{NAVY}">{n}</text>'
+                f'<text x="{f(-w / 2 + 40)}" y="5" font-size="14.5" font-weight="600" fill="#fff">{text}</text></g></g>')
+    crate = iso.Pq(7.2, 4.2, .9)
+    tile_pt = iso.Pq(.4 + .6 + 3 * 1.95 + .7, .3 + .45 + .5, gap + .3)
+    sched_pt = iso.Pq(.8 + 1.0 + 4.4 + .7, .6 + 2.96 + .13, gap * 2 + .26)
+    co = callout(1, crate[0] + 120, crate[1] + 86, "Field update", YELLOW, (crate[0] + 18, crate[1] + 6))
+    co += callout(2, tile_pt[0] + 150, tile_pt[1] + 112, "Pull plan adjusts", CORAL, (tile_pt[0] + 26, tile_pt[1] + 8))
+    co += callout(3, sched_pt[0] + 190, sched_pt[1] - 86, "Schedule stays current", BLUE, (sched_pt[0] + 6, sched_pt[1] - 4))
+    iso.add(40, co)
+    return iso.render(820, 700, "iso-hero", pad=8, uid=uid)
 
 
 # ================================================================= 1 gather
