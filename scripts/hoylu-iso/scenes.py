@@ -367,212 +367,427 @@ def tiles(iso, m, w, d, cls="ptile", new=None):
     return s
 
 
+# ------------------------------------------------------------- v5 additions
+def worker(iso, x, y, z=0, pose="phone", vest=CORAL, hat=WHITE, skin="#e6b48f", k=1.0, flip=False, cls="worker", style="", depth=None):
+    """Line-art construction worker drawn at a world foot point.
+    pose: phone | stand | point | wait. Returns the screen point of the phone/hands."""
+    fx, fy = iso.P(x, y, z)
+    s = iso.U / 34 * 1.15 * k
+    iso._t(fx - 22 * s, fy - 80 * s); iso._t(fx + 22 * s, fy + 8 * s)
+    st = f'stroke="{LINE}" stroke-width="1.1" stroke-linejoin="round"'
+    p = [f'<ellipse rx="15" ry="5" fill="#0c1020" opacity=".35"/>',
+         f'<rect x="1.5" y="-31" width="6.5" height="30" rx="2.5" fill="{R_FILL}" {st}/>',
+         f'<rect x="-8" y="-30" width="6.5" height="30" rx="2.5" fill="{L_FILL}" {st}/>',
+         f'<path d="M-9 0h8v-3h-8z M1 -1h8v-3h-8z" fill="#141a2b"/>']
+    arm = lambda d: f'<path d="{d}" stroke="#2f3a5c" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+    hand = lambda cx, cy: f'<circle cx="{cx}" cy="{cy}" r="2.8" fill="{skin}"/>'
+    if pose == "phone":
+        back, front = arm("M9 -50L12 -40L4 -38") + hand(4, -38), arm("M-9 -50L-11 -40L-3 -39") + hand(-3, -39)
+    elif pose == "point":
+        back, front = arm("M9 -50L15 -60L19 -70") + hand(19, -70), arm("M-9 -50L-11 -40L-12 -31") + hand(-12, -31)
+    elif pose == "wait":
+        back, front = arm("M9 -50L12 -40L13 -31") + hand(13, -31), arm("M-9 -50L-13 -42L-6 -38") + hand(-6, -38)
+    else:
+        back, front = arm("M9 -50L12 -40L13 -31") + hand(13, -31), arm("M-9 -50L-11 -40L-12 -31") + hand(-12, -31)
+    p.append(back)
+    p.append(f'<path d="M-11 -29V-49Q-11 -56 -4 -56H4Q11 -56 11 -49V-29Q0 -26 -11 -29Z" fill="{vest}" {st}/>')
+    p.append('<path d="M-11 -40H11V-37H-11Z" fill="#fff" opacity=".9"/><path d="M3 -56V-29Q8 -28 11 -29V-49Q11 -55 6 -56Z" fill="#000" opacity=".14"/>')
+    if pose == "phone":
+        p.append(f'<g class="hand-phone"><rect x="-6" y="-47" width="10" height="15" rx="2" fill="{NAVY}" transform="rotate(-10 -1 -40)"/>'
+                 f'<rect class="phone-glow" x="-5" y="-45.6" width="8" height="12" rx="1" fill="{TEAL}" transform="rotate(-10 -1 -40)"/></g>')
+    p.append(front)
+    p.append(f'<rect x="-2.6" y="-60" width="5.2" height="5" fill="{skin}"/><circle cy="-66" r="7.6" fill="{skin}"/>')
+    p.append(f'<ellipse cy="-68.4" rx="11.4" ry="2.6" fill="#c9d2ea" stroke="{LINE}" stroke-width=".8"/>'
+             f'<path d="M-8.6 -68.6A8.8 9 0 0 1 9 -68.6Z" fill="{hat}" stroke="{LINE}" stroke-width=".9"/>')
+    sc = f"scale({'-' if flip else ''}{s:.3f} {s:.3f})"
+    iso.add(depth if depth is not None else x + y + .5 + z * .02,
+            f'<g class="{cls}" style="{style}"><g transform="translate({f(fx)} {f(fy)}) {sc}">{"".join(p)}</g></g>')
+    return fx + (-1 if flip else 1) * 0 * s, fy - 42 * s
+
+
+def phone_ui(x, y, kind="done", cls="phone-ui", scale=1.0):
+    """Large floating phone close-up (screen space) showing the field UI."""
+    w, h = 96, 176
+    g = [f'<rect x="0" y="0" width="{w}" height="{h}" rx="14" fill="{NAVY}" stroke="{LINE}" stroke-width="1.4"/>',
+         f'<rect x="6" y="14" width="{w - 12}" height="{h - 26}" rx="6" fill="#fff"/>',
+         f'<rect x="{w / 2 - 12}" y="6" width="24" height="3" rx="1.5" fill="{LINE}"/>',
+         f'<rect x="14" y="24" width="50" height="6" rx="3" fill="{NAVY}"/>']
+    if kind == "done":
+        g.append(f'<rect x="14" y="38" width="68" height="34" rx="6" fill="#eef2fa"/><rect x="20" y="46" width="40" height="5" rx="2.5" fill="{NAVY}"/><rect x="20" y="56" width="28" height="4" rx="2" fill="#9aa3b5"/>')
+        g.append(f'<g class="ui-was"><rect x="14" y="82" width="68" height="22" rx="11" fill="{BLUE}"/><text x="48" y="96.5" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">IN PROGRESS</text></g>')
+        g.append(f'<g class="ui-now"><rect x="14" y="82" width="68" height="22" rx="11" fill="{TEAL}"/><path d="M28 93l4 4 7-8" stroke="{NAVY}" stroke-width="2" fill="none" stroke-linecap="round"/><text x="56" y="96.5" text-anchor="middle" font-size="9" font-weight="700" fill="{NAVY}">DONE</text></g>')
+        g.append(f'<rect x="14" y="112" width="68" height="26" rx="6" fill="#eef2fa"/><circle class="ui-light" cx="26" cy="125" r="5" fill="#c4cbe0"/><rect x="36" y="122" width="36" height="5" rx="2.5" fill="{NAVY}"/>')
+        g.append(f'<circle class="ui-tap" cx="48" cy="93" r="10" fill="none" stroke="{TEAL}" stroke-width="2"/>')
+    else:  # variance reason
+        g.append(f'<rect x="14" y="38" width="68" height="28" rx="6" fill="#fff1f3" stroke="{CORAL}"/><rect x="20" y="45" width="40" height="5" rx="2.5" fill="{NAVY}"/>'
+                 f'<rect x="20" y="55" width="56" height="4" rx="2" fill="#f3c2cc"/><rect class="ui-prog" x="20" y="55" width="30" height="4" rx="2" fill="{CORAL}"/>')
+        g.append(f'<text x="14" y="80" font-size="7.5" font-weight="700" letter-spacing=".08em" fill="#7d879f">VARIANCE REASON</text>')
+        for i, (lab, ic) in enumerate([("Weather", "cloud"), ("Materials", "box"), ("Crew", "crew")]):
+            yy = 86 + i * 20
+            g.append(f'<g class="{"ui-pick" if i == 0 else "ui-opt"}"><rect x="14" y="{yy}" width="68" height="16" rx="8" fill="{"#eef2fa"}"/>'
+                     f'<text x="32" y="{yy + 11}" font-size="8.5" font-weight="600" fill="{NAVY}">{lab}</text></g>')
+        g.append(f'<g class="ui-sel"><rect x="14" y="86" width="68" height="16" rx="8" fill="{BLUE}"/>'
+                 f'<path d="M20 97q-2.5 0-2.5-2.4t2.6-2.4q.8-2.6 3.4-2.6t3.3 2.6q2.3 0 2.3 2.4t-2.3 2.4z" fill="#fff"/>'
+                 f'<text x="34" y="97" font-size="8.5" font-weight="700" fill="#fff">Weather</text></g>')
+        g.append(f'<circle class="ui-tap" cx="48" cy="94" r="10" fill="none" stroke="{BLUE}" stroke-width="2"/>')
+    return f'<g class="{cls}"><g transform="translate({f(x)} {f(y)}) scale({scale})">{"".join(g)}</g></g>'
+
+
+def mixer(iso, x, y, z=0, k=.62, depth=None, cls="item mixer", style=""):
+    """Concrete mixer truck with a turning drum (stripes march)."""
+    def B(a, b, c, w, d, h, dp, **kw):
+        lbox(iso, x + a * k, y + b * k, z + c * k, w * k, d * k, h * k, depth=dp, **kw)
+    with iso.group(depth if depth is not None else x + y + 3, cls=cls, style=style):
+        B(0, 0, .35, 3.6, 1.3, .22, 0)
+        B(3.6, 0, .35, 1.2, 1.3, 1.15, 1)
+        mf = on_side(iso, x + 4.8 * k, y, z + .35 * k)
+        iso.add(1.1, rq(iso, mf, .15 * k, .5 * k, 1.0 * k, .45 * k, BLUE))
+        # drum: a cylinder along x drawn from two end ellipses
+        cyl = []
+        for (xx, r) in ((.2, .55), (3.3, .42)):
+            c = iso.P(x + xx * k, y + .65 * k, z + 1.15 * k)
+            cyl.append((c, r * iso.U * k))
+        (c0, r0), (c1, r1) = cyl
+        body = f'M{f(c0[0])} {f(c0[1] - r0)}L{f(c1[0])} {f(c1[1] - r1)}L{f(c1[0])} {f(c1[1] + r1)}L{f(c0[0])} {f(c0[1] + r0)}Z'
+        iso.add(1.5, f'<path d="{body}" fill="{WHITE}" stroke="{LINE}" stroke-width="{SW}"/>'
+                     f'<ellipse cx="{f(c0[0])}" cy="{f(c0[1])}" rx="{f(r0 * .55)}" ry="{f(r0)}" fill="#e3e8f3" stroke="{LINE}" stroke-width="{SW}"/>'
+                     f'<path class="drum" d="M{f(c0[0])} {f(c0[1] - r0 * .4)}L{f(c1[0])} {f(c1[1] - r1 * .4)}M{f(c0[0])} {f(c0[1] + r0 * .35)}L{f(c1[0])} {f(c1[1] + r1 * .35)}" '
+                     f'stroke="{CORAL}" stroke-width="3" stroke-dasharray="10 8" fill="none"/>')
+        for wx in (.6, 2.6, 4.2):
+            c = iso.P(x + wx * k, y + 1.31 * k, z + .36 * k)
+            iso.add(2, f'<ellipse cx="{f(c[0])}" cy="{f(c[1])}" rx="{f(7 * k / .6)}" ry="{f(8 * k / .6)}" fill="{R_FILL}" stroke="{LINE}" stroke-width="{SW}"/>')
+
+
+def pour(iso, x, y, w, d, pump_from, cls="pour"):
+    """Formwork with concrete filling it, fed by a pump boom from `pump_from`."""
+    lbox(iso, x, y, 0, w, d, .28, depth=x + y, top=T_FILL)
+    m = lambda u, v: iso.P(x + u, y + v, .28)
+    fill = rq(iso, m, .12, .12, w - .24, d - .24, "#c7cedd")
+    a = iso.P(*pump_from)
+    mid = iso.P(x + w * .55, y + d * .5, 3.0)
+    tip = iso.P(x + w * .55, y + d * .5, 1.6)
+    hose_end = iso.P(x + w * .55, y + d * .5, .35)
+    boom = (f'<path d="M{f(a[0])} {f(a[1])}L{f(mid[0])} {f(mid[1])}L{f(tip[0])} {f(tip[1])}" stroke="{YELLOW}" stroke-width="5" stroke-linejoin="round" fill="none"/>'
+            f'<path d="M{f(a[0])} {f(a[1])}L{f(mid[0])} {f(mid[1])}L{f(tip[0])} {f(tip[1])}" stroke="#8a7200" stroke-width="1" fill="none" stroke-dasharray="4 6"/>')
+    stream = f'<line class="stream" x1="{f(tip[0])}" y1="{f(tip[1])}" x2="{f(hose_end[0])}" y2="{f(hose_end[1])}" stroke="#aab3c6" stroke-width="4" stroke-dasharray="5 4"/>'
+    iso.add(x + y + .5, f'<g class="{cls}"><g class="pour-fill">{fill}</g></g>')
+    iso.add(x + y + 20, f'<g class="boom">{boom}{stream}</g>')
+
+
+def floorplan(iso, m, u0, v0, W, D):
+    """A simple floor plan drawn on a surface: walls, doors, a stair."""
+    navy = NAVY
+    t = .07
+    s = rq(iso, m, u0, v0, W, D, "#f4f7fd")
+    walls = [(u0, v0, W, t), (u0, v0 + D - t, W, t), (u0, v0, t, D), (u0 + W - t, v0, t, D),
+             (u0 + W * .45, v0, t, D * .62), (u0, v0 + D * .62, W * .7, t), (u0 + W * .7, v0 + D * .38, t, D * .62),
+             (u0 + W * .7, v0 + D * .38, W * .3, t)]
+    for (a, b, w, h) in walls:
+        s += rq(iso, m, a, b, w, h, navy)
+    for k in range(5):
+        s += rq(iso, m, u0 + W * .76 + k * .14, v0 + D * .5, .05, D * .4, "#b9c3da")
+    s += rq(iso, m, u0 + .25, v0 + .25, W * .2, .03, BLUE) + rq(iso, m, u0 + .25, v0 + .25, .03, D * .15, BLUE)
+    return s
+
+
+def pin(pt, color, i, cls="pin"):
+    x, y = pt
+    return (f'<g class="{cls}" style="--i:{i}"><g class="pin-bob"><g transform="translate({f(x)} {f(y)})">'
+            f'<path d="M0 0L-5 -12H5Z" fill="{color}"/><rect x="-26" y="-36" width="52" height="25" rx="5" fill="#fff" stroke="{color}" stroke-width="1.6"/>'
+            f'<rect x="-20" y="-30" width="4" height="13" rx="2" fill="{color}"/><rect x="-12" y="-29" width="28" height="4" rx="2" fill="{NAVY}"/>'
+            f'<rect x="-12" y="-21" width="18" height="3.5" rx="1.75" fill="#9aa3b5"/></g></g></g>')
+
+
+def board_style(iso, m, w, d, kind):
+    """Board content for different work styles."""
+    s = ""
+    if kind == "huddle":
+        s += rq(iso, m, .25, d - .55, w - .5, .25, TEAL)
+        for k in range(3):
+            s += rq(iso, m, .3, d - 1.0 - k * .45, .22, .22, TEAL if k < 2 else "#c4cbe0") + rq(iso, m, .65, d - .96 - k * .45, w - 1.1, .13, NAVY)
+        for k in range(3):
+            c = m(.45 + k * .4, .4)
+            s += f'<circle cx="{f(c[0])}" cy="{f(c[1])}" r="6" fill="{[CORAL, BLUE, YELLOW][k]}" stroke="#fff" stroke-width="1.5"/>'
+    elif kind == "retro":
+        cols = [TEAL, CORAL, BLUE]
+        cw = (w - .5) / 3
+        for c in range(3):
+            s += rq(iso, m, .25 + c * cw, d - .5, cw - .1, .18, cols[c])
+            for r in range(2 + (c == 1)):
+                s += rq(iso, m, .3 + c * cw, d - 1.0 - r * .45, cw - .2, .35, [ "#c9f3ef", "#ffd5dc", "#d6e0fe"][c])
+    else:
+        s += tiles(iso, m, w, d)
+    return s
+
+
+def tangle_card(iso, x, y, z, color, i, tx, ty, cls="tcard"):
+    with iso.group(50 + i, cls=cls, style=f"--i:{i};--tx:{f(tx)}px;--ty:{f(ty)}px"):
+        lbox(iso, x, y, z, 1.1, .7, .1, depth=0, top=WHITE, l="#e3e8f3", r="#c7cfe3")
+        m = lambda u, v: iso.P(x + u, y + v, z + .1)
+        iso.add(1, rq(iso, m, .1, .1, .12, .5, color) + rq(iso, m, .32, .4, .6, .08, NAVY) + rq(iso, m, .32, .2, .4, .08, "#9aa3b5"))
+
+
+def report_screen(iso, x, y, kind, i, z=0):
+    def content(m, w, h):
+        if kind == "bars":
+            return chart(iso, m, w, h)
+        if kind == "ppc":
+            pts = [m(.4 + j * .45, .4 + v * (h - 1.0)) for j, v in enumerate([.3, .45, .4, .62, .7, .86])]
+            return (f'<path class="trend" d="M{"L".join(f"{f(a)} {f(b)}" for a, b in pts)}" stroke="{TEAL}" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+                    + "".join(f'<circle cx="{f(a)}" cy="{f(b)}" r="2.6" fill="{TEAL}"/>' for a, b in pts))
+        c = m(w / 2, h / 2)
+        circ = 2 * math.pi * 26
+        return (f'<g transform="translate({f(c[0])} {f(c[1])})"><circle r="26" fill="none" stroke="#e3e8f3" stroke-width="10"/>'
+                f'<circle class="donut" r="26" fill="none" stroke="{BLUE}" stroke-width="10" stroke-dasharray="{f(circ * .55)} {f(circ)}" transform="rotate(-90)"/>'
+                f'<circle class="donut" r="26" fill="none" stroke="{CORAL}" stroke-width="10" stroke-dasharray="{f(circ * .25)} {f(circ)}" stroke-dashoffset="{f(-circ * .55)}" transform="rotate(-90)"/>'
+                f'<circle class="donut" r="26" fill="none" stroke="{YELLOW}" stroke-width="10" stroke-dasharray="{f(circ * .2)} {f(circ)}" stroke-dashoffset="{f(-circ * .8)}" transform="rotate(-90)"/></g>')
+    return monitor(iso, x, y, w=2.4, h=1.7, z=z, cls="item report", style=f"--i:{i}", content=content)
+
+
 # ======================================================================= hero
 def scene_hero():
+    """The live job site: cranes, deliveries, a concrete pour, trailer planning."""
     uid = "hero"
     iso = Iso(ox=410, oy=150, U=34)
-    hc = (5.0, 5.0)
-    hub(iso, *hc, R=1.0, H=1.7)
-    m_board = board(iso, .6, 1.4, 3.0, 2.3, z=.95, cls="item", style="--i:0",
-                    content=lambda m, w, d: tiles(iso, m, w, d, new=(2.2, 1.55)))
-    monitor(iso, 3.6, .6, w=3.0, h=2.1, cls="item", style="--i:1", content=lambda m, w, h: chart(iso, m, w, h))
-    tower(iso, 7.2, 1.4, floors=5, cls="item", style="--i:2")
-    phone(iso, 2.4, 6.3, w=1.3, h=2.5, cls="item", style="--i:3", content=lambda m, w, h: status_list(iso, m, w, h))
-    m_g = monitor(iso, 8.5, 3.9, w=2.8, h=1.9, facing="side", cls="item", style="--i:4",
-                  content=lambda m, w, h: gantt(iso, m, w, h, react=2))
-    links = (link(iso, (2.6, 6.0), hc, cls="flow f-tab", i=0) + link(iso, hc, (2.6, 3.0), cls="flow f-board", i=1)
-             + link(iso, hc, (5.1, 1.7), cls="flow f-chart", i=2) + link(iso, hc, (7.9, 3.2), cls="flow f-tower", i=3)
-             + link(iso, hc, (8.2, 5.3), cls="flow f-gantt", i=4))
+    hub(iso, 5.2, 5.4, R=.8, H=1.3)
+    # concrete pour: mixer + boom filling formwork
+    mixer(iso, .4, 3.4, cls="item mixer", style="--i:0")
+    pour(iso, .6, .5, 3.2, 2.4, pump_from=(1.2, 3.6, 1.6))
+    # building going up with a crane; a second crane by the pour
+    tower(iso, 6.3, .8, floors=4, w=1.8, d=1.8, fh=.6, cls="item", style="--i:1")
+    crane(iso, 8.9, 1.0, H=4.4, jib=3.2, cls="item crane c1", style="--i:2")
+    crane(iso, 4.6, .4, H=3.6, jib=2.4, cls="item crane c2", style="--i:3")
+    # trailer with its planning screen
+    trailer(iso, .5, 6.9, w=4.0, d=1.8, h=1.6, cls="item", style="--i:4")
+    m_board = monitor(iso, 5.0, 7.0, w=2.6, h=1.8, facing="side", cls="item", style="--i:5",
+                      content=lambda m, w, h: tiles(iso, m, w, h, new=(1.6, .9)))
+    # a delivery truck rolling in
+    truck(iso, 6.6, 4.2, cls="item truck drive", style="--i:6")
+    # foreman updating from the field
+    wp = worker(iso, 3.6, 5.0, pose="phone", cls="worker p-field")
+    links = (link(iso, (3.7, 5.2), (5.2, 5.4), cls="flow f-tab", i=0) + link(iso, (5.2, 5.4), (5.4, 7.6), cls="flow f-board", i=1)
+             + link(iso, (5.2, 5.4), (6.9, 2.8), cls="flow f-gantt", i=2) + link(iso, (5.2, 5.4), (2.4, 3.2), cls="flow f-chart", i=3, pulse=True))
     iso.add(-100, f'<g class="flows">{links}</g>')
-    # cursors working on the board and the schedule
-    bp, gp = m_board(2.5, 1.8), m_g(1.4 + .45, .9)
-    iso.add(150, ncursor(bp, "Ana · PM", CORAL, cls="ncur cur-board") + ncursor(gp, "Sam · Super", BLUE, cls="ncur cur-gantt"))
-    iso._t(bp[0] + 80, bp[1] + 40); iso._t(gp[0] + 90, gp[1] + 40)
-    tab_pt = iso.Pq(2.6, 7.4, 2.2)
-    board_pt = m_board(2.45, 1.75)
-    g_pt = iso.Pq(8.6, 5.6, 2.2)
-    co = callout(iso, 1, tab_pt[0] - 60, tab_pt[1] + 160, "Field update", YELLOW, (tab_pt[0] + 4, tab_pt[1] + 30))
-    co += callout(iso, 2, board_pt[0] - 40, board_pt[1] - 110, "Pull plan adjusts", CORAL, (board_pt[0], board_pt[1] - 4))
-    co += callout(iso, 3, g_pt[0] + 60, g_pt[1] + 150, "Schedule stays current", BLUE, (g_pt[0] + 10, g_pt[1]))
+    bp = m_board(1.85, 1.1)
+    iso.add(150, ncursor((bp[0] + 4, bp[1] + 4), "Ana · PM", CORAL, cls="ncur cur-board"))
+    iso._t(bp[0] + 90, bp[1] + 40)
+    site_pt = iso.Pq(7.2, 1.7, 2.6)
+    co = callout(iso, 1, wp[0] - 150, wp[1] - 40, "Field update", YELLOW, (wp[0] - 4, wp[1]))
+    co += callout(iso, 2, bp[0] - 10, bp[1] + 110, "Trailer re-plans", CORAL, (bp[0], bp[1] + 10))
+    co += callout(iso, 3, site_pt[0] + 40, site_pt[1] - 150, "Site stays in sync", BLUE, (site_pt[0], site_pt[1] - 20))
     iso.add(200, co)
     return iso.render(820, 720, "iso-hero", pad=8, uid=uid)
 
 
-# ================================================================= 1 gather
-def scene_gather():
-    """Drawings, photos, a schedule, a checklist and an RFI drop onto one board."""
+# ======================================================= 1 plans + tasks
+def scene_plans():
+    """Blueprints and floor plans in the workspace; tasks appear on them."""
     uid = "s1"
     iso = Iso(ox=410, oy=150, U=34)
-    # the shared workspace: one large dark board lying on low legs
     with iso.group(0, cls="item", style="--i:0"):
-        for (lx, ly) in ((1.4, 1.6), (8.2, 1.6), (1.4, 7.8), (8.2, 7.8)):
-            lbox(iso, lx, ly, 0, .2, .2, .55, depth=lx + ly)
-        lbox(iso, 1.0, 1.2, .55, 7.8, 7.0, .14, depth=20)
-        mb = lambda u, v: iso.P(1.0 + u, 1.2 + v, .69)
-        g = rq(iso, mb, .2, .2, 7.4, 6.6, WHITE)
-        for k in range(1, 4):
-            g += rq(iso, mb, .2 + k * 1.85, .3, .02, 6.4, "#dfe4f2")
-        iso.add(21, g)
-    z = .69
-    def sheet(x, y, w, d, i, fy, fill, content):
-        with iso.group(30 + i, cls="dock", style=f"--i:{i};--fx:0px;--fy:{fy}px"):
-            lbox(iso, x, y, z, w, d, .06, depth=0, top=fill)
-            m = lambda u, v: iso.P(x + u, y + v, z + .06)
-            iso.add(1, content(m, w, d))
-    blue_lines = lambda m, w, d: "".join(rq(iso, m, .3, .35 + k * .42, w - .6 - (k % 2) * .6, .05, "#c3d0ff") for k in range(int((d - .4) / .42)))
-    photo = lambda m, w, d: rq(iso, m, .2, .2, w - .4, d - .4, "#9fb8f0") + rq(iso, m, .5, .5, w * .45, d * .45, "#e9edf5") + rq(iso, m, w * .55, .4, .1, d - .8, YELLOW)
-    sched = lambda m, w, d: "".join(rq(iso, m, .3 + (k % 3) * .4, .35 + k * .38, 1.3, .16, [BLUE, CORAL][k % 2]) for k in range(int((d - .4) / .38)))
-    checks = lambda m, w, d: "".join(rq(iso, m, .3, .35 + k * .45, .22, .22, TEAL if k < 2 else "#c4cbe0") + rq(iso, m, .65, .4 + k * .45, w - 1.0, .12, NAVY) for k in range(3))
-    rfi = lambda m, w, d: rq(iso, m, .25, .25, w - .5, .25, NAVY) + rq(iso, m, .25, .7, w - .9, .12, "#fff") + rq(iso, m, .25, .95, w - 1.3, .12, "#fff")
-    sheet(1.5, 1.6, 3.2, 2.4, 1, -150, "#2c4aa6", blue_lines)
-    sheet(5.2, 1.6, 3.2, 2.0, 2, -190, WHITE, sched)
-    sheet(1.5, 4.5, 2.0, 2.6, 3, -170, WHITE, photo)
-    sheet(4.0, 4.1, 2.2, 1.9, 4, -210, WHITE, checks)
-    sheet(6.6, 4.3, 1.8, 1.5, 5, -160, CORAL, rfi)
-    # three people's cursors arranging the board
-    iso.add(60, cursor(iso.P(3.2, 3.1, z + .1), cls="cursor cur-a") + cursor(iso.P(7.2, 5.0, z + .1), cls="cursor cur-b"))
-    hub(iso, 8.6, 8.6, R=.7, H=1.1, cls="hub hub-pop")
-    iso.add(-100, '<g class="flows">' + link(iso, (8.6, 8.6), (8.0, 7.4), i=0) + '</g>')
-    return iso.render(820, 720, "iso-gather", pad=26, uid=uid)
+        for (lx, ly) in ((1.4, 1.4), (8.2, 1.4), (1.4, 7.6), (8.2, 7.6)):
+            lbox(iso, lx, ly, 0, .2, .2, .5, depth=lx + ly)
+        lbox(iso, 1.0, 1.0, .5, 7.8, 7.2, .14, depth=20, top=WHITE)
+    mb = lambda u, v: iso.P(1.0 + u, 1.0 + v, .64)
+    plan = floorplan(iso, mb, .5, .5, 4.6, 4.2)
+    iso.add(21, f'<g class="plan-draw">{plan}</g>')
+    # blueprint sheet beside the plan
+    with iso.group(22, cls="dock", style="--i:1;--fx:0px;--fy:-150px"):
+        lbox(iso, 6.4, 1.5, .64, 2.0, 2.8, .05, depth=0, top="#2c4aa6")
+        mm = lambda u, v: iso.P(6.4 + u, 1.5 + v, .69)
+        bl = rq(iso, mm, .25, .25, 1.5, 2.3, "none", f' stroke="#c3d0ff" stroke-width="1"')
+        bl += "".join(rq(iso, mm, .45 + k * .35, .45, .22, .5, "none", f' stroke="#c3d0ff" stroke-width="1"') for k in range(3))
+        bl += rq(iso, mm, .45, 1.2, 1.1, .03, "#c3d0ff") + rq(iso, mm, .45, 1.6, .8, .03, "#c3d0ff")
+        iso.add(1, bl)
+    with iso.group(23, cls="dock", style="--i:2;--fx:0px;--fy:-190px"):
+        lbox(iso, 6.4, 4.8, .64, 2.0, 2.4, .05, depth=0, top=WHITE)
+        mm = lambda u, v: iso.P(6.4 + u, 4.8 + v, .69)
+        iso.add(1, gantt(iso, lambda u, v: mm(v, u), 2.4, 2.0))
+    # tasks pinned to rooms
+    spots = [((1.0 + 1.4, 1.0 + 1.6), CORAL), ((1.0 + 3.6, 1.0 + 1.4), BLUE), ((1.0 + 1.8, 1.0 + 4.0), TEAL),
+             ((1.0 + 4.2, 1.0 + 3.8), YELLOW), ((1.0 + 3.0, 1.0 + 2.6), BLUE)]
+    pins = "".join(pin(iso.P(x, y, .64), c, i) for i, ((x, y), c) in enumerate(spots))
+    for (x, y), _ in spots:
+        p0 = iso.P(x, y, .64); iso._t(p0[0] + 30, p0[1] - 40)
+    iso.add(60, pins)
+    cp = iso.P(3.6, 4.6, .64)
+    iso.add(70, ncursor(cp, "Sam · Super", BLUE, cls="ncur cur-a", style="--tx:60px;--ty:40px"))
+    return iso.render(820, 720, "iso-plans", pad=26, uid=uid)
 
 
-# ================================================================== 2 shape
-def scene_shape():
+# ===================================================== 2 duplicate styles
+def scene_styles():
+    """One template duplicated into a huddle, a retro and a pull plan."""
     uid = "s2"
     iso = Iso(ox=410, oy=150, U=34)
-    with iso.group(5, cls="item", style="--i:0"):
-        lbox(iso, 1.2, 2.2, 0, .2, .2, 1.2, depth=0)
-        lbox(iso, 7.0, 2.2, 0, .2, .2, 1.2, depth=0)
-        lbox(iso, .8, 2.2, 1.2, 6.8, .16, 3.4, depth=.1)
-        m = on_front(iso, .8, 2.36, 1.2)
-        s = rq(iso, m, .16, .16, 6.48, 3.08, WHITE)
-        for c in range(6):
-            s += rq(iso, m, .5 + c * 1.0, .3, .02, 2.6, "#d6dcef")
-        for r in range(3):
-            s += rq(iso, m, .3, .45 + r * .85, .25, .6, [BLUE, CORAL, TEAL][r])
-        for c in range(5):
-            s += rq(iso, m, .65 + c * 1.0, 2.85, .7, .14, NAVY, f' class="week" style="--i:{c}"')
-        notes = [(0, 2), (1, 2), (1, 1), (2, 1), (2, 2), (3, 1), (2, 0), (3, 0), (4, 0), (4, 2)]
-        for i, (c, r) in enumerate(notes):
-            s += f'<g class="note" style="--i:{i}">' + rq(iso, m, .7 + c * 1.0, .5 + r * .85, .6, .5, [TEAL, CORAL, BLUE][r]) + "</g>"
-        mp = m(5.95, 3.0)
-        s += f'<g class="milestone"><path transform="translate({f(mp[0])} {f(mp[1])})" d="M0 -8L8 0L0 8L-8 0Z" fill="{YELLOW}"/></g>'
-        s += ncursor(m(3.25, 2.2), "Dev · Electrical", TEAL, cls="ncur cur-note")
-        iso.add(.2, s)
-    with iso.group(20, cls="item", style="--i:1"):
-        lbox(iso, 6.2, 6.0, 0, 2.6, 2.6, .12, depth=0)
-        for i, c in enumerate([BLUE, CORAL, TEAL, WHITE]):
-            with iso.group(1 + i, cls="model-floor", style=f"--i:{i}"):
-                lbox(iso, 6.6, 6.4, .12 + i * .6, 1.8, 1.8, .6, depth=0)
-                mf = on_front(iso, 6.6, 8.2, .12 + i * .6)
-                ms = on_side(iso, 8.4, 6.4, .12 + i * .6)
-                iso.add(.5, rq(iso, mf, .2, .14, 1.4, .3, c) + rq(iso, ms, .2, .14, 1.4, .3, c))
-    crane(iso, 9.0, 5.4, H=3.6, jib=2.4, cls="item crane", style="--i:2")
-    hub(iso, 3.0, 7.0, R=.8, H=1.3, cls="hub hub-pop")
-    links = link(iso, (3.0, 7.0), (3.6, 2.6), i=0) + link(iso, (3.0, 7.0), (6.4, 7.2), i=1)
-    iso.add(-100, f'<g class="flows">{links}</g>')
-    return iso.render(820, 720, "iso-shape", pad=26, uid=uid)
+    # the template
+    board(iso, .8, 3.6, 2.6, 2.4, z=.8, cls="item tpl", style="--i:0",
+          content=lambda m, w, d: rq(iso, m, .3, .3, w - .6, d - .6, "none", f' stroke="{LINE}" stroke-width="1.4" stroke-dasharray="5 4"')
+          + rq(iso, m, .5, d - .7, 1.2, .2, NAVY) + rq(iso, m, .5, .5, w - 1.0, .9, "#eef2fa"))
+    src = iso.Pq(2.1, 4.8, .9)
+    places = [(4.4, .8, "huddle"), (6.6, 3.0, "retro"), (5.2, 6.0, "pull")]
+    for i, (x, y, kind) in enumerate(places):
+        dst = iso.Pq(x + 1.3, y + 1.2, .9)
+        board(iso, x, y, 2.6, 2.4, z=.8, cls="dup", style=f"--i:{i};--fx:{f(src[0] - dst[0])}px;--fy:{f(src[1] - dst[1])}px",
+              content=lambda m, w, d, k=kind: board_style(iso, m, w, d, k))
+    # copy icon on the template
+    cp = iso.P(2.1, 4.8, .95)
+    iso.add(80, f'<g class="copy-badge"><g transform="translate({f(cp[0])} {f(cp[1] - 22)})"><circle r="15" fill="{BLUE}"/>'
+                f'<rect x="-6" y="-7" width="9" height="11" rx="2" fill="none" stroke="#fff" stroke-width="1.6"/><rect x="-2" y="-3" width="9" height="11" rx="2" fill="{BLUE}" stroke="#fff" stroke-width="1.6"/></g></g>')
+    hub(iso, 2.6, 7.4, R=.7, H=1.1, cls="hub hub-pop")
+    iso.add(-100, '<g class="flows">' + link(iso, (2.6, 7.4), (2.1, 6.0), i=0) + link(iso, (2.6, 7.4), (5.2, 7.2), i=1) + '</g>')
+    cp2 = iso.P(7.9, 4.2, .9)
+    iso.add(90, ncursor(cp2, "Lee · Drywall", TEAL, cls="ncur cur-b", style="--tx:50px;--ty:40px"))
+    return iso.render(820, 720, "iso-styles", pad=26, uid=uid)
 
 
-# ================================================================ 3 handoff
-def scene_handoff():
-    """Status from the field: a foreman taps a task done on a phone; the
-    update flows through the hub to the building going up."""
+# ======================================================= 3 green light
+def scene_greenlight():
+    """A foreman marks his task done on his phone; the next crew gets the green light."""
     uid = "s3"
     iso = Iso(ox=410, oy=150, U=34)
-    tower(iso, 6.6, .9, floors=4, w=1.8, d=1.8, fh=.6, cls="item", style="--i:0")
-    crane(iso, 9.0, 3.2, H=3.2, jib=2.2, cls="item crane", style="--i:1")
-    with iso.group(6, cls="item", style="--i:2"):
-        studs(iso, 2.0, 1.0, 0, n=5, h=1.6, depth=0)
-        sheets(iso, 2.4, 2.4, 0, n=4, depth=1)
-    m = phone(iso, 3.0, 5.2, w=2.0, h=3.9, cls="item phone-big", style="--i:3",
-              content=lambda m, w, h: status_list(iso, m, w, h, rows=4, flip=1))
-    hub(iso, 6.6, 6.8, R=.8, H=1.3, cls="hub hub-pop")
-    links = link(iso, (3.4, 6.2), (6.6, 6.8), cls="flow f-phone", i=0) + link(iso, (6.6, 6.8), (7.4, 2.8), cls="flow f-site", i=1)
-    iso.add(-100, f'<g class="flows">{links}</g>')
-    cone(iso, 8.8, 8.6); cone(iso, 9.4, 9.2)
-    # the status pill that rises off the phone once the task is marked done
-    tp = m(1.6, 2.4)
-    iso.add(80, f'<g class="done-badge"><g transform="translate({f(tp[0] + 40)} {f(tp[1] - 40)})"><rect x="-38" y="-12" width="76" height="24" rx="12" fill="{TEAL}"/>'
-                f'<path d="M-26 0l4 4 7-8" stroke="{NAVY}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
-                f'<text x="6" y="4" text-anchor="middle" font-size="10" font-weight="700" letter-spacing=".1em" fill="{NAVY}">DONE</text></g></g>')
-    iso._t(tp[0] + 90, tp[1] - 60)
-    return iso.render(820, 720, "iso-handoff", pad=26, uid=uid)
+    # two work areas on the deck: finished slab (task A) and framing to start (task B)
+    with iso.group(2, cls="item", style="--i:0"):
+        lbox(iso, 1.0, 1.2, 0, 3.2, 2.6, .22, depth=0, top="#c7cedd")
+        studs(iso, 5.6, 1.0, 0, n=6, h=1.6, depth=3)
+    # traffic light for the next crew
+    with iso.group(8, cls="item", style="--i:1"):
+        lbox(iso, 5.0, 3.4, 0, .16, .16, 1.8, depth=0)
+        lbox(iso, 4.86, 3.36, 1.8, .44, .24, 1.1, depth=.1, top=NAVY)
+        mf = on_front(iso, 4.86, 3.6, 1.8)
+        r = iso.P(4.86 + .22, 3.6, 1.8 + .85); yl = iso.P(4.86 + .22, 3.6, 1.8 + .55); g = iso.P(4.86 + .22, 3.6, 1.8 + .25)
+        iso.add(.2, f'<circle class="tl-red" cx="{f(r[0])}" cy="{f(r[1])}" r="5" fill="{CORAL}"/><circle cx="{f(yl[0])}" cy="{f(yl[1])}" r="5" fill="#4a5470"/>'
+                    f'<circle class="tl-green-off" cx="{f(g[0])}" cy="{f(g[1])}" r="5" fill="#4a5470"/><circle class="tl-green" cx="{f(g[0])}" cy="{f(g[1])}" r="5" fill="#3ee07a"/>'
+                    f'<circle class="tl-glow" cx="{f(g[0])}" cy="{f(g[1])}" r="11" fill="#3ee07a" opacity=".35"/>')
+    # the foreman on the finished slab, and the framing crew waiting
+    wp = worker(iso, 2.6, 3.2, z=.22, pose="phone", vest=CORAL, cls="worker p-fore", k=1.25)
+    worker(iso, 7.2, 3.0, pose="wait", vest=TEAL, hat=YELLOW, skin="#9a6a49", cls="worker p-next", k=1.2, flip=True)
+    hub(iso, 4.6, 6.8, R=.75, H=1.2, cls="hub hub-pop")
+    iso.add(-100, '<g class="flows">' + link(iso, (2.8, 4.2), (4.6, 6.8), cls="flow f-done", i=0) + link(iso, (4.6, 6.8), (5.1, 3.6), cls="flow f-go", i=1) + '</g>')
+    # big phone close-up with a leader line to his hand
+    ux, uy = wp[0] - 230, wp[1] - 40
+    iso.add(120, f'<path class="lead" d="M{f(wp[0])} {f(wp[1])}L{f(ux + 96)} {f(uy + 60)}" stroke="{TEAL}" stroke-width="1.4" stroke-dasharray="3 4"/>'
+                 + phone_ui(ux, uy, "done", scale=1.0))
+    iso._t(ux - 6, uy - 6); iso._t(ux + 100, uy + 180)
+    gp = iso.P(5.1, 3.5, 3.2)
+    iso.add(121, f'<g class="go-badge"><g transform="translate({f(gp[0] + 40)} {f(gp[1] - 10)})"><rect x="-44" y="-12" width="88" height="24" rx="12" fill="#3ee07a"/>'
+                 f'<text y="4.5" text-anchor="middle" font-size="10" font-weight="700" letter-spacing=".1em" fill="{NAVY}">GOOD TO GO</text></g></g>')
+    iso._t(gp[0] + 90, gp[1] - 26)
+    return iso.render(820, 720, "iso-greenlight", pad=26, uid=uid)
 
 
-# ================================================================ 4 signals
-def scene_signals():
+# ======================================================= 4 rained out
+def scene_rain():
+    """Rained out: the foreman logs 'weather' as the variance reason on his task."""
     uid = "s4"
     iso = Iso(ox=410, oy=150, U=34)
-    tower(iso, 1.4, 1.4, floors=6, w=2.0, d=2.0, fh=.6, cls="item signal-tower", style="--i:0")
-    tp = iso.P(3.4, 2.4, 3.0)
-    iso.add(40, f'<g class="risk-ping"><g transform="translate({f(tp[0] + 22)} {f(tp[1])})"><circle r="11" fill="{CORAL}" class="ping-ring"/><circle r="10" fill="{CORAL}"/>'
-                f'<rect x="-1.3" y="-6" width="2.6" height="7" rx="1.2" fill="#fff"/><circle cy="4" r="1.4" fill="#fff"/></g></g>')
-    monitor(iso, 5.0, 1.0, w=3.6, h=2.4, cls="item", style="--i:1", content=lambda m, w, h: chart(iso, m, w, h))
-    monitor(iso, 8.5, 3.8, w=2.6, h=1.8, facing="side", cls="item", style="--i:2",
-            content=lambda m, w, h: "".join(f'<g class="dash-bar" style="--i:{k}">' + rq(iso, m, .3, h - .6 - k * .42, (w - .6) * v, .2, c) + "</g>"
-                                           for k, (v, c) in enumerate([(.62, TEAL), (.8, BLUE), (.35, CORAL)])))
-    hub(iso, 4.6, 6.0, R=.85, H=1.4, cls="hub hub-pop")
-    links = link(iso, (4.6, 6.0), (3.0, 3.6), i=0) + link(iso, (4.6, 6.0), (6.6, 1.8), i=1) + link(iso, (4.6, 6.0), (8.2, 5.1), i=2)
-    iso.add(-100, f'<g class="flows">{links}</g>')
-    cone(iso, 1.0, 8.4); cone(iso, 1.8, 9.0)
-    return iso.render(820, 720, "iso-signals", pad=26, uid=uid)
+    pour(iso, 1.0, 1.0, 3.4, 2.6, pump_from=(4.8, 1.8, 1.2), cls="pour pour-stopped")
+    mixer(iso, 5.0, 1.2, cls="item mixer idle", style="--i:0")
+    with iso.group(9, cls="item", style="--i:1"):
+        for (px, py) in ((2.0, 5.6), (6.4, 6.6), (3.8, 7.6)):
+            c = iso.P(px, py, 0)
+            iso.add(0, f'<ellipse class="puddle" cx="{f(c[0])}" cy="{f(c[1])}" rx="34" ry="12" fill="#3b4f8f" opacity=".55"/>')
+        cone(iso, 7.8, 5.0); cone(iso, 8.4, 5.6)
+    wp = worker(iso, 5.4, 5.2, pose="phone", vest=CORAL, cls="worker p-fore", k=1.25)
+    # the incomplete task card, which receives a weather tag
+    tc = iso.Pq(1.6, 4.4, 1.0)
+    iso.add(60, f'<g class="task-card"><g transform="translate({f(tc[0] - 60)} {f(tc[1] - 70)})"><rect width="120" height="46" rx="8" fill="#fff" stroke="{CORAL}" stroke-width="1.6"/>'
+                f'<rect x="10" y="10" width="64" height="6" rx="3" fill="{NAVY}"/><rect x="10" y="26" width="96" height="6" rx="3" fill="#f3c2cc"/><rect x="10" y="26" width="52" height="6" rx="3" fill="{CORAL}"/>'
+                f'<g class="wx-tag"><rect x="72" y="-12" width="60" height="20" rx="10" fill="{BLUE}"/>'
+                f'<path d="M80 2q-2.5 0-2.5-2.4t2.6-2.4q.8-2.6 3.4-2.6t3.3 2.6q2.3 0 2.3 2.4t-2.3 2.4z" fill="#fff"/>'
+                f'<text x="108" y="2" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">Weather</text></g></g></g>')
+    iso._t(tc[0] - 64, tc[1] - 90); iso._t(tc[0] + 80, tc[1])
+    ux, uy = wp[0] + 60, wp[1] - 150
+    iso.add(120, f'<path class="lead" d="M{f(wp[0])} {f(wp[1])}L{f(ux)} {f(uy + 120)}" stroke="{BLUE}" stroke-width="1.4" stroke-dasharray="3 4"/>'
+                 + phone_ui(ux, uy, "variance", scale=1.0))
+    iso._t(ux - 6, uy - 6); iso._t(ux + 100, uy + 180)
+    hub(iso, 3.4, 7.2, R=.7, H=1.1, cls="hub hub-pop")
+    iso.add(-100, '<g class="flows">' + link(iso, (5.2, 5.6), (3.4, 7.2), cls="flow f-log", i=0) + link(iso, (3.4, 7.2), (2.6, 3.8), i=1) + '</g>')
+    # heavy rain across the site
+    for j, (cx, cy) in enumerate([iso.P(1.4, 1.2, 4.4), iso.P(3.6, .2, 5.0)]):
+        cloud = (f'<g class="cloud" style="--i:{j}"><g transform="translate({f(cx)} {f(cy)})">'
+                 f'<path d="M-46 9Q-50 -11 -29 -11Q-22 -31 0 -27Q20 -38 33 -18Q56 -16 51 4Q51 15 36 15H-33Q-48 15 -46 9Z" fill="#fff" stroke="{LINE}" stroke-width="1.3"/>'
+                 + "".join(f'<line class="drop" style="--i:{i}" x1="{-34 + i * 8}" y1="22" x2="{-40 + i * 8}" y2="34" stroke="{BLUE}" stroke-width="1.8" stroke-linecap="round"/>' for i in range(10))
+                 + "</g></g>")
+        iso._t(cx - 52, cy - 40)
+        iso.add(70 + j, cloud)
+    return iso.render(820, 720, "iso-rain", pad=26, uid=uid)
 
 
-# ================================================================== 5 adapt
-def scene_adapt():
-    """Back in the trailer: two trades clash on the lookahead; a suggested fix
-    pops up; team leads accept it together and the bars untangle."""
+# ======================================================= 5 untangle
+def scene_untangle():
+    """In the trailer, team leads pull a knot of dependencies into a clean sequence."""
     uid = "s5"
     iso = Iso(ox=410, oy=150, U=34)
-    trailer(iso, .6, 6.4, w=4.4, d=1.9, h=1.7, cls="item", style="--i:0")
-    with iso.group(6, cls="item", style="--i:1"):
-        lbox(iso, 4.6, 1.6, 0, .2, .2, 1.0, depth=0)
-        lbox(iso, 1.2, 1.4, 1.0, 7.0, .16, 3.2, depth=.1)
-        m = on_front(iso, 1.2, 1.56, 1.0)
-        s = rq(iso, m, .16, .16, 6.68, 2.88, WHITE)
-        for c in range(6):
-            s += rq(iso, m, .5 + c * 1.05, 2.65, .8, .14, NAVY)
-        for r in range(5):
-            s += rq(iso, m, .3, 2.25 - r * .42, 6.4, .02, "#e3e8f3")
-        # steady rows
-        s += rq(iso, m, .5, 2.2, 1.6, .2, BLUE) + rq(iso, m, .9, .52, 2.2, .2, BLUE) + rq(iso, m, 4.6, .94, 1.6, .2, TEAL)
-        # the clash: drywall overlaps electrical on the same level
-        s += rq(iso, m, 2.2, 1.78, 1.8, .2, CORAL)
-        a0 = m(3.2, 1.36); a1 = m(4.6, 1.36)
-        s += (f'<g class="clash" style="--cx:{f(a1[0] - a0[0])}px;--cy:{f(a1[1] - a0[1])}px">' + rq(iso, m, 3.2, 1.36, 1.6, .2, YELLOW) + "</g>")
-        zone = rq(iso, m, 3.15, 1.3, .9, .72, CORAL, ' opacity=".18"')
-        s += f'<g class="clash-zone">{zone}</g>'
-        wp = m(3.6, 2.15)
-        s += (f'<g class="warn"><g transform="translate({f(wp[0])} {f(wp[1])})"><circle r="9" fill="{CORAL}"/><rect x="-1.2" y="-5.5" width="2.4" height="6.5" rx="1" fill="#fff"/><circle cy="3.6" r="1.3" fill="#fff"/></g></g>'
-              f'<g class="ok"><g transform="translate({f(wp[0])} {f(wp[1])})"><circle r="9" fill="{TEAL}"/><path d="M-4 0l3 3 5-6" stroke="{NAVY}" stroke-width="1.8" fill="none" stroke-linecap="round"/></g></g>')
-        iso.add(.2, s)
-    # suggested fix card floating by the screen
-    sp = iso.Pq(7.4, .6, 3.9)
-    sug = (f'<g class="suggest"><g transform="translate({f(sp[0] + 10)} {f(sp[1] - 40)})">'
-           f'<rect x="0" y="0" width="150" height="84" rx="10" fill="#fff" stroke="{CORAL}" stroke-width="1.6"/>'
-           f'<circle cx="20" cy="20" r="9" fill="{YELLOW}"/><path d="M17 24h6M18 27h4" stroke="{NAVY}" stroke-width="1.4"/>'
-           f'<text x="36" y="24" font-size="10.5" font-weight="700" fill="{NAVY}">Suggested fix</text>'
-           f'<rect x="14" y="38" width="112" height="6" rx="3" fill="#c4cbe0"/><rect x="14" y="50" width="80" height="6" rx="3" fill="#c4cbe0"/>'
-           f'<g class="accept"><rect x="80" y="60" width="58" height="18" rx="9" fill="{BLUE}"/><text x="109" y="73" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">Accept</text></g></g></g>')
-    iso._t(sp[0] + 170, sp[1] - 50); iso._t(sp[0], sp[1] + 50)
-    iso.add(90, sug)
-    # team leads' cursors converge on the clash and the suggestion
-    cp = m(3.6, 1.5); ap = (sp[0] + 10 + 112, sp[1] - 40 + 70)
-    iso.add(95, ncursor(cp, "Ana · PM", CORAL, cls="ncur cur-a", style="--tx:-40px;--ty:60px")
-                + ncursor((cp[0] + 30, cp[1] + 40), "Dev · Electrical", TEAL, cls="ncur cur-b", style="--tx:30px;--ty:70px")
-                + ncursor((ap[0] - 70, ap[1] + 4), "Lee · Drywall", BLUE, cls="ncur cur-c", style="--tx:40px;--ty:50px"))
-    hub(iso, 6.6, 7.0, R=.8, H=1.3, cls="hub hub-pop")
-    links = link(iso, (6.6, 7.0), (5.0, 7.4), i=0) + link(iso, (6.6, 7.0), (4.8, 2.0), i=1)
-    iso.add(-100, f'<g class="flows">{links}</g>')
-    cx, cy = iso.P(1.8, 6.6, 4.4)
-    cloud = (f'<g class="cloud"><g transform="translate({f(cx)} {f(cy)})">'
-             f'<path d="M-30 6Q-33 -7 -19 -7Q-14 -20 0 -17Q13 -24 21 -11Q36 -10 33 3Q33 10 23 10H-21Q-31 10 -30 6Z" fill="#fff" stroke="{LINE}" stroke-width="1.3"/>'
-             + "".join(f'<line class="drop" style="--i:{i}" x1="{-18 + i * 9}" y1="15" x2="{-21 + i * 9}" y2="23" stroke="{BLUE}" stroke-width="1.6" stroke-linecap="round"/>' for i in range(5))
-             + "</g></g>")
-    iso._t(cx - 36, cy - 26)
-    iso.add(70, cloud)
-    return iso.render(820, 720, "iso-adapt", pad=26, uid=uid)
+    trailer(iso, .4, 7.6, w=3.6, d=1.6, h=1.5, cls="item", style="--i:0")
+    with iso.group(4, cls="item", style="--i:1"):
+        for (lx, ly) in ((1.4, 1.2), (8.4, 1.2), (1.4, 6.2), (8.4, 6.2)):
+            lbox(iso, lx, ly, 0, .2, .2, .5, depth=lx + ly)
+        lbox(iso, 1.0, .8, .5, 7.8, 5.8, .14, depth=20, top=WHITE)
+    z = .64
+    # five cards: messy positions -> neat row
+    neat = [(1.4, 1.6), (2.9, 1.6), (4.4, 1.6), (5.9, 1.6), (7.4, 1.6)]
+    messy = [(4.2, 4.6), (1.6, 3.6), (6.6, 4.4), (3.0, 2.0), (5.4, 2.6)]
+    cols = [BLUE, CORAL, TEAL, YELLOW, BLUE]
+    for i, ((nx, ny), (mx, my)) in enumerate(zip(neat, messy)):
+        a, b = iso.Pq(mx, my, z), iso.Pq(nx, ny, z)
+        tangle_card(iso, nx, ny, z, cols[i], i, a[0] - b[0], a[1] - b[1])
+    # the knot: crossing curves between the messy positions
+    knot = ""
+    order = [0, 2, 1, 4, 3, 0, 4, 1]
+    for k in range(len(order) - 1):
+        a = iso.Pq(messy[order[k]][0] + .55, messy[order[k]][1] + .35, z + .1)
+        b = iso.Pq(messy[order[k + 1]][0] + .55, messy[order[k + 1]][1] + .35, z + .1)
+        mx_, my_ = (a[0] + b[0]) / 2 + (40 if k % 2 else -50), (a[1] + b[1]) / 2 + (-40 if k % 3 else 30)
+        knot += f'<path d="M{f(a[0])} {f(a[1])}Q{f(mx_)} {f(my_)} {f(b[0])} {f(b[1])}" stroke="{[CORAL, BLUE, NAVY][k % 3]}" stroke-width="1.8" fill="none"/>'
+    iso.add(45, f'<g class="knot">{knot}</g>')
+    neat_lines = ""
+    for k in range(4):
+        a = iso.Pq(neat[k][0] + 1.1, neat[k][1] + .35, z + .1)
+        b = iso.Pq(neat[k + 1][0], neat[k + 1][1] + .35, z + .1)
+        neat_lines += f'<path class="nline" style="--i:{k}" d="M{f(a[0])} {f(a[1])}L{f(b[0])} {f(b[1])}" stroke="{NAVY}" stroke-width="1.8" marker-end="url(#s5-arrow)"/>'
+    iso.add(46, f'<defs><marker id="s5-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="{NAVY}"/></marker></defs><g class="neat">{neat_lines}</g>')
+    # team leads' cursors grab cards and pull them into line
+    g1 = iso.Pq(4.75, 4.95, z + .1); g2 = iso.Pq(2.15, 3.95, z + .1); g3 = iso.Pq(7.15, 4.75, z + .1)
+    def drag(i):
+        a0, b0 = iso.Pq(messy[i][0], messy[i][1], z), iso.Pq(neat[i][0], neat[i][1], z)
+        return f"--mx:{f(b0[0] - a0[0])}px;--my:{f(b0[1] - a0[1])}px"
+    iso.add(90, ncursor(g1, "Ana · PM", CORAL, cls="ncur drag cur-a", style=drag(0))
+                + ncursor(g2, "Dev · Electrical", TEAL, cls="ncur drag cur-b", style=drag(1))
+                + ncursor(g3, "Lee · Drywall", BLUE, cls="ncur drag cur-c", style=drag(2)))
+    iso._t(g3[0] + 110, g3[1] + 40)
+    sp = iso.Pq(7.6, 6.0, 1.8)
+    iso.add(95, f'<g class="suggest"><g transform="translate({f(sp[0] - 20)} {f(sp[1])})"><rect width="138" height="40" rx="10" fill="#fff" stroke="{YELLOW}" stroke-width="1.6"/>'
+                f'<circle cx="20" cy="20" r="9" fill="{YELLOW}"/><text x="36" y="24" font-size="10.5" font-weight="700" fill="{NAVY}">Suggested sequence</text></g></g>')
+    iso._t(sp[0] + 130, sp[1] + 44)
+    hub(iso, 6.0, 8.2, R=.7, H=1.1, cls="hub hub-pop")
+    iso.add(-100, '<g class="flows">' + link(iso, (6.0, 8.2), (4.0, 8.4), i=0) + link(iso, (6.0, 8.2), (6.4, 6.6), i=1) + '</g>')
+    return iso.render(820, 720, "iso-untangle", pad=26, uid=uid)
+
+
+# ======================================================= 6 mess -> reports
+def scene_reports():
+    """Scattered notes, photos and sheets fly into the hub; tidy reports rise."""
+    uid = "s6"
+    iso = Iso(ox=410, oy=150, U=34)
+    hc = (4.6, 6.4)
+    hub(iso, *hc, R=.85, H=1.4, cls="hub hub-pop")
+    # the mess: scattered sheets, stickies and photos, each with its own flight to the hub
+    junk = [(1.0, 5.0, WHITE, 1.2, .9), (1.6, 7.6, "#ffd5dc", .7, .7), (2.8, 8.6, WHITE, 1.0, 1.2), (.8, 3.6, "#d6e0fe", .7, .7),
+            (6.6, 8.4, "#c9f3ef", .7, .7), (3.0, 4.2, "#9fb8f0", 1.1, .8), (7.4, 7.0, WHITE, 1.2, .9), (5.6, 8.9, "#fff3b0", .7, .7)]
+    hp = iso.Pq(hc[0], hc[1], 1.0)
+    for i, (x, y, col, w, d) in enumerate(junk):
+        c = iso.Pq(x + w / 2, y + d / 2, .1)
+        with iso.group(30 + i, cls="junk", style=f"--i:{i};--jx:{f(hp[0] - c[0])}px;--jy:{f(hp[1] - c[1])}px;--r:{(-1) ** i * (6 + i * 3)}deg"):
+            lbox(iso, x, y, 0, w, d, .04, depth=0, top=col)
+            m = lambda u, v, x=x, y=y: iso.P(x + u, y + v, .04)
+            iso.add(1, rq(iso, m, .15, .15, w * .6, .06, NAVY) + rq(iso, m, .15, .35, w * .4, .06, "#9aa3b5"))
+    # the tidy reports
+    report_screen(iso, 1.0, 1.0, "bars", 0)
+    report_screen(iso, 4.0, .6, "donut", 1)
+    report_screen(iso, 7.0, 1.4, "ppc", 2)
+    iso.add(-100, '<g class="flows">' + link(iso, hc, (2.2, 1.8), i=0) + link(iso, hc, (5.2, 1.4), i=1) + link(iso, hc, (8.2, 2.2), i=2) + '</g>')
+    return iso.render(820, 720, "iso-reports", pad=26, uid=uid)
 
 
 # ================================================================== backdrop

@@ -15,8 +15,9 @@ import scenes  # noqa: E402
 
 PAGE = os.path.join(HERE, "..", "..", "public", "hoylu", "index.html")
 
-SCENES = [("hero", scenes.scene_hero), ("gather", scenes.scene_gather), ("shape", scenes.scene_shape),
-          ("handoff", scenes.scene_handoff), ("signals", scenes.scene_signals), ("adapt", scenes.scene_adapt)]
+SCENES = [("hero", scenes.scene_hero), ("plans", scenes.scene_plans), ("styles", scenes.scene_styles),
+          ("greenlight", scenes.scene_greenlight), ("rain", scenes.scene_rain), ("untangle", scenes.scene_untangle),
+          ("reports", scenes.scene_reports)]
 
 
 def stage():
