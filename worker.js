@@ -26,7 +26,12 @@ export default {
       url.pathname = '/ux/';
       return env.ASSETS.fetch(new Request(url, request));
     }
-    const response=await env.ASSETS.fetch(request);
+    let response=await env.ASSETS.fetch(request);
+    if (path.startsWith('/hoylu/')) {
+      // Concept work: keep every /hoylu file out of search results.
+      response=new Response(response.body,response);
+      response.headers.set('X-Robots-Tag','noindex, nofollow, noarchive');
+    }
     if(response.ok && ctx) ctx.waitUntil(track(request,env).catch(console.error));
     return response;
   }
