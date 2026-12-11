@@ -28,8 +28,8 @@ DARK_T = .12
 # ------------------------------------------------------------------ helpers
 def card(iso, x, y, z, w, d, dark_card=False, r=.4, drop=1.0, shadow=True):
     if dark_card:
-        return iso.slab(x, y, z, w, d, t=DARK_T, top=NAVY_D, side="#141927", r=r, edge="#3a4462", drop=drop, shadow=shadow)
-    return iso.slab(x, y, z, w, d, t=CARD_T, top=WHITE, side=SIDE, r=r, drop=drop, shadow=shadow)
+        return iso.slab(x, y, z, w, d, t=DARK_T, top="url(#__UID__-darkg)", side="#141927", r=r, edge="#3a4462", drop=drop, shadow=shadow)
+    return iso.slab(x, y, z, w, d, t=CARD_T, top="url(#__UID__-cardg)", side="url(#__UID__-sideg)", r=r, drop=drop, shadow=shadow)
 
 
 def tile(iso, m, u, v, w, h, color, cls="", extra=""):

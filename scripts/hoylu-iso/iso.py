@@ -367,7 +367,10 @@ class Iso:
             vb = f"{f(x0)} {f(y0)} {f(bw)} {f(bh)}"
         else:
             x0, y0, bw, bh = 0, 0, w, h
-        defs = (f'<defs><filter id="{uid}-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter></defs>')
+        defs = (f'<defs><filter id="{uid}-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>'
+                f'<linearGradient id="{uid}-cardg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9eefa"/></linearGradient>'
+                f'<linearGradient id="{uid}-darkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3352"/><stop offset="1" stop-color="#181d2e"/></linearGradient>'
+                f'<linearGradient id="{uid}-sideg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#dfe5f2"/><stop offset="1" stop-color="#b9c3da"/></linearGradient></defs>')
         if under:
             body = under(x0, y0, bw, bh) + body
         body = defs + body
