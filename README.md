@@ -18,6 +18,10 @@ Shared heading hover/focus behavior and reduced-motion support live in `public/c
 - **Validation:** run `node scripts/check-content.mjs` before merging or deploying. This does not replace browser testing.
 - **Do not recreate root-level website files.** Historical versions remain recoverable in Git history.
 
+## Hoylu website concept (`/hoylu/`)
+
+`public/hoylu/` is a separate, self-contained workspace for a new Hoylu website concept. It has its own `index.html`, `styles.css` and `script.js` and loads **no** portfolio stylesheets or scripts, so changes there cannot affect the portfolio (and vice versa). It is marked `noindex` and is intentionally left out of `sitemap.xml`; keep the "concept · not the official Hoylu site" banner while it lives on laur3n.net. It is unrelated to the `/ux/case-studies/hoylu/` case-study routes.
+
 ## Project map
 
 - `public/index.html` — page structure, header, hero, contact and theme toggle.

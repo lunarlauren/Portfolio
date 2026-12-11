@@ -18,7 +18,7 @@ export default {
       url.pathname = '/characterart/' + path.slice('/art'.length).replace(/^\//, '');
       return Response.redirect(url.href, 301);
     }
-    if (path === '/ux' || path === '/characterart') {
+    if (path === '/ux' || path === '/characterart' || path === '/hoylu') {
       url.pathname += '/';
       return Response.redirect(url.href, 301);
     }
