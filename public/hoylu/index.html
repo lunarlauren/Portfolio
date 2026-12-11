@@ -7,12 +7,17 @@
   <meta name="description" content="A scroll-driven Hoylu website concept by Laur3n: adaptive workspaces, construction planning, collaboration and project insights.">
   <meta name="robots" content="noindex,nofollow">
   <link rel="canonical" href="https://laur3n.net/hoylu/">
-  <meta name="theme-color" content="#0f1b2d">
+  <meta name="theme-color" content="#1e2024">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Hoylu — Complex Projects, Simplified">
   <meta property="og:description" content="An info-dense scrollytelling website concept for Hoylu.">
   <meta property="og:url" content="https://laur3n.net/hoylu/">
-  <link rel="stylesheet" href="/hoylu/styles.css?v=2-scrollytelling">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Montserrat stands in for Hoylu's licensed Milliard typeface. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/hoylu/styles.css?v=4-motion">
+  <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -83,7 +88,7 @@
 
     <section class="scrolly wrap" aria-label="Hoylu project story">
       <div class="story-steps">
-        <article class="story-step" data-story-step="1">
+        <article class="story-step is-active" data-story-step="1">
           <span class="step-label">01 / Bring it together</span>
           <h3>Start with the work already in motion.</h3>
           <p>Bring plans, task information, and project references into a shared workspace. Flexible whiteboard-style planning keeps the details visible in context.</p>
@@ -118,7 +123,7 @@
       <figure class="story-visual" data-story-visual data-current="1" aria-label="Illustrative storyboard stage; visual changes as the story scrolls">
         <div class="visual-heading"><span>THE PROJECT STORY</span><span class="visual-counter"><i data-counter>01</i> / 05</span></div>
         <div class="visual-stage" aria-hidden="true">
-          <div class="visual-scene" data-visual-scene="1">
+          <div class="visual-scene is-active" data-visual-scene="1">
             <p class="visual-kicker">Gather</p><h3>One place<br>to see the work.</h3>
             <div class="scene-pile"><i>PLAN</i><i>TASKS</i><i>REFERENCES</i><b>SHARED<br>WORKSPACE</b></div>
           </div>
@@ -183,6 +188,6 @@
   </main>
 
   <footer class="site-footer"><div class="wrap">Hoylu website concept · Laur3n · Not an official Hoylu property</div></footer>
-  <script src="/hoylu/script.js?v=2-scrollytelling" defer></script>
+  <script src="/hoylu/script.js?v=4-motion" defer></script>
 </body>
 </html>
