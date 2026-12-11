@@ -61,9 +61,9 @@ h3 { font-size: clamp(1.2rem, 2.5vw, 1.8rem); font-weight: 600; }
 .stripes { position: absolute; background: repeating-linear-gradient(150deg, transparent 0 15px, rgba(10, 13, 24, .34) 15px 23px);
   -webkit-mask-image: linear-gradient(115deg, #000 20%, transparent 75%); mask-image: linear-gradient(115deg, #000 20%, transparent 75%); }
 .hx-hero-blue { width: clamp(300px, 36vw, 540px); right: 6%; top: 4%; background: linear-gradient(165deg, #7c99fb, #6082fa 70%); }
-.hx-hero-navy { width: clamp(140px, 15vw, 230px); left: 38%; top: -14%; background: #1d2335; }
+.hx-hero-navy { width: clamp(140px, 15vw, 230px); left: 34%; top: -90px; background: #1d2335; }
 .hx-hero-coral { width: clamp(140px, 14vw, 220px); right: -5%; bottom: -8%; background: var(--coral); }
-.hero .stripes { left: -4%; bottom: -6%; width: min(34vw, 460px); height: 42%; }
+.hero .stripes { left: -4%; top: 56vh; width: min(34vw, 460px); height: 44vh; }
 .hx-cap-lav { width: clamp(200px, 24vw, 340px); right: -7%; top: -16%; background: #b8c6fb; }
 .hx-cap-pink { width: clamp(160px, 18vw, 260px); left: -6%; bottom: -24%; background: #f6b6c4; }
 .hx-teams-navy { width: clamp(220px, 26vw, 360px); right: -6%; bottom: -26%; background: #1a2031; }
@@ -73,7 +73,7 @@ h3 { font-size: clamp(1.2rem, 2.5vw, 1.8rem); font-weight: 600; }
 .closing-inner > :not(.hex-field) { position: relative; }
 @keyframes hex-drift { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(0, -12px); } }
 @keyframes hex-enter { from { opacity: 0; transform: scale(.86) rotate(-8deg); } to { opacity: 1; transform: none; } }
-.js .hero .hex { animation: hex-enter 1.3s var(--ease) both, hex-drift 14s var(--ease-in-out) 1.3s infinite; }
+.js .hero .hex-field .hex { animation: hex-enter 1.3s var(--ease) both, hex-drift 14s var(--ease-in-out) 1.3s infinite; }
 .js .hero .hx-hero-navy { animation-delay: .15s, 1.5s; }
 .js .hero .hx-hero-coral { animation-delay: .3s, 1.8s; }
 .js .hero .stripes { animation: rise-in 1.4s var(--ease) .4s both; }
@@ -118,7 +118,6 @@ h3 { font-size: clamp(1.2rem, 2.5vw, 1.8rem); font-weight: 600; }
 .text-link:hover span { transform: translateY(3px); }
 .hero-for { margin: 34px 0 0; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; line-height: 1.7; }
 .hero-for span { display: block; margin-bottom: 2px; color: var(--yellow); font-size: 10px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; }
-.hero-art { position: relative; margin: 0 -7% 0 -2%; }
 .hero-art-scene svg { display: block; width: 100%; height: auto; overflow: visible; }
 .hero-art figcaption { margin-top: -6px; color: #8f98b3; font-size: 11px; text-align: center; }
 
@@ -129,7 +128,6 @@ h3 { font-size: clamp(1.2rem, 2.5vw, 1.8rem); font-weight: 600; }
 .js .hero-copy > :nth-child(3) { animation-delay: .16s; }
 .js .hero-copy > :nth-child(4) { animation-delay: .24s; }
 .js .hero-copy > :nth-child(5) { animation-delay: .32s; }
-.js .hero-art { animation: rise-in 1s var(--ease) .35s both; }
 
 /* Scroll story */
 .story-intro { display: grid; grid-template-columns: 1.1fr .9fr; gap: 50px; align-items: end; padding-top: 100px; padding-bottom: 30px; }
@@ -187,11 +185,8 @@ h3 { font-size: clamp(1.2rem, 2.5vw, 1.8rem); font-weight: 600; }
 @keyframes hex-in { from { opacity: 0; transform: scale(.82) rotate(-10deg); } to { opacity: 1; transform: none; } }
 
 /* Shared: each scene's big hexagon turns in; avatars pop and then idle */
-.js .visual-scene .hex-main, .js .visual-scene .hex-alt { opacity: 0; transform: scale(.82) rotate(-10deg); transition: opacity .8s var(--ease), transform 1.1s var(--ease); }
-.js .visual-scene.is-active .hex-main { opacity: 1; transform: none; transition-delay: .1s; }
-.js .visual-scene.is-active .hex-alt { opacity: 1; transform: none; transition-delay: .3s; }
-.js .visual-scene .av { opacity: 0; transform: translateY(8px) scale(.6); transition: opacity .4s var(--ease), transform .6s cubic-bezier(.34, 1.56, .64, 1); }
-.js .visual-scene.is-active .av { opacity: 1; transform: none; transition-delay: calc(1.1s + var(--i) * .14s); animation: av-bob 4s var(--ease-in-out) calc(1.8s + var(--i) * .7s) infinite; }
+.js .stage-scene:not(.hero-art) .av { opacity: 0; transform: translateY(8px) scale(.6); transition: opacity .4s var(--ease), transform .6s cubic-bezier(.34, 1.56, .64, 1); }
+.js .stage-scene.is-active:not(.hero-art) .av { opacity: 1; transform: none; transition-delay: calc(1.1s + var(--i) * .14s); animation: av-bob 4s var(--ease-in-out) calc(1.8s + var(--i) * .7s) infinite; }
 
 /* 1 · Gather — drawings, schedule, tasks and photos dock into one workspace */
 .js .iso-gather .dock { opacity: 0; transform: translate(var(--fx), var(--fy)); transition: opacity .5s var(--ease), transform 1.05s var(--ease); }
@@ -297,6 +292,72 @@ h3 { font-size: clamp(1.2rem, 2.5vw, 1.8rem); font-weight: 600; }
 .js .hero-art .mini-hook { animation: layer-float 3.6s var(--ease-in-out) infinite; }
 .story-visual figcaption { padding: 13px 17px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
 
+/* ---------- Journey: the hero illustration pins and evolves ----------
+   Copy scrolls on the left; the stage on the right stays put and swaps
+   scenes as each step reaches the middle of the screen. The backdrop
+   hexagon changes colour and drifts per step and turns slowly with scroll. */
+.hero.journey { overflow: visible; overflow-x: clip; padding: 0; }
+.journey-grid { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); column-gap: clamp(24px, 4vw, 56px); }
+.j-step { grid-column: 1; min-height: 86vh; display: flex; flex-direction: column; justify-content: center; padding: 48px 0; }
+.j-hero { min-height: calc(100vh - 104px); padding-top: 24px; }
+.j-step .step-label { margin-bottom: 16px; }
+.j-step h2 { max-width: 15ch; margin-bottom: 20px; font-size: clamp(2.2rem, 3.9vw, 3.6rem); line-height: 1.04; letter-spacing: -.025em; }
+.j-step h2 em, .hero h1 em { font-style: normal; font-weight: 700; }
+.j-step h2 em { background: linear-gradient(90deg, #8ea5fc, var(--blue) 45%, var(--coral)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.j-step[data-step="2"] h2 em, .j-step[data-step="5"] h2 em { background-image: linear-gradient(90deg, #ffb0bd, var(--coral)); }
+.j-step[data-step="3"] h2 em { background-image: linear-gradient(90deg, #7ff0e9, var(--teal)); }
+.step-detail { max-width: 44ch; margin: 0; color: var(--muted); font-size: clamp(16px, 1.45vw, 19px); line-height: 1.6; }
+.js .j-step:not(.j-hero) > * { opacity: .22; transform: translateY(16px); transition: opacity .7s var(--ease), transform .8s var(--ease); }
+.js .j-step.is-active:not(.j-hero) > * { opacity: 1; transform: none; }
+.js .j-step.is-active > :nth-child(2) { transition-delay: .06s; }
+.js .j-step.is-active > :nth-child(3) { transition-delay: .12s; }
+
+.journey-stage { grid-column: 2; grid-row: 1 / span 6; align-self: start; position: sticky; top: 68px; height: calc(100vh - 68px); min-height: 520px; margin: 0 -6% 0 0; }
+.stage-hex { position: absolute; inset: 0; pointer-events: none; }
+.stage-hex .hex { transition: background-color 1s var(--ease), transform 1.3s var(--ease); }
+.sh-main { width: 74%; left: 13%; top: 8%; background-color: var(--blue);
+  transform: translate(var(--hx, 0), var(--hy, 0)) rotate(calc(var(--scroll, 0) * 10deg)) scale(var(--hs, 1)); }
+.sh-accent { width: 20%; right: 2%; bottom: 10%; background-color: var(--coral);
+  transform: translate(var(--ax, 0), var(--ay, 0)) rotate(calc(var(--scroll, 0) * -18deg)); }
+.journey-stage[data-step="1"] { --hx: -4%; --hy: 2%; --hs: .96; --ax: -320%; --ay: -260%; }
+.journey-stage[data-step="2"] { --hx: 6%; --hy: -2%; --hs: 1.02; --ax: -10%; --ay: -300%; }
+.journey-stage[data-step="3"] { --hx: -2%; --hy: 4%; --hs: .94; --ax: -330%; --ay: -40%; }
+.journey-stage[data-step="4"] { --hx: 4%; --hy: 0%; --hs: 1; --ax: -40%; --ay: -320%; }
+.journey-stage[data-step="5"] { --hx: -5%; --hy: -3%; --hs: 1.04; --ax: -300%; --ay: -20%; }
+.journey-stage[data-step="2"] .sh-main, .journey-stage[data-step="5"] .sh-main { background-color: var(--coral); }
+.journey-stage[data-step="2"] .sh-accent, .journey-stage[data-step="5"] .sh-accent { background-color: var(--blue); }
+.journey-stage[data-step="3"] .sh-main { background-color: #10b9b0; }
+.journey-stage[data-step="3"] .sh-accent { background-color: var(--yellow); }
+.journey-stage[data-step="4"] .sh-accent { background-color: #b8c6fb; }
+.stage-art { position: absolute; inset: 2% 0 11% 0; }
+.stage-scene { position: absolute; inset: 0; opacity: 0; visibility: hidden; transform: translateY(36px) scale(.92);
+  transition: opacity .5s var(--ease), transform .8s var(--ease), visibility 0s linear .8s; }
+.stage-scene.is-active { opacity: 1; visibility: visible; transform: none; transition: opacity .7s var(--ease) .12s, transform 1s cubic-bezier(.2, .9, .25, 1.08) .12s, visibility 0s; }
+.stage-scene .iso { display: block; width: 100%; height: 100%; overflow: visible; }
+.stage-scene:not(.is-active), .stage-scene:not(.is-active) * { animation-play-state: paused !important; }
+.stage-meter { position: absolute; left: 10%; bottom: 6.5%; display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .2em; }
+.stage-count i { display: inline-block; color: #fff; font-style: normal; font-variant-numeric: tabular-nums; }
+.stage-count i.tick { animation: tick .45s var(--ease); }
+@keyframes tick { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.stage-bar { position: relative; width: 120px; height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.stage-bar b { position: absolute; inset: 0; background: linear-gradient(90deg, var(--blue), var(--coral)); transform: scaleX(calc(.08 + var(--step-progress, 0) * .92)); transform-origin: left; transition: transform .8s var(--ease); }
+.journey-stage figcaption { position: absolute; left: 10%; bottom: 2.2%; color: #8f98b3; font-size: 11px; }
+@media (max-width: 960px) {
+  .journey-grid { grid-template-columns: 1fr; }
+  .j-hero { grid-row: 1; min-height: 0; padding: 40px 0 28px; }
+  .journey-stage { grid-column: 1; grid-row: 2; z-index: 3; top: 60px; height: 46vh; min-height: 300px; margin: 0 -20px;
+    background: linear-gradient(var(--bg) 88%, rgba(37,45,67,0)); }
+  .j-step:not(.j-hero) { min-height: 62vh; padding: 6vh 0 18vh; justify-content: flex-start; }
+  .j-step h2 { font-size: clamp(1.9rem, 8vw, 2.4rem); }
+  .stage-meter { left: 20px; bottom: 4%; }
+  .journey-stage { overflow: hidden; }
+  .journey-stage figcaption { display: none; }
+  .sh-main { width: 62%; left: 19%; top: 4%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage-hex .hex { transform: none !important; }
+}
+
 /* Capabilities — the one light panel, like hoylu.com's #F1F4FB blocks */
 .section { padding: 90px 0; }
 .capabilities { position: relative; isolation: isolate; overflow: hidden; background: var(--light); color: var(--ink); }
@@ -389,6 +450,7 @@ h3 { font-size: clamp(1.2rem, 2.5vw, 1.8rem); font-weight: 600; }
   .hero-actions .btn { flex: 1 1 100%; }
 }
 @media (max-width: 420px) {
+  .journey-stage { margin: 0 -16px; }
   .wrap { padding-inline: 16px; }
   .concept-banner { font-size: 10px; }
   .team-grid { grid-template-columns: 1fr; }
@@ -403,7 +465,7 @@ h3 { font-size: clamp(1.2rem, 2.5vw, 1.8rem); font-weight: 600; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
   .read-progress span { display: none; }
-  .js [data-reveal], .js .story-step > *, .js .hero-copy > *, .js .hero-art, .js .visual-scene .visual-kicker, .js .visual-scene h3,
+  .js [data-reveal], .js .j-step > *, .js .hero-copy > *, .js .hero-art, .js .visual-scene .visual-kicker, .js .visual-scene h3,
   .js .iso :is(.av, .dock, .note, .milestone, .col3d, .milestone-flag, .risk-ping, .cloud, .talk, .updated-badge, .ready-badge,
     .plan-grid, .week, .row-tag, .handoff-path, .hex-main, .hex-alt, .layer, .gbar, .ptile, .trend-dot, .callout),
   .js .hex-field .hex, .js .hex-field .stripes { opacity: 1 !important; transform: none !important; }

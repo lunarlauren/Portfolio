@@ -1,4 +1,4 @@
-// Hoylu concept: responsive navigation, scroll-linked story scenes and reveals.
+// Hoylu concept: responsive navigation, the pinned evolving hero, and reveals.
 // Motion lives in styles.css; this file only toggles state classes.
 // (index.html adds the "js" class inline in <head> so nothing flashes.)
 document.documentElement.classList.add("js");
@@ -18,21 +18,25 @@ if (toggle && nav) {
   });
 }
 
-// Story: the step nearest the middle of the viewport drives the sticky visual.
-const visual = document.querySelector("[data-story-visual]");
-const steps = [...document.querySelectorAll("[data-story-step]")];
-const scenes = visual ? [...visual.querySelectorAll("[data-visual-scene]")] : [];
-const counter = visual && visual.querySelector("[data-counter]");
+// Journey: the hero illustration pins beside the copy. The step nearest the
+// middle of the viewport picks the scene; the whole section's scroll progress
+// (--scroll, 0–1) gives the backdrop hexagon a slow continuous turn.
+const stage = document.querySelector("[data-stage]");
+const steps = [...document.querySelectorAll(".j-step[data-step]")];
+const scenes = stage ? [...stage.querySelectorAll(".stage-scene")] : [];
+const counter = stage && stage.querySelector("[data-count]");
+const journey = stage && stage.closest(".journey");
 let current = null;
+const narrow = window.matchMedia("(max-width: 960px)");
 
-const setScene = number => {
-  if (!visual || number === current) return;
+const setStep = number => {
+  if (!stage || number === current) return;
   const first = current === null;
   current = number;
-  visual.dataset.current = number;
-  visual.style.setProperty("--story-progress", String(Number(number) / steps.length));
-  scenes.forEach(scene => scene.classList.toggle("is-active", scene.dataset.visualScene === number));
-  steps.forEach(step => step.classList.toggle("is-active", step.dataset.storyStep === number));
+  stage.dataset.step = number;
+  stage.style.setProperty("--step-progress", String(Number(number) / (steps.length - 1)));
+  scenes.forEach(scene => scene.classList.toggle("is-active", scene.dataset.scene === number));
+  steps.forEach(step => step.classList.toggle("is-active", step.dataset.step === number));
   if (counter) {
     counter.textContent = number.padStart(2, "0");
     if (!first) {
@@ -43,27 +47,29 @@ const setScene = number => {
   }
 };
 
-if (visual && steps.length) {
-  // Scene 1 is marked active in the HTML for no-JS visitors; with JS, scenes
-  // start only once the story is on screen so their motion is actually seen.
-  scenes.forEach(scene => scene.classList.remove("is-active"));
-  steps.forEach(step => step.classList.remove("is-active"));
-  const story = visual.closest(".scrolly") || visual;
+if (stage && steps.length) {
   // A frame-throttled midpoint check never skips a step on fast scrolls,
   // unlike threshold-based observers.
   let ticking = false;
   const pick = () => {
     ticking = false;
-    const box = story.getBoundingClientRect();
-    if (box.top > window.innerHeight * 0.8 || box.bottom < 0) return;
-    const mid = window.innerHeight * 0.5;
+    // On narrow screens the stage pins across the top, so measure the steps
+    // against the middle of the space left below it.
+    const sr = stage.getBoundingClientRect();
+    const pinnedTop = narrow.matches && sr.top < window.innerHeight * 0.3;
+    const mid = pinnedTop ? (sr.bottom + window.innerHeight) / 2 : window.innerHeight * 0.5;
     let best = steps[0], bestDistance = Infinity;
     for (const step of steps) {
       const rect = step.getBoundingClientRect();
       const distance = rect.top <= mid && rect.bottom >= mid ? 0 : Math.min(Math.abs(rect.top - mid), Math.abs(rect.bottom - mid));
       if (distance < bestDistance) { best = step; bestDistance = distance; }
     }
-    setScene(best.dataset.storyStep);
+    setStep(best.dataset.step);
+    if (journey) {
+      const box = journey.getBoundingClientRect();
+      const range = Math.max(1, box.height - window.innerHeight);
+      stage.style.setProperty("--scroll", Math.min(1, Math.max(0, -box.top / range)).toFixed(3));
+    }
   };
   const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(pick); } };
   window.addEventListener("scroll", onScroll, { passive: true });
@@ -73,7 +79,6 @@ if (visual && steps.length) {
 
 // Reveal sections and cards once, with a short stagger inside each group.
 const revealGroups = [
-  [".story-intro > *"],
   [".capabilities .section-heading > *", ".capability-card", ".proof-placeholder"],
   [".teams .eyebrow", ".teams .section-heading > *", ".team-grid article"],
   [".closing-inner"],
@@ -99,7 +104,7 @@ if ("IntersectionObserver" in window) {
   const pauser = new IntersectionObserver(entries => {
     entries.forEach(entry => entry.target.classList.toggle("iso-paused", !entry.isIntersecting));
   }, { rootMargin: "80px 0px" });
-  document.querySelectorAll(".hero-art, .story-visual").forEach(el => pauser.observe(el));
+  if (stage) pauser.observe(stage);
 
   const revealer = new IntersectionObserver(entries => {
     entries.forEach(entry => {

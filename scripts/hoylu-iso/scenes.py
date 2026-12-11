@@ -204,7 +204,7 @@ def scene_hero():
     co += callout(2, tile_pt[0] + 150, tile_pt[1] + 112, "Pull plan adjusts", CORAL, (tile_pt[0] + 26, tile_pt[1] + 8))
     co += callout(3, sched_pt[0] + 190, sched_pt[1] - 86, "Schedule stays current", BLUE, (sched_pt[0] + 6, sched_pt[1] - 4))
     iso.add(40, co)
-    return iso.render(820, 700, "iso-hero", pad=8, uid=uid)
+    return iso.render(820, 720, "iso-hero", pad=8, uid=uid)
 
 
 # ================================================================= 1 gather
@@ -250,7 +250,7 @@ def scene_gather():
         px, py = iso.P(x, y, 1.2)
         av += iso.avatar(px, py - 20, hat=hat, skin=skin, ring=ring, r=12, cls="av", style=f"--i:{i}")
     iso.add(20, av)
-    return iso.render(560, 360, "iso-gather", pad=22, uid=uid, under=under_hex(BLUE, "tr", .55))
+    return iso.render(820, 720, "iso-gather", pad=26, uid=uid)
 
 
 # ================================================================== 2 shape
@@ -285,7 +285,7 @@ def scene_shape():
     p2 = m(gx + 1 * cw, gy + 2 * rh + 1.2)
     av += iso.avatar(p2[0] - 10, p2[1] - 30, hat="white", skin=0, ring=BLUE, r=12, cls="av", style="--i:1", cursor=True)
     iso.add(20, av)
-    return iso.render(560, 360, "iso-shape", pad=22, uid=uid, under=under_hex(CORAL, "bl", .58, second=(LAV, "tr")))
+    return iso.render(820, 720, "iso-shape", pad=26, uid=uid)
 
 
 # ================================================================ 3 handoff
@@ -327,7 +327,7 @@ def scene_handoff():
            f'<text y="3.6" text-anchor="middle" font-size="9" font-weight="700" letter-spacing=".12em" fill="{NAVY}">READY</text></g></g>')
     iso._t(rb[0] - 30, rb[1] - 12)
     iso.add(30, av)
-    return iso.render(560, 360, "iso-handoff", pad=22, uid=uid, under=under_hex(TEAL, "bl", .52, second=(BLUE, "tr")))
+    return iso.render(820, 720, "iso-handoff", pad=26, uid=uid)
 
 
 # ================================================================ 4 signals
@@ -369,7 +369,7 @@ def scene_signals():
     iso._t(fx, fy - 30); iso._t(rx, ry - 36)
     pa = iso.P(8.4, 2.8, .9)
     iso.add(20, iso.avatar(pa[0], pa[1] - 10, hat="white", skin=1, ring=BLUE, r=13, cls="av", style="--i:0"))
-    return iso.render(560, 360, "iso-signals", pad=22, uid=uid, under=under_hex(BLUE, "br", .6, second=(NAVY, "tr")))
+    return iso.render(820, 720, "iso-signals", pad=26, uid=uid)
 
 
 # ================================================================== 5 adapt
@@ -419,4 +419,4 @@ def scene_adapt():
            f'<text y="3.6" text-anchor="middle" font-size="8.5" font-weight="700" letter-spacing=".12em" fill="{NAVY}">PLAN UPDATED</text></g></g>')
     iso._t(ux - 80, uy + 16)
     iso.add(20, av)
-    return iso.render(560, 360, "iso-adapt", pad=22, uid=uid, under=under_hex(CORAL, "tr", .55, second=(BLUE, "bl")))
+    return iso.render(820, 720, "iso-adapt", pad=26, uid=uid)

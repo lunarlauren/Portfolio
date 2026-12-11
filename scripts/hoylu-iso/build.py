@@ -15,25 +15,16 @@ import scenes  # noqa: E402
 
 PAGE = os.path.join(HERE, "..", "..", "public", "hoylu", "index.html")
 
-COPY = {
-    1: ("Gather", "One place<br>to see the work."),
-    2: ("Shape", "A workspace<br>that fits the plan."),
-    3: ("Coordinate", "Keep the next<br>handoff visible."),
-    4: ("Understand", "Turn activity<br>into insight."),
-    5: ("Adapt", "Replan with<br>the team in view."),
-}
-FNS = {1: scenes.scene_gather, 2: scenes.scene_shape, 3: scenes.scene_handoff, 4: scenes.scene_signals, 5: scenes.scene_adapt}
+SCENES = [("hero", scenes.scene_hero), ("gather", scenes.scene_gather), ("shape", scenes.scene_shape),
+          ("handoff", scenes.scene_handoff), ("signals", scenes.scene_signals), ("adapt", scenes.scene_adapt)]
 
 
 def stage():
-    out = ['<div class="visual-stage" aria-hidden="true">']
-    for n in range(1, 6):
-        kicker, title = COPY[n]
-        active = " is-active" if n == 1 else ""
-        out.append(f'<div class="visual-scene{active}" data-visual-scene="{n}">'
-                   f'<div class="scene-copy"><p class="visual-kicker">{kicker}</p><h3>{title}</h3></div>'
-                   f'{FNS[n]()}</div>')
-    out.append("</div>")
+    out = []
+    for n, (name, fn) in enumerate(SCENES):
+        active = " is-active" if n == 0 else ""
+        hero = " hero-art" if n == 0 else ""
+        out.append(f'<div class="stage-scene{hero}{active}" data-scene="{n}">{fn()}</div>')
     return "\n".join(out)
 
 
@@ -47,8 +38,7 @@ def put(html, name, body):
 
 def main():
     html = open(PAGE, encoding="utf-8").read()
-    html = put(html, "hero", f'<div class="hero-art-scene" aria-hidden="true">{scenes.scene_hero()}</div>')
-    html = put(html, "story", stage())
+    html = put(html, "stage", stage())
     open(PAGE, "w", encoding="utf-8").write(html)
     print("updated", os.path.normpath(PAGE))
 
