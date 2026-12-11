@@ -22,6 +22,7 @@ NAVY = "#252d43"
 TEAL = "#12d4c9"
 YELLOW = "#ffd000"
 SW = 1.15
+WOOD = "#d9b38c"
 
 
 # ------------------------------------------------------------------ primitives
@@ -368,41 +369,109 @@ def tiles(iso, m, w, d, cls="ptile", new=None):
 
 
 # ------------------------------------------------------------- v5 additions
-def worker(iso, x, y, z=0, pose="phone", vest=CORAL, hat=WHITE, skin="#e6b48f", k=1.0, flip=False, cls="worker", style="", depth=None):
-    """Line-art construction worker drawn at a world foot point.
-    pose: phone | stand | point | wait. Returns the screen point of the phone/hands."""
+def worker(iso, x, y, z=0, pose="phone", vest=CORAL, hat=WHITE, skin="#f2d3c0", k=1.0, flip=False, cls="worker", style="", depth=None):
+    """Realistically proportioned line-art worker (about 7.5 heads tall), drawn
+    at a world foot point in a three-quarter view facing lower-left.
+    Light fills with crisp blue outlines, white hard hat, safety vest.
+    pose: phone | plans | carry | barrow | wait | stand.
+    Returns the screen point of the phone / hands."""
     fx, fy = iso.P(x, y, z)
-    s = iso.U / 34 * 1.15 * k
-    iso._t(fx - 22 * s, fy - 80 * s); iso._t(fx + 22 * s, fy + 8 * s)
-    st = f'stroke="{LINE}" stroke-width="1.1" stroke-linejoin="round"'
-    p = [f'<ellipse rx="15" ry="5" fill="#0c1020" opacity=".35"/>',
-         f'<rect x="1.5" y="-31" width="6.5" height="30" rx="2.5" fill="{R_FILL}" {st}/>',
-         f'<rect x="-8" y="-30" width="6.5" height="30" rx="2.5" fill="{L_FILL}" {st}/>',
-         f'<path d="M-9 0h8v-3h-8z M1 -1h8v-3h-8z" fill="#141a2b"/>']
-    arm = lambda d: f'<path d="{d}" stroke="#2f3a5c" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
-    hand = lambda cx, cy: f'<circle cx="{cx}" cy="{cy}" r="2.8" fill="{skin}"/>'
-    if pose == "phone":
-        back, front = arm("M9 -50L12 -40L4 -38") + hand(4, -38), arm("M-9 -50L-11 -40L-3 -39") + hand(-3, -39)
-    elif pose == "point":
-        back, front = arm("M9 -50L15 -60L19 -70") + hand(19, -70), arm("M-9 -50L-11 -40L-12 -31") + hand(-12, -31)
-    elif pose == "wait":
-        back, front = arm("M9 -50L12 -40L13 -31") + hand(13, -31), arm("M-9 -50L-13 -42L-6 -38") + hand(-6, -38)
+    s = iso.U / 34 * .95 * k
+    iso._t(fx - 40 * s, fy - 104 * s); iso._t(fx + 40 * s, fy + 8 * s)
+    OL = "#3a50b8"                      # outline
+    CLOTH, PANTS, BOOT = "#e4eafd", "#b9c6f5", "#5d6fb8"
+    ow = 1.15
+
+    def limb(pts, w, fill):
+        d = "M" + "L".join(f"{a} {b}" for a, b in pts)
+        return (f'<path d="{d}" stroke="{OL}" stroke-width="{w + ow * 2}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+                f'<path d="{d}" stroke="{fill}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>')
+
+    def hand(cx, cy):
+        return f'<circle cx="{cx}" cy="{cy}" r="2.5" fill="{skin}" stroke="{OL}" stroke-width="{ow}"/>'
+
+    def boot(cx, cy):
+        return f'<path d="M{cx + 3} {cy - 3}H{cx - 3}Q{cx - 7} {cy - 3} {cx - 7.5} {cy}Q{cx - 7} {cy + 1.6} {cx - 3} {cy + 1.6}H{cx + 3}Z" fill="{BOOT}" stroke="{OL}" stroke-width="{ow}"/>'
+
+    walking = pose in ("carry", "barrow")
+    parts = ['<ellipse cx="-2" cy="1" rx="16" ry="4.5" fill="#0b1020" opacity=".3"/>']
+    # legs (far leg first)
+    if walking:
+        far_leg, near_leg = [(3, -49), (5, -27), (9, -5)], [(-3, -49), (-7, -27), (-11, -4)]
+        far_boot, near_boot = (10, -2), (-10, -1)
     else:
-        back, front = arm("M9 -50L12 -40L13 -31") + hand(13, -31), arm("M-9 -50L-11 -40L-12 -31") + hand(-12, -31)
-    p.append(back)
-    p.append(f'<path d="M-11 -29V-49Q-11 -56 -4 -56H4Q11 -56 11 -49V-29Q0 -26 -11 -29Z" fill="{vest}" {st}/>')
-    p.append('<path d="M-11 -40H11V-37H-11Z" fill="#fff" opacity=".9"/><path d="M3 -56V-29Q8 -28 11 -29V-49Q11 -55 6 -56Z" fill="#000" opacity=".14"/>')
+        far_leg, near_leg = [(2.6, -49), (3.4, -27), (2.8, -4)], [(-3.2, -49), (-4.4, -27), (-3.6, -3)]
+        far_boot, near_boot = (3.8, -1.5), (-3, -0.5)
+    parts.append(limb(far_leg, 5.8, PANTS) + boot(*far_boot))
+
+    # far arm (behind the torso)
     if pose == "phone":
-        p.append(f'<g class="hand-phone"><rect x="-6" y="-47" width="10" height="15" rx="2" fill="{NAVY}" transform="rotate(-10 -1 -40)"/>'
-                 f'<rect class="phone-glow" x="-5" y="-45.6" width="8" height="12" rx="1" fill="{TEAL}" transform="rotate(-10 -1 -40)"/></g>')
-    p.append(front)
-    p.append(f'<rect x="-2.6" y="-60" width="5.2" height="5" fill="{skin}"/><circle cy="-66" r="7.6" fill="{skin}"/>')
-    p.append(f'<ellipse cy="-68.4" rx="11.4" ry="2.6" fill="#c9d2ea" stroke="{LINE}" stroke-width=".8"/>'
-             f'<path d="M-8.6 -68.6A8.8 9 0 0 1 9 -68.6Z" fill="{hat}" stroke="{LINE}" stroke-width=".9"/>')
+        far_arm, far_hand = [(8.6, -80), (9, -66), (2, -62)], (2, -62)
+    elif pose == "plans":
+        far_arm, far_hand = [(8.6, -80), (10, -67), (8, -62)], (8, -62)
+    elif pose == "carry":
+        far_arm, far_hand = [(8.6, -80), (11, -70), (12, -60)], (12, -60)
+    elif pose == "barrow":
+        far_arm, far_hand = [(8.6, -80), (6, -66), (-4, -53)], (-4, -53)
+    elif pose == "wait":
+        far_arm, far_hand = [(8.6, -80), (13, -68), (7, -55)], (7, -55)
+    else:
+        far_arm, far_hand = [(8.6, -80), (9, -66), (9, -55)], (9, -55)
+    parts.append(limb(far_arm, 5.2, CLOTH) + hand(*far_hand))
+    parts.append(limb(near_leg, 6.0, PANTS) + boot(*near_boot))
+    kx, ky = near_leg[1]
+    parts.append(f'<path d="M{kx - 2.4} {ky + 1}q2.4 -1 4.8 0" stroke="{OL}" stroke-width=".7" fill="none"/>')
+    # torso + belt
+    parts.append(f'<path d="M-7.5 -83Q-11.5 -82 -11.5 -76L-9 -50H8.5L10.6 -76Q10.6 -82 7 -83Z" fill="{CLOTH}" stroke="{OL}" stroke-width="{ow}" stroke-linejoin="round"/>')
+    parts.append(f'<path d="M-8.6 -52H8.2V-49.5H-8.6Z" fill="{PANTS}" stroke="{OL}" stroke-width="{ow * .8}"/>')
+    # safety vest with reflective bands
+    parts.append(f'<path d="M-8 -82.5Q-11.2 -81 -11.2 -76L-9 -53H-1.6L-2.2 -82Z M1.6 -82L1.1 -53H8.3L10.3 -76Q10.3 -81 7 -82.5Z" fill="{vest}" stroke="{OL}" stroke-width="{ow}" stroke-linejoin="round"/>')
+    parts.append(f'<path d="M-2.6 -83L0 -78.5L2.4 -83" stroke="{OL}" stroke-width=".9" fill="#fff"/><path d="M3 -71h4v3.4h-4z" fill="none" stroke="{OL}" stroke-width=".8"/>')
+    parts.append('<path d="M-10.4 -64H-1.9M1.2 -64H9.6M-10 -58.5H-1.7M1.1 -58.5H9.2" stroke="#fff" stroke-width="2"/>')
+    # neck + head (slightly tilted down for phone / plans)
+    tilt = 3 if pose in ("phone", "plans") else 0
+    hx, hy = -1 - tilt * .4, -90 + tilt * .5
+    parts.append(f'<path d="M-2 -85V-81.5H2V-85Z" fill="{skin}" stroke="{OL}" stroke-width="{ow}"/>')
+    parts.append(f'<ellipse cx="{hx}" cy="{hy}" rx="5.1" ry="6.1" fill="{skin}" stroke="{OL}" stroke-width="{ow}"/>')
+    parts.append(f'<path d="M{hx + 3.6} {hy + .2}q1.4 .3 1 1.6" stroke="{OL}" stroke-width=".8" fill="none"/>')
+    # hard hat: dome, ridge and brim
+    parts.append(f'<path d="M{hx - 6.2} {hy - 2.2}Q{hx - 6} {hy - 10.4} {hx} {hy - 10.6}Q{hx + 6} {hy - 10.4} {hx + 6.2} {hy - 2.2}Z" fill="{hat}" stroke="{OL}" stroke-width="{ow}"/>')
+    parts.append(f'<path d="M{hx - 7.6} {hy - 2}Q{hx - 1} {hy + .6} {hx + 7.4} {hy - 2.6}" stroke="{OL}" stroke-width="{ow * 1.6}" fill="none" stroke-linecap="round"/>'
+                 f'<path d="M{hx - .4} {hy - 10.4}V{hy - 3}" stroke="{OL}" stroke-width=".8"/>')
+    # props + near arm (in front of the torso)
+    hp = (-3, -63)
+    if pose == "phone":
+        parts.append(f'<g class="hand-phone" transform="rotate(-14 -1 -65)"><rect x="-5" y="-71" width="8" height="12.5" rx="1.6" fill="{NAVY}" stroke="{OL}" stroke-width=".9"/>'
+                     f'<rect class="phone-glow" x="-4" y="-69.6" width="6" height="9.6" rx=".8" fill="{TEAL}"/></g>')
+        parts.append(limb([(-9.5, -80), (-10, -67), (-3, -63)], 5.4, CLOTH) + hand(-3, -63))
+    elif pose == "plans":
+        parts.append(f'<path d="M-19 -74L4 -78L7 -64L-16 -60Z" fill="#fff" stroke="{OL}" stroke-width="{ow}"/>'
+                     f'<path d="M-15 -71L1 -74M-14 -67L2 -70M-8 -75L-6 -63" stroke="{BLUE}" stroke-width=".9"/>')
+        parts.append(limb([(-9.5, -80), (-12, -69), (-15, -66)], 5.4, CLOTH) + hand(-15, -66))
+        hp = (-6, -70)
+    elif pose == "carry":
+        parts.append(f'<path d="M-26 -97L20 -80L20.6 -76.6L-25.4 -93.6Z" fill="{WOOD}" stroke="{OL}" stroke-width="{ow}"/>'
+                     f'<path d="M-26 -97L-29 -95.4L-28.4 -92L-25.4 -93.6" fill="#b8936c" stroke="{OL}" stroke-width="{ow}"/>')
+        parts.append(limb([(-9.5, -80), (-9, -88), (-4, -88)], 5.4, CLOTH) + hand(-4, -88))
+        hp = (0, -86)
+    elif pose == "barrow":
+        parts.append(f'<path d="M-12 -50L-24 -38" stroke="{OL}" stroke-width="2.2" stroke-linecap="round"/><path d="M-4 -52L-16 -40" stroke="{OL}" stroke-width="2.2" stroke-linecap="round"/>'
+                     f'<path d="M-50 -36L-28 -46L-14 -36L-36 -24Z" fill="#c7cedd" stroke="{OL}" stroke-width="{ow}"/>'
+                     f'<path d="M-50 -36L-46 -26L-32 -15L-36 -24Z" fill="#9aa6c4" stroke="{OL}" stroke-width="{ow}"/><path d="M-36 -24L-32 -15L-16 -27L-14 -36Z" fill="#aeb8d2" stroke="{OL}" stroke-width="{ow}"/>'
+                     f'<path d="M-44 -35l8 -3 5 4" stroke="#8a7a66" stroke-width="3" fill="none"/>'
+                     f'<ellipse cx="-44" cy="-14" rx="4" ry="6" fill="{BOOT}" stroke="{OL}" stroke-width="{ow}"/>')
+        parts.append(limb([(-9.5, -80), (-11, -66), (-12, -51)], 5.4, CLOTH) + hand(-12, -51))
+        hp = (-12, -51)
+    elif pose == "wait":
+        parts.append(limb([(-9.5, -80), (-13, -68), (-8, -55)], 5.4, CLOTH) + hand(-8, -55))
+        hp = (-8, -55)
+    else:
+        parts.append(limb([(-9.5, -80), (-9, -66), (-9.5, -55)], 5.4, CLOTH) + hand(-9.5, -55))
+        hp = (-9.5, -55)
     sc = f"scale({'-' if flip else ''}{s:.3f} {s:.3f})"
     iso.add(depth if depth is not None else x + y + .5 + z * .02,
-            f'<g class="{cls}" style="{style}"><g transform="translate({f(fx)} {f(fy)}) {sc}">{"".join(p)}</g></g>')
-    return fx + (-1 if flip else 1) * 0 * s, fy - 42 * s
+            f'<g class="{cls}" style="{style}"><g transform="translate({f(fx)} {f(fy)}) {sc}">{"".join(parts)}</g></g>')
+    return fx + (-1 if flip else 1) * hp[0] * s, fy + hp[1] * s
 
 
 def phone_ui(x, y, kind="done", cls="phone-ui", scale=1.0):
@@ -565,6 +634,9 @@ def scene_hero():
     truck(iso, 6.6, 4.2, cls="item truck drive", style="--i:6")
     # foreman updating from the field
     wp = worker(iso, 3.6, 5.0, pose="phone", cls="worker p-field")
+    worker(iso, 2.4, 4.2, pose="carry", vest=YELLOW, skin="#9a6a49", cls="worker w-carry")
+    worker(iso, 4.6, 8.6, pose="plans", vest=TEAL, skin="#c98d63", cls="worker w-plans", flip=True)
+    worker(iso, 8.6, 6.4, pose="barrow", vest=CORAL, skin="#e2a982", cls="worker w-barrow")
     links = (link(iso, (3.7, 5.2), (5.2, 5.4), cls="flow f-tab", i=0) + link(iso, (5.2, 5.4), (5.4, 7.6), cls="flow f-board", i=1)
              + link(iso, (5.2, 5.4), (6.9, 2.8), cls="flow f-gantt", i=2) + link(iso, (5.2, 5.4), (2.4, 3.2), cls="flow f-chart", i=3, pulse=True))
     iso.add(-100, f'<g class="flows">{links}</g>')
@@ -660,8 +732,8 @@ def scene_greenlight():
                     f'<circle class="tl-green-off" cx="{f(g[0])}" cy="{f(g[1])}" r="5" fill="#4a5470"/><circle class="tl-green" cx="{f(g[0])}" cy="{f(g[1])}" r="5" fill="#3ee07a"/>'
                     f'<circle class="tl-glow" cx="{f(g[0])}" cy="{f(g[1])}" r="11" fill="#3ee07a" opacity=".35"/>')
     # the foreman on the finished slab, and the framing crew waiting
-    wp = worker(iso, 2.6, 3.2, z=.22, pose="phone", vest=CORAL, cls="worker p-fore", k=1.25)
-    worker(iso, 7.2, 3.0, pose="wait", vest=TEAL, hat=YELLOW, skin="#9a6a49", cls="worker p-next", k=1.2, flip=True)
+    wp = worker(iso, 2.6, 3.2, z=.22, pose="phone", vest=CORAL, cls="worker p-fore", k=1.45)
+    worker(iso, 7.2, 3.0, pose="wait", vest=TEAL, hat=YELLOW, skin="#9a6a49", cls="worker p-next", k=1.4, flip=True)
     hub(iso, 4.6, 6.8, R=.75, H=1.2, cls="hub hub-pop")
     iso.add(-100, '<g class="flows">' + link(iso, (2.8, 4.2), (4.6, 6.8), cls="flow f-done", i=0) + link(iso, (4.6, 6.8), (5.1, 3.6), cls="flow f-go", i=1) + '</g>')
     # big phone close-up with a leader line to his hand
@@ -688,7 +760,7 @@ def scene_rain():
             c = iso.P(px, py, 0)
             iso.add(0, f'<ellipse class="puddle" cx="{f(c[0])}" cy="{f(c[1])}" rx="34" ry="12" fill="#3b4f8f" opacity=".55"/>')
         cone(iso, 7.8, 5.0); cone(iso, 8.4, 5.6)
-    wp = worker(iso, 5.4, 5.2, pose="phone", vest=CORAL, cls="worker p-fore", k=1.25)
+    wp = worker(iso, 5.4, 5.2, pose="phone", vest=CORAL, cls="worker p-fore", k=1.5)
     # the incomplete task card, which receives a weather tag
     tc = iso.Pq(1.6, 4.4, 1.0)
     iso.add(60, f'<g class="task-card"><g transform="translate({f(tc[0] - 60)} {f(tc[1] - 70)})"><rect width="120" height="46" rx="8" fill="#fff" stroke="{CORAL}" stroke-width="1.6"/>'
