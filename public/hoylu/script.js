@@ -3,6 +3,36 @@
 // (index.html adds the "js" class inline in <head> so nothing flashes.)
 document.documentElement.classList.add("js");
 
+// Gradient scrollbar: the bar on the right edge replaces the browser's.
+// CSS fills it from the scroll timeline; this fills it where that is
+// unsupported (or switched off by reduced motion) and makes it draggable.
+const bar = document.querySelector(".read-progress");
+if (bar) {
+  const fill = bar.querySelector("span");
+  const max = () => Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  const scriptFill = !CSS.supports("animation-timeline: scroll()") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (scriptFill && fill) {
+    let queued = false;
+    const paint = () => { queued = false; fill.style.transform = `scaleY(${Math.min(1, window.scrollY / max())})`; };
+    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    paint();
+  }
+  const seek = event => window.scrollTo({ top: (event.clientY / window.innerHeight) * max(), behavior: "instant" });
+  bar.addEventListener("pointerdown", event => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    bar.setPointerCapture(event.pointerId);
+    bar.classList.add("dragging");
+    seek(event);
+  });
+  bar.addEventListener("pointermove", event => { if (bar.hasPointerCapture(event.pointerId)) seek(event); });
+  const release = () => bar.classList.remove("dragging");
+  bar.addEventListener("pointerup", release);
+  bar.addEventListener("pointercancel", release);
+}
+
 const toggle = document.querySelector(".nav-toggle");
 const nav = document.getElementById("site-nav");
 if (toggle && nav) {
@@ -76,7 +106,10 @@ if (stage && steps.length) {
 // pinned illustration) and holds there. A small nudge springs back; scrolling
 // a little further carries on to the next step. Below the story, scrolling is free.
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-if (stage && steps.length > 1) {
+// Touch screens keep native momentum scrolling: easing the page to a step
+// after a swipe fights the fling and reads as stutter on phones.
+const touch = window.matchMedia("(hover: none) and (pointer: coarse)");
+if (stage && steps.length > 1 && !touch.matches) {
   const HOLD = 90;          // px of drift that still springs back to the held step
   let anchor = null;        // index of the stop we last settled on
   let target = null;        // scrollY we are easing toward
@@ -89,14 +122,14 @@ if (stage && steps.length > 1) {
       if (i === 0) return 0; // hero: top of the page
       const r = step.getBoundingClientRect();
       const t = narrow.matches
-        ? y + r.top - (60 + stage.offsetHeight)       // top of step under the pinned art
+        ? y + r.top - (parseFloat(getComputedStyle(stage).top) + stage.offsetHeight) // top of step under the pinned art
         : y + r.top + r.height / 2 - (68 + vh) / 2;   // middle of step in middle of view
       return Math.max(0, Math.round(t));
     });
   };
 
   const settle = () => {
-    if (touching || calm.matches) return;
+    if (touching || calm.matches || (bar && bar.classList.contains("dragging"))) return;
     const y = window.scrollY, vh = window.innerHeight;
     if (target !== null && Math.abs(y - target) < 4) { target = null; startY = y; return; }
     target = null;
@@ -132,8 +165,6 @@ if (stage && steps.length > 1) {
 
 // Reveal sections and cards once, with a short stagger inside each group.
 const revealGroups = [
-  [".capabilities .section-heading > *", ".capability-card", ".proof-placeholder"],
-  [".teams .eyebrow", ".teams .section-heading > *", ".team-grid article"],
   [".closing-inner"],
 ];
 const revealTargets = [];
@@ -145,7 +176,7 @@ revealGroups.forEach(group => {
     revealTargets.push(el);
   }));
 });
-document.querySelectorAll(".capabilities, .teams, .closing-inner").forEach(el => {
+document.querySelectorAll(".closing-inner").forEach(el => {
   if (el.querySelector(".hex-field")) {
     el.setAttribute("data-reveal-hex", "");
     revealTargets.push(el);

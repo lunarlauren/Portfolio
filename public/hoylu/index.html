@@ -16,15 +16,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Montserrat stands in for Hoylu's licensed Milliard typeface. -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="/hoylu/styles.css?v=15-snap">
+  <link rel="stylesheet" href="/hoylu/styles.css?v=18-audit">
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="read-progress" aria-hidden="true"><span></span></div>
-  <div class="concept-banner" role="note">
+  <aside class="concept-banner" aria-label="About this page">
     Website concept by <a href="mailto:Aphrosanimation@gmail.com">Laur3n</a> · Work in progress · Not the official Hoylu site
-  </div>
+  </aside>
 
   <header class="site-header">
     <div class="wrap header-inner">
@@ -32,8 +32,8 @@
       <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
       <nav id="site-nav" class="site-nav" aria-label="Primary">
         <a href="#story">How it works</a>
-        <a href="#capabilities">Workspace</a>
-        <a href="#teams">Who it’s for</a>
+        <a href="#field">In the field</a>
+        <a href="#reports">Reports</a>
         <a class="btn btn-small" href="https://www.hoylu.com/meet/" target="_blank" rel="noopener noreferrer">Request a demo</a>
       </nav>
     </div>
@@ -79,7 +79,7 @@
           <h2 id="step-2">Huddles, retros, pull plans.<br><em>Duplicate what works.</em></h2>
           <p class="step-detail">Start from a proven board and duplicate it for every team and every week, whether it's a daily huddle, a retro or a pull plan.</p>
         </article>
-        <article class="j-step" data-step="3" aria-labelledby="step-3">
+        <article class="j-step" data-step="3" id="field" aria-labelledby="step-3">
           <p class="step-label">03 · Status from the field</p>
           <h2 id="step-3">Mark it done.<br><em>Give the next crew the green light.</em></h2>
           <p class="step-detail">Foremen status tasks from their phones on site, and the next trade can see the work ahead of them is ready to start.</p>
@@ -94,12 +94,11 @@
           <h2 id="step-5">Tangled dependencies,<br><em>untangled together.</em></h2>
           <p class="step-detail">Back in the trailer, team leads pull clashing work apart, review a suggested sequence and agree on the new order, live on the same plan.</p>
         </article>
-        <article class="j-step" data-step="6" aria-labelledby="step-6">
+        <article class="j-step" data-step="6" id="reports" aria-labelledby="step-6">
           <p class="step-label">06 · See the big picture</p>
           <h2 id="step-6">From a messy job site<br><em>to clear reports.</em></h2>
           <p class="step-detail">All that activity rolls up into tidy visual reports on progress, completed commitments and reasons for variance.</p>
         </article>
-        </div>
       </div>
     </section>
 
@@ -116,6 +115,6 @@
   </main>
 
   <footer class="site-footer"><div class="wrap">Hoylu website concept · Laur3n · Not an official Hoylu property</div></footer>
-  <script src="/hoylu/script.js?v=15-snap" defer></script>
+  <script src="/hoylu/script.js?v=18-audit" defer></script>
 </body>
 </html>
