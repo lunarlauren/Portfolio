@@ -338,7 +338,12 @@ html::-webkit-scrollbar { display: none; }
 .stage-art { position: absolute; inset: 2% 0 11% 0; }
 .stage-backdrop { position: absolute; inset: 0; }
 .stage-backdrop .iso { display: block; width: 100%; height: 100%; overflow: visible; }
-.stage-backdrop :is(.bd-main, .bd-accent) { transition: fill 1s var(--ease); }
+/* Quick colour change, in step with the scene fade: a slow one passes through
+   a dull grey for most of a second (pink to teal), which read as a blink. */
+.stage-backdrop :is(.bd-main, .bd-accent) { transition: fill .4s var(--ease); }
+/* The colour hexagon hangs below the board instead of rising behind it
+   (SVG units: about a fifth of the drawing's height). */
+.stage-backdrop .bd-hex { transform: translateY(120px); }
 .stage-backdrop .bd-main { fill: var(--blue); }
 .stage-backdrop .bd-accent { fill: var(--coral); }
 .journey-stage:is([data-step="2"], [data-step="5"]) .bd-main { fill: var(--coral); }
@@ -352,13 +357,13 @@ html::-webkit-scrollbar { display: none; }
 /* Scenes share the backdrop's footprint and simply crossfade in place;
    their objects rise onto the platform on their own. */
 .stage-scene { position: absolute; inset: 0; opacity: 0; visibility: hidden;
-  transition: opacity .45s var(--ease), visibility 0s linear .45s; }
-.stage-scene.is-active { opacity: 1; visibility: visible; transition: opacity .6s var(--ease) .1s, visibility 0s; }
+  transition: opacity .3s var(--ease), visibility 0s linear .3s; }
+.stage-scene.is-active { opacity: 1; visibility: visible; transition: opacity .4s var(--ease), visibility 0s; }
 /* A scene that is leaving fades as one composited layer; its parts reset to
    their hidden start only once it is invisible, instead of animating back
    piece by piece (which repainted the drawing during every scroll). */
 .stage-scene { will-change: opacity; }
-.js .stage-scene:not(.is-active) * { transition-duration: 0s !important; transition-delay: .45s !important; }
+.js .stage-scene:not(.is-active) * { transition-duration: 0s !important; transition-delay: .3s !important; }
 .stage-scene .iso { display: block; width: 100%; height: 100%; overflow: visible; }
 .stage-scene:not(.is-active), .stage-scene:not(.is-active) * { animation-play-state: paused !important; }
 .stage-meter { position: absolute; left: 10%; bottom: 6.5%; display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .2em; }
