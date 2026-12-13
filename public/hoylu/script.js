@@ -99,7 +99,7 @@ const TAGS = [
   ["crew", "Drywall crew moves in", "var(--green)", [3], [0, 18]],
   ["foreman", "Weather logged", "var(--coral)", [4], [0, -64]],
   ["pour", "Pour stopped", "var(--coral)", [4], [10, 30]],
-  ["conflict", "Two trades, one area", "var(--coral)", [5], [60, -10]],
+  ["conflict", "Trades collide here", "var(--coral)", [5], [60, -10]],
   ["sheet", "", "var(--blue)", [2], [0, -16], "format"],
   ["trailer", "General contractors", "var(--blue)", [8], [0, 34]],
   ["building", "Trade partners", "var(--yellow)", [8], [40, 60]],
