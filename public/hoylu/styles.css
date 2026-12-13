@@ -518,3 +518,34 @@ html::-webkit-scrollbar { display: none; }
   .js .iso :is(.warn, .clash-zone, .chip-was, .tap) { opacity: 0 !important; }
   
 }
+
+
+/* Mobile story: each illustration travels with its own copy. No pinned
+   overlay, viewport-height rows, or shadow masking the next heading. */
+@media (max-width: 960px) {
+  html { scroll-behavior: auto; }
+  .journey-grid.mobile-layout { display: block; }
+  .journey-grid.mobile-layout > .journey-stage { display: none; }
+  .mobile-layout .j-step { min-height: 0; padding: 28px 0 36px; scroll-margin-top: 0; }
+  .mobile-layout .j-step:not(.j-hero) { border-top: 1px solid var(--line); }
+  .mobile-layout .j-hero { max-width: none; padding-top: 36px; }
+  .js .mobile-layout .j-step > * { transform: none; transition: none; }
+  .js .mobile-layout .j-step:not(.j-hero):not(.is-active) h2 { color: var(--text); }
+  .js .mobile-layout .j-step:not(.j-hero):not(.is-active) h2 em { background: none; color: var(--blue-soft); }
+  .js .mobile-layout .j-step:not(.j-hero):not(.is-active) :is(.step-label, .step-detail) { color: var(--muted); }
+  .mobile-layout .mobile-stage {
+    position: relative; top: auto; width: 100%; max-width: 580px;
+    height: auto; min-height: 0; aspect-ratio: 1.04;
+    margin: 18px auto 0; overflow: hidden; box-shadow: none;
+    isolation: isolate; z-index: auto;
+    flex: none; background: var(--bg);
+  }
+  .mobile-stage .stage-art { inset: 4px 0 32px; }
+  .mobile-stage .stage-backdrop .iso, .mobile-stage .stage-scene .iso { overflow: hidden; }
+  .mobile-stage .bd-hatch { display: none; }
+  .js .mobile-stage, .js .mobile-stage .stage-backdrop { animation: none; }
+  .mobile-stage .stage-scene { opacity: 1; visibility: visible; transition: none; will-change: auto; }
+  .mobile-stage .stage-meter { left: 4px; bottom: 4px; }
+  .mobile-stage .stage-count i { color: #fff; }
+  .mobile-scrolling .mobile-stage *, .mobile-stage.iso-paused * { animation-play-state: paused !important; }
+}
