@@ -606,3 +606,78 @@ html::-webkit-scrollbar { display: none; }
 @media (max-width: 960px) and (max-height: 480px) {
   .journey-grid { --stage-h: 145px; }
 }
+
+
+/* One blueprint sheet: the graphic remains pinned throughout the entire
+   story, including proof, teams and the closing invitation. */
+.hero.journey {
+  --blueprint-grid: linear-gradient(rgba(125,151,241,.065) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(125,151,241,.065) 1px, transparent 1px),
+    linear-gradient(rgba(125,151,241,.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(125,151,241,.028) 1px, transparent 1px);
+  --blueprint-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+  background-color: var(--bg);
+  background-image: var(--blueprint-grid);
+  background-size: var(--blueprint-size);
+  overflow: visible;
+}
+.journey > .hex-field { opacity: .28; }
+.journey-grid > .journey-stage { grid-row: 1 / span 10; }
+.journey-grid > .j-step { min-width: 0; }
+.journey-stage { pointer-events: none; border: 0; box-shadow: none; }
+.stage-meter { opacity: .9; }
+.j-step .step-label, .canvas-note .eyebrow {
+  display: flex; align-items: center; gap: 12px; max-width: 100%;
+}
+.j-step .step-label::before, .canvas-note .eyebrow::before {
+  content: ""; width: 22px; height: 8px; flex: none;
+  border-left: 1px solid currentColor; border-top: 1px solid currentColor;
+}
+.canvas-note { background: transparent; isolation: auto; overflow: visible; }
+.canvas-note > .wrap { padding: 0; margin: 0; width: 100%; max-width: none; }
+.canvas-note .hex-field { display: none; }
+.canvas-note .section-heading { display: block; margin: 0 0 26px; }
+.canvas-note .section-heading > p { font-size: 18px; margin-top: 14px; }
+.canvas-note .proof-grid, .canvas-note .team-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+.canvas-note :is(.proof-grid, .team-grid) article {
+  background: none; border: 0; border-left: 1px solid var(--blue);
+  border-radius: 0; padding: 0 0 0 16px; min-height: 0;
+  box-shadow: none; transform: none; position: relative;
+}
+.canvas-note :is(.proof-grid, .team-grid) article::before {
+  content: ""; position: absolute; top: 0; left: -4px;
+  width: 7px; height: 7px; border-radius: 50%; background: var(--blue);
+}
+.canvas-note .team-grid article > span { margin: 0 0 5px; }
+.canvas-note .proof-stat { margin-bottom: 4px; }
+.canvas-note .proof-what, .canvas-note .proof-who { margin-bottom: 6px; }
+.canvas-note .proof-grid .text-link { min-height: 36px; }
+.canvas-note .closing-inner { background: none; border: none; border-radius: 0; text-align: left; overflow: visible; }
+.canvas-note .closing-inner h2, .canvas-note .closing-inner p { margin-left: 0; margin-right: 0; }
+.js .journey .canvas-note [data-reveal] { opacity: 1; transform: none; transition: none; }
+@media (min-width: 961px) {
+  .journey-grid { column-gap: clamp(12px, 2.5vw, 32px); }
+  .journey-stage { margin-right: 0; height: calc(100svh - 69px); min-height: 0; }
+  .stage-art { inset: 0 0 10%; }
+  .journey-grid > .j-step { position: relative; z-index: 1; }
+  .journey-grid > .canvas-note { padding-block: 64px; }
+}
+@media (max-width: 960px) {
+  .journey-stage {
+    background: transparent; isolation: isolate; border: 0;
+    overflow: visible; z-index: 3;
+  }
+  .journey-stage::before {
+    content: ""; position: absolute; inset: 0 0 -22px; z-index: -1;
+    background-color: var(--bg);
+    background-image: var(--blueprint-grid);
+    background-size: var(--blueprint-size);
+    mask-image: linear-gradient(#000 0, #000 calc(100% - 24px), transparent 100%);
+    -webkit-mask-image: linear-gradient(#000 0, #000 calc(100% - 24px), transparent 100%);
+  }
+  .stage-art { overflow: hidden; }
+  .stage-meter { bottom: 6px; }
+  .j-step:not(.j-hero) { padding-top: 36px; }
+  .canvas-note .section-heading { margin-bottom: 22px; }
+  .canvas-note .proof-grid, .canvas-note .team-grid { gap: 22px; }
+}
