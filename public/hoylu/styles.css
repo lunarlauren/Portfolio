@@ -544,7 +544,7 @@ html::-webkit-scrollbar { display: none; }
   .mobile-stage .stage-backdrop .iso, .mobile-stage .stage-scene .iso { overflow: hidden; }
   .mobile-stage .bd-hatch { display: none; }
   .js .mobile-stage, .js .mobile-stage .stage-backdrop { animation: none; }
-  .mobile-stage .stage-scene { opacity: 1; visibility: visible; transition: none; will-change: auto; }
+  .mobile-stage .stage-scene { margin: 0; opacity: 1; visibility: visible; transition: none; will-change: auto; }
   .mobile-stage .stage-meter { left: 4px; bottom: 4px; }
   .mobile-stage .stage-count i { color: #fff; }
   .mobile-scrolling .mobile-stage *, .mobile-stage.iso-paused * { animation-play-state: paused !important; }
