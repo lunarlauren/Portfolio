@@ -374,9 +374,23 @@ html::-webkit-scrollbar { display: none; }
 .art-tag { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); padding: 6px 12px 6px 10px; border: 1.5px solid var(--tag); border-radius: 999px;
   background: rgba(22, 27, 42, .92); color: var(--text); font-size: 13px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
 .art-tag::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--tag); vertical-align: 1px; }
-.js .stage-scene:not(.hero-art) :is(.scene-caption, .art-tag) { opacity: 0; }
-.js .stage-scene.is-active :is(.scene-caption, .art-tag) { opacity: 1; transition: opacity .5s var(--ease) calc(.5s + var(--i, 0) * .15s); }
-.js .stage-scene.is-active .scene-caption { transition-delay: .15s; }
+/* Fly-ins, so the eye goes caption -> picture -> labels each time a scene
+   arrives: the accent bar draws, the caption slides in from the left, then
+   the tags fly up into place one after another. Transform and opacity only
+   (cheap on phones); leaving scenes reset instantly (see .stage-scene rules). */
+.js .scene-caption { opacity: 0; transform: translateX(-28px); }
+.js .scene-caption::before { transform: scaleX(0); transform-origin: left; }
+.js .art-tag { opacity: 0; transform: translate(-50%, -50%) translateY(18px) scale(.9); }
+.js .stage-scene.is-active .scene-caption { opacity: 1; transform: none;
+  transition: opacity .45s var(--ease) .2s, transform .7s cubic-bezier(.16, 1, .3, 1) .2s; }
+.js .stage-scene.is-active .scene-caption::before { transform: none; transition: transform .5s cubic-bezier(.16, 1, .3, 1) .05s; }
+.js .stage-scene.is-active .art-tag { opacity: 1; transform: translate(-50%, -50%);
+  transition: opacity .35s var(--ease) calc(.75s + var(--i, 0) * .2s), transform .6s cubic-bezier(.2, 1.25, .35, 1) calc(.75s + var(--i, 0) * .2s); }
+@media (prefers-reduced-motion: reduce) {
+  .js .scene-caption, .js .scene-caption::before, .js .art-tag { transition: none !important; }
+  .js .scene-caption, .js .scene-caption::before { transform: none; }
+  .js .art-tag { transform: translate(-50%, -50%); }
+}
 .stage-scene .iso { display: block; width: 100%; height: 100%; overflow: visible; }
 .stage-scene:not(.is-active), .stage-scene:not(.is-active) * { animation-play-state: paused !important; }
 .journey-stage figcaption { position: absolute; left: 10%; bottom: 2.2%; color: var(--muted); font-size: 12px; }
