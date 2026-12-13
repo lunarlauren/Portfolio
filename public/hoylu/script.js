@@ -94,22 +94,22 @@ if (stage && steps.length) {
   // A frame-throttled midpoint check never skips a step on fast scrolls,
   // unlike threshold-based observers.
   let ticking = false;
-  const pick = () => {
+  // Text and scene switch separately on phones: the step text changes as soon
+  // as a step reaches the reading area (cheap), the drawing once scrolling rests.
+  const setText = number => steps.forEach(step => step.classList.toggle("is-active", step.dataset.step === number));
+  const art = stage.querySelector(".stage-art");
+  const pick = (textOnly = false) => {
     ticking = false;
-    // On narrow screens the stage pins across the top, so measure the steps
-    // against the middle of the space left below it.
-    const sr = stage.getBoundingClientRect();
-    const headerBottom = document.querySelector(".site-header")?.getBoundingClientRect().bottom ?? 69;
-    const pinnedTop = narrow.matches && sr.top <= headerBottom + 2;
-    if (narrow.matches && !pinnedTop) { setStep("0"); return; }
-    const mid = pinnedTop ? (Math.max(headerBottom, sr.bottom) + window.innerHeight) / 2 : window.innerHeight * 0.5;
+    // Phones: the text reads in the area below the art, so measure the steps
+    // against the middle of that area; wider screens use the middle of the view.
+    const mid = narrow.matches ? (art.getBoundingClientRect().bottom + window.innerHeight) / 2 : window.innerHeight * 0.5;
     let best = steps[0], bestDistance = Infinity;
     for (const step of steps) {
       const rect = step.getBoundingClientRect();
       const distance = rect.top <= mid && rect.bottom >= mid ? 0 : Math.min(Math.abs(rect.top - mid), Math.abs(rect.bottom - mid));
       if (distance < bestDistance) { best = step; bestDistance = distance; }
     }
-    setStep(best.dataset.step);
+    if (textOnly) setText(best.dataset.step); else setStep(best.dataset.step);
   };
   // Phones: switch scenes once the scroll comes to rest. A new scene's entrance
   // repaints the whole drawing every frame, and doing that during a swipe is
@@ -121,10 +121,11 @@ if (stage && steps.length) {
       clearTimeout(restTimer);
       // No pausing class here: toggling one on the stage restyles every part of
       // the drawing at the start and end of each swipe, which cost more than it saved.
-      restTimer = setTimeout(() => requestAnimationFrame(pick), 100);
+      restTimer = setTimeout(() => requestAnimationFrame(() => pick()), 100);
+      if (!ticking) { ticking = true; requestAnimationFrame(() => pick(true)); }
       return;
     }
-    if (!ticking) { ticking = true; requestAnimationFrame(pick); }
+    if (!ticking) { ticking = true; requestAnimationFrame(() => pick()); }
   };
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onScroll);
