@@ -140,7 +140,6 @@ html::-webkit-scrollbar { display: none; }
 .step-label { margin-bottom: 13px; color: var(--blue-soft); font-size: 12px; font-weight: 600; letter-spacing: .25em; text-transform: uppercase; }
 /* Inactive steps recede; the active one comes forward. */
 
-@keyframes tick { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 /* Scenes are stacked in one grid cell and crossfade, so nothing jumps. */
 /* Scenes are stacked in one grid cell and crossfade, so nothing jumps. */
 
@@ -364,13 +363,22 @@ html::-webkit-scrollbar { display: none; }
    piece by piece (which repainted the drawing during every scroll). */
 .stage-scene { will-change: opacity; }
 .js .stage-scene:not(.is-active) * { transition-duration: 0s !important; transition-delay: .3s !important; }
+/* Type on the art, so a skim of the pictures alone tells the story: a big
+   caption per scene, and tags naming the things in it. They are HTML, so
+   they stay readable when the drawing shrinks on phones; script.js pins
+   each tag to a point in the drawing (data-at, in SVG units). */
+.scene-caption { position: absolute; z-index: 2; left: 3%; top: 1%; max-width: 12ch; margin: 0; color: var(--text);
+  font-size: clamp(1.5rem, 2.3vw, 2.15rem); font-weight: 700; line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; }
+.scene-caption::before { content: ""; display: block; width: 34px; height: 4px; margin-bottom: 12px; border-radius: 2px; background: linear-gradient(90deg, var(--blue), var(--coral)); }
+.art-tags { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.art-tag { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); padding: 6px 12px 6px 10px; border: 1.5px solid var(--tag); border-radius: 999px;
+  background: rgba(22, 27, 42, .92); color: var(--text); font-size: 13px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+.art-tag::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--tag); vertical-align: 1px; }
+.js .stage-scene:not(.hero-art) :is(.scene-caption, .art-tag) { opacity: 0; }
+.js .stage-scene.is-active :is(.scene-caption, .art-tag) { opacity: 1; transition: opacity .5s var(--ease) calc(.5s + var(--i, 0) * .15s); }
+.js .stage-scene.is-active .scene-caption { transition-delay: .15s; }
 .stage-scene .iso { display: block; width: 100%; height: 100%; overflow: visible; }
 .stage-scene:not(.is-active), .stage-scene:not(.is-active) * { animation-play-state: paused !important; }
-.stage-meter { position: absolute; left: 10%; bottom: 6.5%; display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .2em; }
-.stage-count i { display: inline-block; color: #fff; font-style: normal; font-variant-numeric: tabular-nums; }
-.stage-count i.tick { animation: tick .45s var(--ease); }
-.stage-bar { position: relative; width: 120px; height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
-.stage-bar b { position: absolute; inset: 0; background: linear-gradient(90deg, var(--blue), var(--coral)); transform: scaleX(calc(.08 + var(--step-progress, 0) * .92)); transform-origin: left; transition: transform .8s var(--ease); }
 .journey-stage figcaption { position: absolute; left: 10%; bottom: 2.2%; color: var(--muted); font-size: 12px; }
 @media (max-width: 960px) {
   .journey-grid { grid-template-columns: 1fr; }
@@ -386,7 +394,6 @@ html::-webkit-scrollbar { display: none; }
   .j-step .step-label { margin-bottom: 12px; }
   .step-detail { font-size: 16px; }
 
-  .stage-meter { left: 20px; bottom: 4%; }
   .journey-stage { overflow: hidden; }
   .hx-hero-hatch { display: none; }
   .journey-stage figcaption { display: none; }
@@ -543,6 +550,16 @@ html::-webkit-scrollbar { display: none; }
     display: flex; flex-direction: column;
   }
   .journey-grid > .journey-stage { order: -1; align-self: stretch; }
+  /* Phones: the caption gets its own strip above the drawing, at most two
+     tags per scene, and the drawing's own small print (names, sign text,
+     the hero's numbered callouts) is hidden: at this scale it renders at
+     6-7px, which nobody can read. */
+  .scene-caption { left: calc(var(--story-gutter, 20px) - 5px); right: 8px; top: 10px; max-width: none; font-size: 1.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .scene-caption::before { display: none; }
+  .art-tag { padding: 5px 10px 5px 9px; font-size: 12px; border-width: 1.25px; }
+  .art-tag::before { width: 6px; height: 6px; margin-right: 6px; }
+  .art-tag.wide-only { display: none; }
+  .stage-scene .iso text, .stage-scene .iso .callout { display: none; }
   .j-hero { padding-top: 26px; }
   .journey-stage {
     position: sticky; top: var(--story-header);
@@ -553,11 +570,10 @@ html::-webkit-scrollbar { display: none; }
     overflow: hidden; isolation: isolate;
     z-index: 3;
   }
-  .stage-art { inset: 6px 12px 33px; }
+  .stage-art { inset: 42px 12px 6px; } /* top strip holds the scene caption */
   .stage-backdrop .iso, .stage-scene .iso { overflow: hidden; }
   .stage-backdrop .bd-hatch { display: none; }
   .stage-scene.hero-art { margin: 0; }
-  .stage-meter { left: var(--story-gutter); bottom: 9px; }
   .js .stage-backdrop { animation: none; }
   .j-step:not(.j-hero) {
     min-height: max(0px, calc(var(--story-vh) - var(--story-header) - var(--stage-h)));
@@ -597,7 +613,7 @@ html::-webkit-scrollbar { display: none; }
     --stage-h: clamp(210px, 42svh, 390px);
   }
   .journey-grid > .journey-stage { flex: none; }
-  .stage-art { inset: 4px 5px 31px; }
+  .stage-art { inset: 42px 5px 6px; } /* caption strip on top; the step counter is gone */
   .hero h1 { font-size: clamp(2.65rem, 10.5vw, 4.4rem); }
   .j-step h2 { font-size: clamp(2rem, 9.1vw, 3.3rem); line-height: 1.08; }
   .lede, .step-detail { font-size: clamp(18px, 4.7vw, 21px); line-height: 1.5; }

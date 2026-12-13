@@ -54,7 +54,6 @@ if (toggle && nav) {
 const stage = document.querySelector("[data-stage]");
 const steps = [...document.querySelectorAll(".j-step[data-step]")];
 const scenes = stage ? [...stage.querySelectorAll(".stage-scene")] : [];
-const counter = stage && stage.querySelector("[data-count]");
 let current = null;
 const narrow = window.matchMedia("(max-width: 960px)");
 // All scenes and the backdrop retain one common coordinate system. Allow
@@ -62,25 +61,33 @@ const narrow = window.matchMedia("(max-width: 960px)");
 const stageSvgs = stage ? [...stage.querySelectorAll(".stage-art svg.iso")] : [];
 const desktopBoxes = stageSvgs.map(svg => svg.getAttribute("viewBox"));
 const fitStage = () => stageSvgs.forEach((svg, i) => svg.setAttribute("viewBox", narrow.matches ? "65 -80 745 695" : desktopBoxes[i]));
+// Tags on the art are HTML pinned to points in each drawing (data-at, SVG units),
+// so they keep a readable size whatever the drawing's scale.
+const placeTags = () => scenes.forEach(scene => {
+  const svg = scene.querySelector("svg.iso"), tags = scene.querySelectorAll(".art-tag[data-at]");
+  if (!svg || !tags.length) return;
+  const m = svg.getScreenCTM(), box = scene.getBoundingClientRect();
+  if (!m) return;
+  tags.forEach(tag => {
+    const [x, y] = tag.dataset.at.split(",").map(Number);
+    tag.style.left = `${m.a * x + m.c * y + m.e - box.left}px`;
+    tag.style.top = `${m.b * x + m.d * y + m.f - box.top}px`;
+  });
+});
 fitStage();
-narrow.addEventListener("change", fitStage);
+placeTags();
+narrow.addEventListener("change", () => { fitStage(); placeTags(); });
+window.addEventListener("resize", placeTags);
+if (document.fonts) document.fonts.ready.then(placeTags);
 
 const setStep = number => {
   if (!stage || number === current) return;
   const first = current === null;
   current = number;
   stage.dataset.step = number;
-  stage.style.setProperty("--step-progress", String(Number(number) / (steps.length - 1)));
   scenes.forEach(scene => scene.classList.toggle("is-active", scene.dataset.scene === number));
   steps.forEach(step => step.classList.toggle("is-active", step.dataset.step === number));
-  if (counter) {
-    counter.textContent = number.padStart(2, "0");
-    if (!first) {
-      counter.classList.remove("tick");
-      void counter.offsetWidth; // restart the tick animation
-      counter.classList.add("tick");
-    }
-  }
+
 };
 
 if (stage && steps.length) {
