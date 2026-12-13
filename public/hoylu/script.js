@@ -111,12 +111,10 @@ if (stage && steps.length) {
   let restTimer = 0;
   const onScroll = () => {
     if (narrow.matches || restful.matches) {
-      if (narrow.matches) stage.classList.add("is-swiping");
       clearTimeout(restTimer);
-      restTimer = setTimeout(() => requestAnimationFrame(() => {
-        stage.classList.remove("is-swiping");
-        pick();
-      }), 100);
+      // No pausing class here: toggling one on the stage restyles every part of
+      // the drawing at the start and end of each swipe, which cost more than it saved.
+      restTimer = setTimeout(() => requestAnimationFrame(pick), 100);
       return;
     }
     if (!ticking) { ticking = true; requestAnimationFrame(pick); }

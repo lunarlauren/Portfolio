@@ -538,8 +538,12 @@ html::-webkit-scrollbar { display: none; }
     --story-vh: 100vh;
     --story-vh: 100svh;
     --story-gutter: 28px;
-    display: block;
+    /* A column with the illustration first, so the job site is the first thing
+       on screen (it pins under the header from the start). */
+    display: flex; flex-direction: column;
   }
+  .journey-grid > .journey-stage { order: -1; align-self: stretch; }
+  .j-hero { padding-top: 26px; }
   .journey-stage {
     position: sticky; top: var(--story-header);
     height: var(--stage-h); min-height: 0;
@@ -555,7 +559,6 @@ html::-webkit-scrollbar { display: none; }
   .stage-scene.hero-art { margin: 0; }
   .stage-meter { left: var(--story-gutter); bottom: 9px; }
   .js .stage-backdrop { animation: none; }
-  .journey-stage.is-swiping * { animation-play-state: paused !important; }
   .j-step:not(.j-hero) {
     min-height: max(0px, calc(var(--story-vh) - var(--story-header) - var(--stage-h)));
     padding: 24px 0 32px;
