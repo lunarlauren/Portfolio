@@ -54,12 +54,15 @@ hx, hy, hr = 560, 300, 285
 hexp = " ".join(f"{hx + hr * math.cos(math.radians(a)):.1f},{hy + hr * math.sin(math.radians(a)):.1f}" for a in range(-90, 270, 60))
 out.append(f'<defs><linearGradient id="hexg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7d97ff"/><stop offset="1" stop-color="#4e6ef0"/></linearGradient>'
            f'<linearGradient id="hexsheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+           f'<radialGradient id="groundg" cx=".55" cy=".45" r=".65"><stop offset="0" stop-color="#2b3658"/><stop offset="1" stop-color="#1c2338"/></radialGradient>'
            f'<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9d6ff"/><stop offset="1" stop-color="#7f99f5"/></linearGradient></defs>')
-out.append(g(f'<polygon class="hex-fill" points="{hexp}" fill="url(#hexg)"/><polygon points="{hexp}" fill="url(#hexsheen)"/>', id_="brand-hex"))
+hexin = " ".join(f"{hx + (hr - 16) * math.cos(math.radians(a)):.1f},{hy + (hr - 16) * math.sin(math.radians(a)):.1f}" for a in range(-90, 270, 60))
+out.append(g(f'<polygon class="hex-fill" points="{hexp}" fill="url(#hexg)"/><polygon points="{hexp}" fill="url(#hexsheen)"/>'
+             f'<polygon points="{hexin}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.2"/>', id_="brand-hex"))
 
 # ---------------------------------------------------------------- ground: the site plate
 GX, GY = 34, 26
-ground = [poly([(0, 0, 0), (GX, 0, 0), (GX, GY, 0), (0, GY, 0)], fill="#1f2740", stroke=BLUE, sw=1.4)]
+ground = [poly([(0, 0, 0), (GX, 0, 0), (GX, GY, 0), (0, GY, 0)], fill="url(#groundg)", stroke=BLUE, sw=1.4)]
 ground.append(poly([(0, GY, 0), (GX, GY, 0), (GX, GY, -1.2), (0, GY, -1.2)], fill="#1a2135", stroke=BLUE, sw=1.2))
 ground.append(poly([(GX, 0, 0), (GX, GY, 0), (GX, GY, -1.2), (GX, 0, -1.2)], fill="#161c2e", stroke=BLUE, sw=1.2))
 for i in range(2, GX, 2): ground.append(line((i, 0, 0), (i, GY, 0), stroke="#3b4f9c", sw=.6))
@@ -69,6 +72,12 @@ a, b = iso(0, GY + 2.2, 0), iso(GX, GY + 2.2, 0)
 ground.append(f'<g class="dims" stroke="{LINE}" stroke-width=".8" fill="none" opacity=".7"><line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b[0]:.1f}" y2="{b[1]:.1f}"/>'
               + "".join(line((x, GY + 1.6, 0), (x, GY + 2.8, 0), sw=.8) for x in (0, 10, 20, 34)) + '</g>')
 out.append(g("".join(ground), id_="ground"))
+def shadow(x, y, dx, dy, length):
+    """A soft parallelogram shadow cast toward -x (light from the upper right)."""
+    return poly([(x, y, 0), (x, y + dy, 0), (x - length, y + dy + length * .25, 0), (x - length, y + length * .25, 0)], fill="#05070d", extra='opacity=".35"') + \
+           poly([(x, y, 0), (x + dx, y, 0), (x + dx, y + dy, 0), (x, y + dy, 0)], fill="#05070d", extra='opacity=".25"')
+out.append(g(shadow(9, 5, 12, 9, 7) + shadow(2, 17, 9, 3.6, 2.4) + shadow(25, 23.2, 8, 2.4, 1.6) + shadow(1, 23.2, 4.6, 2.1, 1.2)
+             + shadow(5, 3, .9, .9, 9) + shadow(27, 12, .9, .9, 7), id_="shadows"))
 
 # ---------------------------------------------------------------- tower cranes
 def crane(id_, x, y, hgt, jib, counter, angle_flip=False, trolley=.65):
@@ -187,7 +196,7 @@ out.append(pickup(1, 23.2))
 # ---------------------------------------------------------------- people: drawn upright at an iso foot point
 def person(id_, x, y, z=0, vest=YELLOW, hat=WHITE, pose="stand", phone=False, scale=1.0, flip=False, cls=""):
     fx, fy = iso(x, y, z)
-    s = scale
+    s = scale * 1.3   # people drawn a size up so they read on phones
     m = -1 if flip else 1
     legs = (f'<path d="M{-3*s:.1f} {-20*s:.1f} L{-4*s:.1f} {-1*s:.1f} M{3*s:.1f} {-20*s:.1f} L{4.5*s:.1f} {-1*s:.1f}" stroke="#2f3a5c" stroke-width="{4.2*s:.1f}" stroke-linecap="round"/>'
             f'<path d="M{-6.5*s:.1f} 0 H{-2*s:.1f} M{2*s:.1f} 0 H{7*s:.1f}" stroke="#1b2236" stroke-width="{2.6*s:.1f}" stroke-linecap="round"/>')

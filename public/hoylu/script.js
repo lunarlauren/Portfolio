@@ -71,8 +71,10 @@ let current = null;
 const CAM = {
   wide:   { 0: [40, 20, 900, 760], 1: [330, -40, 660, 560], 2: [4, 20, 372, 290], 3: [190, 170, 620, 500], 4: [300, 60, 600, 560],
             5: [0, 20, 560, 470], 6: [0, 10, 780, 600], 7: [40, 20, 900, 760], 8: [0, 10, 980, 800], 9: [40, 20, 900, 760] },
-  narrow: { 0: [60, 10, 900, 760], 1: [360, -40, 600, 520], 2: [14, 28, 352, 272], 3: [250, 300, 500, 420], 4: [380, 110, 480, 520],
-            5: [10, 50, 470, 360], 6: [6, 26, 560, 470], 7: [60, 10, 900, 760], 8: [0, 20, 1000, 800], 9: [60, 10, 900, 760] },
+  // Phones: each chapter zooms into its subject so people, cards and the
+  // building read at a phone's size.
+  narrow: { 0: [220, 100, 540, 620], 1: [360, -30, 380, 560], 2: [14, 28, 352, 272], 3: [290, 320, 440, 400], 4: [390, 120, 460, 530],
+            5: [10, 50, 470, 360], 6: [10, 32, 360, 280], 7: [0, 30, 830, 720], 8: [0, 30, 940, 740], 9: [210, 60, 580, 680] },
 };
 // Card layout and statuses per step (layouts and anchors come from the drawing).
 const PLAN = {
@@ -89,16 +91,16 @@ const PLAN = {
 };
 // The sticky note's stop on the site for each chapter, and what it says.
 const NOTES = {
-  0: [[790, 690], "A foreman's update reaches the plan."],
+  0: [[330, 640], "A foreman's update reaches the plan."],
   1: [[400, 150], "Every task lives on the room it's for."],
   2: [[300, 250], "Same tasks, a new way to plan."],
   3: [[610, 440], "Done on site: the next crew is ready."],
   4: [[760, 430], "Rain stops the pour. Weather goes on the task."],
   5: [[110, 385], "Every trade agrees the order, together."],
   6: [[430, 300], "Reports come straight from the plan."],
-  7: [[760, 720], "Real projects, real results."],
+  7: [[700, 690], "Real projects, real results."],
   8: [[260, 640], "One plan, every role."],
-  9: [[250, 620], "Everyone on one connected plan."],
+  9: [[330, 640], "Everyone on one connected plan."],
 };
 const FORMATS = { pull: "Pull plan", weekly: "Weekly work plan", huddle: "Daily huddle", retro: "Retrospective" };
 const DEPS = [["c1", "c3"], ["c1", "c5"], ["c3", "c5"], ["c4", "c5"], ["c2", "c6"], ["c5", "c6"]];
@@ -139,6 +141,7 @@ if (stage && site && steps.length) {
     el.textContent = text;
     el.style.setProperty("--tag", colour);
     el.dataset.show = show.join(" ");
+    if (show.some(n => n === 2 || n === 7 || n === 8)) el.classList.add("keep"); // content labels stay on phones
     if (role) el.dataset.role = role;
     const p = Array.isArray(anchor) ? anchor : data.anchors[anchor];
     el.dataset.at = `${p[0] + off[0]},${p[1] + off[1]}`;
