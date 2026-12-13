@@ -354,6 +354,11 @@ html::-webkit-scrollbar { display: none; }
 .stage-scene { position: absolute; inset: 0; opacity: 0; visibility: hidden;
   transition: opacity .45s var(--ease), visibility 0s linear .45s; }
 .stage-scene.is-active { opacity: 1; visibility: visible; transition: opacity .6s var(--ease) .1s, visibility 0s; }
+/* A scene that is leaving fades as one composited layer; its parts reset to
+   their hidden start only once it is invisible, instead of animating back
+   piece by piece (which repainted the drawing during every scroll). */
+.stage-scene { will-change: opacity; }
+.js .stage-scene:not(.is-active) * { transition-duration: 0s !important; transition-delay: .45s !important; }
 .stage-scene .iso { display: block; width: 100%; height: 100%; overflow: visible; }
 .stage-scene:not(.is-active), .stage-scene:not(.is-active) * { animation-play-state: paused !important; }
 .stage-meter { position: absolute; left: 10%; bottom: 6.5%; display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .2em; }

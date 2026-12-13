@@ -95,7 +95,19 @@ if (stage && steps.length) {
     }
     setStep(best.dataset.step);
   };
-  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(pick); } };
+  // Phones: switch scenes once the scroll comes to rest. A new scene's entrance
+  // repaints the whole drawing every frame, and doing that during a swipe is
+  // what made scrolling choppy; while still, nothing else competes with it.
+  const restful = window.matchMedia("(hover: none) and (pointer: coarse)");
+  let restTimer = 0;
+  const onScroll = () => {
+    if (restful.matches) {
+      clearTimeout(restTimer);
+      restTimer = setTimeout(() => requestAnimationFrame(pick), 120);
+      return;
+    }
+    if (!ticking) { ticking = true; requestAnimationFrame(pick); }
+  };
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onScroll);
   pick();
