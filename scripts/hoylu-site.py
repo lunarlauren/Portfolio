@@ -310,9 +310,18 @@ roles = [role("role-gc", bbox_of([(TX, TY, 0), (TX + 9, TY + 3.6, 3.6), (TX, TY 
          f'<rect class="role" id="role-db" x="{SX - 10}" y="{SY - 10}" width="{SW + 20}" height="{SH + 20}" rx="14" fill="none" stroke="{CORAL}" stroke-width="2.2" stroke-dasharray="7 6"/>']
 out.append(g("".join(roles), id_="roles"))
 marks = []
-for i, (p, label_y) in enumerate(((iso(BX + 2, BY + BD, 5 * FH), 120), (iso(BX + 12, BY + 4, 2 * FH), 330), (iso(PX + 4, PY + 3, 0), 520))):
-    marks.append(f'<g class="mark" style="--i:{i}"><path d="M{p[0]:.1f} {p[1]:.1f} L{p[0] - 40:.1f} {label_y} H{-40}" fill="none" stroke="#fff" stroke-width="1.2"/>'
-                 f'<circle cx="{p[0]:.1f}" cy="{p[1]:.1f}" r="5" fill="#fff"/><circle cx="{p[0]:.1f}" cy="{p[1]:.1f}" r="11" fill="none" stroke="#fff" stroke-width="1"/></g>')
+# Evidence callouts (chapter 7): a pin on the part of the site each story is
+# about, and a leader line that ends at its label (an HTML tag script.js pins
+# to the same end point), so no line ends in empty space.
+MARKS = [  # pin, label end point
+    ((SX + 200, SY + 150), (300, 345)),                                   # the schedule: time won back
+    (iso(BX + BW, BY + BD, 5 * FH + .45), (720, 75)),                     # the building: a hospital that stayed open
+    (iso(TX + 6, TY + 1.8, 3.6), (330, 612)),                             # the trailer: owner and trades in step
+]
+for i, (p, e) in enumerate(MARKS):
+    marks.append(f'<g class="mark" style="--i:{i}"><path class="mark-line" d="M{p[0]:.1f} {p[1]:.1f} V{e[1]} H{e[0]}" fill="none" stroke="#fff" stroke-width="1.4"/>'
+                 f'<circle cx="{p[0]:.1f}" cy="{p[1]:.1f}" r="5" fill="#fff"/><circle cx="{p[0]:.1f}" cy="{p[1]:.1f}" r="11" fill="none" stroke="#fff" stroke-width="1"/>'
+                 f'<circle cx="{e[0]}" cy="{e[1]}" r="3" fill="#fff"/></g>')
 out.append(g("".join(marks), id_="marks"))
 
 out.insert(out.index(next(o for o in out if 'id="weather"' in o)), PEOPLE)
@@ -344,7 +353,7 @@ A = {
     "trailer": [round(v, 1) for v in iso(TX + 4.5, TY + 1.8, 3.6)], "crew": [round(v, 1) for v in iso(14, 24.4)],
     "lv2face": [round(v, 1) for v in iso(BX + 3, BY + BD, 1.5 * FH + .2)], "conflict": [round(v, 1) for v in iso(BX + 12, BY + 4.5, 1.5 * FH + .2)],
     "lv1": [round(v, 1) for v in zc(1, 6, 0)], "sheet": [SX + SW / 2, SY], "sheetR": [SX + SW, SY + 20],
-    "top": [round(v, 1) for v in iso(BX + 6, BY + 4.5, 5 * FH + 1.5)], "building": [round(v, 1) for v in iso(BX + BW, BY + BD / 2, FH)],
+    "top": [round(v, 1) for v in iso(BX + 6, BY + 4.5, 5 * FH + 1.5)], "mark1": [300, 345], "mark2": [720, 75], "mark3": [330, 612], "building": [round(v, 1) for v in iso(BX + BW, BY + BD / 2, FH)],
 }
 for cid, (x, y) in L["sched"].items():
     out[:] = [o.replace(f'data-x0="{cid}"', f'transform="translate({x} {y})"') for o in out]

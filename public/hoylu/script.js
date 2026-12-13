@@ -87,6 +87,19 @@ const PLAN = {
   8: { layout: "sched", st: { c1: "done", c2: "done", c3: "done", c4: "done", c5: "done" } },
   9: { layout: "sched", st: { c1: "done", c2: "done", c3: "done", c4: "done", c5: "done", c6: "done" } },
 };
+// The sticky note's stop on the site for each chapter, and what it says.
+const NOTES = {
+  0: [[700, 600], "A foreman's update reaches the plan in the trailer."],
+  1: [[400, 150], "Every task lives on the room it's for."],
+  2: [[300, 250], "Same tasks, a new way to plan."],
+  3: [[610, 440], "Done on site means ready for the next crew."],
+  4: [[760, 430], "Rain stops the pour. Weather goes on the task."],
+  5: [[110, 385], "Every trade agrees the order, together."],
+  6: [[430, 300], "Reports come straight from the plan."],
+  7: [[560, 700], "Real projects, real results."],
+  8: [[260, 640], "One plan, every role."],
+  9: [[250, 620], "Everyone on one connected plan."],
+};
 const FORMATS = { pull: "Pull plan", weekly: "Weekly work plan", huddle: "Daily huddle", retro: "Retrospective" };
 const DEPS = [["c1", "c3"], ["c1", "c5"], ["c3", "c5"], ["c4", "c5"], ["c2", "c6"], ["c5", "c6"]];
 // Labels pinned to the drawing: [anchor or [x, y], text, colour, steps]
@@ -101,6 +114,9 @@ const TAGS = [
   ["pour", "Pour stopped", "var(--coral)", [4], [10, 30]],
   ["conflict", "Trades collide here", "var(--coral)", [5], [60, -10]],
   ["sheet", "", "var(--blue)", [2], [0, -16], "format"],
+  ["mark1", "2 months won back · Chandos", "#fff", [7]],
+  ["mark2", "$1.2B hospital · EllisDon", "#fff", [7]],
+  ["mark3", "Owner + trades in sync · Walbridge", "#fff", [7]],
   ["trailer", "General contractors", "var(--blue)", [8], [0, 34]],
   ["building", "Trade partners", "var(--yellow)", [8], [40, 60]],
   ["top", "Owners", "var(--green)", [8], [0, -40]],
@@ -145,6 +161,7 @@ if (stage && site && steps.length) {
   // will-change is set only while it moves, so the drawing re-renders sharp
   // once the camera settles. Labels are re-pinned when it arrives.
   const VB = [0, 0, 1000, 820];
+  let cam = null; // where the drawing will be once the camera arrives: screen = cam.x/y + cam.s * point
   let camTimer = 0;
   const moveCamera = (to, instant) => {
     const bw = art.clientWidth, bh = art.clientHeight;
@@ -156,6 +173,7 @@ if (stage && site && steps.length) {
     site.classList.toggle("cam-moving", !still);
     site.style.transition = still ? "none" : "";
     site.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${k.toFixed(4)})`;
+    cam = { x: tx + k * ox0, y: ty + k * oy0, s: s1, w: bw, h: bh };
     clearTimeout(camTimer);
     camTimer = setTimeout(() => { site.classList.remove("cam-moving"); placeTags(); }, still ? 0 : 1150);
   };
@@ -189,6 +207,31 @@ if (stage && site && steps.length) {
   const cursor = id => site.querySelector(id);
   const putCursor = (el, x, y) => { el.style.transform = `translate(${x}px, ${y}px)`; };
 
+  // ---- the sticky note: one yellow note flies around the site, landing next
+  // to what each chapter is about with a one-line explanation. It targets the
+  // camera's destination, so it flies while the camera moves, and it is kept
+  // inside the frame.
+  const note = document.createElement("div");
+  note.className = "sticky";
+  note.setAttribute("aria-hidden", "true");
+  note.innerHTML = '<p></p>';
+  tagLayer.append(note);
+  const noteText = note.querySelector("p");
+  const flyNote = n => {
+    const target = NOTES[n];
+    if (!target || !cam) return;
+    const [[px, py], text] = target;
+    const nw = note.offsetWidth || 140, nh = note.offsetHeight || 120, m = Math.min(cam.w, cam.h) * 0.1;
+    const x = Math.max(m, Math.min(cam.w - m - nw, cam.x + cam.s * px - nw / 2));
+    const y = Math.max(m, Math.min(cam.h - m - nh, cam.y + cam.s * py - nh / 2));
+    const first = !note.classList.contains("is-on");
+    note.classList.add("is-on");
+    note.classList.remove("flying"); void note.offsetWidth;
+    if (!first && !reduce.matches) note.classList.add("flying");
+    note.style.transform = `translate(${x.toFixed(0)}px, ${y.toFixed(0)}px) rotate(${n % 2 ? 3 : -3}deg)`;
+    later(first ? 0 : 450, () => { noteText.textContent = text; });
+  };
+
   // ---- one step
   let cycle = 0;
   const enter = n => {
@@ -200,6 +243,7 @@ if (stage && site && steps.length) {
     layout(plan.layout, plan.st);
     drawDeps(plan.deps, n === 5);
     moveCamera(CAM[narrow.matches ? "narrow" : "wide"][n]);
+    flyNote(n);
     tags.forEach(t => t.classList.toggle("is-on", t.dataset.show.split(" ").includes(String(n))));
     const fmtTag = tags.find(t => t.dataset.role === "format");
     site.querySelectorAll(".fmt-head").forEach(h => h.classList.remove("is-on"));
@@ -264,7 +308,7 @@ if (stage && site && steps.length) {
     setStep(best.dataset.step);
   };
   window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(pick); } }, { passive: true });
-  window.addEventListener("resize", () => { moveCamera(CAM[narrow.matches ? "narrow" : "wide"][Number(current) || 0], true); pick(); });
+  window.addEventListener("resize", () => { moveCamera(CAM[narrow.matches ? "narrow" : "wide"][Number(shown ?? current) || 0], true); flyNote(Number(shown ?? current) || 0); pick(); });
   narrow.addEventListener("change", () => moveCamera(CAM[narrow.matches ? "narrow" : "wide"][Number(current) || 0], true));
   if (document.fonts) document.fonts.ready.then(placeTags);
   moveCamera(CAM[narrow.matches ? "narrow" : "wide"][0], true);

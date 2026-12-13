@@ -860,3 +860,22 @@ html::-webkit-scrollbar { display: none; }
 :is([data-step="1"], [data-step="3"], [data-step="5"], [data-step="7"]) .site #crane-a .trolley { transform: translate(-54px, -31px); }
 :is([data-step="2"], [data-step="4"], [data-step="6"], [data-step="8"]) .site #crane-b .trolley { transform: translate(40px, 23px); }
 .pulse-on .site .signal-path { animation: signal 1.1s linear 4; }
+
+/* ---------- the sticky note that flies around the site (script.js places it) ---------- */
+.sticky { position: absolute; left: 0; top: 0; z-index: 4; width: 156px; min-height: 120px; padding: 18px 14px 14px; opacity: 0;
+  background: linear-gradient(170deg, #ffe45c, var(--yellow) 60%); color: #1b2236; border-radius: 3px 3px 3px 14px;
+  box-shadow: 0 14px 24px -10px rgba(0, 0, 0, .55), 0 2px 0 rgba(0, 0, 0, .08);
+  transition: transform 1.15s cubic-bezier(.65, 0, .35, 1), opacity .4s var(--ease); pointer-events: none; }
+.sticky::before { content: ""; position: absolute; left: 50%; top: -7px; width: 46px; height: 15px; transform: translateX(-50%) rotate(-2deg);
+  background: rgba(255, 255, 255, .45); border-radius: 2px; } /* a strip of tape */
+.sticky p { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.3; letter-spacing: -.01em; transition: opacity .25s var(--ease); }
+.sticky.is-on { opacity: 1; }
+.sticky.flying p { animation: note-text 1.15s var(--ease); }
+.sticky.flying { animation: note-flutter 1.15s ease-in-out; }
+@keyframes note-text { 0%, 100% { opacity: 1; } 30%, 50% { opacity: 0; } }
+@keyframes note-flutter { 30% { box-shadow: 0 30px 34px -12px rgba(0, 0, 0, .5); } 25% { margin-top: -14px; } 50% { margin-top: -18px; rotate: 6deg; } 75% { rotate: -4deg; } }
+@media (max-width: 960px) {
+  .sticky { width: 122px; min-height: 92px; padding: 13px 10px 10px; }
+  .sticky p { font-size: 12.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .sticky, .sticky.flying, .sticky.flying p { transition: opacity .2s; animation: none; } }
