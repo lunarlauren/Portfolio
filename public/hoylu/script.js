@@ -57,6 +57,13 @@ const scenes = stage ? [...stage.querySelectorAll(".stage-scene")] : [];
 const counter = stage && stage.querySelector("[data-count]");
 let current = null;
 const narrow = window.matchMedia("(max-width: 960px)");
+// All scenes and the backdrop retain one common coordinate system. Allow
+// extra headroom on narrow screens so the top hexagon never gets cut off.
+const stageSvgs = stage ? [...stage.querySelectorAll(".stage-art svg.iso")] : [];
+const desktopBoxes = stageSvgs.map(svg => svg.getAttribute("viewBox"));
+const fitStage = () => stageSvgs.forEach((svg, i) => svg.setAttribute("viewBox", narrow.matches ? "65 -80 745 695" : desktopBoxes[i]));
+fitStage();
+narrow.addEventListener("change", fitStage);
 
 const setStep = number => {
   if (!stage || number === current) return;
@@ -64,13 +71,7 @@ const setStep = number => {
   current = number;
   stage.dataset.step = number;
   stage.style.setProperty("--step-progress", String(Number(number) / (steps.length - 1)));
-  scenes.forEach(scene => {
-    // Keep visited mobile drawings in place; only the visible panel animates.
-    if (narrow.matches && inlineStages.length) {
-      if (scene.dataset.scene === number) scene.classList.add("is-active");
-    } else scene.classList.toggle("is-active", scene.dataset.scene === number);
-  });
-  inlineStages.forEach(panel => panel.classList.toggle("iso-paused", panel.dataset.step !== number));
+  scenes.forEach(scene => scene.classList.toggle("is-active", scene.dataset.scene === number));
   steps.forEach(step => step.classList.toggle("is-active", step.dataset.step === number));
   if (counter) {
     counter.textContent = number.padStart(2, "0");
@@ -82,106 +83,19 @@ const setStep = number => {
   }
 };
 
-// Keep the shared desktop stage, but move (not duplicate) each scene into
-// its own article on narrow screens. The backdrop is cloned with unique IDs.
-const grid = stage?.parentElement;
-const art = stage?.querySelector(".stage-art");
-const backdrop = art?.querySelector(".stage-backdrop");
-const inlineStages = [];
-const originalBoxes = new Map(scenes.map(scene => {
-  const svg = scene.querySelector("svg");
-  return [svg, svg.getAttribute("viewBox")];
-}));
-const mobileBox = "65 -80 745 695";
-function copyBackdrop(number) {
-  const copy = backdrop.cloneNode(true);
-  const prefix = "mobile-" + number + "-";
-  const ids = new Map();
-  copy.querySelectorAll("[id]").forEach(el => {
-    const id = el.id;
-    // The original backdrop uses bd-soft for both a filter and a mask.
-    // Keep the mask reference distinct from the unused filter.
-    const next = prefix + id + (el.tagName.toLowerCase() === "filter" ? "-filter" : "");
-    if (el.tagName.toLowerCase() !== "filter" || !ids.has(id)) ids.set(id, next);
-    el.id = next;
-  });
-  copy.querySelectorAll("*").forEach(el => {
-    for (const attr of [...el.attributes]) {
-      const value = attr.value.replace(/url\(#([^)]+)\)/g, (match, id) => ids.has(id) ? "url(#" + ids.get(id) + ")" : match);
-      if (value !== attr.value) el.setAttribute(attr.name, value);
-    }
-  });
-  copy.querySelector("svg").setAttribute("viewBox", mobileBox);
-  return copy;
-}
-function layoutStory() {
-  if (!grid || !art || !backdrop) return;
-  if (narrow.matches && !inlineStages.length) {
-    for (const step of steps) {
-      const number = step.dataset.step;
-      const scene = scenes.find(item => item.dataset.scene === number);
-      if (!scene) continue;
-      const panel = document.createElement("figure");
-      panel.className = "journey-stage mobile-stage iso-paused";
-      panel.dataset.step = number;
-      panel.setAttribute("aria-hidden", "true");
-      const panelArt = document.createElement("div");
-      panelArt.className = "stage-art";
-      scene.classList.remove("is-active");
-      scene.querySelector("svg").setAttribute("viewBox", mobileBox);
-      panelArt.append(copyBackdrop(number), scene);
-      panel.append(panelArt);
-      if (number !== "0") {
-        const meter = stage.querySelector(".stage-meter").cloneNode(true);
-        meter.querySelector("[data-count]").textContent = number.padStart(2, "0");
-        meter.style.setProperty("--step-progress", String(Number(number) / (steps.length - 1)));
-        panel.append(meter);
-      }
-      step.append(panel);
-      inlineStages.push(panel);
-    }
-    grid.classList.add("mobile-layout");
-    current = null;
-  } else if (!narrow.matches && inlineStages.length) {
-    for (const scene of scenes) {
-      const svg = scene.querySelector("svg");
-      svg.setAttribute("viewBox", originalBoxes.get(svg));
-      art.append(scene);
-    }
-    inlineStages.splice(0).forEach(panel => panel.remove());
-    grid.classList.remove("mobile-layout", "mobile-scrolling");
-    current = null;
-  }
-}
-layoutStory();
-
 if (stage && steps.length) {
   // A frame-throttled midpoint check never skips a step on fast scrolls,
   // unlike threshold-based observers.
   let ticking = false;
   const pick = () => {
     ticking = false;
-    // Mobile panels use their actual visible position, not a pinned overlay.
-    if (narrow.matches && inlineStages.length) {
-      const mid = (68 + window.innerHeight) / 2;
-      let best = inlineStages[0], distance = Infinity;
-      for (const panel of inlineStages) {
-        const rect = panel.getBoundingClientRect();
-        const d = Math.abs((rect.top + rect.bottom) / 2 - mid);
-        if (d < distance) { best = panel; distance = d; }
-      }
-      const rect = best.getBoundingClientRect();
-      if (rect.bottom <= 68 || rect.top >= window.innerHeight) {
-        inlineStages.forEach(panel => panel.classList.add("iso-paused"));
-        return;
-      }
-      setStep(best.dataset.step);
-      inlineStages.forEach(panel => panel.classList.toggle("iso-paused", panel !== best));
-      return;
-    }
+    // On narrow screens the stage pins across the top, so measure the steps
+    // against the middle of the space left below it.
     const sr = stage.getBoundingClientRect();
-    const pinnedTop = narrow.matches && sr.top < window.innerHeight * 0.3;
-    const mid = pinnedTop ? (sr.bottom + window.innerHeight) / 2 : window.innerHeight * 0.5;
+    const headerBottom = document.querySelector(".site-header")?.getBoundingClientRect().bottom ?? 69;
+    const pinnedTop = narrow.matches && sr.top <= headerBottom + 2;
+    if (narrow.matches && !pinnedTop) { setStep("0"); return; }
+    const mid = pinnedTop ? (Math.max(headerBottom, sr.bottom) + window.innerHeight) / 2 : window.innerHeight * 0.5;
     let best = steps[0], bestDistance = Infinity;
     for (const step of steps) {
       const rect = step.getBoundingClientRect();
@@ -197,19 +111,18 @@ if (stage && steps.length) {
   let restTimer = 0;
   const onScroll = () => {
     if (narrow.matches || restful.matches) {
-      if (narrow.matches) grid?.classList.add("mobile-scrolling");
+      if (narrow.matches) stage.classList.add("is-swiping");
       clearTimeout(restTimer);
       restTimer = setTimeout(() => requestAnimationFrame(() => {
-        grid?.classList.remove("mobile-scrolling");
+        stage.classList.remove("is-swiping");
         pick();
-      }), 120);
+      }), 100);
       return;
     }
     if (!ticking) { ticking = true; requestAnimationFrame(pick); }
   };
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onScroll);
-  narrow.addEventListener("change", () => { layoutStory(); pick(); });
   pick();
 }
 
