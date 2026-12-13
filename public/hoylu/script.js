@@ -89,14 +89,14 @@ const PLAN = {
 };
 // The sticky note's stop on the site for each chapter, and what it says.
 const NOTES = {
-  0: [[700, 600], "A foreman's update reaches the plan in the trailer."],
+  0: [[790, 690], "A foreman's update reaches the plan."],
   1: [[400, 150], "Every task lives on the room it's for."],
   2: [[300, 250], "Same tasks, a new way to plan."],
-  3: [[610, 440], "Done on site means ready for the next crew."],
+  3: [[610, 440], "Done on site: the next crew is ready."],
   4: [[760, 430], "Rain stops the pour. Weather goes on the task."],
   5: [[110, 385], "Every trade agrees the order, together."],
   6: [[430, 300], "Reports come straight from the plan."],
-  7: [[560, 700], "Real projects, real results."],
+  7: [[760, 720], "Real projects, real results."],
   8: [[260, 640], "One plan, every role."],
   9: [[250, 620], "Everyone on one connected plan."],
 };
@@ -104,7 +104,6 @@ const FORMATS = { pull: "Pull plan", weekly: "Weekly work plan", huddle: "Daily 
 const DEPS = [["c1", "c3"], ["c1", "c5"], ["c3", "c5"], ["c4", "c5"], ["c2", "c6"], ["c5", "c6"]];
 // Labels pinned to the drawing: [anchor or [x, y], text, colour, steps]
 const TAGS = [
-  ["foreman", "Foreman updates a task", "var(--yellow)", [0], [0, -64]],
   ["trailer", "The plan in the site trailer", "var(--blue)", [0], [0, -22]],
   ["lv1", "Level 2 floor plan", "var(--blue)", [1], [-150, -10]],
   ["foreman", "Marked done", "var(--green)", [3], [0, -64]],
@@ -146,13 +145,15 @@ if (stage && site && steps.length) {
     tagLayer.append(el);
     return el;
   });
+  // Labels are placed where the camera is going (not where it is), so they
+  // fade in already in position instead of jumping when the camera lands.
   const placeTags = () => {
-    const m = site.getScreenCTM(), box = tagLayer.getBoundingClientRect();
-    if (!m) return;
+    if (!cam) return;
     tags.forEach(tag => {
       const [x, y] = tag.dataset.at.split(",").map(Number);
-      tag.style.left = `${m.a * x + m.c * y + m.e - box.left}px`;
-      tag.style.top = `${m.b * x + m.d * y + m.f - box.top}px`;
+      const half = (tag.offsetWidth || 120) / 2 + 6; // keep the whole label inside the frame
+      tag.style.left = `${Math.max(half, Math.min(cam.w - half, cam.x + cam.s * x)).toFixed(1)}px`;
+      tag.style.top = `${(cam.y + cam.s * y).toFixed(1)}px`;
     });
   };
 
@@ -174,8 +175,9 @@ if (stage && site && steps.length) {
     site.style.transition = still ? "none" : "";
     site.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${k.toFixed(4)})`;
     cam = { x: tx + k * ox0, y: ty + k * oy0, s: s1, w: bw, h: bh };
+    placeTags();
     clearTimeout(camTimer);
-    camTimer = setTimeout(() => { site.classList.remove("cam-moving"); placeTags(); }, still ? 0 : 1150);
+    camTimer = setTimeout(() => site.classList.remove("cam-moving"), still ? 0 : 1150);
   };
   const art = stage.querySelector(".stage-art");
 
@@ -214,21 +216,22 @@ if (stage && site && steps.length) {
   const note = document.createElement("div");
   note.className = "sticky";
   note.setAttribute("aria-hidden", "true");
-  note.innerHTML = '<p></p>';
+  note.innerHTML = '<div class="sticky-paper"><p></p></div>';
   tagLayer.append(note);
   const noteText = note.querySelector("p");
   const flyNote = n => {
     const target = NOTES[n];
     if (!target || !cam) return;
     const [[px, py], text] = target;
-    const nw = note.offsetWidth || 140, nh = note.offsetHeight || 120, m = Math.min(cam.w, cam.h) * 0.1;
+    const nw = note.offsetWidth || 140, nh = note.offsetHeight || 140, m = Math.min(cam.w, cam.h) * 0.08; // a fixed square: same size every stop
     const x = Math.max(m, Math.min(cam.w - m - nw, cam.x + cam.s * px - nw / 2));
     const y = Math.max(m, Math.min(cam.h - m - nh, cam.y + cam.s * py - nh / 2));
     const first = !note.classList.contains("is-on");
     note.classList.add("is-on");
     note.classList.remove("flying"); void note.offsetWidth;
     if (!first && !reduce.matches) note.classList.add("flying");
-    note.style.transform = `translate(${x.toFixed(0)}px, ${y.toFixed(0)}px) rotate(${n % 2 ? 3 : -3}deg)`;
+    note.style.transform = `translate(${x.toFixed(0)}px, ${y.toFixed(0)}px)`;
+    note.style.setProperty("--tilt", `${n % 2 ? 2.5 : -2.5}deg`);
     later(first ? 0 : 450, () => { noteText.textContent = text; });
   };
 
