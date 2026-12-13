@@ -165,6 +165,7 @@ if (stage && steps.length > 1 && !touch.matches) {
 
 // Reveal sections and cards once, with a short stagger inside each group.
 const revealGroups = [
+  [".proof .eyebrow", ".proof .section-heading > *", ".proof-grid article"],
   [".teams .eyebrow", ".teams .section-heading > *", ".team-grid article"],
   [".closing-inner"],
 ];

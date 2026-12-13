@@ -389,6 +389,18 @@ html::-webkit-scrollbar { display: none; }
   .site-nav a:not(.btn)::after { display: none; }
   .site-nav .btn { margin-top: 6px; }
 }
+/* Proof: outcomes from Hoylu's published customer stories, each linked */
+.proof { position: relative; padding-bottom: 0; }
+.proof-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.proof-grid article { display: flex; flex-direction: column; padding: 26px; border: 1px solid var(--line); border-radius: var(--card-radius); background: var(--surface); }
+.proof-stat { margin: 0 0 10px; font-size: clamp(2rem, 3.2vw, 2.8rem); font-weight: 700; line-height: 1.05;
+  background: linear-gradient(90deg, var(--blue), var(--magenta), var(--coral)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.proof-what { margin: 0 0 22px; color: var(--text); font-size: 15px; line-height: 1.55; }
+.proof-who { margin: auto 0 14px; color: var(--muted); font-size: 13px; }
+.proof-who strong { color: var(--text); font-weight: 700; }
+.proof-grid .text-link { align-self: flex-start; }
+@media (max-width: 960px) { .proof-grid { grid-template-columns: 1fr; } .proof-grid article { padding: 22px; } }
+
 /* Who it's for: four role cards between the story and the closing call */
 .hx-teams-navy { width: clamp(220px, 26vw, 360px); right: -6%; bottom: -26%; background: #1a2031; }
 .hx-teams-hatch { width: clamp(240px, 28vw, 400px); right: -6%; top: -30%; }
