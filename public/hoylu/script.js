@@ -69,12 +69,12 @@ let current = null;
 // Camera framings (viewBox x, y, w, h) per step: the whole site, or a close-up
 // of the part the step is about. Phones get tighter framings.
 const CAM = {
-  wide:   { 0: [40, 20, 900, 760], 1: [330, -40, 660, 560], 2: [4, 20, 372, 290], 3: [190, 170, 620, 500], 4: [300, 60, 600, 560],
-            5: [0, 20, 560, 470], 6: [0, 10, 780, 600], 7: [40, 20, 900, 760], 8: [0, 10, 980, 800], 9: [40, 20, 900, 760] },
+  wide:   { 0: [40, 20, 900, 760], 1: [330, -70, 660, 620], 2: [4, 20, 372, 290], 3: [190, 170, 620, 500], 4: [300, 60, 600, 560],
+            5: [0, 20, 560, 470], 6: [0, 10, 780, 600], 7: [40, 20, 900, 760], 8: [0, 10, 980, 800], 9: [250, -10, 620, 620] },
   // Phones: each chapter zooms into its subject so people, cards and the
   // building read at a phone's size.
-  narrow: { 0: [220, 100, 540, 620], 1: [360, -30, 380, 560], 2: [14, 28, 352, 272], 3: [290, 320, 440, 400], 4: [390, 120, 460, 530],
-            5: [10, 50, 470, 360], 6: [10, 32, 360, 280], 7: [0, 30, 830, 720], 8: [0, 30, 940, 740], 9: [210, 60, 580, 680] },
+  narrow: { 0: [200, 100, 560, 620], 1: [350, -75, 400, 640], 2: [14, 28, 352, 272], 3: [290, 320, 440, 400], 4: [390, 120, 460, 530],
+            5: [10, 50, 470, 360], 6: [10, 32, 360, 280], 7: [0, 30, 830, 720], 8: [0, 30, 940, 740], 9: [270, 0, 580, 600] },
 };
 // Card layout and statuses per step (layouts and anchors come from the drawing).
 const PLAN = {
@@ -89,6 +89,10 @@ const PLAN = {
   8: { layout: "sched", st: { c1: "done", c2: "done", c3: "done", c4: "done", c5: "done" } },
   9: { layout: "sched", st: { c1: "done", c2: "done", c3: "done", c4: "done", c5: "done", c6: "done" } },
 };
+// Each chapter has one colour, used by its headline, the hexagon and the note
+// (the brief's language: blue planning, yellow work in progress, green done,
+// coral delays and conflicts).
+const TONE = { 0: "blue", 1: "blue", 2: "yellow", 3: "green", 4: "coral", 5: "coral", 6: "blue", 7: "green", 8: "blue", 9: "blue" };
 // The sticky note's stop on the site for each chapter, and what it says.
 const NOTES = {
   0: [[330, 640], "A foreman's update reaches the plan."],
@@ -100,13 +104,12 @@ const NOTES = {
   6: [[430, 300], "Reports come straight from the plan."],
   7: [[700, 690], "Real projects, real results."],
   8: [[260, 640], "One plan, every role."],
-  9: [[330, 640], "Everyone on one connected plan."],
 };
 const FORMATS = { pull: "Pull plan", weekly: "Weekly work plan", huddle: "Daily huddle", retro: "Retrospective" };
 const DEPS = [["c1", "c3"], ["c1", "c5"], ["c3", "c5"], ["c4", "c5"], ["c2", "c6"], ["c5", "c6"]];
 // Labels pinned to the drawing: [anchor or [x, y], text, colour, steps]
 const TAGS = [
-  ["trailer", "The plan in the site trailer", "var(--blue)", [0], [0, -22]],
+  ["board", "The plan, in the site trailer", "var(--blue)", [0], [0, -18]],
   ["lv1", "Level 2 floor plan", "var(--blue)", [1], [-150, -10]],
   ["foreman", "Marked done", "var(--green)", [3], [0, -64]],
   ["lv2face", "Level 2 ready", "var(--green)", [3], [-40, 0]],
@@ -224,7 +227,9 @@ if (stage && site && steps.length) {
   const noteText = note.querySelector("p");
   const flyNote = n => {
     const target = NOTES[n];
-    if (!target || !cam) return;
+    note.dataset.tone = TONE[n] || "blue";
+    if (!target) { note.classList.remove("is-on"); return; }
+    if (!cam) return;
     const [[px, py], text] = target;
     const nw = note.offsetWidth || 140, nh = note.offsetHeight || 140, m = Math.min(cam.w, cam.h) * 0.08; // a fixed square: same size every stop
     const x = Math.max(m, Math.min(cam.w - m - nw, cam.x + cam.s * px - nw / 2));

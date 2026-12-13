@@ -164,6 +164,15 @@ tr.append(poly([(TX + 9.01, TY + 1, .3), (TX + 9.01, TY + 2.2, .3), (TX + 9.01, 
 tr.append(box(TX + 9.2, TY + .9, 0, 1.2, 1.4, .3, top=PALE, left=PALE2, right=SHADE, stroke=BLUE, sw=.7))   # step
 tr.append(box(TX - .2, TY - .2, .0, .4, .4, .3, top=SHADE, left=SHADE, right=SHADE, stroke=BLUE, sw=.6))
 out.append(g("".join(tr), id_="trailer"))
+# the trailer's plan board: a schedule panel standing on the trailer roof
+BX0, BY0, BWd, BHt = 232, 300, 156, 92
+rt = iso(TX + 4.5, TY + 1.8, 3.5)
+board = [f'<line x1="{rt[0]:.1f}" y1="{rt[1]:.1f}" x2="{rt[0]:.1f}" y2="{BY0 + BHt}" stroke="{BLUE}" stroke-width="2"/>',
+         f'<rect x="{BX0}" y="{BY0}" width="{BWd}" height="{BHt}" rx="6" fill="#1b2238" stroke="{LINE}" stroke-width="1.4"/>',
+         f'<text x="{BX0 + 10}" y="{BY0 + 17}" fill="#dfe6ff" font-size="11" font-weight="700">The plan</text>']
+for i, (x0, w, cls) in enumerate(((10, 70, "tb-bar"), (40, 80, "tb-bar tb-live"), (70, 70, "tb-bar"))):
+    board.append(f'<rect class="{cls}" x="{BX0 + x0}" y="{BY0 + 28 + i * 20}" width="{w}" height="12" rx="3" fill="{BLUE if i != 1 else YELLOW}"/>')
+out.append(g("".join(board), id_="trailer-board"))
 
 # ---------------------------------------------------------------- vehicles: concrete mixer at the pour, pickup by the trailer
 def mixer(x, y):
@@ -290,7 +299,9 @@ out.append(g("".join(sheet), id_="sheet"))
 fx, fy = iso(20.5, 20.5)
 ph = (fx + 4, fy - 36)
 tr_top = iso(TX + 6, TY + 1.8, 3.6)
-out.append(g(f'<path class="signal-path" d="M{ph[0]:.1f} {ph[1]:.1f} Q{(ph[0]+tr_top[0])/2:.1f} {tr_top[1]-90:.1f} {tr_top[0]:.1f} {tr_top[1]:.1f} L{SX + 300} {SY + SH}" fill="none" stroke="{GREEN}" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 14"/>', id_="signal"))
+bb = (BX0 + BWd / 2, BY0 + BHt + 2)
+out.append(g(f'<path class="signal-path" d="M{ph[0]:.1f} {ph[1]:.1f} C{ph[0]:.1f} {ph[1] - 110:.1f} {bb[0] + 60:.1f} {bb[1] + 70:.1f} {bb[0] + 40:.1f} {bb[1]:.1f}" fill="none" stroke="{GREEN}" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 14"/>'
+             f'<circle class="signal-end" cx="{bb[0] + 40:.1f}" cy="{bb[1]:.1f}" r="5" fill="{GREEN}"/>', id_="signal"))
 
 # ---------------------------------------------------------------- task cards (one set, rearranged per scene by script.js)
 CARDS = [("c1", "Framing · L2"), ("c2", "Pour slab · L3"), ("c3", "Electrical · L2"), ("c4", "Plumbing · L2"), ("c5", "Drywall · L2"), ("c6", "Inspection · L2")]
@@ -334,10 +345,17 @@ for i, (p, e) in enumerate(MARKS):
 out.append(g("".join(marks), id_="marks"))
 
 out.insert(out.index(next(o for o in out if 'id="weather"' in o)), PEOPLE)
+mk = (f'<g id="finale" transform="translate({hx - 110} {hy - 110}) scale(2.2)">'
+      '<rect class="fin-bar" x="1" y=".5" width="25.56" height="99" rx="12.78" fill="#fa607b"/>'
+      '<rect class="fin-bar" x="74.44" y=".5" width="25.56" height="99" rx="12.78" fill="#fa607b" style="--i:1"/>'
+      '<circle class="fin-dot" cx="50.5" cy="13.28" r="12.78" fill="#fff" style="--i:0"/>'
+      '<circle class="fin-dot" cx="50.5" cy="50" r="12.78" fill="#fa607b" style="--i:1"/>'
+      '<circle class="fin-dot" cx="50.5" cy="86.72" r="12.78" fill="#fff" style="--i:2"/></g>')
+out.append(mk)
 
 # ---------------------------------------------------------------- data for script.js: layouts, anchors, explode offsets
 import json
-EXPLODE = {0: 0, 1: -40, 2: -98, 3: -152, 4: -204}
+EXPLODE = {0: 0, 1: -52, 2: -112, 3: -172, 4: -232}
 def zc(lv, zx, zy):  # zone centre on a level, exploded
     x, y = iso(BX + zx, BY + zy, lv * FH + .46)
     return x, y + EXPLODE[lv]
@@ -361,7 +379,7 @@ A = {
     "foreman": [round(v, 1) for v in iso(20.5, 20.5)], "pour": [round(v, 1) for v in iso(PX + 4, PY + 3.5)],
     "trailer": [round(v, 1) for v in iso(TX + 4.5, TY + 1.8, 3.6)], "crew": [round(v, 1) for v in iso(14, 24.4)],
     "lv2face": [round(v, 1) for v in iso(BX + 3, BY + BD, 1.5 * FH + .2)], "conflict": [round(v, 1) for v in iso(BX + 12, BY + 4.5, 1.5 * FH + .2)],
-    "lv1": [round(v, 1) for v in zc(1, 6, 0)], "sheet": [SX + SW / 2, SY], "sheetR": [SX + SW, SY + 20],
+    "lv1": [round(v, 1) for v in zc(1, 6, 0)], "board": [BX0 + BWd / 2, BY0], "sheet": [SX + SW / 2, SY], "sheetR": [SX + SW, SY + 20],
     "top": [round(v, 1) for v in iso(BX + 6, BY + 4.5, 5 * FH + 1.5)], "mark1": [300, 345], "mark2": [720, 75], "mark3": [330, 612], "building": [round(v, 1) for v in iso(BX + BW, BY + BD / 2, FH)],
 }
 for cid, (x, y) in L["sched"].items():

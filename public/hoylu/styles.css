@@ -733,10 +733,10 @@ html::-webkit-scrollbar { display: none; }
 .site .glazing, .site #progress, .site .rebar { transition: opacity .5s var(--ease); }
 
 /* step 1: the building opens into its floors; Level 2's rooms carry the tasks */
-[data-step="1"] .site .level.lv1 { transform: translateY(-40px); }
-[data-step="1"] .site .level.lv2 { transform: translateY(-98px); }
-[data-step="1"] .site .level.lv3 { transform: translateY(-152px); }
-[data-step="1"] .site .level.lv4 { transform: translateY(-204px); }
+[data-step="1"] .site .level.lv1 { transform: translateY(-52px); }
+[data-step="1"] .site .level.lv2 { transform: translateY(-112px); }
+[data-step="1"] .site .level.lv3 { transform: translateY(-172px); }
+[data-step="1"] .site .level.lv4 { transform: translateY(-232px); }
 [data-step="1"] .site :is(.glazing, #progress) { opacity: 0; }
 .site .zone { transition: fill .6s var(--ease); }
 [data-step="1"] .site .zone.lv1 { fill: #c9d6ff; }
@@ -861,43 +861,86 @@ html::-webkit-scrollbar { display: none; }
 :is([data-step="2"], [data-step="4"], [data-step="6"], [data-step="8"]) .site #crane-b .trolley { transform: translate(40px, 23px); }
 .pulse-on .site .signal-path { animation: signal 1.1s linear 4; }
 
-/* ---------- the sticky note that flies around the site (script.js places it) ----------
-   A square note with a round pin, like Hoylu's own sticky notes. The outer box
-   only moves (transform); the paper inside tilts and flutters in flight. */
-.sticky { position: absolute; left: 0; top: 0; z-index: 4; width: 148px; height: 148px; opacity: 0; pointer-events: none;
-  transition: transform 1.15s cubic-bezier(.65, 0, .35, 1), opacity .4s var(--ease); }
-.sticky.is-on { opacity: 1; }
-.sticky-paper { position: absolute; inset: 0; padding: 26px 14px 12px; border-radius: 2px;
-  background: linear-gradient(160deg, #ffe35a, var(--yellow) 55%, #f5c400); color: #1b2236;
-  box-shadow: 0 12px 20px -10px rgba(0, 0, 0, .6), inset 0 -10px 18px -14px rgba(120, 80, 0, .5);
-  transform: rotate(var(--tilt, -2.5deg)); transform-origin: 50% 8px; }
-.sticky-paper::before { content: ""; position: absolute; left: 50%; top: 6px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff6b0 0 2.5px, #ffd000 3.5px, #d9a600 100%);
-  box-shadow: 0 0 0 1.5px #b88a00, 0 3px 4px rgba(0, 0, 0, .35); } /* the yellow pin */
-.sticky p { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.28; letter-spacing: -.01em; }
-.sticky.flying .sticky-paper { animation: note-flutter 1.15s ease-in-out; }
-.sticky.flying p { animation: note-text 1.15s var(--ease); }
-@keyframes note-flutter { 0% { transform: rotate(var(--tilt)); } 35% { transform: translateY(-12px) rotate(7deg); } 70% { transform: translateY(-6px) rotate(-5deg); } 100% { transform: rotate(var(--tilt)); } }
-@keyframes note-text { 0%, 100% { opacity: 1; } 30%, 55% { opacity: 0; } }
-@media (max-width: 960px) {
-  .sticky { width: 116px; height: 116px; }
-  .sticky-paper { padding: 22px 10px 8px; }
-  .sticky-paper::before { width: 13px; height: 13px; margin-left: -6.5px; top: 5px; }
-  .sticky p { font-size: 12.5px; line-height: 1.25; }
-}
-@media (prefers-reduced-motion: reduce) { .sticky { transition: opacity .2s; } .sticky.flying .sticky-paper, .sticky.flying p { animation: none; } }
-
 /* ---------- phones: a bigger, clearer picture ---------- */
 @media (max-width: 960px) {
   .journey-grid { --art-h: clamp(260px, 56vh, 540px); --art-h: clamp(260px, 56svh, 540px); }
   .art-tags .art-tag:not(.keep) { display: none; } /* the sticky note explains each scene */
-  .sticky { width: 104px; height: 104px; }
-  .sticky-paper { padding: 20px 9px 7px; }
+}
+/* one plan per scene: the opening uses the trailer's board, so the big sheet
+   (and its cards) steps out; on the floor split the sheet steps out too */
+.site #sheet, .site #cards { transition: opacity .5s var(--ease); }
+:is([data-step="0"], [data-step="1"], [data-step="9"]) .site #sheet,
+:is([data-step="0"], [data-step="9"]) .site #cards { opacity: 0; }
+
+/* ===== Floor split (chapter 1): clean, evenly spaced plates. Columns and
+   glass step out; Level 2 and Level 3 carry the tasks, the rest fade back. */
+.site .cols { transition: opacity .5s var(--ease); }
+[data-step="1"] .site .cols { opacity: 0; }
+.site .level { transition: transform 1.1s cubic-bezier(.65, 0, .35, 1), opacity .6s var(--ease); }
+[data-step="1"] .site :is(.level.lv0, .level.lv3, .level.lv4) { opacity: .4; }
+
+/* ===== Chapter 0: the plan board on the trailer, where the pulse lands */
+.site #trailer-board { opacity: 0; transition: opacity .5s var(--ease); }
+:is([data-step="0"], [data-step="3"]) .site #trailer-board { opacity: 1; }
+.site .tb-live { transition: fill .5s var(--ease) 1.3s; }
+.pulse-on .site .tb-live, [data-step="3"].seq-done .site .tb-live { fill: var(--green); }
+.site .signal-end { opacity: 0; transition: opacity .3s var(--ease) 1.2s; }
+.pulse-on .site .signal-end { opacity: 1; }
+
+/* ===== Colour story: one colour per chapter for its headline, the hexagon
+   and the note (set in script.js: TONE). */
+.journey-stage { --tone: var(--blue); }
+.journey-stage:is([data-step="2"]) { --tone: var(--yellow); }
+.journey-stage:is([data-step="3"], [data-step="7"]) { --tone: var(--green); }
+.journey-stage:is([data-step="4"], [data-step="5"]) { --tone: var(--coral); }
+.site .hex-fill { fill: var(--tone); transition: fill .9s var(--ease); }
+.j-step[data-step="2"] { --accent: var(--yellow); }
+.j-step:is([data-step="3"], [data-step="7"]) { --accent: var(--green); }
+.j-step:is([data-step="4"], [data-step="5"]) { --accent: var(--coral); }
+.j-step:is([data-step="1"], [data-step="6"], [data-step="8"], [data-step="9"]) { --accent: var(--blue-soft); }
+.js .j-step.is-active:not(.j-hero) h2 em, .j-step:not(.j-hero) h2 em { background: none; -webkit-text-fill-color: currentColor; color: var(--accent); }
+@media (min-width: 961px) { .js .j-step:not(.j-hero):not(.is-active) h2 em { color: #959db6; } }
+
+/* ===== The sticky note: flat colour, a darker band, a white-ringed pin */
+.sticky { position: absolute; left: 0; top: 0; z-index: 4; width: 148px; height: 148px; opacity: 0; pointer-events: none;
+  transition: transform 1.15s cubic-bezier(.65, 0, .35, 1), opacity .4s var(--ease); --paper: #7aa9ea; --band: #6a95d6; --pin: #3c5fb0; }
+.sticky[data-tone="green"] { --paper: #56e8b4; --band: #49d29f; --pin: #1f9a6c; }
+.sticky[data-tone="yellow"] { --paper: #ffe95c; --band: #f0d64a; --pin: #c9a400; }
+.sticky[data-tone="coral"] { --paper: #ff83ac; --band: #ee6f99; --pin: #c43d6c; }
+.sticky.is-on { opacity: 1; }
+.sticky-paper { position: absolute; inset: 0; padding: 34px 14px 12px; background: linear-gradient(var(--band) 0 22px, var(--paper) 22px);
+  color: #1b2236; box-shadow: 0 14px 22px -12px rgba(0, 0, 0, .55); transition: background .5s var(--ease); }
+.sticky-paper::before { content: ""; position: absolute; left: 50%; top: -9px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%;
+  background: var(--pin); box-shadow: 0 0 0 2.5px #fff, 0 2px 4px rgba(0, 0, 0, .3); }
+.sticky p { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.28; letter-spacing: -.01em; }
+.sticky.flying .sticky-paper { animation: note-flutter 1.15s ease-in-out; }
+.sticky.flying p { animation: note-text 1.15s var(--ease); }
+@keyframes note-flutter { 35% { transform: translateY(-12px) rotate(5deg); } 70% { transform: translateY(-6px) rotate(-4deg); } }
+@keyframes note-text { 0%, 100% { opacity: 1; } 30%, 55% { opacity: 0; } }
+@media (max-width: 960px) {
+  .sticky { width: 108px; height: 108px; }
+  .sticky-paper { padding: 26px 9px 7px; background: linear-gradient(var(--band) 0 16px, var(--paper) 16px); }
+  .sticky-paper::before { width: 14px; height: 14px; margin-left: -7px; top: -7px; }
   .sticky p { font-size: 11.5px; line-height: 1.24; }
 }
-@media (max-width: 960px) {
-  /* where the phone frame would show only a sliver of the plan sheet, leave it out */
-  .site #sheet, .site #cards { transition: opacity .5s var(--ease); }
-  :is([data-step="0"], [data-step="1"], [data-step="9"]) .site #sheet,
-  :is([data-step="0"], [data-step="9"]) .site #cards { opacity: 0; }
-}
+@media (prefers-reduced-motion: reduce) { .sticky { transition: opacity .2s; } .sticky.flying .sticky-paper, .sticky.flying p { animation: none; } }
+
+/* ===== Customer stories as white cards */
+.evidence { gap: 12px; }
+.evidence li { padding: 16px 18px; border: 0; border-radius: 12px; background: #fff; color: #4a5368; box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .6); }
+.evidence li::before { display: none; }
+.ev-num { color: #1b2236; font-size: clamp(1.9rem, 3vw, 2.6rem); }
+.ev-num::after { content: ""; display: block; width: 32px; height: 4px; margin: 8px 0 6px; border-radius: 2px; background: var(--green); }
+.ev-who { color: #1b2236; }
+.evidence .text-link { color: #3f5fd8; }
+
+/* ===== Finale: the site steps back and the Hoylu mark builds in the hexagon */
+.site #finale { opacity: 0; transition: opacity .4s var(--ease); }
+[data-step="9"] .site #finale { opacity: 1; }
+.site .fin-bar { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); transition: transform .8s cubic-bezier(.2, 1, .3, 1) calc(.5s + var(--i, 0) * .15s); }
+.site .fin-dot { transform-box: fill-box; transform-origin: center; transform: scale(0); transition: transform .5s cubic-bezier(.2, 1.4, .4, 1) calc(1s + var(--i, 0) * .15s); }
+[data-step="9"] .site :is(.fin-bar, .fin-dot) { transform: none; }
+.site > g:not(#brand-hex):not(#finale) { transition: opacity .7s var(--ease); }
+[data-step="9"] .site > g:not(#brand-hex):not(#finale) { opacity: .0; }
+[data-step="9"] .site #brand-hex { filter: none; }
+.j-close h2 em { color: var(--blue-soft); }
