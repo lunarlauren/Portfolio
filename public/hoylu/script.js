@@ -165,6 +165,7 @@ if (stage && steps.length > 1 && !touch.matches) {
 
 // Reveal sections and cards once, with a short stagger inside each group.
 const revealGroups = [
+  [".teams .eyebrow", ".teams .section-heading > *", ".team-grid article"],
   [".closing-inner"],
 ];
 const revealTargets = [];
@@ -176,7 +177,7 @@ revealGroups.forEach(group => {
     revealTargets.push(el);
   }));
 });
-document.querySelectorAll(".closing-inner").forEach(el => {
+document.querySelectorAll(".teams, .closing-inner").forEach(el => {
   if (el.querySelector(".hex-field")) {
     el.setAttribute("data-reveal-hex", "");
     revealTargets.push(el);
