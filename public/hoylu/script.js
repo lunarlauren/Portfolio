@@ -48,190 +48,230 @@ if (toggle && nav) {
   });
 }
 
-// Journey: the hero illustration pins beside the copy. The step nearest the
-// middle of the viewport picks the scene. The backdrop hexagon changes colour
-// and position per step (it never rotates: Hoylu's hexagons stay upright).
+// ===== The Living Blueprint =====
+// One construction site (svg.site) stays pinned while the story scrolls past.
+// The step nearest the reading spot sets data-step on the stage; styles.css
+// reveals, recolours and moves the site's own groups for that step, and this
+// script moves the camera (the SVG viewBox), rearranges the task cards, draws
+// their dependency lines, runs the short sequences inside a step (a pulse
+// from the phone, cursors reordering work) and pins readable HTML labels to
+// points in the drawing. Everything is reversible: scrolling back replays the
+// earlier state. Nothing pulls the page to a scroll position.
 const stage = document.querySelector("[data-stage]");
 const steps = [...document.querySelectorAll(".j-step[data-step]")];
-const scenes = stage ? [...stage.querySelectorAll(".stage-scene")] : [];
-let current = null;
 const narrow = window.matchMedia("(max-width: 960px)");
-// All scenes and the backdrop retain one common coordinate system. Allow
-// extra headroom on narrow screens so the top hexagon never gets cut off.
-const stageSvgs = stage ? [...stage.querySelectorAll(".stage-art svg.iso")] : [];
-const desktopBoxes = stageSvgs.map(svg => svg.getAttribute("viewBox"));
-const fitStage = () => stageSvgs.forEach((svg, i) => svg.setAttribute("viewBox", narrow.matches ? "65 -80 745 695" : desktopBoxes[i]));
-// Tags on the art are HTML pinned to points in each drawing (data-at, SVG units),
-// so they keep a readable size whatever the drawing's scale.
-const placeTags = () => scenes.forEach(scene => {
-  const svg = scene.querySelector("svg.iso"), tags = scene.querySelectorAll(".art-tag[data-at]");
-  if (!svg || !tags.length) return;
-  const m = svg.getScreenCTM(), box = scene.getBoundingClientRect();
-  if (!m) return;
-  tags.forEach(tag => {
-    const [x, y] = tag.dataset.at.split(",").map(Number);
-    tag.style.left = `${m.a * x + m.c * y + m.e - box.left}px`;
-    tag.style.top = `${m.b * x + m.d * y + m.f - box.top}px`;
-  });
-});
-fitStage();
-placeTags();
-narrow.addEventListener("change", () => { fitStage(); placeTags(); });
-window.addEventListener("resize", placeTags);
-if (document.fonts) document.fonts.ready.then(placeTags);
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+const site = stage && stage.querySelector("svg.site");
+const tagLayer = stage && stage.querySelector(".art-tags");
+const data = site ? JSON.parse(site.dataset.blueprint) : null;
+let current = null;
 
-const setStep = number => {
-  if (!stage || number === current) return;
-  const first = current === null;
-  current = number;
-  stage.dataset.step = number;
-  scenes.forEach(scene => scene.classList.toggle("is-active", scene.dataset.scene === number));
-  steps.forEach(step => step.classList.toggle("is-active", step.dataset.step === number));
-
+// Camera framings (viewBox x, y, w, h) per step: the whole site, or a close-up
+// of the part the step is about. Phones get tighter framings.
+const CAM = {
+  wide:   { 0: [40, 20, 900, 760], 1: [330, -40, 660, 560], 2: [4, 20, 372, 290], 3: [190, 170, 620, 500], 4: [300, 60, 600, 560],
+            5: [0, 20, 560, 470], 6: [0, 10, 780, 600], 7: [40, 20, 900, 760], 8: [0, 10, 980, 800], 9: [40, 20, 900, 760] },
+  narrow: { 0: [60, 10, 900, 760], 1: [360, -40, 600, 520], 2: [14, 28, 352, 272], 3: [250, 300, 500, 420], 4: [380, 110, 480, 520],
+            5: [10, 50, 470, 360], 6: [6, 26, 560, 470], 7: [60, 10, 900, 760], 8: [0, 20, 1000, 800], 9: [60, 10, 900, 760] },
 };
+// Card layout and statuses per step (layouts and anchors come from the drawing).
+const PLAN = {
+  0: { layout: "sched", st: { c1: "wip", c2: "wip" } },
+  1: { layout: "zones", st: { c1: "wip", c2: "wip" }, deps: true },
+  2: { layout: "pull", st: { c1: "wip", c2: "wip" }, cycle: ["pull", "weekly", "huddle", "retro"] },
+  3: { layout: "sched", st: { c1: "wip", c2: "wip" } },
+  4: { layout: "shift", st: { c1: "done", c2: "block", c5: "ready" }, deps: true },
+  5: { layout: "conflict", st: { c1: "done", c2: "done", c3: "block", c4: "block", c5: "ready" }, deps: true },
+  6: { layout: "reports", st: { c1: "done", c2: "done", c3: "done", c4: "done", c5: "wip" } },
+  7: { layout: "sched", st: { c1: "done", c2: "done", c3: "done", c4: "done", c5: "done" } },
+  8: { layout: "sched", st: { c1: "done", c2: "done", c3: "done", c4: "done", c5: "done" } },
+  9: { layout: "sched", st: { c1: "done", c2: "done", c3: "done", c4: "done", c5: "done", c6: "done" } },
+};
+const FORMATS = { pull: "Pull plan", weekly: "Weekly work plan", huddle: "Daily huddle", retro: "Retrospective" };
+const DEPS = [["c1", "c3"], ["c1", "c5"], ["c3", "c5"], ["c4", "c5"], ["c2", "c6"], ["c5", "c6"]];
+// Labels pinned to the drawing: [anchor or [x, y], text, colour, steps]
+const TAGS = [
+  ["foreman", "Foreman updates a task", "var(--yellow)", [0], [0, -64]],
+  ["trailer", "The plan in the site trailer", "var(--blue)", [0], [0, -22]],
+  ["lv1", "Level 2 floor plan", "var(--blue)", [1], [-150, -10]],
+  ["foreman", "Marked done", "var(--green)", [3], [0, -64]],
+  ["lv2face", "Level 2 ready", "var(--green)", [3], [-40, 0]],
+  ["crew", "Drywall crew moves in", "var(--green)", [3], [0, 18]],
+  ["foreman", "Weather logged", "var(--coral)", [4], [0, -64]],
+  ["pour", "Pour stopped", "var(--coral)", [4], [10, 30]],
+  ["conflict", "Two trades, one area", "var(--coral)", [5], [60, -10]],
+  ["sheet", "", "var(--blue)", [2], [0, -16], "format"],
+  ["trailer", "General contractors", "var(--blue)", [8], [0, 34]],
+  ["building", "Trade partners", "var(--yellow)", [8], [40, 60]],
+  ["top", "Owners", "var(--green)", [8], [0, -40]],
+  ["sheet", "Design-build teams", "var(--coral)", [8], [0, -16]],
+];
 
-if (stage && steps.length) {
-  // A frame-throttled midpoint check never skips a step on fast scrolls,
-  // unlike threshold-based observers.
-  let ticking = false;
-  // Text and scene switch separately on phones: the step text changes as soon
-  // as a step reaches the reading area (cheap), the drawing once scrolling rests.
-  const setText = number => steps.forEach(step => step.classList.toggle("is-active", step.dataset.step === number));
+if (stage && site && steps.length) {
+  const cards = Object.fromEntries([...site.querySelectorAll(".card")].map(c => [c.id, c]));
+  const depLayer = site.querySelector("#deps");
+  const [CW, CH] = data.card;
+  const ns = "http://www.w3.org/2000/svg";
+  let pos = { ...data.layouts.sched };
+  let timers = [];
+  const later = (ms, fn) => timers.push(setTimeout(fn, reduce.matches ? 0 : ms));
+  const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
+
+  // ---- labels
+  const tags = TAGS.map(([anchor, text, colour, show, off = [0, 0], role]) => {
+    const el = document.createElement("span");
+    el.className = "art-tag";
+    el.textContent = text;
+    el.style.setProperty("--tag", colour);
+    el.dataset.show = show.join(" ");
+    if (role) el.dataset.role = role;
+    const p = Array.isArray(anchor) ? anchor : data.anchors[anchor];
+    el.dataset.at = `${p[0] + off[0]},${p[1] + off[1]}`;
+    tagLayer.append(el);
+    return el;
+  });
+  const placeTags = () => {
+    const m = site.getScreenCTM(), box = tagLayer.getBoundingClientRect();
+    if (!m) return;
+    tags.forEach(tag => {
+      const [x, y] = tag.dataset.at.split(",").map(Number);
+      tag.style.left = `${m.a * x + m.c * y + m.e - box.left}px`;
+      tag.style.top = `${m.b * x + m.d * y + m.f - box.top}px`;
+    });
+  };
+
+  // ---- camera: the drawing keeps one viewBox; a CSS transform frames each
+  // step (scaled and moved on the compositor, which phones handle smoothly).
+  // will-change is set only while it moves, so the drawing re-renders sharp
+  // once the camera settles. Labels are re-pinned when it arrives.
+  const VB = [0, 0, 1000, 820];
+  let camTimer = 0;
+  const moveCamera = (to, instant) => {
+    const bw = art.clientWidth, bh = art.clientHeight;
+    if (!bw || !bh) return;
+    const s0 = Math.min(bw / VB[2], bh / VB[3]), ox0 = (bw - VB[2] * s0) / 2, oy0 = (bh - VB[3] * s0) / 2;
+    const s1 = Math.min(bw / to[2], bh / to[3]), k = s1 / s0;
+    const tx = bw / 2 - s1 * (to[0] + to[2] / 2) - k * ox0, ty = bh / 2 - s1 * (to[1] + to[3] / 2) - k * oy0;
+    const still = instant || reduce.matches;
+    site.classList.toggle("cam-moving", !still);
+    site.style.transition = still ? "none" : "";
+    site.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${k.toFixed(4)})`;
+    clearTimeout(camTimer);
+    camTimer = setTimeout(() => { site.classList.remove("cam-moving"); placeTags(); }, still ? 0 : 1150);
+  };
   const art = stage.querySelector(".stage-art");
-  const pick = (textOnly = false) => {
+
+  // ---- cards
+  const layout = (name, st = {}) => {
+    pos = { ...data.layouts[name] };
+    Object.entries(cards).forEach(([id, card]) => {
+      const [x, y] = pos[id];
+      card.style.transform = `translate(${x}px, ${y}px)`;
+      card.dataset.st = st[id] || "plan";
+    });
+  };
+  const drawDeps = (on, conflict = false) => {
+    depLayer.replaceChildren();
+    if (!on) return;
+    DEPS.forEach(([a, b], i) => {
+      const [ax, ay] = pos[a], [bx, by] = pos[b];
+      const x1 = ax + CW, y1 = ay + CH / 2, x2 = bx, y2 = by + CH / 2;
+      const dx = Math.max(24, Math.abs(x2 - x1) / 2);
+      const p = document.createElementNS(ns, "path");
+      p.setAttribute("d", `M${x1} ${y1} C${x1 + dx} ${y1} ${x2 - dx} ${y2} ${x2} ${y2}`);
+      p.setAttribute("class", "dep" + (conflict && (b === "c5" && (a === "c3" || a === "c4")) ? " dep-clash" : ""));
+      p.style.setProperty("--i", i);
+      depLayer.append(p);
+    });
+  };
+
+  // ---- cursors (step 5): two named collaborators move the clashing task
+  const cursor = id => site.querySelector(id);
+  const putCursor = (el, x, y) => { el.style.transform = `translate(${x}px, ${y}px)`; };
+
+  // ---- one step
+  let cycle = 0;
+  const enter = n => {
+    clearTimers();
+    clearInterval(cycle);
+    const plan = PLAN[n] || PLAN[0];
+    stage.dataset.step = String(n);
+    stage.classList.remove("seq-done");
+    layout(plan.layout, plan.st);
+    drawDeps(plan.deps, n === 5);
+    moveCamera(CAM[narrow.matches ? "narrow" : "wide"][n]);
+    tags.forEach(t => t.classList.toggle("is-on", t.dataset.show.split(" ").includes(String(n))));
+    const fmtTag = tags.find(t => t.dataset.role === "format");
+    site.querySelectorAll(".fmt-head").forEach(h => h.classList.remove("is-on"));
+    const ana = cursor("#cur-ana"), dev = cursor("#cur-dev");
+    if (n === 2) {
+      // The same six cards cycle through four ways of planning.
+      const names = plan.cycle; let k = 0;
+      const show = () => {
+        const name = names[k % names.length];
+        layout(name, plan.st);
+        site.querySelectorAll(".fmt-head").forEach(h => h.classList.toggle("is-on", h.classList.contains(`fmt-${name}`)));
+        fmtTag.textContent = FORMATS[name];
+        k++;
+      };
+      show();
+      if (!reduce.matches) cycle = setInterval(show, 2600);
+    }
+    if (n === 0 || n === 3) {
+      // A pulse travels from the foreman's phone to the plan in the trailer.
+      stage.classList.add("pulse-on");
+      if (n === 3) later(1300, () => { cards.c1.dataset.st = "done"; cards.c5.dataset.st = "ready"; stage.classList.add("seq-done"); });
+    } else stage.classList.remove("pulse-on");
+    if (n === 5) {
+      const [cx, cy] = pos.c4, [dx, dy] = pos.c5;
+      putCursor(ana, cx + 60, cy + 40); putCursor(dev, dx + 70, dy + 44);
+      later(900, () => {
+        // Together they move plumbing to after electrical; the clash clears.
+        layout("resolved", { ...plan.st, c3: "plan", c4: "plan" });
+        const [nx, ny] = pos.c4;
+        putCursor(ana, nx + 60, ny + 14);
+        later(800, () => { drawDeps(true, false); stage.classList.add("seq-done"); });
+      });
+    }
+  };
+
+  // Phones: the text switches at once; the drawing changes when the scroll
+  // comes to rest, so its transitions never compete with a swipe.
+  const touch = window.matchMedia("(hover: none) and (pointer: coarse)");
+  let restTimer = 0, shown = null;
+  const setStep = number => {
+    if (number !== current) {
+      current = number;
+      steps.forEach(step => step.classList.toggle("is-active", step.dataset.step === number));
+    }
+    clearTimeout(restTimer);
+    const show = () => { if (shown !== current) { shown = current; enter(Number(current)); } };
+    if (touch.matches && shown !== null) restTimer = setTimeout(show, 140); else show();
+  };
+
+  // Which step is being read: the one nearest the reading spot (the middle of
+  // the screen; on phones, the middle of the space under the drawing).
+  let ticking = false;
+  const pick = () => {
     ticking = false;
-    // Phones: the text reads in the area below the art, so measure the steps
-    // against the middle of that area; wider screens use the middle of the view.
     const mid = narrow.matches ? (art.getBoundingClientRect().bottom + window.innerHeight) / 2 : window.innerHeight * 0.5;
     let best = steps[0], bestDistance = Infinity;
     for (const step of steps) {
-      const rect = step.getBoundingClientRect();
-      const distance = rect.top <= mid && rect.bottom >= mid ? 0 : Math.min(Math.abs(rect.top - mid), Math.abs(rect.bottom - mid));
-      if (distance < bestDistance) { best = step; bestDistance = distance; }
-    }
-    if (textOnly) setText(best.dataset.step); else setStep(best.dataset.step);
-  };
-  // Phones: switch scenes once the scroll comes to rest. A new scene's entrance
-  // repaints the whole drawing every frame, and doing that during a swipe is
-  // what made scrolling choppy; while still, nothing else competes with it.
-  const restful = window.matchMedia("(hover: none) and (pointer: coarse)");
-  let restTimer = 0;
-  const onScroll = () => {
-    if (narrow.matches || restful.matches) {
-      clearTimeout(restTimer);
-      // No pausing class here: toggling one on the stage restyles every part of
-      // the drawing at the start and end of each swipe, which cost more than it saved.
-      restTimer = setTimeout(() => requestAnimationFrame(() => pick()), 100);
-      if (!ticking) { ticking = true; requestAnimationFrame(() => pick(true)); }
-      return;
-    }
-    if (!ticking) { ticking = true; requestAnimationFrame(() => pick()); }
-  };
-  window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", onScroll);
-  pick();
-}
-
-// Scroll settle: when scrolling pauses inside the story, the page eases so the
-// nearest step sits in the middle of the screen (on phones, just under the
-// pinned illustration) and holds there. A small nudge springs back; scrolling
-// a little further carries on to the next step. Below the story, scrolling is free.
-const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-// Touch screens keep native momentum scrolling: easing the page to a step
-// after a swipe fights the fling and reads as stutter on phones.
-const touch = window.matchMedia("(hover: none) and (pointer: coarse)");
-if (stage && steps.length > 1 && !touch.matches) {
-  const HOLD = 90;          // px of drift that still springs back to the held step
-  let anchor = null;        // index of the stop we last settled on
-  let target = null;        // scrollY we are easing toward
-  let startY = window.scrollY;
-  let idle = 0, touching = false;
-
-  const stops = () => {
-    const y = window.scrollY, vh = window.innerHeight;
-    return steps.map((step, i) => {
-      if (i === 0) return 0; // hero: top of the page
       const r = step.getBoundingClientRect();
-      const t = narrow.matches
-        ? y + r.top - (parseFloat(getComputedStyle(stage).top) + stage.offsetHeight) // top of step under the pinned art
-        : y + r.top + r.height / 2 - (68 + vh) / 2;   // middle of step in middle of view
-      return Math.max(0, Math.round(t));
-    });
-  };
-
-  const settle = () => {
-    if (narrow.matches || touching || calm.matches || (bar && bar.classList.contains("dragging"))) return;
-    const y = window.scrollY, vh = window.innerHeight;
-    if (target !== null && Math.abs(y - target) < 4) { target = null; startY = y; return; }
-    target = null;
-    const list = stops();
-    const last = list.length - 1;
-    const dir = Math.sign(y - startY);
-    startY = y;
-    if (y > list[last] + vh * 0.6) { anchor = null; return; } // past the story
-    let i = list.reduce((b, s, k) => Math.abs(s - y) < Math.abs(list[b] - y) ? k : b, 0);
-    if (anchor !== null && i === anchor && Math.abs(y - list[anchor]) >= HOLD && dir) {
-      i = anchor + dir;
-      if (i > last) { anchor = null; return; }   // scrolling on past the last step
-      if (i < 0) i = 0;
+      const d = r.top <= mid && r.bottom >= mid ? 0 : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid));
+      if (d < bestDistance) { best = step; bestDistance = d; }
     }
-    if (Math.abs(list[i] - y) > vh * 0.8) { anchor = null; return; }
-    anchor = i;
-    if (Math.abs(list[i] - y) < 4) return;
-    target = list[i];
-    window.scrollTo({ top: target, behavior: "smooth" });
+    setStep(best.dataset.step);
   };
+  window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(pick); } }, { passive: true });
+  window.addEventListener("resize", () => { moveCamera(CAM[narrow.matches ? "narrow" : "wide"][Number(current) || 0], true); pick(); });
+  narrow.addEventListener("change", () => moveCamera(CAM[narrow.matches ? "narrow" : "wide"][Number(current) || 0], true));
+  if (document.fonts) document.fonts.ready.then(placeTags);
+  moveCamera(CAM[narrow.matches ? "narrow" : "wide"][0], true);
+  pick();
 
-  window.addEventListener("scroll", () => {
-    clearTimeout(idle);
-    idle = setTimeout(settle, 160);
-  }, { passive: true });
-  window.addEventListener("touchstart", () => { touching = true; target = null; }, { passive: true });
-  window.addEventListener("touchend", () => {
-    touching = false;
-    clearTimeout(idle);
-    idle = setTimeout(settle, 160);
-  }, { passive: true });
-}
-
-// Reveal sections and cards once, with a short stagger inside each group.
-const revealGroups = [
-  [".proof .eyebrow", ".proof .section-heading > *", ".proof-grid article"],
-  [".teams .eyebrow", ".teams .section-heading > *", ".team-grid article"],
-  [".closing-inner"],
-];
-const revealTargets = [];
-revealGroups.forEach(group => {
-  let index = 0;
-  group.forEach(selector => document.querySelectorAll(selector).forEach(el => {
-    el.setAttribute("data-reveal", "");
-    el.style.setProperty("--d", `${Math.min(index++, 6) * 0.07}s`);
-    revealTargets.push(el);
-  }));
-});
-document.querySelectorAll(".teams, .closing-inner").forEach(el => {
-  if (el.querySelector(".hex-field")) {
-    el.setAttribute("data-reveal-hex", "");
-    revealTargets.push(el);
+  // Hold looping motion (crane, rain, flowing lines) while the site is off-screen.
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([e]) => stage.classList.toggle("is-offscreen", !e.isIntersecting), { rootMargin: "60px 0px" }).observe(stage);
   }
-});
-
-if ("IntersectionObserver" in window) {
-  // Freeze looping illustration motion while it is off-screen.
-  const pauser = new IntersectionObserver(entries => {
-    entries.forEach(entry => entry.target.classList.toggle("iso-paused", !entry.isIntersecting));
-  }, { rootMargin: "80px 0px" });
-  if (stage) pauser.observe(stage);
-
-  const revealer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("is-visible");
-        revealer.unobserve(entry.target);
-      }
-    });
-  }, { rootMargin: "0px 0px -12% 0px", threshold: 0.12 });
-  revealTargets.forEach(el => revealer.observe(el));
-} else {
-  revealTargets.forEach(el => el.classList.add("is-visible"));
 }

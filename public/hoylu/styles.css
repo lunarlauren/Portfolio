@@ -19,6 +19,7 @@
   --orange: #ff855e;
   --magenta: #da59e5;
   --yellow: #ffd000;
+  --green: #3ee07a;  /* completed work and ready tasks */
   --teal: #12d4c9;
   --light: #f1f4fb;
   --light-line: #d6ddec;
@@ -693,15 +694,6 @@ html::-webkit-scrollbar { display: none; }
   .journey-grid { --art-h: 150px; }
 }
 
-/* Phones: one flick, one step. Proximity snapping (not mandatory, which
-   trapped readers in the tall hero) lands each step whole under the
-   illustration and its animation plays out instead of being cut
-   off mid-scroll. Later sections snap to their tops but scroll freely
-   inside when they're taller than the screen. */
-@media (max-width: 960px) and (hover: none) and (pointer: coarse) {
-  html { scroll-snap-type: y proximity; }
-  .j-step:not(.j-hero) { scroll-snap-align: start; scroll-snap-stop: always; }
-  main > section:not(.journey), .site-footer { scroll-snap-align: start; scroll-margin-top: 0; }
 }
 
 /* Hoylu's own logo (white version for dark backgrounds) in place of the typed wordmark. */
@@ -727,3 +719,144 @@ html::-webkit-scrollbar { display: none; }
   .section { padding-block: 64px; }
 }
 @media (max-width: 360px) { :root { --side: 20px; } }
+
+
+/* =====================================================================
+   The Living Blueprint: one persistent construction site (svg.site).
+   Each step (data-step on the stage) reveals, recolours or moves the
+   site's own groups; script.js moves the camera and the task cards.
+   ===================================================================== */
+.site { display: block; width: 100%; height: 100%; overflow: visible; }
+.site :where(#weather, #cursors, #roles, #marks, #pour-stop, .reports, .fmt-head, .glazing-late, .glazing-final, .zone-flag, .zone-conflict, .signal-path) { /* :where keeps this at zero weight, so each step's rule wins */
+  opacity: 0; transition: opacity .6s var(--ease); }
+.site .level, .site #next-crew, .site .cursor { transition: transform 1.1s cubic-bezier(.65, 0, .35, 1); }
+.site .glazing, .site #progress, .site .rebar { transition: opacity .5s var(--ease); }
+
+/* step 1: the building opens into its floors; Level 2's rooms carry the tasks */
+[data-step="1"] .site .level.lv1 { transform: translateY(-40px); }
+[data-step="1"] .site .level.lv2 { transform: translateY(-98px); }
+[data-step="1"] .site .level.lv3 { transform: translateY(-152px); }
+[data-step="1"] .site .level.lv4 { transform: translateY(-204px); }
+[data-step="1"] .site :is(.glazing, #progress) { opacity: 0; }
+.site .zone { transition: fill .6s var(--ease); }
+[data-step="1"] .site .zone.lv1 { fill: #c9d6ff; }
+[data-step="1"] .site .zone.lv2 { fill: #e3e9fb; }
+
+/* task cards: one set of six, moved between layouts by script.js */
+.site .card { transition: transform .9s cubic-bezier(.65, 0, .35, 1); }
+.site .card-bg { fill: #fff; stroke: #c9d4f5; stroke-width: 1; transition: stroke .4s var(--ease), stroke-width .4s var(--ease); }
+.site .card-bar { fill: var(--blue); transition: fill .4s var(--ease); }
+.site .card[data-st="wip"] .card-bar { fill: var(--yellow); }
+.site .card[data-st="done"] .card-bar, .site .card[data-st="ready"] .card-bar { fill: var(--green); }
+.site .card[data-st="block"] .card-bar { fill: var(--coral); }
+.site .card[data-st="block"] .card-bg { stroke: var(--coral); stroke-width: 2; }
+.site .card[data-st="ready"] .card-bg { stroke: var(--green); stroke-width: 2; }
+.site .dep { fill: none; stroke: #8aa2ff; stroke-width: 1.6; stroke-dasharray: 420; stroke-dashoffset: 420;
+  animation: dep-draw .9s var(--ease) calc(.8s + var(--i) * .08s) forwards; }
+.site .dep-clash { stroke: var(--coral); stroke-width: 2.2; }
+@keyframes dep-draw { to { stroke-dashoffset: 0; } }
+[data-step="2"] .site .fmt-head.is-on { opacity: 1; }
+
+/* steps 0 and 3: a pulse runs from the foreman's phone to the plan */
+.pulse-on .site .signal-path { opacity: 1; animation: signal 1.1s linear infinite; }
+@keyframes signal { to { stroke-dashoffset: -40; } }
+[data-step="3"].seq-done .site .signal-path { opacity: 0; }
+[data-step="3"] .site .zone-flag:not(.zone-flag-b) { opacity: .9; }
+[data-step="3"].seq-done .site .zone-flag:not(.zone-flag-b) { fill: var(--green); }
+.site .zone-flag { transition: opacity .6s var(--ease), fill .6s var(--ease); }
+[data-step="3"].seq-done .site #next-crew { transform: translate(92px, -54px); }
+
+/* step 4: rain over the same site stops the pour */
+[data-step="4"] .site #weather { opacity: 1; }
+[data-step="4"] .site #pour-stop { opacity: .55; }
+.site .drop { animation: rain .9s linear var(--d) infinite; animation-play-state: paused; }
+[data-step="4"] .site .drop { animation-play-state: running; }
+@keyframes rain { from { transform: translate(0, -20px); opacity: 0; } 30% { opacity: 1; } to { transform: translate(-12px, 26px); opacity: 0; } }
+
+/* step 5: two trades in one area; named cursors reorder the work */
+[data-step="5"] .site .zone-conflict { opacity: .75; }
+[data-step="5"].seq-done .site .zone-conflict { opacity: 0; }
+[data-step="5"] .site #cursors { opacity: 1; }
+
+/* step 6: the building has progressed; reports assemble from the plan */
+:is([data-step="6"], [data-step="7"], [data-step="8"], [data-step="9"]) .site .glazing-late { opacity: 1; }
+[data-step="6"] .site .reports { opacity: 1; }
+.site .donut { transition: stroke-dashoffset 1.2s var(--ease) .5s; }
+[data-step="6"] .site .donut { stroke-dashoffset: 55; }
+.site .rep-fill { transform-box: fill-box; transform-origin: left; transform: scaleX(0); transition: transform .8s var(--ease) calc(.7s + var(--i, 0) * .12s); }
+[data-step="6"] .site .rep-fill { transform: none; }
+:is([data-step="6"], [data-step="7"], [data-step="8"], [data-step="9"]) .site .zone-flag:not(.zone-flag-b) { opacity: .9; fill: var(--green); }
+
+/* step 7: evidence plotted on the drawing; step 8: each role's part of the site */
+[data-step="7"] .site #marks { opacity: 1; }
+[data-step="8"] .site #roles { opacity: 1; }
+/* step 9: the coordinated project */
+[data-step="9"] .site :is(.glazing-final, .zone-flag) { opacity: .9; fill: var(--green); }
+[data-step="9"] .site .glazing-final { opacity: 1; }
+[data-step="9"] .site .rebar { opacity: 0; }
+
+/* the cranes keep working (slowly) until the project is coordinated */
+.site .trolley { animation: trolley 10s var(--ease-in-out) infinite alternate; }
+.site #crane-b .trolley { animation-duration: 8s; animation-direction: alternate-reverse; }
+@keyframes trolley { to { transform: translate(-54px, -31px); } }
+[data-step="9"] .site .trolley, .is-offscreen .site * { animation-play-state: paused !important; }
+
+/* labels pinned to the drawing */
+.art-tags .art-tag { opacity: 0; transform: translate(-50%, -50%) translateY(14px) scale(.92);
+  transition: opacity .3s var(--ease), transform .5s cubic-bezier(.2, 1.25, .35, 1); }
+.art-tags .art-tag.is-on { opacity: 1; transform: translate(-50%, -50%); transition-delay: .6s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .site *, .site .card, .site .level { transition: none !important; animation: none !important; }
+  .site .dep { stroke-dashoffset: 0; }
+}
+
+/* ---------- type scale (the brief: big editorial headlines, 18-22px body) ---------- */
+.hero h1 { font-size: clamp(3.2rem, 5.6vw, 5.6rem); line-height: 1; }
+.j-step h2 { font-size: clamp(2.9rem, 5vw, 5.1rem); line-height: 1.02; max-width: 12ch; }
+.step-detail, .lede { font-size: clamp(18px, 1.5vw, 21px); }
+@media (max-width: 960px) {
+  .hero h1 { font-size: clamp(2.6rem, 11vw, 3.5rem); }
+  .j-step h2 { font-size: clamp(2.35rem, 10vw, 3.3rem); max-width: none; }
+  .step-detail, .lede { font-size: 18px; }
+}
+
+/* ---------- chapters 7-9 inside the story ---------- */
+.evidence { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 22px; }
+.evidence li { position: relative; padding-left: 22px; border-left: 1px solid rgba(138, 162, 255, .5); color: var(--muted); font-size: 16px; line-height: 1.5; }
+.evidence li::before { content: ""; position: absolute; left: -5px; top: 14px; width: 9px; height: 9px; border-radius: 50%; background: #fff; }
+.ev-num { display: block; font-size: clamp(2.2rem, 3.4vw, 3.2rem); font-weight: 700; line-height: 1.05; color: #fff; letter-spacing: -.02em; }
+.ev-who { display: block; margin-top: 4px; color: var(--text); font-weight: 600; font-size: 14px; }
+.evidence .text-link { min-height: 36px; }
+.roles-list { margin: 8px 0 0; display: grid; gap: 16px; }
+.roles-list > div { padding-left: 22px; position: relative; }
+.roles-list > div::before { content: ""; position: absolute; left: 0; top: 9px; width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+.roles-list dt { color: #fff; font-weight: 700; font-size: 18px; }
+.roles-list dd { margin: 2px 0 0; color: var(--muted); font-size: 16px; line-height: 1.5; }
+.j-close h2 { max-width: 16ch; }
+.j-close .btn { align-self: flex-start; margin-top: 8px; }
+.js .j-step:is(.j-proof, .j-roles, .j-close) > * { transform: none; }
+
+/* The camera crops the drawing: clip it to the art area and soften the edge,
+   so nothing outside the frame spills over the text and there's no hard border. */
+.stage-art { overflow: hidden;
+  -webkit-mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, #000 72%, transparent 100%);
+  mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, #000 72%, transparent 100%); }
+@media (min-width: 961px) {
+  .stage-art { inset: 1% 0 3% calc(var(--edge) + var(--content) * .38); }
+  .hero h1 { font-size: clamp(3rem, 4.7vw, 4.9rem); }
+  .j-close h2 { font-size: clamp(2.5rem, 3.6vw, 3.9rem); max-width: 17ch; }
+}
+@media (max-width: 960px) {
+  .stage-art { -webkit-mask-image: linear-gradient(transparent, #000 6%, #000 90%, transparent); mask-image: linear-gradient(transparent, #000 6%, #000 90%, transparent); }
+  .j-close h2 { font-size: clamp(2rem, 8.4vw, 2.8rem); }
+}
+
+/* camera: a compositor transform (see script.js); smooth on phones */
+.site { transform-origin: 0 0; transition: transform 1.1s cubic-bezier(.65, 0, .35, 1); }
+.site.cam-moving { will-change: transform; }
+/* fewer endless loops: the crane moves when the story moves, the pulse runs a few times */
+.site .trolley { animation: none; transition: transform 1.6s cubic-bezier(.65, 0, .35, 1); }
+:is([data-step="1"], [data-step="3"], [data-step="5"], [data-step="7"]) .site #crane-a .trolley { transform: translate(-54px, -31px); }
+:is([data-step="2"], [data-step="4"], [data-step="6"], [data-step="8"]) .site #crane-b .trolley { transform: translate(40px, 23px); }
+.pulse-on .site .signal-path { animation: signal 1.1s linear 4; }
