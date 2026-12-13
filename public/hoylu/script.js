@@ -161,8 +161,7 @@ if (stage && steps.length) {
   let ticking = false;
   const pick = () => {
     ticking = false;
-    // On narrow screens the stage pins across the top, so measure the steps
-    // against the middle of the space left below it.
+    // Mobile panels use their actual visible position, not a pinned overlay.
     if (narrow.matches && inlineStages.length) {
       const mid = (68 + window.innerHeight) / 2;
       let best = inlineStages[0], distance = Infinity;
@@ -171,7 +170,13 @@ if (stage && steps.length) {
         const d = Math.abs((rect.top + rect.bottom) / 2 - mid);
         if (d < distance) { best = panel; distance = d; }
       }
+      const rect = best.getBoundingClientRect();
+      if (rect.bottom <= 68 || rect.top >= window.innerHeight) {
+        inlineStages.forEach(panel => panel.classList.add("iso-paused"));
+        return;
+      }
       setStep(best.dataset.step);
+      inlineStages.forEach(panel => panel.classList.toggle("iso-paused", panel !== best));
       return;
     }
     const sr = stage.getBoundingClientRect();
