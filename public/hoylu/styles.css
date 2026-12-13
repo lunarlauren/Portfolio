@@ -324,7 +324,12 @@ html::-webkit-scrollbar { display: none; }
 .j-step[data-step="3"] h2 em { background-image: linear-gradient(90deg, #9cf5bd, #3ee07a); }
 .j-step[data-step="4"] h2 em { background-image: linear-gradient(90deg, #c3d0ff, #8ea5fc); }
 .step-detail { max-width: 44ch; margin: 0; color: var(--muted); font-size: clamp(16px, 1.45vw, 19px); line-height: 1.6; }
-.js .j-step:not(.j-hero) > * { opacity: .45; transform: translateY(16px); transition: opacity .7s var(--ease), transform .8s var(--ease); }
+/* Steps you're not on recede by turning grey rather than fading, so their
+   text still meets 4.5:1 contrast (#8f98b3 / #959db6 on the page background). */
+.js .j-step:not(.j-hero) > * { transform: translateY(16px); transition: color .7s var(--ease), transform .8s var(--ease); }
+.js .j-step:not(.j-hero):not(.is-active) h2 { color: #959db6; }
+.js .j-step:not(.j-hero):not(.is-active) h2 em { background: none; color: #959db6; }
+.js .j-step:not(.j-hero):not(.is-active) :is(.step-label, .step-detail) { color: #8f98b3; }
 .js .j-step.is-active:not(.j-hero) > * { opacity: 1; transform: none; }
 .js .j-step.is-active > :nth-child(2) { transition-delay: .06s; }
 .js .j-step.is-active > :nth-child(3) { transition-delay: .12s; }
@@ -370,8 +375,7 @@ html::-webkit-scrollbar { display: none; }
   .j-step h2 { margin-bottom: 14px; font-size: clamp(1.75rem, 7.4vw, 2.2rem); }
   .j-step .step-label { margin-bottom: 12px; }
   .step-detail { font-size: 16px; }
-  /* One step is on screen at a time here, so neighbours keep full contrast. */
-  .js .j-step:not(.j-hero) > * { opacity: 1; }
+
   .stage-meter { left: 20px; bottom: 4%; }
   .journey-stage { overflow: hidden; }
   .hx-hero-hatch { display: none; }
