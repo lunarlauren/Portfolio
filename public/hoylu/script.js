@@ -73,8 +73,8 @@ const CAM = {
             5: [0, 20, 560, 470], 6: [0, 10, 780, 600], 7: [40, 20, 900, 760], 8: [0, 10, 980, 800], 9: [250, -10, 620, 620] },
   // Phones: each chapter zooms into its subject so people, cards and the
   // building read at a phone's size.
-  narrow: { 0: [200, 100, 560, 620], 1: [350, -75, 400, 640], 2: [14, 28, 352, 272], 3: [290, 320, 440, 400], 4: [390, 120, 460, 530],
-            5: [10, 50, 470, 360], 6: [10, 32, 360, 280], 7: [0, 30, 830, 720], 8: [0, 30, 940, 740], 9: [270, 0, 580, 600] },
+  narrow: { 0: [150, 10, 700, 720], 1: [350, -75, 400, 640], 2: [14, 28, 352, 272], 3: [260, 250, 500, 470], 4: [360, 60, 520, 600],
+            5: [10, 50, 470, 360], 6: [10, 32, 360, 280], 7: [0, 20, 840, 740], 8: [0, 30, 940, 740], 9: [260, 0, 600, 600] },
 };
 // Card layout and statuses per step (layouts and anchors come from the drawing).
 const PLAN = {
@@ -233,7 +233,8 @@ if (stage && site && steps.length) {
     const [[px, py], text] = target;
     const nw = note.offsetWidth || 140, nh = note.offsetHeight || 140, m = Math.min(cam.w, cam.h) * 0.08; // a fixed square: same size every stop
     const x = Math.max(m, Math.min(cam.w - m - nw, cam.x + cam.s * px - nw / 2));
-    const y = Math.max(m, Math.min(cam.h - m - nh, cam.y + cam.s * py - nh / 2));
+    let y = Math.max(m, Math.min(cam.h - m - nh, cam.y + cam.s * py - nh / 2));
+    if (narrow.matches) y = Math.max(y, cam.h * 0.68 - nh / 2); // phones: keep it in the lower band, off the subject
     const first = !note.classList.contains("is-on");
     note.classList.add("is-on");
     note.classList.remove("flying"); void note.offsetWidth;

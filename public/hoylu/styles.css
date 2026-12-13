@@ -944,3 +944,11 @@ html::-webkit-scrollbar { display: none; }
 [data-step="9"] .site > g:not(#brand-hex):not(#finale) { opacity: .0; }
 [data-step="9"] .site #brand-hex { filter: none; }
 .j-close h2 em { color: var(--blue-soft); }
+
+/* phones: a clean edge (no fade band), and a smaller note */
+@media (max-width: 960px) {
+  .stage-art { -webkit-mask-image: none; mask-image: none; }
+  .sticky { width: 96px; height: 96px; }
+  .sticky-paper { padding: 22px 8px 6px; background: linear-gradient(var(--band) 0 14px, var(--paper) 14px); }
+  .sticky p { font-size: 11px; line-height: 1.22; }
+}
