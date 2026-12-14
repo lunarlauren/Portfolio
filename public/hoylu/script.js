@@ -22,10 +22,9 @@
      • Drawing units: the drawing (svg.site, made by scripts/hoylu-site.py) is
        1000 × 820 units. Camera frames, note spots and label offsets use these
        units, not pixels: x grows to the right, y grows downward.
-     • Named points ("foreman", "board", …), bar layouts ("sched", "zones", …)
-       and the dependency arrows for each layout come from the drawing itself:
-       hoylu-site.py stores them on the SVG in data-blueprint (its ANCHORS,
-       LAYOUTS and LINKS tables).
+     • Named points ("foreman", "board", …) and card layouts ("sched", "zones",
+       …) come from the drawing itself: hoylu-site.py stores them on the SVG
+       in data-blueprint (its ANCHORS and LAYOUTS tables).
      • Nothing here scrolls the page or moves it to a position. Scrolling back
        up simply replays the earlier chapter.
      • Motion itself lives in styles.css; this file mostly sets classes,
@@ -40,11 +39,10 @@
      camera   Which part of the drawing to frame: [x, y, width, height] in
               drawing units. "desktop" and "phone" framings; phones zoom in
               closer so people and cards stay readable.
-     cards    Layout of the six task bars (a name from the drawing's LAYOUTS table)
+     cards    Layout of the six task cards (a name from the drawing's LAYOUTS table)
      status   Card colours: c1…c6 → "wip" (yellow), "done" / "ready" (green),
               "block" (coral). Cards not listed are "plan" (blue).
-     links    true draws the dependency arrows between bars (board layouts only:
-              sched, shift, conflict, resolved).
+     links    true draws the dependency lines between cards.
      tone     The sticky note's colour: "blue", "yellow", "green" or "coral".
               Keep it the same as the chapter's headline colour (styles.css §9).
      note     The sticky note: where it lands ([x, y] in drawing units; it is
@@ -64,13 +62,13 @@ const CHAPTERS = [
   },
   { // 1 · Plan where the work happens — the building lifts apart into its floors
     camera: { desktop: [330, -70, 660, 620], phone: [350, -75, 400, 640] },
-    cards: "zones", status: { c1: "wip", c2: "wip" }, links: false,
+    cards: "zones", status: { c1: "wip", c2: "wip" }, links: true,
     tone: "blue",
     note: { at: [400, 150], text: "Every task lives on the room it's for." },
     labels: [["lv1", "Level 2 floor plan", "blue", [-150, -10]]],
   },
   { // 2 · One set of tasks, every way you plan — four boards, same six tasks
-    camera: { desktop: [0, -10, 370, 300], phone: [8, -4, 350, 300] },
+    camera: { desktop: [-70, -25, 520, 430], phone: [14, 28, 352, 350] },
     cards: "pull", status: { c1: "wip", c2: "wip" }, links: false,
     tone: "yellow",
     note: { at: [300, 336], text: "Same tasks, four ways to plan." },
@@ -99,21 +97,26 @@ const CHAPTERS = [
     ],
   },
   { // 5 · Every trade wants Level 2 — they agree the order together; see SEQUENCES[5]
-    camera: { desktop: [-40, -60, 620, 520], phone: [0, 0, 420, 330] },
+    camera: { desktop: [-60, -5, 660, 540], phone: [10, 50, 470, 360] },
     cards: "conflict", status: { c1: "done", c2: "done", c3: "block", c4: "block", c5: "ready" }, links: true,
     tone: "coral",
-    note: { at: [420, 330], text: "Every trade agrees the order, together." },
+    note: { at: [110, 385], text: "Every trade agrees the order, together." },
     labels: [["conflict", "Trades collide here", "coral", [60, -10]]],
   },
   { // 6 · Daily planning becomes clear reporting — the board becomes reports
-    camera: { desktop: [-60, -80, 780, 640], phone: [0, 0, 380, 300] },
+    camera: { desktop: [-60, -15, 850, 660], phone: [10, 32, 360, 280] },
     cards: "reports", status: { c1: "done", c2: "done", c3: "done", c4: "done", c5: "wip" }, links: false,
     tone: "blue",
-    note: { at: [470, 300], text: "Reports come straight from the plan." },
+    note: { at: [430, 300], text: "Reports come straight from the plan." },
     labels: [],
   },
 ];
 
+
+
+/* Which task depends on which (drawn as lines from the first card's right
+   edge to the second card's left edge when a chapter has links: true). */
+const DEPENDENCIES = [["c1", "c3"], ["c1", "c5"], ["c3", "c5"], ["c4", "c5"], ["c2", "c6"], ["c5", "c6"]];
 
 
 /* =============================================================================
@@ -190,6 +193,7 @@ if (stage && site && chapters.length) {
   const art = stage.querySelector(".stage-art");                       // the box the drawing is shown in
   const cards = Object.fromEntries([...site.querySelectorAll(".card")].map(card => [card.id, card]));   // { c1: <g>, …, c6: <g> }
   const linkLayer = site.querySelector("#deps");
+  const [CARD_W, CARD_H] = blueprint.card;
   const SVG_NS = "http://www.w3.org/2000/svg";
   const DRAWING = [0, 0, 1000, 820];                                   // the drawing's own viewBox
 
@@ -268,14 +272,12 @@ if (stage && site && chapters.length) {
 
 
   /* ---------------------------------------------------------------------------
-     Task bars — one set of six (c1…c6), moved between layouts.
+     Task cards — one set of six (c1…c6), moved between layouts.
      --------------------------------------------------------------------------- */
-  let cardPos = { ...blueprint.layouts.sched };       // where each bar is now, in drawing units
-  let cardLayout = "sched";
+  let cardPos = { ...blueprint.layouts.sched };       // where each card is now, in drawing units
 
-  /** Move every bar to layout `name` and colour it by `status` (see CHAPTERS). */
+  /** Move every card to layout `name` and colour it by `status` (see CHAPTERS). */
   const arrangeCards = (name, status = {}) => {
-    cardLayout = name;
     cardPos = { ...blueprint.layouts[name] };
     Object.entries(cards).forEach(([id, card]) => {
       const [x, y] = cardPos[id];
@@ -284,23 +286,21 @@ if (stage && site && chapters.length) {
     });
   };
 
-  /** Redraw the dependency arrows for the current layout (Hoylu's white
-      connectors: a dot at the end of one bar, an elbow, an arrowhead into the
-      next). With `clash`, the two arrows into the clashing bar (c5) are coral. */
-  const svgEl = (tag, attrs) => {
-    const el = document.createElementNS(SVG_NS, tag);
-    Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
-    return el;
-  };
+  /** Redraw the dependency lines. With `clash`, the two lines into the
+      clashing card (c5) are drawn in coral. */
   const drawLinks = (on, clash = false) => {
     linkLayer.replaceChildren();
     if (!on) return;
-    (blueprint.links[cardLayout] || []).forEach((link, i) => {
-      const isClash = clash && link.to === "c5" && (link.from === "c3" || link.from === "c4");
-      const arrow = svgEl("g", { class: isClash ? "dep dep-clash" : "dep" });
-      arrow.style.setProperty("--i", i);             // stagger: arrows draw in one after another
-      arrow.append(svgEl("path", { d: link.d }), svgEl("circle", { cx: link.dot[0], cy: link.dot[1], r: 2.6 }), svgEl("polygon", { points: link.head }));
-      linkLayer.append(arrow);
+    DEPENDENCIES.forEach(([from, to], i) => {
+      const [ax, ay] = cardPos[from], [bx, by] = cardPos[to];
+      const x1 = ax + CARD_W, y1 = ay + CARD_H / 2, x2 = bx, y2 = by + CARD_H / 2;
+      const bend = Math.max(24, Math.abs(x2 - x1) / 2);
+      const path = document.createElementNS(SVG_NS, "path");
+      path.setAttribute("d", `M${x1} ${y1} C${x1 + bend} ${y1} ${x2 - bend} ${y2} ${x2} ${y2}`);   // a soft S-curve
+      const isClash = clash && to === "c5" && (from === "c3" || from === "c4");
+      path.setAttribute("class", isClash ? "dep dep-clash" : "dep");
+      path.style.setProperty("--i", i);              // stagger: lines draw in one after another
+      linkLayer.append(path);
     });
   };
 

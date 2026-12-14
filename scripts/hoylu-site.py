@@ -34,10 +34,8 @@ COORDINATES
 
     The plate is GX × GY = 34 × 26 units; one unit is S = 13 drawing pixels
     along each axis. iso(x, y, z) turns a site point into a point in the
-    drawing (viewBox 1000 × 820). The plan board floats up and to the left of
-    the site on the same axes (PB_X, PB_Y, PB_Z), so task bars can slide from
-    the board onto the building's floors. Cursors and the phone are placed
-    straight in drawing pixels.
+    drawing (viewBox 1000 × 820). The plan — the boards, cards and cursors —
+    is flat and read straight on, so it's placed in drawing pixels.
 
 LAYERS (back to front) — the ids styles.css and script.js rely on
     #ground          the site plate, its grid and a dimension line
@@ -57,22 +55,21 @@ LAYERS (back to front) — the ids styles.css and script.js rely on
                      (drywall) are the ones the story moves
     #phone-ui        Hoylu's mobile task list, beside the foreman (chapters 3-4)
     #weather         .storm sky, .rain drops (.drop), clouds (chapter 4)
-    #sheet           the "Level 2 · Look-ahead" plan board: .lanes (one per
-                     trade), .formats (four ways to plan, chapter 2) and
-                     .reports (insight columns, chapter 6)
+    #sheet           the "Level 2 · Look-ahead" board, read straight on, with
+                     .formats (four ways to plan, chapter 2) and .reports (PPC
+                     donut and why work slipped, chapter 6)
     #signal          the dashed pulse from the foreman's phone to the panel
-    #cards           six task bars #c1…#c6 (.bar-top/-side/-end faces,
-                     .bar-label, .bar-check, .bar-flag) and #deps (arrows)
+    #cards           six task cards #c1…#c6 and #deps (lines, drawn by script.js)
     #cursors         #cur-ana and #cur-dev (chapter 5)
 
 DATA FOR script.js (stored on the SVG as data-blueprint)
     layouts   where the six bars sit in each arrangement (LAYOUTS below)
-    links     the dependency arrows for each board layout (LINKS below)
+    card      the card size
     anchors   named points labels can be pinned to (ANCHORS below)
 
 COMMON EDITS
-    Rename a task ............. CARDS (label and bar length)
-    Change a bar arrangement .. GRID_LAYOUTS (lane and start); script.js picks one per chapter
+    Rename a task ............. CARDS
+    Change a card arrangement . LAYOUTS (script.js picks one per chapter)
     Move or add a person ...... layer_people() (figures: FIGURES and scripts/hoylu-art)
     Rain amount ............... RAIN_DROPS
     Colours ................... the palette constants just below
@@ -101,11 +98,9 @@ TOP, LEFT, RIGHT = "#3e4a76", "#2d375a", "#222a45"     # the three visible faces
 EDGE = "#86a0ff"                          # outlines (bright enough to read on navy: 4.5:1+)
 EDGE_SOFT = "#6a82d8"                     # quieter outlines (ground, board plate)
 GROUND, GROUND_L, GROUND_R = "#323c62", "#1f263b", "#181e30"   # the plate tops and edges
-LANE, GRID = "#3d4870", "#4b5a8c"         # plan-board lanes and grid lines
-PANEL, PANEL_EDGE, PANEL_L, PANEL_R = "#252d43", "#707585", "#161a26", "#11141e"   # floating panels
+GRID = "#4b5a8c"                          # ground grid lines
+PANEL = "#252d43"                         # navy panels
 GLASS = "#4a5c99"                         # window panes
-INK = "#1b2236"                           # dark text on light bars
-LINE_TEXT = "#9aa4bf"                     # the grey "text lines" on panels
 
 # Site layout, in site units
 GX, GY = 34, 26                           # ground plate size
@@ -113,23 +108,16 @@ BX, BY, BW, BD, FH = 9, 5, 12, 9, 3.4     # building: corner x, y; width; depth;
 PX, PY = 22, 15                           # pour bay corner (8 × 7 units)
 TX, TY = 2, 17                            # site trailer corner (9 × 3.6 units)
 
-# The look-ahead plan board (#sheet): a plate floating up and to the left of the site
-PB_X, PB_Y, PB_Z = -23, 7, 12             # back corner of the plate, and its height
-PB_LX, PB_LY, PB_T = 19.2, 11.4, .5       # size along x and y, and thickness
-PB_HEAD = 2.4                             # header strip (title and weeks) at the back
-LANE_D = 1.5                              # depth of each lane (one per task)
-BAR_X0 = PB_X + 1.6                       # where bars can start (after the lane tabs)
-BAR_SPAN = 17.4                           # room for bars along x (eight "weeks" of 2.175)
-BAR_W, BAR_H = 1.0, .55                   # task bar depth and height
+# Flat panels (the plan, read straight on), in drawing pixels
+BX0, BY0, BWd, BHt = 232, 300, 156, 92    # the trailer's "The plan" board: x, y, width, height
+SX, SY, SW, SH = 24, 40, 330, 250         # the look-ahead board (#sheet): x, y, width, height
+LINE, GREEN = "#8aa2ff", "#3EE07A"        # drafting lines on navy; "done" green
+CARD_W, CARD_H = 100, 28                  # task card size
+CHIP = {"c1": YELLOW, "c2": CORAL, "c3": BLUE, "c4": "#12d4c9", "c5": GREEN, "c6": "#b8c6fb"}   # each task's colour on the four planning boards
 
-# The small "The plan" panel floating above the trailer
-TP_X, TP_Y, TP_Z, TP_LX, TP_LY = TX + .5, TY + .2, 6.2, 8, 3.2
-
-# The task bars: id, label and length in site units. script.js moves them;
-# styles.css colours them by status.
-CARDS = [("c1", "Framing", 4.4), ("c2", "Pour slab", 4.0), ("c3", "Electrical", 4.8),
-         ("c4", "Plumbing", 4.4), ("c5", "Drywall", 4.4), ("c6", "Inspection", 4.2)]
-LANE_TAB = {"c1": LAVENDER, "c2": PALE, "c3": CORAL, "c4": BLUE, "c5": MINT, "c6": YELLOW}   # each trade's colour tab
+# The task cards: id and label. script.js moves them; styles.css colours them by status.
+CARDS = [("c1", "Framing · L2"), ("c2", "Pour slab · L3"), ("c3", "Electrical · L2"),
+         ("c4", "Plumbing · L2"), ("c5", "Drywall · L2"), ("c6", "Inspection · L2")]
 
 RAIN_DROPS = 120                          # chapter 4's rain
 RAIN_SEED = 4                             # fixed, so the drops land in the same places every run
@@ -154,19 +142,11 @@ def iso(x, y, z=0):
     return (OX + (x - y) * COS30 * S, OY + (x + y) * SIN30 * S - z * S)
 
 
-def rel(u, v, w=0):
-    """A site-unit offset (u, v, w) → a drawing-pixel offset (for things drawn at their own origin)."""
-    return ((u - v) * COS30 * S, (u + v) * SIN30 * S - w * S)
-
 
 def pts(*points):
     """Site points → an SVG points="…" list."""
     return " ".join(f"{a:.1f},{b:.1f}" for a, b in (iso(*p) for p in points))
 
-
-def rpts(*points):
-    """Offsets (u, v, w) → an SVG points="…" list, relative to an origin."""
-    return " ".join(f"{a:.1f},{b:.1f}" for a, b in (rel(*p) for p in points))
 
 
 def poly(points, cls="", fill=None, stroke=None, sw=None, extra=""):
@@ -178,10 +158,6 @@ def poly(points, cls="", fill=None, stroke=None, sw=None, extra=""):
     if sw: a.append(f'stroke-width="{sw}"')
     return f'<polygon {" ".join(a)} {extra}/>'
 
-
-def rect_on_plane(x, y, z, dx, dy, **kw):
-    """A flat rectangle lying on the plane at height z."""
-    return poly([(x, y, z), (x + dx, y, z), (x + dx, y + dy, z), (x, y + dy, z)], **kw)
 
 
 def line(p, q, stroke=EDGE, sw=1, cls="", extra=""):
@@ -202,29 +178,12 @@ def box(x, y, z, dx, dy, dz, top=TOP, left=LEFT, right=RIGHT, stroke=EDGE, sw=1,
     return f'<g{k} stroke="{stroke}" stroke-width="{sw}" stroke-linejoin="round">{l}{r}{t}</g>'
 
 
-def plate(x, y, z, dx, dy, t, top=GROUND, left=GROUND_L, right=GROUND_R, stroke=EDGE_SOFT, sw=1, cls=""):
-    """A thin plate whose top is at height z (the plan boards and panels)."""
-    k = f' class="{cls}"' if cls else ""
-    return (f'<g{k}>' + poly([(x, y + dy, z), (x + dx, y + dy, z), (x + dx, y + dy, z - t), (x, y + dy, z - t)], fill=left)
-            + poly([(x + dx, y, z), (x + dx, y + dy, z), (x + dx, y + dy, z - t), (x + dx, y, z - t)], fill=right)
-            + poly([(x, y, z), (x + dx, y, z), (x + dx, y + dy, z), (x, y + dy, z)], fill=top, stroke=stroke, sw=sw, extra='stroke-linejoin="round"')
-            + '</g>')
-
 
 def g(content, cls="", id_="", extra=""):
     """Wrap content in a <g> group with an optional id and class."""
     a = (f' id="{id_}"' if id_ else "") + (f' class="{cls}"' if cls else "") + (f" {extra}" if extra else "")
     return f"<g{a}>{content}</g>"
 
-
-def text_on_plane(x, y, z, words, size=9, fill=PALE, weight=700, cls="", anchor_rel=False):
-    """Text lying flat on a horizontal plane, reading along +x (like labels
-    printed on Hoylu's isometric boards). (x, y, z) is the start of the baseline;
-    with anchor_rel the point is an offset from the parent's origin."""
-    px, py = rel(x, y, z) if anchor_rel else iso(x, y, z)
-    k = f' class="{cls}"' if cls else ""
-    return (f'<text{k} transform="matrix({COS30:.4f} .5 {-COS30:.4f} .5 {px:.1f} {py:.1f})" font-size="{size}" '
-            f'font-weight="{weight}" fill="{fill}">{words}</text>')
 
 
 def figure_symbols():
@@ -274,30 +233,9 @@ def side_window(y0, z, depth=3.9):
     return poly([(x, y0, z + .3), (x, y0 + depth, z + .3), (x, y0 + depth, z + FH - .7), (x, y0, z + FH - .7)], fill=GLASS, stroke=EDGE, sw=.8)
 
 
-def check_mark(cx, cy, r=6.5, fill=MINT, cls=""):
-    """Hoylu's round status check, upright on screen."""
-    k = f' class="{cls}"' if cls else ""
-    return (f'<g{k}><circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r}" fill="{fill}" stroke="#1a2030" stroke-width="1"/>'
-            f'<polyline points="{cx - r*.45:.1f},{cy:.1f} {cx - r*.1:.1f},{cy + r*.35:.1f} {cx + r*.5:.1f},{cy - r*.35:.1f}" fill="none" stroke="{WHITE}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g>')
 
 
-def flat_bar(x, y, z, dx, dy, dz, top, left, right, cls="", extra=""):
-    """A small raised bar (Hoylu's task shape) without an outline."""
-    k = f' class="{cls}"' if cls else ""
-    return (f'<g{k} {extra}>' + poly([(x, y + dy, z), (x + dx, y + dy, z), (x + dx, y + dy, z + dz), (x, y + dy, z + dz)], fill=left)
-            + poly([(x + dx, y, z), (x + dx, y + dy, z), (x + dx, y + dy, z + dz), (x + dx, y, z + dz)], fill=right)
-            + poly([(x, y, z + dz), (x + dx, y, z + dz), (x + dx, y + dy, z + dz), (x, y + dy, z + dz)], fill=top) + '</g>')
 
-
-BAR_COLOURS = {   # top, front, end faces — Hoylu's three shades of each colour
-    "blue": (BLUE, "#4f6edb", "#4159b8"), "coral": (CORAL, "#d9506a", "#b9425a"), "mint": (MINT, "#43b398", "#348f7a"),
-    "pale": (PALE, "#b9c2da", "#98a2be"), "lavender": (LAVENDER, "#8597e0", "#6f80c4"), "muted": ("#46517a", "#363f60", "#2c3450"),
-    "yellow": (YELLOW, "#e0b800", "#c29f00"),
-}
-
-
-def bar(x, y, z, length, colour="blue", depth=.6, height=.3, cls="", extra=""):
-    return flat_bar(x, y, z, length, depth, height, *BAR_COLOURS[colour], cls=cls, extra=extra)
 
 
 # =============================================================================
@@ -416,17 +354,14 @@ def layer_trailer():
 
 
 def layer_trailer_board():
-    """"The plan": a small floating panel above the trailer (Hoylu's panel
-    style), where the foreman's update lands in chapters 0 and 3 (.tb-live
-    turns green). A post connects it to the trailer roof."""
-    x, y, z = TP_X, TP_Y, TP_Z
-    roof, under = iso(TX + 4.5, TY + 1.8, 3.5), iso(TX + 4.5, TY + 1.8, z - .3)
-    p = [f'<line x1="{roof[0]:.1f}" y1="{roof[1]:.1f}" x2="{under[0]:.1f}" y2="{under[1]:.1f}" stroke="{EDGE}" stroke-width="1.6"/>',
-         plate(x, y, z, TP_LX, TP_LY, .3, top=PANEL, left=PANEL_L, right=PANEL_R, stroke=PANEL_EDGE),
-         rect_on_plane(x + .15, y + .15, z + .01, TP_LX - .3, .35, fill=BLUE),               # header strip
-         text_on_plane(x + .5, y + 1.25, z + .02, "The plan", size=8.5, fill=PALE)]
-    for i, (x0, w, cls, colour) in enumerate(((3.6, 3.2, "tb-bar", BLUE), (4.4, 3.2, "tb-bar tb-live", YELLOW), (1.4, 3.0, "tb-bar", BLUE))):
-        p.append(rect_on_plane(x + x0, y + 1.05 + i * .7, z + .03, w, .42, cls=cls, fill=colour))
+    """"The plan": a small schedule board on a post above the trailer, where
+    the foreman's update lands in chapters 0 and 3 (.tb-live turns green)."""
+    roof = iso(TX + 4.5, TY + 1.8, 3.5)
+    p = [f'<line x1="{roof[0]:.1f}" y1="{roof[1]:.1f}" x2="{roof[0]:.1f}" y2="{BY0 + BHt}" stroke="{EDGE}" stroke-width="1.6"/>',
+         f'<rect x="{BX0}" y="{BY0}" width="{BWd}" height="{BHt}" rx="6" fill="#1b2238" stroke="{LINE}" stroke-width="1.4"/>',
+         f'<text x="{BX0 + 10}" y="{BY0 + 17}" fill="#dfe6ff" font-size="11" font-weight="700">The plan</text>']
+    for i, (x0, w, cls) in enumerate(((10, 70, "tb-bar"), (40, 80, "tb-bar tb-live"), (70, 70, "tb-bar"))):
+        p.append(f'<rect class="{cls}" x="{BX0 + x0}" y="{BY0 + 28 + i * 20}" width="{w}" height="12" rx="3" fill="{BLUE if i != 1 else YELLOW}"/>')
     return g("".join(p), id_="trailer-board")
 
 
@@ -520,149 +455,87 @@ def layer_weather():
     return g(storm + g("".join(drops), cls="rain") + "".join(clouds), id_="weather")
 
 
-# --- the plan board ------------------------------------------------------------
-def lane_y(lane):
-    """Back edge (y) of task lane 0…5 on the plan board."""
-    return PB_Y + PB_HEAD + lane * LANE_D
-
-
-def bar_corner(lane, start):
-    """Site point of a bar's back-left-bottom corner: lane 0…5, `start` units
-    from where bars begin."""
-    return (BAR_X0 + start, lane_y(lane) + .25, PB_Z + .02)
-
-
-def mini_board(i, x, y, title, content):
-    """One of chapter 2's four small boards, raised above the big one."""
-    z = PB_Z + .7
-    return (f'<g class="fmt" style="--i:{i}">' + plate(x, y, z, 9.1, 4.8, .25, top=PANEL, left=PANEL_L, right=PANEL_R, stroke=PANEL_EDGE)
-            + text_on_plane(x + .4, y + 1.0, z + .02, title, size=9.5, fill=PALE) + content(x, y, z + .02) + '</g>')
-
-
-def pull_plan(x, y, z):
-    """Work planned backwards from a milestone: bars step back in time, each
-    handing off to the next."""
-    out = []
-    spots = [(5.6, 1.5, "blue"), (3.9, 2.3, "blue"), (2.2, 3.1, "mint"), (.5, 3.9, "lavender")]
-    for k, (bx, by, colour) in enumerate(spots):
-        out.append(bar(x + bx, y + by, z, 2.4, colour))
-    for (ax, ay, _), (bx, by, _) in zip(spots[1:], spots):          # hand-off arrows
-        a, b = iso(x + ax + 2.4, y + ay + .3, z + .3), iso(x + bx, y + by + .3, z + .3)
-        out.append(f'<path d="M{a[0]:.1f} {a[1]:.1f} L{b[0]:.1f} {b[1]:.1f}" stroke="{WHITE}" stroke-width="1.2" fill="none"/><circle cx="{b[0]:.1f}" cy="{b[1]:.1f}" r="1.8" fill="{WHITE}"/>')
-    mx, my = iso(x + 8.4, y + 1.7, z + .3)                          # the milestone
-    out.append(f'<line x1="{mx:.1f}" y1="{my:.1f}" x2="{mx:.1f}" y2="{my - 16:.1f}" stroke="#bcbfcb" stroke-width="1.2"/>'
-               f'<polygon points="{mx:.1f},{my - 28:.1f} {mx + 6:.1f},{my - 22:.1f} {mx:.1f},{my - 16:.1f} {mx - 6:.1f},{my - 22:.1f}" fill="{CORAL}"/>'
-               f'<polygon points="{mx:.1f},{my - 28:.1f} {mx + 6:.1f},{my - 22:.1f} {mx:.1f},{my - 16:.1f}" fill="#c9455f"/>')
-    return "".join(out)
-
-
-def weekly_plan(x, y, z):
-    """Lanes of work with this week's window outlined in coral."""
-    out = [rect_on_plane(x + .3, y + 1.5 + k * 1.05, z, 8.5, .8, fill=LANE) for k in range(3)]
-    for k, (bx, ln, colour) in enumerate(((.6, 2.4, "muted"), (3.3, 2.8, "blue"), (2.8, 2.2, "pale"), (6.4, 2.0, "muted"), (3.6, 2.4, "mint"))):
-        out.append(bar(x + bx, y + 1.6 + (k % 3) * 1.05, z + .01, ln, colour))
-    out.append(rect_on_plane(x + 2.6, y + 1.3, z + .05, 3.9, 3.35, fill="rgba(250,96,123,0.08)", stroke=CORAL, sw=1.6, extra='stroke-linejoin="round"'))
-    return "".join(out)
-
-
-def daily_huddle(x, y, z):
-    """Today's tasks, each with a check-in: two done, one still to go."""
-    out = []
-    for k, colour in enumerate(("mint", "mint", "blue")):
-        out.append(bar(x + .6, y + 1.6 + k * 1.05, z, 5.2, colour))
-        cx, cy = iso(x + 6.8, y + 1.9 + k * 1.05, z + .6)
-        out.append(check_mark(cx, cy, r=4.6) if k < 2 else f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="4.6" fill="none" stroke="{MINT}" stroke-width="1.3"/>')
-    return "".join(out)
-
-
-def retro(x, y, z):
-    """What went well (mint) and what to improve (coral), side by side."""
-    out = [text_on_plane(x + .5, y + 1.95, z, "Went well", size=7, fill=MINT),
-           text_on_plane(x + 4.9, y + 1.95, z, "Improve", size=7, fill=CORAL)]
-    out += [bar(x + .5, y + 2.3 + k * .75, z, 3.4, "mint", depth=.5) for k in range(3)]
-    out += [bar(x + 4.9, y + 2.3 + k * .75, z, 3.4, "coral", depth=.5) for k in range(2)]
-    return "".join(out)
+def planning_board(x, y, title, chips, extra=""):
+    """One of chapter 2's four small boards: a title and the six task chips
+    (chips: (card id, x, y, width) inside the board)."""
+    b = [f'<rect x="{x}" y="{y}" width="157" height="98" rx="5" fill="#232c48" stroke="#4a5ea8" stroke-width="1"/>',
+         f'<text x="{x + 9}" y="{y + 16}" fill="#fff" font-size="11" font-weight="700">{title}</text>', extra]
+    b += [f'<rect x="{x + cx}" y="{y + cy}" width="{w}" height="10" rx="3" fill="{CHIP[c]}"/>' for c, cx, cy, w in chips]
+    return "".join(b)
 
 
 def layer_sheet():
-    """"Level 2 · Look-ahead": the plan, drawn like Hoylu's isometric boards —
-    a navy plate with a lane per trade (a coloured tab at its start) and
-    week lines. The task bars themselves are in layer_cards(). The plate also
-    carries chapter 2's four small boards (.formats) and chapter 6's insight
-    columns (.reports). A dashed leader runs down to the trailer."""
-    x, y, z = PB_X, PB_Y, PB_Z
-    p = [plate(x, y, z, PB_LX, PB_LY, PB_T)]
-    lanes = [text_on_plane(x + .5, y + .95, z + .02, "Level 2 · Look-ahead", size=9.5, fill=PALE)]
+    """"Level 2 · Look-ahead": the planning workspace, drawn as a drafting sheet
+    floating above the site, with a leader line down to the trailer it lives
+    in. It holds the reports (chapter 6) and the four ways to plan (chapter 2);
+    the task cards (layer_cards) sit on top of it in chapters 5-6."""
+    p = [f'<rect class="sheet-bg" x="{SX}" y="{SY}" width="{SW}" height="{SH}" rx="6" fill="#1b2238" stroke="{LINE}" stroke-width="1.2"/>']
+    for x in range(SX + 100, SX + SW, 58):                                                     # week columns
+        p.append(f'<line x1="{x}" y1="{SY + 40}" x2="{x}" y2="{SY + SH - 10}" stroke="#34427a" stroke-width=".8" stroke-dasharray="2 3"/>')
+    p.append(f'<line x1="{SX + 12}" y1="{SY + 34}" x2="{SX + SW - 12}" y2="{SY + 34}" stroke="#34427a" stroke-width="1"/>')
+    p.append(f'<text class="sheet-title" x="{SX + 14}" y="{SY + 23}" fill="#dfe6ff" font-size="12.5" font-weight="700">Level 2 · Look-ahead</text>')
     for k, week in enumerate(("Wk 1", "Wk 2", "Wk 3", "Wk 4")):
-        lanes.append(text_on_plane(BAR_X0 + 9.0 + k * 2.2, y + 1.7, z + .02, week, size=7.5, fill=LINE_TEXT, weight=600))
-    for r, (cid, _, _) in enumerate(CARDS):
-        ly = lane_y(r)
-        lanes.append(rect_on_plane(x + .2, ly + .1, z + .01, PB_LX - .4, LANE_D - .2, fill=LANE))
-        lanes.append(rect_on_plane(x + .4, ly + .45, z + .015, .9, .6, fill=LANE_TAB[cid]))
-    for k in range(9):                                                # week lines
-        gx = BAR_X0 + k * BAR_SPAN / 8
-        lanes.append(line((gx, y + PB_HEAD, z + .012), (gx, y + PB_LY - .1, z + .012), stroke=GRID, sw=.8))
-    p.append(g("".join(lanes), cls="lanes"))
+        p.append(f'<text x="{SX + 160 + k * 44}" y="{SY + 23}" fill="#8f9cc9" font-size="10" font-weight="600">{week}</text>')
+    for (x, y) in ((SX, SY), (SX + SW, SY), (SX, SY + SH), (SX + SW, SY + SH)):                 # drafting corner ticks
+        p.append(f'<path d="M{x-8} {y} H{x+8} M{x} {y-8} V{y+8}" stroke="{LINE}" stroke-width="1"/>')
 
-    # Chapter 2: four ways to plan the same work
-    boards = [mini_board(0, x + .3, y + .3, "Pull plan", pull_plan), mini_board(1, x + 9.8, y + .3, "Weekly plan", weekly_plan),
-              mini_board(2, x + .3, y + 5.4, "Daily huddle", daily_huddle), mini_board(3, x + 9.8, y + 5.4, "Retro", retro)]
-    p.append(g("".join(boards), cls="formats"))
-
-    # Chapter 6: insights — plan completion by week; the coral week is the rain
-    rep = [text_on_plane(x + .5, y + 1.0, z + .02, "Plan completion by week", size=9.5, fill=PALE)]
-    for k, (hgt, colour) in enumerate(((3.2, "blue"), (4.0, "blue"), (3.4, "blue"), (4.6, "blue"), (1.8, "coral"), (4.2, "blue"), (4.9, "blue"))):
-        cx = BAR_X0 + .6 + k * 2.35
-        rep.append(flat_bar(cx, y + 4.2, z + .02, 1.3, 1.3, hgt, *BAR_COLOURS[colour], cls="col-bar", extra=f'style="--i:{k}"'))
-    for k, (ln, colour) in enumerate(((5.5, "coral"), (3.2, "pale"), (2.0, "lavender"))):   # why work slipped: weather, materials, crew
-        rep.append(bar(BAR_X0 + .4, y + 7.0 + k * 1.0, z + .02, ln, colour, depth=.55, cls="rep-reason", extra=f'style="--i:{k}"'))
-        rep.append(text_on_plane(BAR_X0 + .6 + ln, y + 7.45 + k * 1.0, z + .03, ("Weather", "Materials", "Crew")[k], size=7, fill=LINE_TEXT, weight=600))
+    # Reports (chapter 6): plan completion (PPC) donut, why work slipped, progress
+    rep = [f'<g class="rep rep-donut" transform="translate({SX + 248} {SY + 118})"><circle r="38" fill="none" stroke="#34427a" stroke-width="12"/>'
+           f'<circle class="donut" r="38" fill="none" stroke="{GREEN}" stroke-width="12" stroke-dasharray="239" stroke-dashoffset="239" transform="rotate(-90)"/>'
+           f'<text y="5" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">PPC</text></g>']
+    for i, (label, w, colour) in enumerate((("Weather", 70, CORAL), ("Materials", 40, YELLOW), ("Crew", 26, BLUE))):
+        y = SY + 182 + i * 20
+        rep.append(f'<g class="rep rep-bar" style="--i:{i}"><text x="{SX + 172}" y="{y + 9}" fill="#b8c6fb" font-size="10" font-weight="600">{label}</text>'
+                   f'<rect class="rep-fill" x="{SX + 232}" y="{y}" width="{w}" height="10" rx="3" fill="{colour}"/></g>')
+    rep.append(f'<g class="rep rep-progress"><text x="{SX + 172}" y="{SY + 62}" fill="#b8c6fb" font-size="10" font-weight="600">Progress</text>'
+               f'<rect x="{SX + 232}" y="{SY + 53}" width="84" height="10" rx="3" fill="#34427a"/><rect class="rep-fill" x="{SX + 232}" y="{SY + 53}" width="58" height="10" rx="3" fill="{BLUE}"/></g>')
     p.append(g("".join(rep), cls="reports"))
 
-    a, b = iso(x + PB_LX, y + PB_LY, z - PB_T), iso(TP_X + TP_LX / 2, TP_Y, TP_Z + .1)   # leader to the trailer panel
-    p.append(f'<path class="leader" d="M{a[0]:.1f} {a[1]:.1f} L{a[0]:.1f} {b[1] - 30:.1f} L{b[0]:.1f} {b[1]:.1f}" fill="none" stroke="{EDGE_SOFT}" stroke-width="1" stroke-dasharray="3 3"/>'
-             f'<circle cx="{b[0]:.1f}" cy="{b[1]:.1f}" r="3" fill="{EDGE_SOFT}"/>')
+    # Four ways to plan (chapter 2): the same six tasks on four boards
+    x0, y0 = SX + 6, SY + 42
+    boards = [
+        planning_board(x0, y0, "Pull plan",
+                       [("c1", 9, 30, 40), ("c2", 9, 46, 40), ("c3", 58, 30, 40), ("c4", 58, 46, 40), ("c5", 107, 30, 40), ("c6", 107, 46, 40)],
+                       "".join(f'<path d="M{x0 + 51 + k * 49} {y0 + 40} h5" stroke="#8aa2ff" stroke-width="1.4"/>' for k in range(2))),          # hand-off arrows
+        planning_board(x0 + 163, y0, "Weekly plan",
+                       [("c1", 9, 28, 46), ("c2", 30, 41, 46), ("c3", 58, 54, 46), ("c4", 72, 28, 40), ("c5", 96, 67, 46), ("c6", 112, 80, 36)],
+                       "".join(f'<line x1="{x0 + 163 + 9 + k * 28}" y1="{y0 + 24}" x2="{x0 + 163 + 9 + k * 28}" y2="{y0 + 92}" stroke="#34427a" stroke-dasharray="2 3"/>' for k in range(6))),   # day lines
+        planning_board(x0, y0 + 104, "Daily huddle",
+                       [(c, 9, 26 + k * 12, 98) for k, c in enumerate(("c1", "c3", "c5", "c2", "c4", "c6"))],
+                       "".join(f'<circle cx="{x0 + 124}" cy="{y0 + 104 + 31 + k * 12}" r="4" fill="{GREEN if k < 3 else "none"}" stroke="{GREEN}" stroke-width="1.2"/>' for k in range(6))),   # check-ins
+        planning_board(x0 + 163, y0 + 104, "Retro",
+                       [("c1", 9, 34, 62), ("c5", 9, 50, 62), ("c6", 9, 66, 62), ("c2", 86, 34, 62), ("c3", 86, 50, 62), ("c4", 86, 66, 62)],
+                       f'<text x="{x0 + 163 + 9}" y="{y0 + 104 + 29}" fill="{GREEN}" font-size="9.5" font-weight="700">WENT WELL</text>'
+                       f'<text x="{x0 + 163 + 86}" y="{y0 + 104 + 29}" fill="{CORAL}" font-size="9.5" font-weight="700">IMPROVE</text>'),
+    ]
+    p.append(g("".join(f'<g class="fmt" style="--i:{i}">{b}</g>' for i, b in enumerate(boards)), cls="formats"))
+
+    # leader line from the sheet down to the trailer
+    ta = iso(TX + 4.5, TY + 1.8, 3.6)
+    p.append(f'<path class="leader" d="M{SX + 90} {SY + SH} V{ta[1] - 40:.1f} L{ta[0]:.1f} {ta[1]:.1f}" fill="none" stroke="{LINE}" stroke-width="1" stroke-dasharray="3 3"/><circle cx="{ta[0]:.1f}" cy="{ta[1]:.1f}" r="3" fill="{LINE}"/>')
     return g("".join(p), id_="sheet")
 
 
 def layer_signal():
-    """The dashed green pulse from the foreman's phone up to the plan panel
-    above the trailer (chapters 0 and 3), ending in a dot on the panel."""
+    """The dashed green pulse from the foreman's phone up to the trailer's
+    plan board (chapters 0 and 3), ending in a dot on the board."""
     fx, fy = iso(20.5, 20.5)
-    phone = (fx - 14, fy - 50)                       # the foreman's tablet
-    end = iso(TP_X + TP_LX * .7, TP_Y + TP_LY, TP_Z - .3)
-    return g(f'<path class="signal-path" d="M{phone[0]:.1f} {phone[1]:.1f} C{phone[0]:.1f} {phone[1] - 110:.1f} {end[0] + 60:.1f} {end[1] + 70:.1f} {end[0]:.1f} {end[1]:.1f}" fill="none" stroke="{MINT}" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 14"/>'
-             f'<circle class="signal-end" cx="{end[0]:.1f}" cy="{end[1]:.1f}" r="5" fill="{MINT}"/>', id_="signal")
-
-
-def task_bar(cid, label, length):
-    """One task: a raised bar drawn at its own origin (its back-left-bottom
-    corner), so script.js can move it with a translate. Faces take their
-    colours from styles.css (by data-st); .bar-check shows when done and
-    .bar-flag (a constraint block) when blocked."""
-    h, d = BAR_H, BAR_W
-    faces = (f'<polygon class="bar-side" points="{rpts((0, d, 0), (length, d, 0), (length, d, h), (0, d, h))}"/>'
-             f'<polygon class="bar-end" points="{rpts((length, 0, 0), (length, d, 0), (length, d, h), (length, 0, h))}"/>'
-             f'<polygon class="bar-top" points="{rpts((0, 0, h), (length, 0, h), (length, d, h), (0, d, h))}"/>')
-    words = text_on_plane(.35, .72, h, label, size=7.6, cls="bar-label", anchor_rel=True)
-    fx, fy = rel(.4, .1, h)
-    flag = (f'<g class="bar-flag" transform="translate({fx:.1f} {fy:.1f})">'
-            f'<polygon points="{rpts((0, .8, 0), (1.3, .8, 0), (1.3, .8, .45), (0, .8, .45))}" fill="#d9506a"/>'
-            f'<polygon points="{rpts((1.3, 0, 0), (1.3, .8, 0), (1.3, .8, .45), (1.3, 0, .45))}" fill="#b9425a"/>'
-            f'<polygon points="{rpts((0, 0, .45), (1.3, 0, .45), (1.3, .8, .45), (0, .8, .45))}" fill="{CORAL}" stroke="{WHITE}" stroke-width=".7"/></g>')
-    cx, cy = rel(length - .2, .5, h + .9)
-    return (f'<g class="card" id="{cid}" transform="translate({{X}} {{Y}})">{faces}{words}{flag}'
-            + check_mark(cx, cy, r=6, cls="bar-check") + '</g>')
+    phone = (fx + 4, fy - 36)
+    end = (BX0 + BWd / 2, BY0 + BHt + 2)
+    return g(f'<path class="signal-path" d="M{phone[0]:.1f} {phone[1]:.1f} C{phone[0]:.1f} {phone[1] - 110:.1f} {end[0] + 60:.1f} {end[1] + 70:.1f} {end[0] + 40:.1f} {end[1]:.1f}" fill="none" stroke="{GREEN}" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 14"/>'
+             f'<circle class="signal-end" cx="{end[0] + 40:.1f}" cy="{end[1]:.1f}" r="5" fill="{GREEN}"/>', id_="signal")
 
 
 def layer_cards():
-    """The six task bars, starting in the "sched" layout; script.js moves them
-    per chapter. #deps holds the dependency arrows script.js draws."""
-    out = []
-    for cid, label, length in CARDS:
+    """Six task cards, white with a status bar on the left. They start in the
+    "sched" layout; script.js moves them per chapter. #deps holds the
+    dependency lines script.js draws."""
+    cards = []
+    for cid, label in CARDS:
         x, y = LAYOUTS["sched"][cid]
-        out.append(task_bar(cid, label, length).replace("{X}", f"{x}").replace("{Y}", f"{y}"))
-    return g('<g id="deps"></g>' + "".join(out), id_="cards")
+        cards.append(f'<g class="card" id="{cid}" transform="translate({x} {y})"><rect class="card-bg" width="{CARD_W}" height="{CARD_H}" rx="5"/><rect class="card-bar" width="5" height="{CARD_H}" rx="2"/>'
+                     f'<text x="12" y="18" font-size="11" font-weight="700" fill="#1b2236">{label}</text></g>')
+    return g('<g id="deps"></g>' + "".join(cards), id_="cards")
 
 
 def cursor(id_, name, colour):
@@ -680,58 +553,39 @@ def layer_cursors():
 # Data for script.js: bar layouts, dependency arrows and label anchors
 # =============================================================================
 # How far each floor lifts in chapter 1. These must match the translateY values
-# in styles.css §11 ("Chapter 1"), so bars placed on a floor land on it.
+# in styles.css §11 ("Chapter 1"), so cards placed on a floor land on it.
 EXPLODE = {0: 0, 1: -52, 2: -112, 3: -172, 4: -232}
-LENGTH = {cid: length for cid, _, length in CARDS}
 
 
-def on_room(cid, lv, zx, zy):
-    """Bar position (its back-left-bottom corner, in drawing pixels) that centres bar `cid` on a room."""
-    L = LENGTH[cid]
-    x, y = iso(BX + zx - L / 2, BY + zy - BAR_W / 2, lv * FH + .46)
-    return [round(x, 1), round(y + EXPLODE[lv], 1)]
+def room_centre(lv, zx, zy):
+    """The point (zx, zy) units into the building, on floor lv, after the lift."""
+    x, y = iso(BX + zx, BY + zy, lv * FH + .46)
+    return x, y + EXPLODE[lv]
 
 
-# Board layouts: card → (lane, start in site units along the board)
-GRID_LAYOUTS = {
-    "sched":    {"c1": (0, 0), "c2": (1, 2.4), "c3": (2, 4.6), "c4": (3, 6.4), "c5": (4, 9.0), "c6": (5, 12.6)},   # each after the one it depends on
-    "shift":    {"c1": (0, 0), "c2": (1, 5.4), "c3": (2, 4.6), "c4": (3, 6.4), "c5": (4, 11.4), "c6": (5, 13.2)},  # chapter 4: rain pushes the pour and what follows
-    "conflict": {"c1": (0, 0), "c2": (1, 2.4), "c3": (2, 4.6), "c4": (2, 5.6), "c5": (4, 9.0), "c6": (5, 12.6)},   # chapter 5: plumbing lands on electrical's lane and time
-    "resolved": {"c1": (0, 0), "c2": (1, 2.4), "c3": (2, 4.6), "c4": (3, 9.6), "c5": (4, 11.6), "c6": (5, 13.2)},  # chapter 5, after: plumbing moved after electrical
+def card_at(cx, cy):
+    """Card position (top-left corner) that centres a card on (cx, cy)."""
+    return [round(cx - CARD_W / 2, 1), round(cy - CARD_H / 2, 1)]
+
+
+CX0 = SX + 16                                                     # left edge of card rows on the sheet
+def rows(xs, dy=0):
+    """Cards c1…c6 one per row, 32px apart, each indented by xs[i] (a Gantt-like stair)."""
+    return {f"c{i+1}": [CX0 + xs[i], SY + 48 + i * 32 + dy] for i in range(6)}
+
+
+LAYOUTS = {
+    "sched":    rows([0, 40, 84, 110, 150, 196]),                 # the schedule: each task after the one it depends on
+    "shift":    rows([0, 40, 84, 110, 194, 214]),                 # chapter 4: rain delay pushes the later tasks right
+    "conflict": {**rows([0, 40, 84, 110, 150, 196]), "c4": [CX0 + 96, SY + 48 + 2 * 32 + 10]},   # chapter 5: plumbing lands on electrical
+    "resolved": rows([0, 40, 84, 166, 196, 214]),                 # chapter 5, after: plumbing moved after electrical
+    "pull":     {"c1": [CX0, SY + 70], "c2": [CX0, SY + 104], "c3": [CX0 + 102, SY + 70],      # chapter 2 (hidden behind the four boards)
+                 "c4": [CX0 + 102, SY + 104], "c5": [CX0 + 204, SY + 70], "c6": [CX0 + 204, SY + 104]},
+    "zones":    {"c1": card_at(*room_centre(1, 3, 2.4)), "c3": card_at(*room_centre(1, 9, 2.4)),   # chapter 1: each task on its room
+                 "c4": card_at(*room_centre(1, 3, 6.7)), "c5": card_at(*room_centre(1, 9, 6.7)),
+                 "c2": card_at(*room_centre(2, 3, 2.4)), "c6": card_at(*room_centre(2, 9, 6.7))},
+    "reports":  {f"c{i+1}": [CX0, SY + 52 + i * 30] for i in range(6)},   # chapter 6: a list beside the reports
 }
-
-
-def to_pixels(lane, start):
-    x, y = iso(*bar_corner(lane, start))
-    return [round(x, 1), round(y, 1)]
-
-
-LAYOUTS = {name: {cid: to_pixels(*spot) for cid, spot in grid.items()} for name, grid in GRID_LAYOUTS.items()}
-LAYOUTS["pull"] = LAYOUTS["sched"]       # chapter 2 (the bars are hidden behind the four small boards)
-LAYOUTS["reports"] = LAYOUTS["sched"]    # chapter 6 (the bars are hidden; the insight columns show)
-LAYOUTS["zones"] = {"c1": on_room("c1", 1, 3, 2.4), "c3": on_room("c3", 1, 9, 2.4), "c4": on_room("c4", 1, 3, 6.7),   # chapter 1: each task on its room
-                    "c5": on_room("c5", 1, 9, 6.7), "c2": on_room("c2", 2, 3, 2.4), "c6": on_room("c6", 2, 9, 6.7)}
-
-DEPENDENCIES = [("c1", "c3"), ("c1", "c5"), ("c3", "c5"), ("c4", "c5"), ("c2", "c6"), ("c5", "c6")]
-
-
-def dependency_arrow(grid, a, b):
-    """Hoylu's dependency connector: from the end of bar a, a short step out,
-    across to b's lane, and into b's start, with a dot and an arrowhead."""
-    (la, sa), (lb, sb) = grid[a], grid[b]
-    ztop = PB_Z + .02 + BAR_H
-    ya, yb = lane_y(la) + .25 + BAR_W / 2, lane_y(lb) + .25 + BAR_W / 2
-    xe = BAR_X0 + sa + LENGTH[a]
-    xs = BAR_X0 + sb
-    turn = max(xe + .6, min(xs - .6, xe + 1.2)) if xs > xe + .6 else xe + .6
-    route = [iso(xe, ya, ztop), iso(turn, ya, ztop), iso(turn, yb, ztop), iso(xs, yb, ztop)]
-    d = "M" + " L".join(f"{px:.1f} {py:.1f}" for px, py in route)
-    tip, back1, back2 = iso(xs, yb, ztop), iso(xs - .55, yb - .25, ztop), iso(xs - .55, yb + .25, ztop)
-    return {"from": a, "to": b, "d": d, "dot": [round(route[0][0], 1), round(route[0][1], 1)],
-            "head": f"{tip[0]:.1f},{tip[1]:.1f} {back1[0]:.1f},{back1[1]:.1f} {back2[0]:.1f},{back2[1]:.1f}"}
-
-
-LINKS = {name: [dependency_arrow(grid, a, b) for a, b in DEPENDENCIES] for name, grid in GRID_LAYOUTS.items()}
 
 ANCHORS = {                                                       # points labels can be pinned to (script.js CHAPTERS → labels)
     "foreman":  [round(v, 1) for v in iso(20.5, 20.5)],
@@ -739,8 +593,8 @@ ANCHORS = {                                                       # points label
     "crew":     [round(v, 1) for v in iso(14, 24.4)],
     "lv2face":  [round(v, 1) for v in iso(BX + 3, BY + BD, 1.5 * FH + .2)],         # Level 2's front face
     "conflict": [round(v, 1) for v in iso(BX + 12, BY + 4.5, 1.5 * FH + .2)],       # Level 2's side face
-    "lv1":      [round(v, 1) for v in (lambda p: (p[0], p[1] + EXPLODE[1]))(iso(BX + 6, BY, FH + .46))],   # Level 2's back edge, lifted
-    "board":    [round(v, 1) for v in iso(TP_X + TP_LX / 2, TP_Y, TP_Z + .2)],      # top of the trailer's plan panel
+    "lv1":      [round(v, 1) for v in room_centre(1, 6, 0)],                         # Level 2's back edge, lifted
+    "board":    [BX0 + BWd / 2, BY0],                                                 # top of the trailer's plan board
 }
 
 
@@ -769,7 +623,7 @@ LAYERS = [
     layer_cursors(),
 ]
 
-BLUEPRINT = {"layouts": LAYOUTS, "links": LINKS, "anchors": ANCHORS}
+BLUEPRINT = {"layouts": LAYOUTS, "anchors": ANCHORS, "card": [CARD_W, CARD_H]}
 svg = (f'<svg class="site" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true" '
        f'font-family="Montserrat, system-ui, sans-serif" data-blueprint=\'{json.dumps(BLUEPRINT, separators=(",", ":"))}\'>'
        + "".join(LAYERS) + '</svg>')

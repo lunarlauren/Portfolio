@@ -640,8 +640,8 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
      #ground #shadows #pour #pour-stop #crane-a #building #progress #crane-b
      #trailer #trailer-board #loader #mixer #pickup #people #phone-ui #weather
      #sheet #signal #cards #cursors
-   (#building holds the five floors, .level.lv0…lv4; #sheet is the plan
-   board with .lanes, .formats and .reports; #cards holds the six task bars.)
+   (#building holds the five floors, .level.lv0…lv4; #sheet is the flat plan
+   board with .formats and .reports; #cards holds the six task cards.)
 
    How chapters change it: script.js writes data-step="N" on the stage, and
    the rules below, grouped by chapter, show, hide, recolour or move groups.
@@ -675,45 +675,33 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 .site .zone { transition: fill .6s var(--ease); }
 .site .zone-flag { transition: opacity .6s var(--ease), fill .6s var(--ease); }
 
-/* The look-ahead board (#sheet) and its task bars (#cards) only appear in
-   the chapters about planning (1 shows the bars on the floors, 2 the four
-   small boards, 5 the clash, 6 the insights). */
+/* The look-ahead board (#sheet) and its task cards (#cards) only appear in
+   the chapters about planning (1 shows the cards on the floors, 2 the four
+   boards, 5 the clash, 6 the reports). */
 :is([data-step="0"], [data-step="1"], [data-step="3"], [data-step="4"]) .site #sheet { opacity: 0; }
-:is([data-step="0"], [data-step="2"], [data-step="3"], [data-step="4"], [data-step="6"]) .site #cards { opacity: 0; }
-.site .lanes { transition: opacity .5s var(--ease); }
-:is([data-step="2"], [data-step="6"]) .site .lanes { opacity: 0; }   /* the four boards / the insights take the plate */
+:is([data-step="0"], [data-step="2"], [data-step="3"], [data-step="4"]) .site #cards { opacity: 0; }
 
 /* Looping motion (rain, the pulse) pauses while the drawing is off screen. */
 .is-offscreen .site * { animation-play-state: paused !important; }
 
-/* --- Task bars (#cards): one set of six raised bars, moved between layouts
-   by script.js, in the shades Hoylu uses for its isometric task bars. data-st
-   sets the colour: plan (blue), wip (yellow), done (mint, with a check),
-   ready (white with a mint edge), block (coral, with a constraint block).
-   --top / --front / --end are the three visible faces; --label the text
-   (dark on every colour, 4.5:1 or better). */
-.site .card { --top: #6082fa; --front: #4f6edb; --end: #4159b8; --label: var(--ink); transition: transform .9s var(--ease-in-out); }
-.site .card[data-st="wip"]   { --top: #ffd000; --front: #e0b800; --end: #c29f00; --label: var(--ink); }
-.site .card[data-st="done"]  { --top: #5fd3b5; --front: #43b398; --end: #348f7a; --label: var(--ink); }
-.site .card[data-st="ready"] { --top: #e6ebf7; --front: #b9c2da; --end: #98a2be; --label: var(--ink); }
-.site .card[data-st="block"] { --top: #fa607b; --front: #d9506a; --end: #b9425a; --label: var(--ink); }
-.site .bar-top { fill: var(--top); transition: fill .4s var(--ease); }
-.site .card[data-st="ready"] .bar-top { stroke: #5fd3b5; stroke-width: 1.4; }
-.site .bar-side { fill: var(--front); transition: fill .4s var(--ease); }
-.site .bar-end { fill: var(--end); transition: fill .4s var(--ease); }
-.site .bar-label { fill: var(--label); transition: fill .4s var(--ease); }
-.site :is(.bar-check, .bar-flag) { opacity: 0; transition: opacity .4s var(--ease); }
-.site .card[data-st="done"] .bar-check, .site .card[data-st="block"] .bar-flag { opacity: 1; }
-
-/* Dependency arrows (#deps, drawn by script.js): a white elbow from the end of
-   one bar into the start of the next, drawn in one after another. */
-.site .dep path { fill: none; stroke: #fafbff; stroke-width: 1.6; stroke-linejoin: round; stroke-dasharray: 420; stroke-dashoffset: 420;
-  animation: dep-draw .9s var(--ease) calc(.8s + var(--i) * .08s) forwards; }
-.site .dep :is(circle, polygon) { fill: #fafbff; opacity: 0; animation: dep-show .3s var(--ease) calc(1.2s + var(--i) * .08s) forwards; }
-.site .dep-clash path { stroke: var(--coral); stroke-width: 2; }
-.site .dep-clash :is(circle, polygon) { fill: var(--coral); }
+/* --- Task cards (#cards): one set of six, moved between layouts by script.js.
+   data-st sets the status colour: plan (blue), wip (yellow), done/ready
+   (green), block (coral). Dependency lines (.dep) are drawn by script.js. */
+.site .card { transition: transform .9s var(--ease-in-out); }
+.site .card-bg { fill: #fff; stroke: #c9d4f5; stroke-width: 1; transition: stroke .4s var(--ease), stroke-width .4s var(--ease); }
+.site .card-bar { fill: var(--blue); transition: fill .4s var(--ease); }
+.site .card[data-st="wip"] .card-bar { fill: var(--yellow); }
+.site .card[data-st="done"] .card-bar, .site .card[data-st="ready"] .card-bar { fill: var(--green); }
+.site .card[data-st="block"] .card-bar { fill: var(--coral); }
+.site .card[data-st="block"] .card-bg { stroke: var(--coral); stroke-width: 2; }
+.site .card[data-st="ready"] .card-bg { stroke: var(--green); stroke-width: 2; }
+.site .dep {
+  fill: none; stroke: #8aa2ff; stroke-width: 1.6;
+  stroke-dasharray: 420; stroke-dashoffset: 420;                       /* drawn in, one after another */
+  animation: dep-draw .9s var(--ease) calc(.8s + var(--i) * .08s) forwards;
+}
+.site .dep-clash { stroke: var(--coral); stroke-width: 2.2; }
 @keyframes dep-draw { to { stroke-dashoffset: 0; } }
-@keyframes dep-show { to { opacity: 1; } }
 
 /* --- Chapter 0 (hero) and chapter 3: a foreman's update reaches the plan.
    A dashed pulse runs from his phone to the board on the site trailer
@@ -776,14 +764,14 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 
 /* --- Chapter 6: daily planning becomes clear reporting.
    The building has progressed (more glass, Level 2 green); the board turns
-   into Hoylu's insights: plan-completion columns rise week by week (the coral
-   one is the rain week), and bars show why work slipped. */
+   into reports: a PPC donut and bars of why work slipped. */
 [data-step="6"] .site .glazing-late { opacity: 1; }
 [data-step="6"] .site .zone-flag:not(.zone-flag-b) { opacity: .9; fill: var(--green); }
 [data-step="6"] .site .reports { opacity: 1; }
-.site .col-bar { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); transition: transform .8s cubic-bezier(.2, 1, .3, 1) calc(.5s + var(--i, 0) * .1s); }
-.site .rep-reason { transform-box: fill-box; transform-origin: 0 50%; transform: scaleX(0); transition: transform .7s var(--ease) calc(1.1s + var(--i, 0) * .12s); }
-[data-step="6"] .site :is(.col-bar, .rep-reason) { transform: none; }
+.site .donut { transition: stroke-dashoffset 1.2s var(--ease) .5s; }
+[data-step="6"] .site .donut { stroke-dashoffset: 55; }
+.site .rep-fill { transform-box: fill-box; transform-origin: left; transform: scaleX(0); transition: transform .8s var(--ease) calc(.7s + var(--i, 0) * .12s); }
+[data-step="6"] .site .rep-fill { transform: none; }
 
 
 /* =============================================================================
