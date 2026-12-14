@@ -10,9 +10,11 @@ WHAT THIS MAKES
     public/hoylu/index.html, replacing the previous drawing (the <svg> whose
     class is "site").
 
-    Hoylu's own artwork (people, crane, mixer, loader, the mobile task list) is
-    placed from public/hoylu/img/*.webp; see ART for each image's size and the
-    point that stands on the ground.
+    Everything is vector line art with ONE outline weight (LW); the workers'
+    outlines are scaled so they match it at their drawn size. The workers are Hoylu's own,
+    cut from its crane illustration (scripts/hoylu-art/figure-*.svg) and
+    restyled to the same outline; the only picture is Hoylu's mobile task list
+    on the foreman's phone (public/hoylu/img/task-list-mobile.webp).
 
     The page never swaps drawings. The same drawing stays on screen through the
     whole story, and each chapter shows, hides, recolours or moves its parts:
@@ -42,7 +44,7 @@ LAYERS (back to front) — the ids styles.css and script.js rely on
     #shadows         soft shadows of the building, trailer, vehicles, cranes
     #pour            the concrete pour bay (front right)
     #pour-stop       coral fill over the pour bay: "pour stopped" (chapter 4)
-    #crane-a         tower crane behind the building (Hoylu's crane, mirrored)
+    #crane-a         tower crane behind the building
     #building        .level.lv0 … .lv4: each floor's slab, rooms (.zone) and
                      columns (.cols); .glazing on the lower two floors
     #progress        later glazing (.glazing-late / -final), .rebar, Level 2's
@@ -50,9 +52,9 @@ LAYERS (back to front) — the ids styles.css and script.js rely on
     #crane-b         tower crane in front of the building
     #trailer         the site trailer
     #trailer-board   the small "The plan" panel above the trailer (.tb-live bar)
-    #loader #mixer #pickup   vehicles (the first two are Hoylu's artwork)
-    #people          crews and Hoylu's people; #foreman (with phone) and
-                     #next-crew (drywall) are the ones the story moves
+    #loader #mixer #pickup   vehicles
+    #people          Hoylu's workers; #foreman (with tablet) and #next-crew
+                     (drywall) are the ones the story moves
     #phone-ui        Hoylu's mobile task list, beside the foreman (chapters 3-4)
     #weather         .storm sky, .rain drops (.drop), clouds (chapter 4)
     #sheet           the "Level 2 · Look-ahead" plan board: .lanes (one per
@@ -71,7 +73,7 @@ DATA FOR script.js (stored on the SVG as data-blueprint)
 COMMON EDITS
     Rename a task ............. CARDS (label and bar length)
     Change a bar arrangement .. GRID_LAYOUTS (lane and start); script.js picks one per chapter
-    Move or add a person ...... layer_people() (figures are in public/hoylu/img)
+    Move or add a person ...... layer_people() (figures: FIGURES and scripts/hoylu-art)
     Rain amount ............... RAIN_DROPS
     Colours ................... the palette constants just below
 """
@@ -132,22 +134,16 @@ LANE_TAB = {"c1": LAVENDER, "c2": PALE, "c3": CORAL, "c4": BLUE, "c5": MINT, "c6
 RAIN_DROPS = 120                          # chapter 4's rain
 RAIN_SEED = 4                             # fixed, so the drops land in the same places every run
 
-# Hoylu's own artwork (public/hoylu/img): pixel size and the point that stands on the ground (fractions)
-ART = {
-    "superintendent": ((512, 1361), (.36, .97)),
-    "owner":          ((512, 1268), (.6, .94)),
-    "project-manager": ((512, 1053), (.3, .95)),
-    "scheduler":      ((512, 900), (.6, .97)),
-    "crane":          ((512, 680), (.6, .95)),
-    "mixer":          ((512, 475), (.5, .82)),
-    "loader":         ((512, 443), (.6, .85)),
-    "task-list-mobile": ((402, 874), (0, 0)),
-    # Workers cut from Hoylu's crane illustration (vector, charcoal with blue hairlines)
-    "figure-tablet":      ((62, 137), (.62, .98)),
-    "figure-drawings":    ((68, 131), (.6, .98)),
-    "figure-wheelbarrow": ((97, 130), (.3, .97)),
-    "figure-plan-table":  ((102, 130), (.42, .97)),
+# Hoylu's workers, cut from Hoylu's crane illustration (public/hoylu/img/figure-*.svg):
+# each figure's size in its own units and the point that stands on the ground (fractions)
+FIGURES = {
+    "tablet":      (.62, .98),    # a site lead with a tablet
+    "wheelbarrow": (.3, .97),     # a labourer with a wheelbarrow
 }
+# (Hoylu's art also has workers reading drawings and two planners at a table;
+#  their fine drawing detail turns into a blur at this size, so they're left out.)
+LW = 1          # every outline in the drawing is this wide (in drawing units; the camera scales all alike)
+FIG_HEIGHT = 64  # workers are drawn about this tall, so their outlines are scaled to match LW
 
 
 # =============================================================================
@@ -195,7 +191,7 @@ def line(p, q, stroke=EDGE, sw=1, cls="", extra=""):
     return f'<line{k} x1="{a:.1f}" y1="{b:.1f}" x2="{c:.1f}" y2="{d:.1f}" stroke="{stroke}" stroke-width="{sw}" {extra}/>'
 
 
-def box(x, y, z, dx, dy, dz, top=TOP, left=LEFT, right=RIGHT, stroke=EDGE, sw=.9, cls=""):
+def box(x, y, z, dx, dy, dz, top=TOP, left=LEFT, right=RIGHT, stroke=EDGE, sw=1, cls=""):
     """A solid block from corner (x, y, z), dx × dy × dz units. The three
     visible faces: top, left (the +y side, facing down-left) and right (the
     +x side, facing down-right)."""
@@ -206,7 +202,7 @@ def box(x, y, z, dx, dy, dz, top=TOP, left=LEFT, right=RIGHT, stroke=EDGE, sw=.9
     return f'<g{k} stroke="{stroke}" stroke-width="{sw}" stroke-linejoin="round">{l}{r}{t}</g>'
 
 
-def plate(x, y, z, dx, dy, t, top=GROUND, left=GROUND_L, right=GROUND_R, stroke=EDGE_SOFT, sw=.8, cls=""):
+def plate(x, y, z, dx, dy, t, top=GROUND, left=GROUND_L, right=GROUND_R, stroke=EDGE_SOFT, sw=1, cls=""):
     """A thin plate whose top is at height z (the plan boards and panels)."""
     k = f' class="{cls}"' if cls else ""
     return (f'<g{k}>' + poly([(x, y + dy, z), (x + dx, y + dy, z), (x + dx, y + dy, z - t), (x, y + dy, z - t)], fill=left)
@@ -231,16 +227,39 @@ def text_on_plane(x, y, z, words, size=9, fill=PALE, weight=700, cls="", anchor_
             f'font-weight="{weight}" fill="{fill}">{words}</text>')
 
 
-def art(name, x, y, z=0, height=60, flip=False, id_="", cls=""):
-    """Place one of Hoylu's illustrations so its ground point stands on site
-    point (x, y, z), `height` drawing pixels tall. flip mirrors it."""
-    (iw, ih), (fx, fy) = ART[name]
-    w = height * iw / ih
+def figure_symbols():
+    """Hoylu's workers as reusable <symbol>s, restyled to the drawing's one
+    outline colour and weight (numbers rounded to keep the page light)."""
+    out = []
+    for name in FIGURES:
+        src = (pathlib.Path(__file__).resolve().parent / "hoylu-art" / f"figure-{name}.svg").read_text()
+        vb = re.search(r'viewBox="([^"]+)"', src).group(1)
+        inner = src[src.index(">", src.index("<svg")) + 1:src.rindex("</svg>")]
+        inner = re.sub(r"ns0:|xmlns(:ns0)?=\"[^\"]*\"", "", inner)
+        inner = re.sub(r"(-?\d+\.\d{2,})", lambda m: f"{float(m.group(1)):.1f}", inner)
+        inner = re.sub(r"stroke:#[0-9a-fA-F]{6}", f"stroke:{EDGE}", inner)
+        vh = float(vb.split()[3])
+        inner = re.sub(r"stroke-width:[\d.]+px", f"stroke-width:{LW * vh / FIG_HEIGHT:.2f}px", inner)   # same weight as everything else once scaled
+        out.append(f'<symbol id="fig-{name}" viewBox="{vb}">{inner}</symbol>')
+    return "".join(out)
+
+
+FIG_SIZE = {}   # filled in from the files' viewBoxes
+
+
+def figure(name, x, y, z=0, height=64, flip=False, id_="", cls=""):
+    """Place one of Hoylu's workers so their feet stand on site point (x, y, z)."""
+    if name not in FIG_SIZE:
+        src = (pathlib.Path(__file__).resolve().parent / "hoylu-art" / f"figure-{name}.svg").read_text()
+        _, _, vw, vh = map(float, re.search(r'viewBox="([^"]+)"', src).group(1).split())
+        FIG_SIZE[name] = (vw, vh)
+    vw, vh = FIG_SIZE[name]
+    fx, fy = FIGURES[name]
+    w = height * vw / vh
     px, py = iso(x, y, z)
     m = " scale(-1 1)" if flip else ""
-    ext = "svg" if name.startswith("figure-") else "webp"
-    img = f'<image href="/hoylu/img/{name}.{ext}" x="{-fx * w:.1f}" y="{-fy * height:.1f}" width="{w:.1f}" height="{height:.1f}"/>'
-    return g(img, cls=cls, id_=id_, extra=f'transform="translate({px:.1f} {py:.1f}){m}"')
+    use = f'<use href="#fig-{name}" x="{-fx * w:.1f}" y="{-fy * height:.1f}" width="{w:.1f}" height="{height:.1f}"/>'
+    return g(use, cls=cls, id_=id_, extra=f'transform="translate({px:.1f} {py:.1f}){m}"')
 
 
 def front_window(x0, z, width=3.4):
@@ -285,8 +304,8 @@ def bar(x, y, z, length, colour="blue", depth=.6, height=.3, cls="", extra=""):
 # Layers, back to front. Each function returns one top-level group.
 # =============================================================================
 def defs():
-    """Gradients used by the layers."""
-    return ('<defs>'
+    """Gradients and Hoylu's workers, used by the layers."""
+    return ('<defs>' + figure_symbols() +
             '<radialGradient id="stormg"><stop offset="0" stop-color="#0b1020" stop-opacity=".62"/><stop offset=".7" stop-color="#0b1020" stop-opacity=".4"/><stop offset="1" stop-color="#0b1020" stop-opacity="0"/></radialGradient>'
             '</defs>')
 
@@ -411,35 +430,68 @@ def layer_trailer_board():
     return g("".join(p), id_="trailer-board")
 
 
+def crane(id_, x, y, height, jib, counter, trolley=.62):
+    """A tower crane at (x, y), in the line style of Hoylu's crane art: a
+    lattice mast `height` units tall, a lattice jib reaching `jib` units toward
+    +x, a counter-jib and counterweight toward -x, ties from the mast top, and
+    a load hanging `trolley` of the way along the jib."""
+    w, top = 1.0, height
+    p = [box(x, y, 0, w, w, height)]                                            # mast
+    for k in range(0, int(height), 2):                                          # lattice on both faces
+        p.append(line((x, y + w, k), (x + w, y + w, k + 2), sw=LW))
+        p.append(line((x + w, y, k), (x + w, y + w, k + 2), sw=LW))
+    p.append(box(x - .25, y - .25, top, 1.5, 1.5, 1.2))                        # cab
+    p.append(box(x + w, y + .25, top + .7, jib, .5, .5))                        # jib
+    for k in range(int(jib)):
+        p.append(line((x + w + k, y + .75, top + .7), (x + w + k + 1, y + .75, top + 1.2), sw=LW))
+    p.append(box(x - counter, y + .25, top + .7, counter, .5, .5))             # counter-jib
+    p.append(box(x - counter, y + .05, top - .2, 1.7, .9, 1))                  # counterweight
+    p.append(line((x + .5, y + .5, top + 3.4), (x + w + jib * .9, y + .5, top + 1.2), sw=LW))   # ties
+    p.append(line((x + .5, y + .5, top + 3.4), (x - counter + .4, y + .5, top + 1.2), sw=LW))
+    p.append(line((x + .5, y + .5, top + 1.2), (x + .5, y + .5, top + 3.4), sw=LW))
+    tx = x + w + jib * trolley                                                  # hook and load
+    p.append(line((tx, y + .5, top + .7), (tx, y + .5, top - 6), sw=LW))
+    p.append(box(tx - .8, y - .3, top - 7.4, 1.6, 1.5, 1.2))
+    return g("".join(p), id_=id_, cls="crane")
+
+
 def layer_vehicles():
-    """Hoylu's concrete mixer (by the pour bay), track loader (back right)
-    and a pickup by the trailer, in the dark line style."""
-    pickup = [box(1, 23.2, .5, 4.6, 2.1, .9, sw=.8), box(3.4, 23.2, 1.4, 1.9, 2.1, 1, sw=.8)]
-    pickup.append(poly([(3.6, 25.31, 1.6), (5.1, 25.31, 1.6), (5.1, 25.31, 2.2), (3.6, 25.31, 2.2)], fill=GLASS, stroke=EDGE, sw=.6))
-    for wx in (.9, 3.6):
-        c = iso(1 + wx, 25.3, .45)
-        pickup.append(f'<circle cx="{c[0]:.1f}" cy="{c[1]:.1f}" r="5" fill="#141927" stroke="{EDGE}" stroke-width="1.1"/>')
-    return (art("loader", 29.5, 4.5, height=80, id_="loader")
-            + art("mixer", 25.5, 24.6, height=104, id_="mixer")
-            + g("".join(pickup), id_="pickup"))
+    """A concrete mixer by the pour bay, a track loader at the back and a
+    pickup by the trailer, all in the same line style as the building."""
+    def wheel(px, py, z, r=5.5):
+        c = iso(px, py, z)
+        return f'<circle cx="{c[0]:.1f}" cy="{c[1]:.1f}" r="{r}" fill="{GROUND_R}" stroke="{EDGE}" stroke-width="{LW}"/>'
+    mx, my = 25, 23.2                                                            # mixer
+    mixer = [box(mx, my, .6, 7.5, 2.4, .5), box(mx + 6, my, 1.1, 2, 2.4, 1.9),
+             poly([(mx + 6.3, my + 2.41, 2), (mx + 7.7, my + 2.41, 2), (mx + 7.7, my + 2.41, 2.8), (mx + 6.3, my + 2.41, 2.8)], fill=GLASS, stroke=EDGE, sw=LW)]
+    cx, cy = iso(mx + 3, my + 1.2, 2.6)
+    mixer.append(f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="30" ry="17" fill="{TOP}" stroke="{EDGE}" stroke-width="{LW}" transform="rotate(30 {cx:.1f} {cy:.1f})"/>'
+                 f'<path d="M{cx-20:.1f} {cy-6:.1f} Q{cx:.1f} {cy+8:.1f} {cx+20:.1f} {cy+6:.1f} M{cx-10:.1f} {cy-13:.1f} Q{cx+6:.1f} {cy-2:.1f} {cx+26:.1f} {cy-4:.1f}" stroke="{EDGE}" stroke-width="{LW}" fill="none"/>')
+    mixer += [wheel(mx + wx, my + 2.4, .55) for wx in (1, 3.2, 6.8)]
+    lx, ly = 28.5, 2.5                                                           # track loader
+    loader = [box(lx, ly, 0, 5, 3, .9), box(lx + .6, ly + .3, .9, 3.4, 2.4, 1.1), box(lx + .9, ly + .6, 2, 2, 1.8, 1.6, top=TOP),
+              poly([(lx + 2.91, ly + .8, 2.3), (lx + 2.91, ly + 2.2, 2.3), (lx + 2.91, ly + 2.2, 3.3), (lx + 2.91, ly + .8, 3.3)], fill=GLASS, stroke=EDGE, sw=LW)]
+    loader += [line((lx + k * .6, ly + 3, 0), (lx + k * .6, ly + 3, .9), sw=LW) for k in range(1, 9)]   # track treads
+    loader.append(line((lx + 3.6, ly + 1.5, 1.6), (lx + 6.2, ly + 1.5, .6), sw=LW))                    # arm
+    loader.append(box(lx + 6, ly - .1, 0, 1.3, 3.2, .9))                                                # bucket
+    pickup = [box(1, 23.2, .5, 4.6, 2.1, .9), box(3.4, 23.2, 1.4, 1.9, 2.1, 1)]
+    pickup.append(poly([(3.6, 25.31, 1.6), (5.1, 25.31, 1.6), (5.1, 25.31, 2.2), (3.6, 25.31, 2.2)], fill=GLASS, stroke=EDGE, sw=LW))
+    pickup += [wheel(1 + wx, 25.3, .45, 5) for wx in (.9, 3.6)]
+    return g("".join(loader), id_="loader") + g("".join(mixer), id_="mixer") + g("".join(pickup), id_="pickup")
 
 
 def layer_people():
-    """Everyone on site, all in Hoylu's own figure style: the vector workers
-    from Hoylu's crane illustration (figure-*) and Hoylu's role illustrations.
+    """Everyone on site: Hoylu's workers from its crane illustration.
     #foreman marks work done on his tablet (chapters 0, 3, 4); #next-crew, the
-    drywall crew carrying sheets, walks to the building in chapter 3."""
+    drywall crew with their barrows, walks to the building in chapter 3."""
     crews = [
-        art("figure-plan-table", 4.6, 10.6, height=64, id_="planners"),                      # two planners over the drawings
-        art("scheduler", TX + 10.9, TY + 1.7, height=50, id_="scheduler"),                   # on the trailer step with a laptop
-        art("project-manager", 6.8, 15.4, height=66, id_="pm"),                              # by the trailer
-        art("superintendent", 10.6, 15.6, height=70, id_="lead"),                           # pointing at the building
-        art("owner", 4.6, 14.4, height=66, id_="owner"),
-        art("figure-tablet", 20.5, 20.5, height=68, id_="foreman"),                         # marks work done; the pulse starts at his tablet
-        art("figure-wheelbarrow", 24.2, 17.2, height=62, id_="pour-1"),                     # concrete crew at the pour
-        art("figure-drawings", 27.2, 20.6, height=64, flip=True, id_="pour-2"),
-        g(art("figure-drawings", 13, 24, height=62, id_="drywall-1")
-          + art("figure-drawings", 15.4, 24.6, height=62, flip=True, id_="drywall-2"), id_="next-crew"),
+        figure("tablet", 7.4, 15.6, height=64, flip=True, id_="pm"),                    # project manager by the trailer
+        figure("tablet", 10.8, 16.2, height=64, id_="lead"),                            # superintendent
+        figure("tablet", 20.5, 20.5, height=68, id_="foreman"),                         # marks work done; the pulse starts at his tablet
+        figure("wheelbarrow", 24.2, 17.2, height=62, id_="pour-1"),                     # concrete crew at the pour
+        figure("wheelbarrow", 27.4, 20.4, height=62, flip=True, id_="pour-2"),
+        g(figure("wheelbarrow", 13, 24, height=62, id_="drywall-1")
+          + figure("wheelbarrow", 15.4, 24.8, height=62, id_="drywall-2"), id_="next-crew"),
     ]
     return g("".join(crews), id_="people")
 
@@ -701,10 +753,10 @@ LAYERS = [
     layer_shadows(),
     layer_pour(),
     layer_pour_stop(),
-    art("crane", 5, 3, height=360, flip=True, id_="crane-a"),        # behind the building, jib over it
+    crane("crane-a", 5, 3, 22, 13, 4),                               # behind the building, jib over it
     layer_building(),
     layer_progress(),
-    art("crane", 28, 12, height=270, id_="crane-b"),                 # in front of it
+    crane("crane-b", 27, 12, 16, 8, 3, trolley=.5),                  # in front of it
     layer_trailer(),
     layer_trailer_board(),
     layer_vehicles(),
