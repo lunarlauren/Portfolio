@@ -69,18 +69,18 @@ let current = null;
 // Camera framings (viewBox x, y, w, h) per step: the whole site, or a close-up
 // of the part the step is about. Phones get tighter framings.
 const CAM = {
-  wide:   { 0: [40, 20, 900, 760], 1: [330, -70, 660, 620], 2: [4, 20, 372, 290], 3: [190, 170, 620, 500], 4: [300, 60, 600, 560],
+  wide:   { 0: [40, 20, 900, 760], 1: [330, -70, 660, 620], 2: [4, 20, 372, 360], 3: [190, 170, 620, 500], 4: [300, 60, 600, 560],
             5: [0, 20, 560, 470], 6: [0, 10, 780, 600], 7: [40, 20, 900, 760], 8: [0, 10, 980, 800], 9: [250, -10, 620, 620] },
   // Phones: each chapter zooms into its subject so people, cards and the
   // building read at a phone's size.
-  narrow: { 0: [150, 10, 700, 720], 1: [350, -75, 400, 640], 2: [14, 28, 352, 272], 3: [260, 250, 500, 470], 4: [360, 60, 520, 600],
+  narrow: { 0: [150, 10, 700, 720], 1: [350, -75, 400, 640], 2: [14, 28, 352, 350], 3: [260, 250, 500, 470], 4: [360, 60, 520, 600],
             5: [10, 50, 470, 360], 6: [10, 32, 360, 280], 7: [0, 20, 840, 740], 8: [0, 30, 940, 740], 9: [260, 0, 600, 600] },
 };
 // Card layout and statuses per step (layouts and anchors come from the drawing).
 const PLAN = {
   0: { layout: "sched", st: { c1: "wip", c2: "wip" } },
   1: { layout: "zones", st: { c1: "wip", c2: "wip" }, deps: true },
-  2: { layout: "pull", st: { c1: "wip", c2: "wip" }, cycle: ["pull", "weekly", "huddle", "retro"] },
+  2: { layout: "pull", st: { c1: "wip", c2: "wip" } },
   3: { layout: "sched", st: { c1: "wip", c2: "wip" } },
   4: { layout: "shift", st: { c1: "done", c2: "block", c5: "ready" }, deps: true },
   5: { layout: "conflict", st: { c1: "done", c2: "done", c3: "block", c4: "block", c5: "ready" }, deps: true },
@@ -97,13 +97,12 @@ const TONE = { 0: "blue", 1: "blue", 2: "yellow", 3: "green", 4: "coral", 5: "co
 const NOTES = {
   0: [[330, 640], "A foreman's update reaches the plan."],
   1: [[400, 150], "Every task lives on the room it's for."],
-  2: [[300, 250], "Same tasks, a new way to plan."],
+  2: [[300, 336], "Same tasks, four ways to plan."],
   3: [[610, 440], "Done on site: the next crew is ready."],
   4: [[760, 430], "Rain stops the pour. Weather goes on the task."],
   5: [[110, 385], "Every trade agrees the order, together."],
   6: [[430, 300], "Reports come straight from the plan."],
   7: [[700, 690], "Real projects, real results."],
-  8: [[260, 640], "One plan, every role."],
 };
 const FORMATS = { pull: "Pull plan", weekly: "Weekly work plan", huddle: "Daily huddle", retro: "Retrospective" };
 const DEPS = [["c1", "c3"], ["c1", "c5"], ["c3", "c5"], ["c4", "c5"], ["c2", "c6"], ["c5", "c6"]];
@@ -117,14 +116,9 @@ const TAGS = [
   ["foreman", "Weather logged", "var(--coral)", [4], [0, -64]],
   ["pour", "Pour stopped", "var(--coral)", [4], [10, 30]],
   ["conflict", "Trades collide here", "var(--coral)", [5], [60, -10]],
-  ["sheet", "", "var(--blue)", [2], [0, -16], "format"],
   ["mark1", "2 months won back · Chandos", "#fff", [7]],
   ["mark2", "$1.2B hospital · EllisDon", "#fff", [7]],
   ["mark3", "Owner + trades in sync · Walbridge", "#fff", [7]],
-  ["trailer", "General contractors", "var(--blue)", [8], [0, 34]],
-  ["building", "Trade partners", "var(--yellow)", [8], [40, 60]],
-  ["top", "Owners", "var(--green)", [8], [0, -40]],
-  ["sheet", "Design-build teams", "var(--coral)", [8], [0, -16]],
 ];
 
 if (stage && site && steps.length) {
@@ -257,22 +251,7 @@ if (stage && site && steps.length) {
     moveCamera(CAM[narrow.matches ? "narrow" : "wide"][n]);
     flyNote(n);
     tags.forEach(t => t.classList.toggle("is-on", t.dataset.show.split(" ").includes(String(n))));
-    const fmtTag = tags.find(t => t.dataset.role === "format");
-    site.querySelectorAll(".fmt-head").forEach(h => h.classList.remove("is-on"));
     const ana = cursor("#cur-ana"), dev = cursor("#cur-dev");
-    if (n === 2) {
-      // The same six cards cycle through four ways of planning.
-      const names = plan.cycle; let k = 0;
-      const show = () => {
-        const name = names[k % names.length];
-        layout(name, plan.st);
-        site.querySelectorAll(".fmt-head").forEach(h => h.classList.toggle("is-on", h.classList.contains(`fmt-${name}`)));
-        fmtTag.textContent = FORMATS[name];
-        k++;
-      };
-      show();
-      if (!reduce.matches) cycle = setInterval(show, 2600);
-    }
     if (n === 0 || n === 3) {
       // A pulse travels from the foreman's phone to the plan in the trailer.
       stage.classList.add("pulse-on");
@@ -331,3 +310,12 @@ if (stage && site && steps.length) {
     new IntersectionObserver(([e]) => stage.classList.toggle("is-offscreen", !e.isIntersecting), { rootMargin: "60px 0px" }).observe(stage);
   }
 }
+
+
+// The closing: the Hoylu mark builds itself above the call to action once it
+// scrolls into view.
+const closing = document.querySelector(".closing-hoylu");
+if (closing && "IntersectionObserver" in window) {
+  const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { closing.classList.add("is-in"); io.disconnect(); } }, { threshold: 0.35 });
+  io.observe(closing);
+} else if (closing) closing.classList.add("is-in");

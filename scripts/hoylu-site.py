@@ -56,9 +56,7 @@ out.append(f'<defs><linearGradient id="hexg" x1="0" y1="0" x2="1" y2="1"><stop o
            f'<linearGradient id="hexsheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>'
            f'<radialGradient id="groundg" cx=".55" cy=".45" r=".65"><stop offset="0" stop-color="#2b3658"/><stop offset="1" stop-color="#1c2338"/></radialGradient>'
            f'<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9d6ff"/><stop offset="1" stop-color="#7f99f5"/></linearGradient></defs>')
-hexin = " ".join(f"{hx + (hr - 16) * math.cos(math.radians(a)):.1f},{hy + (hr - 16) * math.sin(math.radians(a)):.1f}" for a in range(-90, 270, 60))
-out.append(g(f'<polygon class="hex-fill" points="{hexp}" fill="url(#hexg)"/><polygon points="{hexp}" fill="url(#hexsheen)"/>'
-             f'<polygon points="{hexin}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.2"/>', id_="brand-hex"))
+# (the brand hexagon now floats behind the canvas as a page element; see styles.css .bg-hex)
 
 # ---------------------------------------------------------------- ground: the site plate
 GX, GY = 34, 26
@@ -257,11 +255,14 @@ out.insert(out.index(next(o for o in out if 'id="building"' in o)) + 1, g("".joi
 
 # ---------------------------------------------------------------- weather
 clouds = []
-for (cx, cy, sc) in ((610, 170, 1.0), (700, 205, .8)):
-    clouds.append(f'<g transform="translate({cx} {cy}) scale({sc})"><path d="M-62 18 Q-70 -8 -40 -10 Q-34 -36 -6 -30 Q14 -50 38 -30 Q66 -30 64 -4 Q84 6 70 18 Z" fill="#eef2fb" stroke="{BLUE}" stroke-width="1.2"/></g>')
-drops = "".join(f'<line class="drop" x1="{x}" y1="{y}" x2="{x-6}" y2="{y+14}" stroke="#a9bcf7" stroke-width="1.6" stroke-linecap="round" style="--d:{(i*37)%10/10:.1f}s"/>'
-                for i, (x, y) in enumerate((x, y) for x in range(560, 780, 16) for y in (205, 245, 285, 325, 365, 405)))
-out.append(g(g(drops, cls="rain") + "".join(clouds), id_="weather"))
+for (cx, cy, sc) in ((560, 140, 1.25), (700, 175, 1.0), (430, 190, .85)):
+    clouds.append(f'<g transform="translate({cx} {cy}) scale({sc})"><path d="M-62 18 Q-70 -8 -40 -10 Q-34 -36 -6 -30 Q14 -50 38 -30 Q66 -30 64 -4 Q84 6 70 18 Z" fill="#9aa6c4" stroke="#6f7ea6" stroke-width="1.2"/></g>')
+import random as _r
+_r.seed(4)
+drops = "".join(f'<line class="drop" x1="{x:.0f}" y1="{y:.0f}" x2="{x-8:.0f}" y2="{y+22:.0f}" stroke="#dbe6ff" stroke-width="2.2" stroke-linecap="round" style="--d:{_r.random():.2f}s"/>'
+                for x, y in ((_r.uniform(330, 900), _r.uniform(150, 660)) for _ in range(120)))
+storm = f'<rect class="storm" x="-200" y="-200" width="1400" height="1220" fill="#0b1020" opacity=".38"/>'
+out.append(g(storm + g(drops, cls="rain") + "".join(clouds), id_="weather"))
 stop = poly([(PX, PY, .07), (PX + 8, PY, .07), (PX + 8, PY + 7, .07), (PX, PY + 7, .07)], cls="pour-stop", fill=CORAL)
 out.insert(out.index(next(o for o in out if 'id="pour"' in o)) + 1, g(stop, id_="pour-stop"))
 
@@ -273,7 +274,7 @@ for x in range(SX + 100, SX + SW, 58):
 sheet.append(f'<line x1="{SX + 12}" y1="{SY + 34}" x2="{SX + SW - 12}" y2="{SY + 34}" stroke="#34427a" stroke-width="1"/>')
 sheet.append(f'<text class="sheet-title" x="{SX + 14}" y="{SY + 23}" fill="#dfe6ff" font-size="12.5" font-weight="700">Level 2 · Look-ahead</text>')
 for k, lab in enumerate(("Wk 1", "Wk 2", "Wk 3", "Wk 4")):
-    sheet.append(f'<text x="{SX + 122 + k * 58}" y="{SY + 23}" fill="#8f9cc9" font-size="10" font-weight="600">{lab}</text>')
+    sheet.append(f'<text x="{SX + 160 + k * 44}" y="{SY + 23}" fill="#8f9cc9" font-size="10" font-weight="600">{lab}</text>')
 for (x, y) in ((SX, SY), (SX + SW, SY), (SX, SY + SH), (SX + SW, SY + SH)):   # drafting corner ticks
     sheet.append(f'<path d="M{x-8} {y} H{x+8} M{x} {y-8} V{y+8}" stroke="{LINE}" stroke-width="1"/>')
 # layout headings (shown per workspace format)
@@ -290,6 +291,25 @@ for i, (lab, w, col) in enumerate((("Weather", 70, CORAL), ("Materials", 40, YEL
 rep.append(f'<g class="rep rep-progress"><text x="{SX + 172}" y="{SY + 62}" fill="#b8c6fb" font-size="10" font-weight="600">Progress</text>'
            f'<rect x="{SX + 232}" y="{SY + 53}" width="84" height="10" rx="3" fill="#34427a"/><rect class="rep-fill" x="{SX + 232}" y="{SY + 53}" width="58" height="10" rx="3" fill="{BLUE}"/></g>')
 sheet.append(g("".join(rep), cls="reports"))
+CHIP = {"c1": YELLOW, "c2": CORAL, "c3": BLUE, "c4": "#12d4c9", "c5": GREEN, "c6": "#b8c6fb"}
+def board(x, y, title, chips, extra=""):
+    b = [f'<rect x="{x}" y="{y}" width="157" height="98" rx="5" fill="#232c48" stroke="#4a5ea8" stroke-width="1"/>',
+         f'<text x="{x + 9}" y="{y + 16}" fill="#fff" font-size="11" font-weight="700">{title}</text>', extra]
+    b += [f'<rect x="{x + cx}" y="{y + cy}" width="{w}" height="10" rx="3" fill="{CHIP[c]}"/>' for c, cx, cy, w in chips]
+    return "".join(b)
+fx0, fy0 = SX + 6, SY + 42
+formats = [
+    board(fx0, fy0, "Pull plan", [("c1", 9, 30, 40), ("c2", 9, 46, 40), ("c3", 58, 30, 40), ("c4", 58, 46, 40), ("c5", 107, 30, 40), ("c6", 107, 46, 40)],
+          "".join(f'<path d="M{fx0 + 51 + k * 49} {fy0 + 40} h5" stroke="#8aa2ff" stroke-width="1.4"/>' for k in range(2))),
+    board(fx0 + 163, fy0, "Weekly plan", [("c1", 9, 28, 46), ("c2", 30, 41, 46), ("c3", 58, 54, 46), ("c4", 72, 28, 40), ("c5", 96, 67, 46), ("c6", 112, 80, 36)],
+          "".join(f'<line x1="{fx0 + 163 + 9 + k * 28}" y1="{fy0 + 24}" x2="{fx0 + 163 + 9 + k * 28}" y2="{fy0 + 92}" stroke="#34427a" stroke-dasharray="2 3"/>' for k in range(6))),
+    board(fx0, fy0 + 104, "Daily huddle", [(c, 9, 26 + k * 12, 98) for k, c in enumerate(("c1", "c3", "c5", "c2", "c4", "c6"))],
+          "".join(f'<circle cx="{fx0 + 124}" cy="{fy0 + 104 + 31 + k * 12}" r="4" fill="{GREEN if k < 3 else "none"}" stroke="{GREEN}" stroke-width="1.2"/>' for k in range(6))),
+    board(fx0 + 163, fy0 + 104, "Retro", [("c1", 9, 34, 62), ("c5", 9, 50, 62), ("c6", 9, 66, 62), ("c2", 86, 34, 62), ("c3", 86, 50, 62), ("c4", 86, 66, 62)],
+          f'<text x="{fx0 + 163 + 9}" y="{fy0 + 104 + 29}" fill="{GREEN}" font-size="9.5" font-weight="700">WENT WELL</text>'
+          f'<text x="{fx0 + 163 + 86}" y="{fy0 + 104 + 29}" fill="{CORAL}" font-size="9.5" font-weight="700">IMPROVE</text>'),
+]
+sheet.append(g("".join(f'<g class="fmt" style="--i:{i}">{b}</g>' for i, b in enumerate(formats)), cls="formats"))
 # leader line from the sheet down to the trailer it lives in
 ta = iso(TX + 4.5, TY + 1.8, 3.6)
 sheet.append(f'<path class="leader" d="M{SX + 90} {SY + SH} V{ta[1] - 40:.1f} L{ta[0]:.1f} {ta[1]:.1f}" fill="none" stroke="{LINE}" stroke-width="1" stroke-dasharray="3 3"/><circle cx="{ta[0]:.1f}" cy="{ta[1]:.1f}" r="3" fill="{LINE}"/>')
@@ -345,13 +365,7 @@ for i, (p, e) in enumerate(MARKS):
 out.append(g("".join(marks), id_="marks"))
 
 out.insert(out.index(next(o for o in out if 'id="weather"' in o)), PEOPLE)
-mk = (f'<g id="finale" transform="translate({hx - 110} {hy - 110}) scale(2.2)">'
-      '<rect class="fin-bar" x="1" y=".5" width="25.56" height="99" rx="12.78" fill="#fa607b"/>'
-      '<rect class="fin-bar" x="74.44" y=".5" width="25.56" height="99" rx="12.78" fill="#fa607b" style="--i:1"/>'
-      '<circle class="fin-dot" cx="50.5" cy="13.28" r="12.78" fill="#fff" style="--i:0"/>'
-      '<circle class="fin-dot" cx="50.5" cy="50" r="12.78" fill="#fa607b" style="--i:1"/>'
-      '<circle class="fin-dot" cx="50.5" cy="86.72" r="12.78" fill="#fff" style="--i:2"/></g>')
-out.append(mk)
+
 
 # ---------------------------------------------------------------- data for script.js: layouts, anchors, explode offsets
 import json

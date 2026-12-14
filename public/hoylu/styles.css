@@ -334,7 +334,7 @@ html::-webkit-scrollbar { display: none; }
 .js .j-step.is-active > :nth-child(2) { transition-delay: .06s; }
 .js .j-step.is-active > :nth-child(3) { transition-delay: .12s; }
 
-.journey-stage { grid-column: 2; grid-row: 1 / span 7; align-self: start; position: sticky; top: 68px; height: calc(100vh - 68px); min-height: 520px; margin: 0 -6% 0 0; }
+.journey-stage { grid-column: 2; grid-row: 1 / span 8; align-self: start; position: sticky; top: 68px; height: calc(100vh - 68px); min-height: 520px; margin: 0 -6% 0 0; }
 .stage-art { position: absolute; inset: 2% 0 11% 0; }
 .stage-backdrop { position: absolute; inset: 0; }
 .stage-backdrop .iso { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -952,3 +952,51 @@ html::-webkit-scrollbar { display: none; }
   .sticky-paper { padding: 22px 8px 6px; background: linear-gradient(var(--band) 0 14px, var(--paper) 14px); }
   .sticky p { font-size: 11px; line-height: 1.22; }
 }
+
+/* ===== The brand hexagon floats behind the canvas (not in the drawing),
+   in the chapter's colour */
+.bg-hex { position: absolute; z-index: 0; pointer-events: none; aspect-ratio: 1 / 1.1547;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--tone); opacity: .17; transition: background-color .9s var(--ease);
+  animation: hex-float 16s ease-in-out infinite alternate; }
+.stage-art { z-index: 1; }
+@keyframes hex-float { from { transform: translate(-14px, 10px) rotate(-3deg); } to { transform: translate(16px, -14px) rotate(4deg); } }
+@media (min-width: 961px) {
+  .bg-hex { height: min(78vh, 700px); top: 50%; left: calc(var(--edge) + var(--content) * .58); margin: calc(min(78vh, 700px) / -2) 0 0 calc(min(78vh, 700px) * -.433); }
+}
+@media (max-width: 960px) {
+  .bg-hex { height: calc(var(--art-h) * .92); top: calc(var(--art-h) * .04); left: 50%; margin-left: calc(var(--art-h) * -.398); }
+}
+@media (prefers-reduced-motion: reduce) { .bg-hex { animation: none; } }
+
+/* chapter 1: only the building and its floors (cranes, trucks, trailer and crews step out) */
+.site :is(#crane-a, #crane-b, #mixer, #pickup, #trailer, #people, #pour, #shadows) { transition: opacity .6s var(--ease); }
+[data-step="1"] .site :is(#crane-a, #crane-b, #mixer, #pickup, #trailer, #people, #pour, #shadows, #trailer-board) { opacity: 0; }
+
+/* chapter 2: four ways to plan, side by side, from the same six tasks */
+.site .formats .fmt { opacity: 0; transform: translateY(10px); transition: opacity .5s var(--ease), transform .6s var(--ease); }
+[data-step="2"] .site .formats .fmt { opacity: 1; transform: none; transition-delay: calc(.3s + var(--i) * .18s); }
+[data-step="2"] .site #cards { opacity: 0; }
+
+/* chapter 4: a storm over the site */
+.site .storm { opacity: 0; transition: opacity .8s var(--ease); }
+[data-step="4"] .site .storm { opacity: .38; }
+
+/* ===== After the story: roles, then the closing with the Hoylu mark */
+.roles-section h2 { font-size: clamp(2.4rem, 4.6vw, 4.4rem); line-height: 1.04; margin: 10px 0 30px; max-width: 16ch; }
+.roles-section h2 em { color: var(--blue-soft); }
+@media (min-width: 961px) { .roles-section .roles-list { grid-template-columns: repeat(4, 1fr); gap: 28px; } }
+.closing-hoylu { padding: clamp(72px, 12vh, 140px) 0; text-align: center; }
+.closing-hoylu .wrap { display: grid; justify-items: center; }
+.close-mark { width: clamp(92px, 12vw, 140px); height: auto; margin-bottom: 28px; overflow: visible; }
+.cm-bar { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); transition: transform .8s cubic-bezier(.2, 1, .3, 1) calc(.1s + var(--i, 0) * .15s); }
+.cm-dot { transform-box: fill-box; transform-origin: center; transform: scale(0); transition: transform .5s cubic-bezier(.2, 1.4, .4, 1) calc(.6s + var(--i, 0) * .15s); }
+.closing-hoylu.is-in :is(.cm-bar, .cm-dot) { transform: none; }
+.closing-hoylu h2 { font-size: clamp(2.2rem, 4.2vw, 4rem); line-height: 1.05; max-width: 18ch; margin: 0 0 30px; }
+.closing-hoylu h2 em { color: var(--blue-soft); }
+.closing-hoylu .concept-footnote { max-width: 46ch; }
+@media (prefers-reduced-motion: reduce) { .cm-bar, .cm-dot { transform: none; transition: none; } }
+
+/* the sections after the story slide over the pinned canvas as it leaves */
+.roles-section, .closing-hoylu { position: relative; z-index: 5; background: var(--bg); }
+.roles-section h2 em, .closing-hoylu h2 em { font-style: normal; font-weight: 700; }
