@@ -20,7 +20,18 @@ Shared heading hover/focus behavior and reduced-motion support live in `public/c
 
 ## Hoylu website concept (`/hoylu/`)
 
-`public/hoylu/` is a separate, self-contained workspace for a new Hoylu website concept. It has its own `index.html`, `styles.css` and `script.js` and loads **no** portfolio stylesheets or scripts, so changes there cannot affect the portfolio (and vice versa). It is marked `noindex` and is intentionally left out of `sitemap.xml`; keep the "website concept by Laur3n · not the official Hoylu site" note (under the hero buttons and in the footer) while it lives on laur3n.net. The construction-site drawing is generated: edit `scripts/hoylu-site.py` and run `python3 scripts/hoylu-site.py` from the repo root to rewrite the `svg.site` inside `public/hoylu/index.html`. It is unrelated to the `/ux/case-studies/hoylu/` case-study routes.
+`public/hoylu/` is a separate, self-contained workspace for a new Hoylu website concept. It has its own `index.html`, `styles.css` and `script.js` and loads **no** portfolio stylesheets or scripts, so changes there cannot affect the portfolio (and vice versa). It is marked `noindex` and is intentionally left out of `sitemap.xml`; keep the "website concept by Laur3n · not the official Hoylu site" note (under the hero buttons and in the footer) while it lives on laur3n.net. It is unrelated to the `/ux/case-studies/hoylu/` case-study routes.
+
+The page is one scrolling story: a drawing of a construction site stays pinned while seven chapters scroll past, and each chapter changes what the drawing shows. Each file opens with a guide to itself.
+
+| To change… | Edit |
+| --- | --- |
+| The words | `public/hoylu/index.html` (the outline is in the comment at its top) |
+| Colours, type, layout, what each chapter shows in the drawing | `public/hoylu/styles.css` (numbered contents at the top; chapters are in §11) |
+| Camera framing, sticky-note text, labels, card layouts per chapter | `CHAPTERS` at the top of `public/hoylu/script.js` |
+| The drawing itself | `scripts/hoylu-site.py`, then run `python3 scripts/hoylu-site.py` from the repo root (it rewrites the `svg.site` in `index.html`; don't edit that SVG by hand) |
+
+After an edit, bump the `?v=` on the CSS and JS links in `index.html` so browsers fetch the new files.
 
 ## Project map
 
