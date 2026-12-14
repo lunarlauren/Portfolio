@@ -334,7 +334,7 @@ out.append(g('<g id="deps"></g>' + "".join(cards), id_="cards"))
 # ---------------------------------------------------------------- collaborators' cursors (scene 5)
 def cursor(id_, name, col):
     return (f'<g class="cursor" id="{id_}"><path d="M0 0 L0 17 L5 12.5 L9 20 L12 18.6 L8 11.4 L14 11 Z" fill="{col}" stroke="#fff" stroke-width="1.2"/>'
-            f'<rect x="12" y="18" width="{len(name) * 6.6 + 14:.0f}" height="19" rx="9.5" fill="{col}"/><text x="19" y="31" font-size="11" font-weight="700" fill="#fff">{name}</text></g>')
+            f'<rect x="12" y="18" width="{len(name) * 6.6 + 14:.0f}" height="19" rx="9.5" fill="{col}"/><text x="19" y="31" font-size="11" font-weight="700" fill="#141a2b">{name}</text></g>')
 out.append(g(cursor("cur-ana", "Ana · PM", CORAL) + cursor("cur-dev", "Dev · Electrical", "#1fb5ac"), id_="cursors"))
 
 # ---------------------------------------------------------------- roles (scene 8) and evidence marks (scene 7)

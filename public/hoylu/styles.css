@@ -1000,3 +1000,6 @@ html::-webkit-scrollbar { display: none; }
 /* the sections after the story slide over the pinned canvas as it leaves */
 .roles-section, .closing-hoylu { position: relative; z-index: 5; background: var(--bg); }
 .roles-section h2 em, .closing-hoylu h2 em { font-style: normal; font-weight: 700; }
+
+/* accessibility pass: no half-cropped, dimmed boards behind chapters that don't use them */
+:is([data-step="3"], [data-step="4"], [data-step="7"]) .site :is(#sheet, #cards) { opacity: 0; }
