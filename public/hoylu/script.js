@@ -228,7 +228,13 @@ if (stage && site && steps.length) {
     const nw = note.offsetWidth || 140, nh = note.offsetHeight || 140, m = Math.min(cam.w, cam.h) * 0.08; // a fixed square: same size every stop
     const x = Math.max(m, Math.min(cam.w - m - nw, cam.x + cam.s * px - nw / 2));
     let y = Math.max(m, Math.min(cam.h - m - nh, cam.y + cam.s * py - nh / 2));
-    if (narrow.matches) y = Math.max(y, cam.h * 0.68 - nh / 2); // phones: keep it in the lower band, off the subject
+    if (narrow.matches) {
+      // Phones: keep the note clear of the pinned card that covers the drawing's lower edge.
+      const card = steps.find(s => s.dataset.step === String(n))?.querySelector(".j-card");
+      const artTop = art.getBoundingClientRect().top;
+      const limit = card ? window.innerHeight - card.offsetHeight - artTop + 30 - nh - 8 : cam.h - m - nh;
+      y = Math.max(m * 0.5, Math.min(y, limit));
+    }
     const first = !note.classList.contains("is-on");
     note.classList.add("is-on");
     note.classList.remove("flying"); void note.offsetWidth;
@@ -277,7 +283,10 @@ if (stage && site && steps.length) {
   const setStep = number => {
     if (number !== current) {
       current = number;
-      steps.forEach(step => step.classList.toggle("is-active", step.dataset.step === number));
+      steps.forEach(step => {
+        step.classList.toggle("is-active", step.dataset.step === number);
+        step.classList.toggle("is-past", Number(step.dataset.step) < Number(number));
+      });
     }
     clearTimeout(restTimer);
     const show = () => { if (shown !== current) { shown = current; enter(Number(current)); } };
@@ -289,15 +298,26 @@ if (stage && site && steps.length) {
   let ticking = false;
   const pick = () => {
     ticking = false;
-    const mid = narrow.matches ? (art.getBoundingClientRect().bottom + window.innerHeight) / 2 : window.innerHeight * 0.5;
+    const mid = window.innerHeight * 0.5;
     let best = steps[0], bestDistance = Infinity;
     for (const step of steps) {
       const r = step.getBoundingClientRect();
-      const d = r.top <= mid && r.bottom >= mid ? 0 : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid));
+      // Phones: the chapter whose card is pinned to (or nearest) the bottom edge.
+      const card = narrow.matches && step.querySelector(".j-card");
+      const d = card ? Math.abs(card.getBoundingClientRect().bottom - window.innerHeight)
+        : narrow.matches ? Math.abs(r.bottom - window.innerHeight)
+        : r.top <= mid && r.bottom >= mid ? 0 : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid));
       if (d < bestDistance) { best = step; bestDistance = d; }
     }
     setStep(best.dataset.step);
+    if (narrow.matches) {
+      const artBottom = art.getBoundingClientRect().bottom;
+      heroLines.forEach(el => el.classList.toggle("is-under", el.getBoundingClientRect().top < artBottom - 8));
+      if (proof) stage.classList.toggle("is-done", proof.getBoundingClientRect().top < window.innerHeight * 0.92);
+    } else stage.classList.remove("is-done");
   };
+  const heroLines = [...document.querySelectorAll(".hero-copy > *")];
+  const proof = document.querySelector("#proof");
   window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(pick); } }, { passive: true });
   window.addEventListener("resize", () => { moveCamera(CAM[narrow.matches ? "narrow" : "wide"][Number(shown ?? current) || 0], true); flyNote(Number(shown ?? current) || 0); pick(); });
   narrow.addEventListener("change", () => moveCamera(CAM[narrow.matches ? "narrow" : "wide"][Number(current) || 0], true));

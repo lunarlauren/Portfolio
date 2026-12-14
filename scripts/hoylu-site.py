@@ -54,7 +54,7 @@ hx, hy, hr = 560, 300, 285
 hexp = " ".join(f"{hx + hr * math.cos(math.radians(a)):.1f},{hy + hr * math.sin(math.radians(a)):.1f}" for a in range(-90, 270, 60))
 out.append(f'<defs><linearGradient id="hexg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7d97ff"/><stop offset="1" stop-color="#4e6ef0"/></linearGradient>'
            f'<linearGradient id="hexsheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>'
-           f'<radialGradient id="groundg" cx=".55" cy=".45" r=".65"><stop offset="0" stop-color="#2b3658"/><stop offset="1" stop-color="#1c2338"/></radialGradient>'
+           f'<radialGradient id="groundg" cx=".55" cy=".45" r=".65"><stop offset="0" stop-color="#2f3a5e"/><stop offset="1" stop-color="#262f49"/></radialGradient>'
            f'<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9d6ff"/><stop offset="1" stop-color="#7f99f5"/></linearGradient></defs>')
 # (the brand hexagon now floats behind the canvas as a page element; see styles.css .bg-hex)
 
