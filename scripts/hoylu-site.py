@@ -71,7 +71,7 @@ DATA FOR script.js (stored on the SVG as data-blueprint)
 COMMON EDITS
     Rename a task ............. CARDS (label and bar length)
     Change a bar arrangement .. GRID_LAYOUTS (lane and start); script.js picks one per chapter
-    Move or add a person ...... layer_people()
+    Move or add a person ...... layer_people() (figures are in public/hoylu/img)
     Rain amount ............... RAIN_DROPS
     Colours ................... the palette constants just below
 """
@@ -142,6 +142,11 @@ ART = {
     "mixer":          ((512, 475), (.5, .82)),
     "loader":         ((512, 443), (.6, .85)),
     "task-list-mobile": ((402, 874), (0, 0)),
+    # Workers cut from Hoylu's crane illustration (vector, charcoal with blue hairlines)
+    "figure-tablet":      ((62, 137), (.62, .98)),
+    "figure-drawings":    ((68, 131), (.6, .98)),
+    "figure-wheelbarrow": ((97, 130), (.3, .97)),
+    "figure-plan-table":  ((102, 130), (.42, .97)),
 }
 
 
@@ -233,7 +238,8 @@ def art(name, x, y, z=0, height=60, flip=False, id_="", cls=""):
     w = height * iw / ih
     px, py = iso(x, y, z)
     m = " scale(-1 1)" if flip else ""
-    img = f'<image href="/hoylu/img/{name}.webp" x="{-fx * w:.1f}" y="{-fy * height:.1f}" width="{w:.1f}" height="{height:.1f}"/>'
+    ext = "svg" if name.startswith("figure-") else "webp"
+    img = f'<image href="/hoylu/img/{name}.{ext}" x="{-fx * w:.1f}" y="{-fy * height:.1f}" width="{w:.1f}" height="{height:.1f}"/>'
     return g(img, cls=cls, id_=id_, extra=f'transform="translate({px:.1f} {py:.1f}){m}"')
 
 
@@ -418,55 +424,22 @@ def layer_vehicles():
             + g("".join(pickup), id_="pickup"))
 
 
-def person(id_, x, y, z=0, vest=YELLOW, hat=WHITE, pose="stand", scale=1.0, flip=False, cls=""):
-    """A worker standing at site point (x, y, z), drawn upright in the dark
-    line style of Hoylu's people: navy with a blue outline, plus a coloured hard
-    hat and hi-vis stripe that say which crew they're on. pose: "stand",
-    "phone" (holding a phone), "point" or "carry" (a board overhead). flip
-    mirrors them."""
-    fx, fy = iso(x, y, z)
-    s = scale * 1.3
-    m = -1 if flip else 1
-    body, edge = PANEL, EDGE
-
-    def limb(d, w):   # a limb drawn twice: a blue outline under a navy stroke
-        return (f'<path d="{d}" stroke="{edge}" stroke-width="{(w + 1.4) * s:.1f}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
-                f'<path d="{d}" stroke="{body}" stroke-width="{w * s:.1f}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')
-    legs = limb(f"M{-3*s:.1f} {-20*s:.1f} L{-4*s:.1f} {-1*s:.1f} M{3*s:.1f} {-20*s:.1f} L{4.5*s:.1f} {-1*s:.1f}", 3.6)
-    torso = f'<path d="M{-6*s:.1f} {-21*s:.1f} Q{-6.5*s:.1f} {-33*s:.1f} 0 {-35*s:.1f} Q{6.5*s:.1f} {-33*s:.1f} {6*s:.1f} {-21*s:.1f} Z" fill="{body}" stroke="{edge}" stroke-width="{.8*s:.1f}"/>'
-    stripe = f'<path d="M{-5.4*s:.1f} {-26*s:.1f} H{5.4*s:.1f}" stroke="{vest}" stroke-width="{1.8*s:.1f}"/>'   # hi-vis stripe
-    if pose == "phone":
-        arms = (limb(f"M{-5.5*s:.1f} {-31*s:.1f} Q{-8*s:.1f} {-24*s:.1f} {-6*s:.1f} {-19*s:.1f}", 2.8)
-                + limb(f"M{5.5*s:.1f} {-31*s:.1f} Q{9*s:.1f} {-26*s:.1f} {4*s:.1f} {-28*s:.1f}", 2.8)
-                + f'<rect x="{1.5*s:.1f}" y="{-33.5*s:.1f}" width="{4.4*s:.1f}" height="{7*s:.1f}" rx="{1*s:.1f}" fill="#141927" stroke="{LAVENDER}" stroke-width="{.7*s:.1f}" class="phone"/>')
-    elif pose == "point":
-        arms = (limb(f"M{-5.5*s:.1f} {-31*s:.1f} Q{-8*s:.1f} {-24*s:.1f} {-6*s:.1f} {-19*s:.1f}", 2.8)
-                + limb(f"M{5.5*s:.1f} {-31*s:.1f} L{14*s:.1f} {-36*s:.1f}", 2.8))
-    elif pose == "carry":
-        arms = (limb(f"M{-5.5*s:.1f} {-31*s:.1f} L{-7*s:.1f} {-40*s:.1f} M{5.5*s:.1f} {-31*s:.1f} L{7*s:.1f} {-40*s:.1f}", 2.8)
-                + f'<rect x="{-11*s:.1f}" y="{-44*s:.1f}" width="{22*s:.1f}" height="{3.4*s:.1f}" rx="1" fill="#46517a" stroke="{LAVENDER}" stroke-width="{.7*s:.1f}"/>')
-    else:
-        arms = limb(f"M{-5.5*s:.1f} {-31*s:.1f} Q{-8*s:.1f} {-24*s:.1f} {-6.5*s:.1f} {-18*s:.1f} M{5.5*s:.1f} {-31*s:.1f} Q{8*s:.1f} {-24*s:.1f} {6.5*s:.1f} {-18*s:.1f}", 2.8)
-    head = (f'<circle cx="0" cy="{-39.5*s:.1f}" r="{4.3*s:.1f}" fill="{body}" stroke="{edge}" stroke-width="{.8*s:.1f}"/>'
-            f'<path d="M{-5.4*s:.1f} {-41*s:.1f} Q0 {-49*s:.1f} {5.4*s:.1f} {-41*s:.1f} Z M{-6.6*s:.1f} {-41*s:.1f} H{6.6*s:.1f}" fill="{hat}" stroke="#141927" stroke-width="{.9*s:.1f}"/>')   # hard hat
-    k = f' class="person {cls}"' if cls else ' class="person"'
-    return f'<g id="{id_}"{k} transform="translate({fx:.1f} {fy:.1f}) scale({m} 1)"><ellipse cx="0" cy="0" rx="{8*s:.1f}" ry="{3*s:.1f}" fill="#000" opacity=".3"/>{legs}{torso}{stripe}{arms}{head}</g>'
-
-
 def layer_people():
-    """The crews, plus Hoylu's own people. #foreman marks work done on his
-    phone (chapters 0, 3, 4); #next-crew, two drywallers, walks to the
-    building in chapter 3."""
+    """Everyone on site, all in Hoylu's own figure style: the vector workers
+    from Hoylu's crane illustration (figure-*) and Hoylu's role illustrations.
+    #foreman marks work done on his tablet (chapters 0, 3, 4); #next-crew, the
+    drywall crew carrying sheets, walks to the building in chapter 3."""
     crews = [
+        art("figure-plan-table", 4.6, 10.6, height=64, id_="planners"),                      # two planners over the drawings
         art("scheduler", TX + 10.9, TY + 1.7, height=50, id_="scheduler"),                   # on the trailer step with a laptop
-        art("owner", 4.2, 14.6, height=66, id_="owner"),                                     # behind the trailer, with the plans
         art("project-manager", 6.8, 15.4, height=66, id_="pm"),                              # by the trailer
         art("superintendent", 10.6, 15.6, height=70, id_="lead"),                           # pointing at the building
-        person("foreman", 20.5, 20.5, pose="phone", vest=YELLOW, hat=YELLOW, scale=1.15),
-        person("pour-1", 24.5, 17, pose="stand", vest=CORAL, hat=CORAL),                    # concrete crew at the pour
-        person("pour-2", 27, 20.5, pose="point", vest=CORAL, hat=CORAL, flip=True),
-        g(person("drywall-1", 13, 24, pose="carry", vest=MINT, hat=MINT)
-          + person("drywall-2", 15.3, 24.6, pose="carry", vest=MINT, hat=MINT), id_="next-crew"),
+        art("owner", 4.6, 14.4, height=66, id_="owner"),
+        art("figure-tablet", 20.5, 20.5, height=68, id_="foreman"),                         # marks work done; the pulse starts at his tablet
+        art("figure-wheelbarrow", 24.2, 17.2, height=62, id_="pour-1"),                     # concrete crew at the pour
+        art("figure-drawings", 27.2, 20.6, height=64, flip=True, id_="pour-2"),
+        g(art("figure-drawings", 13, 24, height=62, id_="drywall-1")
+          + art("figure-drawings", 15.4, 24.6, height=62, flip=True, id_="drywall-2"), id_="next-crew"),
     ]
     return g("".join(crews), id_="people")
 
@@ -604,7 +577,7 @@ def layer_signal():
     """The dashed green pulse from the foreman's phone up to the plan panel
     above the trailer (chapters 0 and 3), ending in a dot on the panel."""
     fx, fy = iso(20.5, 20.5)
-    phone = (fx + 4, fy - 36)
+    phone = (fx - 14, fy - 50)                       # the foreman's tablet
     end = iso(TP_X + TP_LX * .7, TP_Y + TP_LY, TP_Z - .3)
     return g(f'<path class="signal-path" d="M{phone[0]:.1f} {phone[1]:.1f} C{phone[0]:.1f} {phone[1] - 110:.1f} {end[0] + 60:.1f} {end[1] + 70:.1f} {end[0]:.1f} {end[1]:.1f}" fill="none" stroke="{MINT}" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 14"/>'
              f'<circle class="signal-end" cx="{end[0]:.1f}" cy="{end[1]:.1f}" r="5" fill="{MINT}"/>', id_="signal")
