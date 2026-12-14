@@ -310,11 +310,11 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 }
 @media (max-width: 960px) { .hero { overflow: visible; } }
 
-.hero-copy { max-width: 560px; }
+.hero-copy { max-width: 580px; }
 @media (max-width: 960px) { .hero-copy { max-width: 640px; } }
 
 /* "Complex projects. One connected plan." — the second line in a blue-to-coral gradient */
-.hero h1 { max-width: 900px; margin: 0 0 22px; font-size: clamp(3rem, 4.7vw, 4.9rem); line-height: 1; letter-spacing: -.025em; }
+.hero h1 { max-width: 900px; margin: 0 0 22px; font-size: clamp(2.6rem, 3.5vw, 3.8rem); line-height: 1.02; letter-spacing: -.025em; }
 .hero h1 em {
   display: inline-block; padding-bottom: .06em;
   font-style: normal; font-weight: 700;
@@ -481,8 +481,8 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   position: absolute; z-index: 1;
   inset: 1% 0 3% calc(var(--edge) + var(--content) * .38);
   overflow: hidden;
-  -webkit-mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, #000 72%, transparent 100%);
-  mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, #000 72%, transparent 100%);
+  -webkit-mask-image: radial-gradient(closest-side, #000 74%, transparent 100%);   /* fully faded before the box edge */
+  mask-image: radial-gradient(closest-side, #000 74%, transparent 100%);
 }
 @media (max-width: 960px) {
   .stage-art {
@@ -510,7 +510,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 .step-label { margin-bottom: 13px; color: var(--blue-soft); font-size: 12px; font-weight: 600; letter-spacing: .25em; text-transform: uppercase; }
 .j-step .step-label { margin-bottom: 16px; font-size: 13px; letter-spacing: .2em; }
 
-.j-step h2 { max-width: 12ch; margin-bottom: 20px; font-size: clamp(2.9rem, 5vw, 5.1rem); line-height: 1.02; letter-spacing: -.025em; }
+.j-step h2 { max-width: 13ch; margin-bottom: 20px; font-size: clamp(2.4rem, 3.5vw, 3.7rem); line-height: 1.04; letter-spacing: -.025em; }
 .j-step h2 em { font-style: normal; font-weight: 700; color: var(--accent); }
 
 .step-detail { max-width: 44ch; margin: 0; color: var(--muted); font-size: clamp(18px, 1.5vw, 21px); line-height: 1.55; }
@@ -632,13 +632,13 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 
 /* =============================================================================
    §11  THE DRAWING (svg.site)
-   One construction site, drawn once by scripts/hoylu-site.py. Its top-level
-   groups, back to front:
+   One construction site in Hoylu's dark line style, drawn once by
+   scripts/hoylu-site.py. Its top-level groups, back to front:
      #ground #shadows #pour #pour-stop #crane-a #building #progress #crane-b
-     #trailer #trailer-board #mixer #pickup #people #weather #sheet #signal
-     #cards #cursors
-   (#building holds the five floors, .level.lv0…lv4; #sheet holds the
-   look-ahead board with .formats and .reports.)
+     #trailer #trailer-board #loader #mixer #pickup #people #phone-ui #weather
+     #sheet #signal #cards #cursors
+   (#building holds the five floors, .level.lv0…lv4; #sheet is the plan
+   board with .lanes, .formats and .reports; #cards holds the six task bars.)
 
    How chapters change it: script.js writes data-step="N" on the stage, and
    the rules below, grouped by chapter, show, hide, recolour or move groups.
@@ -659,7 +659,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 
 /* Hidden until a chapter shows them. :where() gives this rule zero weight, so
    any chapter rule below wins without needing to be more specific. */
-.site :where(#weather, #cursors, #pour-stop, .reports, .glazing-late, .glazing-final, .zone-flag, .zone-conflict, .signal-path) {
+.site :where(#weather, #cursors, #pour-stop, #phone-ui, .reports, .glazing-late, .glazing-final, .zone-flag, .zone-conflict, .signal-path) {
   opacity: 0;
   transition: opacity .6s var(--ease);
 }
@@ -672,39 +672,45 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 .site .zone { transition: fill .6s var(--ease); }
 .site .zone-flag { transition: opacity .6s var(--ease), fill .6s var(--ease); }
 
-/* The look-ahead board (#sheet) and its task cards (#cards) only appear in
-   the chapters about planning (1 shows the cards on the floors, 2 the four
-   boards, 5 the clash, 6 the reports). */
+/* The look-ahead board (#sheet) and its task bars (#cards) only appear in
+   the chapters about planning (1 shows the bars on the floors, 2 the four
+   small boards, 5 the clash, 6 the insights). */
 :is([data-step="0"], [data-step="1"], [data-step="3"], [data-step="4"]) .site #sheet { opacity: 0; }
-:is([data-step="0"], [data-step="2"], [data-step="3"], [data-step="4"]) .site #cards { opacity: 0; }
-
-/* The cranes' trolleys shift along their jibs whenever the chapter changes,
-   so the site feels busy without looping forever. */
-.site .trolley { animation: none; transition: transform 1.6s var(--ease-in-out); }
-:is([data-step="1"], [data-step="3"], [data-step="5"]) .site #crane-a .trolley { transform: translate(-54px, -31px); }
-:is([data-step="2"], [data-step="4"], [data-step="6"]) .site #crane-b .trolley { transform: translate(40px, 23px); }
+:is([data-step="0"], [data-step="2"], [data-step="3"], [data-step="4"], [data-step="6"]) .site #cards { opacity: 0; }
+.site .lanes { transition: opacity .5s var(--ease); }
+:is([data-step="2"], [data-step="6"]) .site .lanes { opacity: 0; }   /* the four boards / the insights take the plate */
 
 /* Looping motion (rain, the pulse) pauses while the drawing is off screen. */
 .is-offscreen .site * { animation-play-state: paused !important; }
 
-/* --- Task cards (#cards): one set of six, moved between layouts by script.js.
-   data-st sets the status colour: plan (blue), wip (yellow), done/ready
-   (green), block (coral). Dependency lines (.dep) are drawn by script.js. */
-.site .card { transition: transform .9s var(--ease-in-out); }
-.site .card-bg { fill: #fff; stroke: #c9d4f5; stroke-width: 1; transition: stroke .4s var(--ease), stroke-width .4s var(--ease); }
-.site .card-bar { fill: var(--blue); transition: fill .4s var(--ease); }
-.site .card[data-st="wip"] .card-bar { fill: var(--yellow); }
-.site .card[data-st="done"] .card-bar, .site .card[data-st="ready"] .card-bar { fill: var(--green); }
-.site .card[data-st="block"] .card-bar { fill: var(--coral); }
-.site .card[data-st="block"] .card-bg { stroke: var(--coral); stroke-width: 2; }
-.site .card[data-st="ready"] .card-bg { stroke: var(--green); stroke-width: 2; }
-.site .dep {
-  fill: none; stroke: #8aa2ff; stroke-width: 1.6;
-  stroke-dasharray: 420; stroke-dashoffset: 420;                       /* drawn in, one after another */
-  animation: dep-draw .9s var(--ease) calc(.8s + var(--i) * .08s) forwards;
-}
-.site .dep-clash { stroke: var(--coral); stroke-width: 2.2; }
+/* --- Task bars (#cards): one set of six raised bars, moved between layouts
+   by script.js, in the shades Hoylu uses for its isometric task bars. data-st
+   sets the colour: plan (blue), wip (yellow), done (mint, with a check),
+   ready (white with a mint edge), block (coral, with a constraint block).
+   --top / --front / --end are the three visible faces; --label the text
+   (dark on every colour, 4.5:1 or better). */
+.site .card { --top: #6082fa; --front: #4f6edb; --end: #4159b8; --label: var(--ink); transition: transform .9s var(--ease-in-out); }
+.site .card[data-st="wip"]   { --top: #ffd000; --front: #e0b800; --end: #c29f00; --label: var(--ink); }
+.site .card[data-st="done"]  { --top: #5fd3b5; --front: #43b398; --end: #348f7a; --label: var(--ink); }
+.site .card[data-st="ready"] { --top: #e6ebf7; --front: #b9c2da; --end: #98a2be; --label: var(--ink); }
+.site .card[data-st="block"] { --top: #fa607b; --front: #d9506a; --end: #b9425a; --label: var(--ink); }
+.site .bar-top { fill: var(--top); transition: fill .4s var(--ease); }
+.site .card[data-st="ready"] .bar-top { stroke: #5fd3b5; stroke-width: 1.4; }
+.site .bar-side { fill: var(--front); transition: fill .4s var(--ease); }
+.site .bar-end { fill: var(--end); transition: fill .4s var(--ease); }
+.site .bar-label { fill: var(--label); transition: fill .4s var(--ease); }
+.site :is(.bar-check, .bar-flag) { opacity: 0; transition: opacity .4s var(--ease); }
+.site .card[data-st="done"] .bar-check, .site .card[data-st="block"] .bar-flag { opacity: 1; }
+
+/* Dependency arrows (#deps, drawn by script.js): a white elbow from the end of
+   one bar into the start of the next, drawn in one after another. */
+.site .dep path { fill: none; stroke: #fafbff; stroke-width: 1.6; stroke-linejoin: round; stroke-dasharray: 420; stroke-dashoffset: 420;
+  animation: dep-draw .9s var(--ease) calc(.8s + var(--i) * .08s) forwards; }
+.site .dep :is(circle, polygon) { fill: #fafbff; opacity: 0; animation: dep-show .3s var(--ease) calc(1.2s + var(--i) * .08s) forwards; }
+.site .dep-clash path { stroke: var(--coral); stroke-width: 2; }
+.site .dep-clash :is(circle, polygon) { fill: var(--coral); }
 @keyframes dep-draw { to { stroke-dashoffset: 0; } }
+@keyframes dep-show { to { opacity: 1; } }
 
 /* --- Chapter 0 (hero) and chapter 3: a foreman's update reaches the plan.
    A dashed pulse runs from his phone to the board on the site trailer
@@ -721,26 +727,28 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 /* --- Chapter 1: plan where the work happens.
    Only the building: its floors lift apart into evenly spaced plates; Level 2
    and 3 carry the tasks, the rest fade back. Cranes, trucks and crews step out. */
-[data-step="1"] .site :is(#crane-a, #crane-b, #mixer, #pickup, #trailer, #people, #pour, #shadows, #trailer-board) { opacity: 0; }
+[data-step="1"] .site :is(#crane-a, #crane-b, #mixer, #pickup, #loader, #trailer, #people, #pour, #shadows, #trailer-board) { opacity: 0; }
 [data-step="1"] .site :is(.glazing, #progress, .cols) { opacity: 0; }
 [data-step="1"] .site .level.lv1 { transform: translateY(-52px); }
 [data-step="1"] .site .level.lv2 { transform: translateY(-112px); }
 [data-step="1"] .site .level.lv3 { transform: translateY(-172px); }
 [data-step="1"] .site .level.lv4 { transform: translateY(-232px); }
 [data-step="1"] .site :is(.level.lv0, .level.lv3, .level.lv4) { opacity: .4; }
-[data-step="1"] .site .zone.lv1 { fill: #c9d6ff; }
-[data-step="1"] .site .zone.lv2 { fill: #e3e9fb; }
+[data-step="1"] .site .zone.lv1 { fill: #3d4c8a; }
+[data-step="1"] .site .zone.lv2 { fill: #35416f; }
 
 /* --- Chapter 2: one set of tasks, every way you plan.
    The site steps out; the board shows the same six tasks as a pull plan, a
    weekly plan, a daily huddle and a retro, appearing one after another. */
-[data-step="2"] .site > :is(#ground, #shadows, #pour, #pour-stop, #crane-a, #building, #progress, #crane-b, #trailer, #trailer-board, #mixer, #pickup, #people, #weather, #signal) { opacity: 0; }
+[data-step="2"] .site > :is(#ground, #shadows, #pour, #pour-stop, #crane-a, #building, #progress, #crane-b, #trailer, #trailer-board, #mixer, #pickup, #loader, #people, #weather, #signal) { opacity: 0; }
 .site .formats .fmt { opacity: 0; transform: translateY(10px); transition: opacity .5s var(--ease), transform .6s var(--ease); }
 [data-step="2"] .site .formats .fmt { opacity: 1; transform: none; transition-delay: calc(.3s + var(--i) * .18s); }
 
 /* --- Chapter 3: mark it done, the next crew moves in.
-   Level 2's status band turns green once the pulse lands (script.js adds
-   .seq-done), and the drywall crew walks to the building. */
+   The foreman's phone shows Hoylu's mobile task list; Level 2's status band
+   turns green once the pulse lands (script.js adds .seq-done), and the
+   drywall crew walks to the building. */
+:is([data-step="3"], [data-step="4"]) .site #phone-ui { opacity: 1; }
 [data-step="3"] .site .zone-flag:not(.zone-flag-b) { opacity: .9; }
 [data-step="3"].seq-done .site .zone-flag:not(.zone-flag-b) { fill: var(--green); }
 [data-step="3"].seq-done .site .signal-path { opacity: 0; }
@@ -765,14 +773,14 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 
 /* --- Chapter 6: daily planning becomes clear reporting.
    The building has progressed (more glass, Level 2 green); the board turns
-   into reports: a PPC donut and bars of why work slipped. */
+   into Hoylu's insights: plan-completion columns rise week by week (the coral
+   one is the rain week), and bars show why work slipped. */
 [data-step="6"] .site .glazing-late { opacity: 1; }
 [data-step="6"] .site .zone-flag:not(.zone-flag-b) { opacity: .9; fill: var(--green); }
 [data-step="6"] .site .reports { opacity: 1; }
-.site .donut { transition: stroke-dashoffset 1.2s var(--ease) .5s; }
-[data-step="6"] .site .donut { stroke-dashoffset: 55; }
-.site .rep-fill { transform-box: fill-box; transform-origin: left; transform: scaleX(0); transition: transform .8s var(--ease) calc(.7s + var(--i, 0) * .12s); }
-[data-step="6"] .site .rep-fill { transform: none; }
+.site .col-bar { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); transition: transform .8s cubic-bezier(.2, 1, .3, 1) calc(.5s + var(--i, 0) * .1s); }
+.site .rep-reason { transform-box: fill-box; transform-origin: 0 50%; transform: scaleX(0); transition: transform .7s var(--ease) calc(1.1s + var(--i, 0) * .12s); }
+[data-step="6"] .site :is(.col-bar, .rep-reason) { transform: none; }
 
 
 /* =============================================================================
@@ -783,7 +791,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 .roles-section, .closing-hoylu { position: relative; z-index: 5; }
 
 .proof-section .step-label { color: var(--green); }
-.proof-section h2 { margin: 0 0 28px; font-size: clamp(2.2rem, 4.4vw, 3.8rem); line-height: 1.04; letter-spacing: -.025em; font-weight: 400; }
+.proof-section h2 { margin: 0 0 28px; font-size: clamp(2rem, 3.2vw, 3.2rem); line-height: 1.04; letter-spacing: -.025em; font-weight: 400; }
 .proof-section h2 em { font-style: normal; font-weight: 700; color: var(--green); }
 
 .evidence { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 0; padding: 0; list-style: none; }
@@ -806,7 +814,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    §13  ROLES (section#teams) — who Hoylu is for
    Each role has a coloured square; the colour is set inline (--c) in index.html.
    ============================================================================= */
-.roles-section h2 { max-width: 16ch; margin: 10px 0 30px; font-size: clamp(2.4rem, 4.6vw, 4.4rem); line-height: 1.04; }
+.roles-section h2 { max-width: 18ch; margin: 10px 0 30px; font-size: clamp(2rem, 3.2vw, 3.2rem); line-height: 1.04; }
 .roles-section h2 em { font-style: normal; font-weight: 700; color: var(--blue-soft); }
 .roles-list { display: grid; gap: 16px; margin: 8px 0 0; }
 @media (min-width: 961px) { .roles-list { grid-template-columns: repeat(4, 1fr); gap: 28px; } }
@@ -823,11 +831,11 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    ============================================================================= */
 .closing-hoylu { padding: clamp(72px, 12vh, 140px) 0; text-align: center; }
 .closing-hoylu .wrap { display: grid; justify-items: center; }
-.close-mark { width: clamp(92px, 12vw, 140px); height: auto; margin-bottom: 28px; overflow: visible; }
+.close-mark { width: clamp(80px, 8vw, 112px); height: auto; margin-bottom: 28px; overflow: visible; }
 .cm-bar { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); transition: transform .8s cubic-bezier(.2, 1, .3, 1) calc(.1s + var(--i, 0) * .15s); }
 .cm-dot { transform-box: fill-box; transform-origin: center; transform: scale(0); transition: transform .5s cubic-bezier(.2, 1.4, .4, 1) calc(.6s + var(--i, 0) * .15s); }
 .closing-hoylu.is-in :is(.cm-bar, .cm-dot) { transform: none; }
-.closing-hoylu h2 { max-width: 18ch; margin: 0 0 30px; font-size: clamp(2.2rem, 4.2vw, 4rem); line-height: 1.05; }
+.closing-hoylu h2 { max-width: 20ch; margin: 0 0 30px; font-size: clamp(2rem, 3.2vw, 3.2rem); line-height: 1.08; }
 .closing-hoylu h2 em { font-style: normal; font-weight: 700; color: var(--blue-soft); }
 .concept-footnote { max-width: 46ch; margin: 26px 0 0; color: var(--muted); font-size: 12px; }
 
