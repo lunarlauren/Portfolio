@@ -1064,3 +1064,26 @@ html::-webkit-scrollbar { display: none; }
 .hero, .hero.journey { background: none; }
 .js .hero-copy > .is-under { opacity: 0 !important; }
 .bg-hexes span:first-child { background: linear-gradient(180deg, rgba(110, 138, 250, .2), rgba(110, 138, 250, .06)); }
+
+/* ===== Concept note lives in the hero now (the top bar is gone) */
+.concept-note { margin: 14px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.concept-note a { color: #c3d0ff; }
+
+/* ===== Chapter 2 is only about the boards: the site steps out of the way */
+.site > :is(#ground, #shadows, #pour, #pour-stop, #crane-a, #building, #progress, #crane-b, #trailer, #trailer-board, #mixer, #pickup, #people, #weather, #signal) { transition: opacity .5s var(--ease); }
+[data-step="2"] .site > :is(#ground, #shadows, #pour, #pour-stop, #crane-a, #building, #progress, #crane-b, #trailer, #trailer-board, #mixer, #pickup, #people, #weather, #signal) { opacity: 0; }
+
+@media (max-width: 960px) {
+  /* No hard crop: the drawing melts into the page at its edges. */
+  .journey-stage { overflow: clip; } /* the stage is screen-sized: nothing pokes out sideways */
+  .stage-art { overflow: visible; }
+  .stage-art { -webkit-mask-image: linear-gradient(transparent, #000 5%, #000 80%, transparent 99%), linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+    -webkit-mask-composite: source-in; mask-image: linear-gradient(transparent, #000 5%, #000 80%, transparent 99%), linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-composite: intersect; }
+  /* Hero: the whole headline fits on the first screen under the drawing. */
+  .j-hero { padding-top: calc(var(--art-h) + 6px); }
+  .hero .eyebrow { margin-bottom: 12px; padding: 5px 12px 5px 9px; font-size: 10px; }
+  .hero h1 { margin-bottom: 14px; font-size: clamp(2.2rem, 9.4vw, 3rem); line-height: 1.04; }
+  /* Room for Safari's floating toolbar under the pinned text. */
+  .j-card { padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 960px) and (hover: none) and (pointer: coarse) { .j-card { padding-bottom: max(64px, calc(30px + env(safe-area-inset-bottom, 0px))); } }
