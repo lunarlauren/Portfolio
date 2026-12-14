@@ -95,13 +95,13 @@ BLUE, CORAL, YELLOW, MINT, WHITE = "#6082fa", "#fa607b", "#ffd000", "#5fd3b5", "
 LAVENDER, PALE = "#a3b5fc", "#e6ebf7"
 
 # The dark line style: navy solids with blue outlines
-TOP, LEFT, RIGHT = "#2f3958", "#232a42", "#1a2033"     # the three visible faces of a solid
-EDGE = BLUE                               # outlines
-EDGE_SOFT = "#485fae"                     # quieter outlines (ground, board plate)
-GROUND, GROUND_L, GROUND_R = "#2b3452", "#1a2030", "#141927"   # the plate tops and edges
-LANE, GRID = "#353e5b", "#3f4b75"         # plan-board lanes and grid lines
+TOP, LEFT, RIGHT = "#3e4a76", "#2d375a", "#222a45"     # the three visible faces of a solid
+EDGE = "#86a0ff"                          # outlines (bright enough to read on navy: 4.5:1+)
+EDGE_SOFT = "#6a82d8"                     # quieter outlines (ground, board plate)
+GROUND, GROUND_L, GROUND_R = "#323c62", "#1f263b", "#181e30"   # the plate tops and edges
+LANE, GRID = "#3d4870", "#4b5a8c"         # plan-board lanes and grid lines
 PANEL, PANEL_EDGE, PANEL_L, PANEL_R = "#252d43", "#707585", "#161a26", "#11141e"   # floating panels
-GLASS = "#33406b"                         # window panes
+GLASS = "#4a5c99"                         # window panes
 INK = "#1b2236"                           # dark text on light bars
 LINE_TEXT = "#9aa4bf"                     # the grey "text lines" on panels
 
@@ -339,14 +339,14 @@ def layer_building():
     levels = []
     for lv in range(5):
         z = lv * FH
-        parts = [box(BX, BY, z, BW, BD, .45, top="#353e5b", left="#262e47", right="#1d2338", cls="slab")]
+        parts = [box(BX, BY, z, BW, BD, .45, top="#46538a", left="#323d66", right="#283152", cls="slab")]
         top = z + .46
         if lv in (1, 2):
             rooms = [("za", BX + .6, BY + .6, 5.2, 3.8), ("zb", BX + 6.2, BY + .6, 5.2, 3.8),
                      ("zc", BX + .6, BY + 4.8, 5.2, 3.6), ("zd", BX + 6.2, BY + 4.8, 5.2, 3.6)]
             for zid, x0, y0, dx, dy in rooms:
                 parts.append(poly([(x0, y0, top), (x0 + dx, y0, top), (x0 + dx, y0 + dy, top), (x0, y0 + dy, top)],
-                                  cls=f"zone zone-{zid} lv{lv}", fill=GROUND, stroke=EDGE_SOFT, sw=.8))
+                                  cls=f"zone zone-{zid} lv{lv}", fill="#3a4673", stroke=EDGE_SOFT, sw=.8))
             parts.append(line((BX + 6, BY + .3, top), (BX + 6, BY + BD - .3, top), stroke=EDGE, sw=1.2))      # interior walls
             parts.append(line((BX + .3, BY + 4.5, top), (BX + BW - .3, BY + 4.5, top), stroke=EDGE, sw=1.2))
         if lv < 4:   # columns up to the next floor (the roof has none above it)
@@ -354,7 +354,7 @@ def layer_building():
             for cx in (0, 4, 8, 12):
                 for cy in (0, 4.5, 9):
                     x, y = BX + min(cx, BW - .5), BY + min(cy, BD - .5)
-                    cols.append(box(x, y, z + .45, .5, .5, FH - .45, top="#3a4466", left="#2b3452", right="#222a42", sw=.7))
+                    cols.append(box(x, y, z + .45, .5, .5, FH - .45, top="#56649e", left="#3e4a7a", right="#323d66", sw=.7))
             parts.append(g("".join(cols), cls="cols"))
         levels.append(g("".join(parts), cls=f"level lv{lv}", extra=f'data-level="{lv}"'))
     glaze = []   # glass on the two lowest floors, both front faces

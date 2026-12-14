@@ -737,8 +737,8 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 [data-step="1"] .site .level.lv3 { transform: translateY(-172px); }
 [data-step="1"] .site .level.lv4 { transform: translateY(-232px); }
 [data-step="1"] .site :is(.level.lv0, .level.lv3, .level.lv4) { opacity: .4; }
-[data-step="1"] .site .zone.lv1 { fill: #3d4c8a; }
-[data-step="1"] .site .zone.lv2 { fill: #35416f; }
+[data-step="1"] .site .zone.lv1 { fill: #5269b8; }
+[data-step="1"] .site .zone.lv2 { fill: #45579a; }
 
 /* --- Chapter 2: one set of tasks, every way you plan.
    The site steps out; the board shows the same six tasks as a pull plan, a
