@@ -1,7 +1,7 @@
-// Hoylu concept: responsive navigation, the pinned evolving hero, and reveals.
-// Motion lives in styles.css; this file only toggles state classes.
-// (index.html adds the "js" class inline in <head> so nothing flashes.)
-document.documentElement.classList.add("js");
+// Hoylu concept: the gradient scrollbar, the menu, the pinned construction
+// site that changes with each chapter, and the closing mark.
+// Motion lives in styles.css; this file mostly toggles state. (index.html adds
+// the "js" class inline in <head> so nothing flashes.)
 
 // Gradient scrollbar: the bar on the right edge replaces the browser's.
 // CSS fills it from the scroll timeline; this fills it where that is
@@ -50,13 +50,14 @@ if (toggle && nav) {
 
 // ===== The Living Blueprint =====
 // One construction site (svg.site) stays pinned while the story scrolls past.
-// The step nearest the reading spot sets data-step on the stage; styles.css
-// reveals, recolours and moves the site's own groups for that step, and this
-// script moves the camera (the SVG viewBox), rearranges the task cards, draws
-// their dependency lines, runs the short sequences inside a step (a pulse
-// from the phone, cursors reordering work) and pins readable HTML labels to
-// points in the drawing. Everything is reversible: scrolling back replays the
-// earlier state. Nothing pulls the page to a scroll position.
+// The chapter being read sets data-step on the stage; styles.css reveals,
+// recolours and moves the site's own groups for that chapter, and this script
+// frames it with the camera (a CSS transform on the drawing), rearranges the
+// task cards, draws their dependency lines, runs the short sequences inside a
+// chapter (a pulse from the phone, cursors reordering work), flies the sticky
+// note and pins readable HTML labels to points in the drawing. Everything is
+// reversible: scrolling back replays the earlier state. Nothing pulls the page
+// to a scroll position.
 const stage = document.querySelector("[data-stage]");
 const steps = [...document.querySelectorAll(".j-step[data-step]")];
 const narrow = window.matchMedia("(max-width: 960px)");
@@ -66,15 +67,12 @@ const tagLayer = stage && stage.querySelector(".art-tags");
 const data = site ? JSON.parse(site.dataset.blueprint) : null;
 let current = null;
 
-// Camera framings (viewBox x, y, w, h) per step: the whole site, or a close-up
-// of the part the step is about. Phones get tighter framings.
+// Camera framings (x, y, w, h in drawing units) per chapter: the whole site,
+// or a close-up of the part the chapter is about. Phones zoom in further so
+// people, cards and the building read at a phone's size.
 const CAM = {
-  wide:   { 0: [40, 20, 900, 760], 1: [330, -70, 660, 620], 2: [4, 20, 372, 360], 3: [190, 170, 620, 500], 4: [300, 60, 600, 560],
-            5: [0, 20, 560, 470], 6: [0, 10, 780, 600], 7: [40, 20, 900, 760], 8: [0, 10, 980, 800], 9: [250, -10, 620, 620] },
-  // Phones: each chapter zooms into its subject so people, cards and the
-  // building read at a phone's size.
-  narrow: { 0: [150, 10, 700, 720], 1: [350, -75, 400, 640], 2: [14, 28, 352, 350], 3: [260, 250, 500, 470], 4: [360, 60, 520, 600],
-            5: [10, 50, 470, 360], 6: [10, 32, 360, 280], 7: [0, 20, 840, 740], 8: [0, 30, 940, 740], 9: [260, 0, 600, 600] },
+  wide:   [[40, 20, 900, 760], [330, -70, 660, 620], [4, 20, 372, 360], [190, 170, 620, 500], [300, 60, 600, 560], [0, 20, 560, 470], [0, 10, 780, 600]],
+  narrow: [[150, 10, 700, 720], [350, -75, 400, 640], [14, 28, 352, 350], [260, 250, 500, 470], [360, 60, 520, 600], [10, 50, 470, 360], [10, 32, 360, 280]],
 };
 // Card layout and statuses per step (layouts and anchors come from the drawing).
 const PLAN = {
@@ -85,28 +83,22 @@ const PLAN = {
   4: { layout: "shift", st: { c1: "done", c2: "block", c5: "ready" }, deps: true },
   5: { layout: "conflict", st: { c1: "done", c2: "done", c3: "block", c4: "block", c5: "ready" }, deps: true },
   6: { layout: "reports", st: { c1: "done", c2: "done", c3: "done", c4: "done", c5: "wip" } },
-  7: { layout: "sched", st: { c1: "done", c2: "done", c3: "done", c4: "done", c5: "done" } },
-  8: { layout: "sched", st: { c1: "done", c2: "done", c3: "done", c4: "done", c5: "done" } },
-  9: { layout: "sched", st: { c1: "done", c2: "done", c3: "done", c4: "done", c5: "done", c6: "done" } },
 };
-// Each chapter has one colour, used by its headline, the hexagon and the note
-// (the brief's language: blue planning, yellow work in progress, green done,
-// coral delays and conflicts).
-const TONE = { 0: "blue", 1: "blue", 2: "yellow", 3: "green", 4: "coral", 5: "coral", 6: "blue", 7: "green", 8: "blue", 9: "blue" };
+// Each chapter has one colour, shared by its headline and the sticky note
+// (blue planning, yellow work in progress, green done, coral delays and conflicts).
+const TONE = ["blue", "blue", "yellow", "green", "coral", "coral", "blue"];
 // The sticky note's stop on the site for each chapter, and what it says.
-const NOTES = {
-  0: [[330, 640], "A foreman's update reaches the plan."],
-  1: [[400, 150], "Every task lives on the room it's for."],
-  2: [[300, 336], "Same tasks, four ways to plan."],
-  3: [[610, 440], "Done on site: the next crew is ready."],
-  4: [[760, 430], "Rain stops the pour. Weather goes on the task."],
-  5: [[110, 385], "Every trade agrees the order, together."],
-  6: [[430, 300], "Reports come straight from the plan."],
-  7: [[700, 690], "Real projects, real results."],
-};
-const FORMATS = { pull: "Pull plan", weekly: "Weekly work plan", huddle: "Daily huddle", retro: "Retrospective" };
+const NOTES = [
+  [[330, 640], "A foreman's update reaches the plan."],
+  [[400, 150], "Every task lives on the room it's for."],
+  [[300, 336], "Same tasks, four ways to plan."],
+  [[610, 440], "Done on site: the next crew is ready."],
+  [[760, 430], "Rain stops the pour. Weather goes on the task."],
+  [[110, 385], "Every trade agrees the order, together."],
+  [[430, 300], "Reports come straight from the plan."],
+];
 const DEPS = [["c1", "c3"], ["c1", "c5"], ["c3", "c5"], ["c4", "c5"], ["c2", "c6"], ["c5", "c6"]];
-// Labels pinned to the drawing: [anchor or [x, y], text, colour, steps]
+// Labels pinned to the drawing (desktop): [anchor, text, colour, chapters, offset]
 const TAGS = [
   ["board", "The plan, in the site trailer", "var(--blue)", [0], [0, -18]],
   ["lv1", "Level 2 floor plan", "var(--blue)", [1], [-150, -10]],
@@ -116,9 +108,6 @@ const TAGS = [
   ["foreman", "Weather logged", "var(--coral)", [4], [0, -64]],
   ["pour", "Pour stopped", "var(--coral)", [4], [10, 30]],
   ["conflict", "Trades collide here", "var(--coral)", [5], [60, -10]],
-  ["mark1", "2 months won back · Chandos", "#fff", [7]],
-  ["mark2", "$1.2B hospital · EllisDon", "#fff", [7]],
-  ["mark3", "Owner + trades in sync · Walbridge", "#fff", [7]],
 ];
 
 if (stage && site && steps.length) {
@@ -132,15 +121,13 @@ if (stage && site && steps.length) {
   const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
 
   // ---- labels
-  const tags = TAGS.map(([anchor, text, colour, show, off = [0, 0], role]) => {
+  const tags = TAGS.map(([anchor, text, colour, show, off = [0, 0]]) => {
     const el = document.createElement("span");
     el.className = "art-tag";
     el.textContent = text;
     el.style.setProperty("--tag", colour);
     el.dataset.show = show.join(" ");
-    if (show.some(n => n === 2 || n === 7 || n === 8)) el.classList.add("keep"); // content labels stay on phones
-    if (role) el.dataset.role = role;
-    const p = Array.isArray(anchor) ? anchor : data.anchors[anchor];
+    const p = data.anchors[anchor];
     el.dataset.at = `${p[0] + off[0]},${p[1] + off[1]}`;
     tagLayer.append(el);
     return el;
@@ -164,6 +151,7 @@ if (stage && site && steps.length) {
   const VB = [0, 0, 1000, 820];
   let cam = null; // where the drawing will be once the camera arrives: screen = cam.x/y + cam.s * point
   let camTimer = 0;
+  const art = stage.querySelector(".stage-art");
   const moveCamera = (to, instant) => {
     const bw = art.clientWidth, bh = art.clientHeight;
     if (!bw || !bh) return;
@@ -179,7 +167,7 @@ if (stage && site && steps.length) {
     clearTimeout(camTimer);
     camTimer = setTimeout(() => site.classList.remove("cam-moving"), still ? 0 : 1150);
   };
-  const art = stage.querySelector(".stage-art");
+  const frame = n => CAM[narrow.matches ? "narrow" : "wide"][n];
 
   // ---- cards
   const layout = (name, st = {}) => {
@@ -205,14 +193,14 @@ if (stage && site && steps.length) {
     });
   };
 
-  // ---- cursors (step 5): two named collaborators move the clashing task
-  const cursor = id => site.querySelector(id);
+  // ---- cursors (chapter 5): two named collaborators move the clashing task
+  const ana = site.querySelector("#cur-ana"), dev = site.querySelector("#cur-dev");
   const putCursor = (el, x, y) => { el.style.transform = `translate(${x}px, ${y}px)`; };
 
-  // ---- the sticky note: one yellow note flies around the site, landing next
-  // to what each chapter is about with a one-line explanation. It targets the
-  // camera's destination, so it flies while the camera moves, and it is kept
-  // inside the frame.
+  // ---- the sticky note flies around the site, landing next to what each
+  // chapter is about with a one-line explanation, in the chapter's colour. It
+  // targets the camera's destination, so it flies while the camera moves, and
+  // it is kept inside the frame.
   const note = document.createElement("div");
   note.className = "sticky";
   note.setAttribute("aria-hidden", "true");
@@ -244,20 +232,17 @@ if (stage && site && steps.length) {
     later(first ? 0 : 450, () => { noteText.textContent = text; });
   };
 
-  // ---- one step
-  let cycle = 0;
+  // ---- one chapter
   const enter = n => {
     clearTimers();
-    clearInterval(cycle);
-    const plan = PLAN[n] || PLAN[0];
+    const plan = PLAN[n];
     stage.dataset.step = String(n);
     stage.classList.remove("seq-done");
     layout(plan.layout, plan.st);
     drawDeps(plan.deps, n === 5);
-    moveCamera(CAM[narrow.matches ? "narrow" : "wide"][n]);
+    moveCamera(frame(n));
     flyNote(n);
     tags.forEach(t => t.classList.toggle("is-on", t.dataset.show.split(" ").includes(String(n))));
-    const ana = cursor("#cur-ana"), dev = cursor("#cur-dev");
     if (n === 0 || n === 3) {
       // A pulse travels from the foreman's phone to the plan in the trailer.
       stage.classList.add("pulse-on");
@@ -293,8 +278,10 @@ if (stage && site && steps.length) {
     if (touch.matches && shown !== null) restTimer = setTimeout(show, 140); else show();
   };
 
-  // Which step is being read: the one nearest the reading spot (the middle of
-  // the screen; on phones, the middle of the space under the drawing).
+  // Which chapter is being read: on desktop, the one at the middle of the
+  // screen; on phones, the one whose text card is pinned to the bottom edge.
+  const heroLines = [...document.querySelectorAll(".hero-copy > *")];
+  const proof = document.querySelector("#proof");
   let ticking = false;
   const pick = () => {
     ticking = false;
@@ -302,7 +289,6 @@ if (stage && site && steps.length) {
     let best = steps[0], bestDistance = Infinity;
     for (const step of steps) {
       const r = step.getBoundingClientRect();
-      // Phones: the chapter whose card is pinned to (or nearest) the bottom edge.
       const card = narrow.matches && step.querySelector(".j-card");
       const d = card ? Math.abs(card.getBoundingClientRect().bottom - window.innerHeight)
         : narrow.matches ? Math.abs(r.bottom - window.innerHeight)
@@ -310,19 +296,20 @@ if (stage && site && steps.length) {
       if (d < bestDistance) { best = step; bestDistance = d; }
     }
     setStep(best.dataset.step);
+    // Phones: hero lines fade as they slide under the drawing, and the drawing
+    // bows out before the customer stories.
     if (narrow.matches) {
       const artBottom = art.getBoundingClientRect().bottom;
       heroLines.forEach(el => el.classList.toggle("is-under", el.getBoundingClientRect().top < artBottom - 8));
       if (proof) stage.classList.toggle("is-done", proof.getBoundingClientRect().top < window.innerHeight * 0.92);
     } else stage.classList.remove("is-done");
   };
-  const heroLines = [...document.querySelectorAll(".hero-copy > *")];
-  const proof = document.querySelector("#proof");
   window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(pick); } }, { passive: true });
-  window.addEventListener("resize", () => { moveCamera(CAM[narrow.matches ? "narrow" : "wide"][Number(shown ?? current) || 0], true); flyNote(Number(shown ?? current) || 0); pick(); });
-  narrow.addEventListener("change", () => moveCamera(CAM[narrow.matches ? "narrow" : "wide"][Number(current) || 0], true));
+  const shownStep = () => Number(shown ?? current) || 0;
+  window.addEventListener("resize", () => { moveCamera(frame(shownStep()), true); flyNote(shownStep()); pick(); });
+  narrow.addEventListener("change", () => moveCamera(frame(shownStep()), true));
   if (document.fonts) document.fonts.ready.then(placeTags);
-  moveCamera(CAM[narrow.matches ? "narrow" : "wide"][0], true);
+  moveCamera(frame(0), true);
   pick();
 
   // Hold looping motion (crane, rain, flowing lines) while the site is off-screen.
@@ -330,7 +317,6 @@ if (stage && site && steps.length) {
     new IntersectionObserver(([e]) => stage.classList.toggle("is-offscreen", !e.isIntersecting), { rootMargin: "60px 0px" }).observe(stage);
   }
 }
-
 
 // The closing: the Hoylu mark builds itself above the call to action once it
 // scrolls into view.

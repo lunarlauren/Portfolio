@@ -20,7 +20,7 @@ Shared heading hover/focus behavior and reduced-motion support live in `public/c
 
 ## Hoylu website concept (`/hoylu/`)
 
-`public/hoylu/` is a separate, self-contained workspace for a new Hoylu website concept. It has its own `index.html`, `styles.css` and `script.js` and loads **no** portfolio stylesheets or scripts, so changes there cannot affect the portfolio (and vice versa). It is marked `noindex` and is intentionally left out of `sitemap.xml`; keep the "concept · not the official Hoylu site" banner while it lives on laur3n.net. It is unrelated to the `/ux/case-studies/hoylu/` case-study routes.
+`public/hoylu/` is a separate, self-contained workspace for a new Hoylu website concept. It has its own `index.html`, `styles.css` and `script.js` and loads **no** portfolio stylesheets or scripts, so changes there cannot affect the portfolio (and vice versa). It is marked `noindex` and is intentionally left out of `sitemap.xml`; keep the "website concept by Laur3n · not the official Hoylu site" note (under the hero buttons and in the footer) while it lives on laur3n.net. The construction-site drawing is generated: edit `scripts/hoylu-site.py` and run `python3 scripts/hoylu-site.py` from the repo root to rewrite the `svg.site` inside `public/hoylu/index.html`. It is unrelated to the `/ux/case-studies/hoylu/` case-study routes.
 
 ## Project map
 

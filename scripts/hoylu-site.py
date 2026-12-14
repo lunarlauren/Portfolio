@@ -277,9 +277,6 @@ for k, lab in enumerate(("Wk 1", "Wk 2", "Wk 3", "Wk 4")):
     sheet.append(f'<text x="{SX + 160 + k * 44}" y="{SY + 23}" fill="#8f9cc9" font-size="10" font-weight="600">{lab}</text>')
 for (x, y) in ((SX, SY), (SX + SW, SY), (SX, SY + SH), (SX + SW, SY + SH)):   # drafting corner ticks
     sheet.append(f'<path d="M{x-8} {y} H{x+8} M{x} {y-8} V{y+8}" stroke="{LINE}" stroke-width="1"/>')
-# layout headings (shown per workspace format)
-for name, cols in (("pull", ("Ready", "Doing", "Next")), ("weekly", ("Mon–Tue", "Wed–Thu", "Fri")), ("huddle", ("Today", "", "Tomorrow")), ("retro", ("Went well", "", "Improve"))):
-    sheet.append(f'<g class="fmt-head fmt-{name}">' + "".join(f'<text x="{SX + 18 + i * 102}" y="{SY + 58}" fill="#b8c6fb" font-size="10.5" font-weight="700" letter-spacing=".08em">{c.upper()}</text>' for i, c in enumerate(cols) if c) + '</g>')
 # reports, assembled from the same project data in scene 6
 rep = [f'<g class="rep rep-donut" transform="translate({SX + 248} {SY + 118})"><circle r="38" fill="none" stroke="#34427a" stroke-width="12"/>'
        f'<circle class="donut" r="38" fill="none" stroke="{GREEN}" stroke-width="12" stroke-dasharray="239" stroke-dashoffset="239" transform="rotate(-90)"/>'
@@ -337,37 +334,10 @@ def cursor(id_, name, col):
             f'<rect x="12" y="18" width="{len(name) * 6.6 + 14:.0f}" height="19" rx="9.5" fill="{col}"/><text x="19" y="31" font-size="11" font-weight="700" fill="#141a2b">{name}</text></g>')
 out.append(g(cursor("cur-ana", "Ana · PM", CORAL) + cursor("cur-dev", "Dev · Electrical", "#1fb5ac"), id_="cursors"))
 
-# ---------------------------------------------------------------- roles (scene 8) and evidence marks (scene 7)
-def bbox_of(points, pad=10):
-    xs = [iso(*p)[0] for p in points]; ys = [iso(*p)[1] for p in points]
-    return min(xs) - pad, min(ys) - pad, max(xs) - min(xs) + 2 * pad, max(ys) - min(ys) + 2 * pad
-def role(id_, box_, col):
-    x, y, w, h = box_
-    return f'<rect class="role" id="{id_}" x="{x:.0f}" y="{y:.0f}" width="{w:.0f}" height="{h:.0f}" rx="14" fill="none" stroke="{col}" stroke-width="2.2" stroke-dasharray="7 6"/>'
-roles = [role("role-gc", bbox_of([(TX, TY, 0), (TX + 9, TY + 3.6, 3.6), (TX, TY + 3.6, 0), (TX + 9, TY, 3.6)], 18), BLUE),
-         role("role-trades", bbox_of([(BX, BY, 0), (BX + BW, BY + BD, 0), (BX, BY + BD, 2 * FH), (BX + BW, BY, 2 * FH)], 8), YELLOW),
-         role("role-owner", bbox_of([(BX, BY, 0), (BX + BW, BY + BD, 0), (BX, BY, 5 * FH), (BX + BW, BY + BD, 5 * FH)], 30), GREEN),
-         f'<rect class="role" id="role-db" x="{SX - 10}" y="{SY - 10}" width="{SW + 20}" height="{SH + 20}" rx="14" fill="none" stroke="{CORAL}" stroke-width="2.2" stroke-dasharray="7 6"/>']
-out.append(g("".join(roles), id_="roles"))
-marks = []
-# Evidence callouts (chapter 7): a pin on the part of the site each story is
-# about, and a leader line that ends at its label (an HTML tag script.js pins
-# to the same end point), so no line ends in empty space.
-MARKS = [  # pin, label end point
-    ((SX + 200, SY + 150), (300, 345)),                                   # the schedule: time won back
-    (iso(BX + BW, BY + BD, 5 * FH + .45), (720, 75)),                     # the building: a hospital that stayed open
-    (iso(TX + 6, TY + 1.8, 3.6), (330, 612)),                             # the trailer: owner and trades in step
-]
-for i, (p, e) in enumerate(MARKS):
-    marks.append(f'<g class="mark" style="--i:{i}"><path class="mark-line" d="M{p[0]:.1f} {p[1]:.1f} V{e[1]} H{e[0]}" fill="none" stroke="#fff" stroke-width="1.4"/>'
-                 f'<circle cx="{p[0]:.1f}" cy="{p[1]:.1f}" r="5" fill="#fff"/><circle cx="{p[0]:.1f}" cy="{p[1]:.1f}" r="11" fill="none" stroke="#fff" stroke-width="1"/>'
-                 f'<circle cx="{e[0]}" cy="{e[1]}" r="3" fill="#fff"/></g>')
-out.append(g("".join(marks), id_="marks"))
-
 out.insert(out.index(next(o for o in out if 'id="weather"' in o)), PEOPLE)
 
 
-# ---------------------------------------------------------------- data for script.js: layouts, anchors, explode offsets
+# ---------------------------------------------------------------- data for script.js: card layouts and label anchors
 import json
 EXPLODE = {0: 0, 1: -52, 2: -112, 3: -172, 4: -232}
 def zc(lv, zx, zy):  # zone centre on a level, exploded
@@ -383,22 +353,18 @@ L = {
     "conflict": {**rows([0, 40, 84, 110, 150, 196]), "c4": [X0 + 96, SY + 48 + 2 * 32 + 10]},
     "resolved": rows([0, 40, 84, 166, 196, 214]),
     "pull": {"c1": [X0, SY + 70], "c2": [X0, SY + 104], "c3": [X0 + 102, SY + 70], "c4": [X0 + 102, SY + 104], "c5": [X0 + 204, SY + 70], "c6": [X0 + 204, SY + 104]},
-    "weekly": {"c1": [X0, SY + 70], "c3": [X0, SY + 104], "c2": [X0 + 102, SY + 70], "c4": [X0 + 102, SY + 104], "c5": [X0 + 204, SY + 70], "c6": [X0 + 204, SY + 138]},
-    "huddle": {"c1": [X0, SY + 70], "c2": [X0, SY + 104], "c3": [X0, SY + 138], "c4": [X0 + 204, SY + 70], "c5": [X0 + 204, SY + 104], "c6": [X0 + 204, SY + 138]},
-    "retro": {"c1": [X0, SY + 70], "c2": [X0 + 14, SY + 106], "c3": [X0 + 4, SY + 142], "c4": [X0 + 204, SY + 70], "c5": [X0 + 192, SY + 106], "c6": [X0 + 210, SY + 142]},
     "zones": {"c1": at(*zc(1, 3, 2.4)), "c3": at(*zc(1, 9, 2.4)), "c4": at(*zc(1, 3, 6.7)), "c5": at(*zc(1, 9, 6.7)), "c2": at(*zc(2, 3, 2.4)), "c6": at(*zc(2, 9, 6.7))},
     "reports": {f"c{i+1}": [X0, SY + 52 + i * 30] for i in range(6)},
 }
 A = {
     "foreman": [round(v, 1) for v in iso(20.5, 20.5)], "pour": [round(v, 1) for v in iso(PX + 4, PY + 3.5)],
-    "trailer": [round(v, 1) for v in iso(TX + 4.5, TY + 1.8, 3.6)], "crew": [round(v, 1) for v in iso(14, 24.4)],
+    "crew": [round(v, 1) for v in iso(14, 24.4)],
     "lv2face": [round(v, 1) for v in iso(BX + 3, BY + BD, 1.5 * FH + .2)], "conflict": [round(v, 1) for v in iso(BX + 12, BY + 4.5, 1.5 * FH + .2)],
-    "lv1": [round(v, 1) for v in zc(1, 6, 0)], "board": [BX0 + BWd / 2, BY0], "sheet": [SX + SW / 2, SY], "sheetR": [SX + SW, SY + 20],
-    "top": [round(v, 1) for v in iso(BX + 6, BY + 4.5, 5 * FH + 1.5)], "mark1": [300, 345], "mark2": [720, 75], "mark3": [330, 612], "building": [round(v, 1) for v in iso(BX + BW, BY + BD / 2, FH)],
+    "lv1": [round(v, 1) for v in zc(1, 6, 0)], "board": [BX0 + BWd / 2, BY0],
 }
 for cid, (x, y) in L["sched"].items():
     out[:] = [o.replace(f'data-x0="{cid}"', f'transform="translate({x} {y})"') for o in out]
-DATA = {"layouts": L, "anchors": A, "explode": EXPLODE, "card": [CW, CH]}
+DATA = {"layouts": L, "anchors": A, "card": [CW, CH]}
 svg = (f'<svg class="site" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true" '
        f'font-family="Montserrat, system-ui, sans-serif" data-blueprint=\'{json.dumps(DATA, separators=(",", ":"))}\'>' + "".join(out) + '</svg>')
 import re, pathlib
