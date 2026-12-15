@@ -632,6 +632,13 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
     position: sticky; bottom: 0;
     margin: 0 calc(-1 * var(--story-gutter, 24px));
     padding: 40px var(--story-gutter, 24px) calc(30px + env(safe-area-inset-bottom, 0px));
+    /* The card fills the whole screen below the drawing and its words start
+       at the top, right under the drawing's faded edge: on tall phones (or
+       when Safari's bars slide away) the spare room collects under the text
+       instead of opening a gap between the drawing and the words. */
+    min-height: calc(100vh - var(--story-header) - var(--art-h) + 20px);
+    min-height: calc(100dvh - var(--story-header) - var(--art-h) + 20px);
+    display: flex; flex-direction: column; justify-content: flex-start;
   }
   /* One shared backdrop instead of a gradient on every card: it belongs to the
      pinned drawing, sits under all the text (the stage is z-index 3, the text
