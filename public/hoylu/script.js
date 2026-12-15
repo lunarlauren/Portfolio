@@ -73,7 +73,7 @@ const CHAPTERS = [
     pulse: true,
   },
   { // 4 · Rain stops the pour — the reason goes on the task
-    camera: { desktop: [300, 60, 600, 560], phone: [360, 60, 520, 600] },
+    camera: { desktop: [190, 40, 690, 620], phone: [230, 60, 640, 700] },   // wide enough to keep the plan board in view
     cards: "shift", status: { c1: "done", c2: "block", c5: "ready" }, links: true,
     labels: [
       ["foreman", "Weather logged", "coral", [0, -64]],

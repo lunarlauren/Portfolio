@@ -364,13 +364,15 @@ def layer_trailer():
 
 def layer_trailer_board():
     """"The plan": a small schedule board on a post above the trailer, where
-    the foreman's update lands in chapters 0 and 3 (.tb-live turns green)."""
+    the foreman's update lands in chapters 0 and 3 (.tb-live turns green), and
+    in chapter 4 the rained-out task turns coral and the next one moves right."""
     roof = iso(TX + 4.5, TY + 1.8, 3.5)
     p = [f'<line x1="{roof[0]:.1f}" y1="{roof[1]:.1f}" x2="{roof[0]:.1f}" y2="{BY0 + BHt}" stroke="{EDGE}" stroke-width="1.6"/>',
-         f'<rect x="{BX0}" y="{BY0}" width="{BWd}" height="{BHt}" rx="6" fill="#1b2238" stroke="{LINE}" stroke-width="1.4"/>',
-         f'<text x="{BX0 + 10}" y="{BY0 + 17}" fill="#dfe6ff" font-size="11" font-weight="700">The plan</text>']
+         f'<rect x="{BX0}" y="{BY0}" width="{BWd}" height="{BHt}" rx="6" fill="#22242d" stroke="{UI_LINE}" stroke-width="1.4"/>',
+         f'<path d="M{BX0} {BY0 + 24} V{BY0 + 6} a6 6 0 0 1 6 -6 H{BX0 + BWd - 6} a6 6 0 0 1 6 6 V{BY0 + 24} Z" fill="{UI_HEAD}"/>',   # Hoylu's title bar
+         f'<text x="{BX0 + 10}" y="{BY0 + 16}" fill="#fff" font-size="11" font-weight="700">The plan</text>']
     for i, (x0, w, cls) in enumerate(((10, 70, "tb-bar"), (40, 80, "tb-bar tb-live"), (70, 70, "tb-bar"))):
-        p.append(f'<rect class="{cls}" x="{BX0 + x0}" y="{BY0 + 28 + i * 20}" width="{w}" height="12" rx="3" fill="{BLUE if i != 1 else YELLOW}"/>')
+        p.append(f'<rect class="{cls}" x="{BX0 + x0}" y="{BY0 + 32 + i * 18}" width="{w}" height="12" rx="2" fill="{BLUE if i != 1 else YELLOW}"/>')
     return g("".join(p), id_="trailer-board")
 
 
@@ -501,12 +503,31 @@ def layer_weather():
     return g(storm + g("".join(drops), cls="rain") + "".join(clouds), id_="weather")
 
 
+def tint(hex_colour, amount=.55):
+    """hex_colour mixed toward white by amount (0 = unchanged, 1 = white)."""
+    r, gr, b = (int(hex_colour[i:i + 2], 16) for i in (1, 3, 5))
+    return "#" + "".join(f"{round(c + (255 - c) * amount):02x}" for c in (r, gr, b))
+
+
+UI_PANEL, UI_HEAD, UI_LINE, UI_MUTED = "#2b2d38", "#34363f", "#454857", "#a9adbf"   # Hoylu's app greys
+
+
+def mini_task(x, y, w, cid, h=10):
+    """A task as it appears on Hoylu's boards: tinted in the trade's colour,
+    with a darker tab on its left edge."""
+    return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="2" fill="{tint(CHIP[cid], .45)}"/>'
+            f'<path d="M{x + 2} {y} H{x + 5} V{y + h} H{x + 2} a2 2 0 0 1 -2 -2 V{y + 2} a2 2 0 0 1 2 -2 Z" fill="{CHIP[cid]}"/>')
+
+
 def planning_board(x, y, title, chips, extra=""):
-    """One of chapter 2's four small boards: a title and the six task chips
+    """One of chapter 2's four boards, drawn like a panel in Hoylu's app: a
+    grey panel, a header strip with the title and a view menu, and the tasks
     (chips: (card id, x, y, width[, height]) inside the board; height defaults to 10)."""
-    b = [f'<rect x="{x}" y="{y}" width="157" height="98" rx="5" fill="#232c48" stroke="#4a5ea8" stroke-width="1"/>',
-         f'<text x="{x + 9}" y="{y + 16}" fill="#fff" font-size="11" font-weight="700">{title}</text>', extra]
-    b += [f'<rect x="{x + cx}" y="{y + cy}" width="{w}" height="{h[0] if h else 10}" rx="3" fill="{CHIP[c]}"/>' for c, cx, cy, w, *h in chips]
+    b = [f'<rect x="{x}" y="{y}" width="157" height="98" rx="4" fill="{UI_PANEL}" stroke="{UI_LINE}" stroke-width="1"/>',
+         f'<path d="M{x} {y + 20} V{y + 4} a4 4 0 0 1 4 -4 H{x + 153} a4 4 0 0 1 4 4 V{y + 20} Z" fill="{UI_HEAD}"/>',
+         f'<text x="{x + 8}" y="{y + 14}" fill="#fff" font-size="10" font-weight="700">{title}</text>',
+         f'<path d="M{x + 143} {y + 8.5} l3 3 l3 -3" fill="none" stroke="#8fb4ff" stroke-width="1.2" stroke-linecap="round"/>', extra]
+    b += [mini_task(x + cx, y + cy, w, c, h[0] if h else 10) for c, cx, cy, w, *h in chips]
     return "".join(b)
 
 
@@ -515,10 +536,10 @@ def layer_sheet():
     floating above the site, with a leader line down to the trailer it lives
     in. It holds the reports (chapter 6) and the four ways to plan (chapter 2);
     the task cards (layer_cards) sit on top of it in chapters 5-6."""
-    p = [f'<rect class="sheet-bg" x="{SX}" y="{SY}" width="{SW}" height="{SH}" rx="6" fill="#1b2238" stroke="{LINE}" stroke-width="1.2"/>']
+    p = [f'<rect class="sheet-bg" x="{SX}" y="{SY}" width="{SW}" height="{SH}" rx="6" fill="#22242d" stroke="{UI_LINE}" stroke-width="1.2"/>',
+         f'<path d="M{SX} {SY + 34} V{SY + 6} a6 6 0 0 1 6 -6 H{SX + SW - 6} a6 6 0 0 1 6 6 V{SY + 34} Z" fill="{UI_HEAD}"/>']   # Hoylu's title bar
     for x in range(SX + 100, SX + SW, 58):                                                     # week columns
-        p.append(f'<line x1="{x}" y1="{SY + 40}" x2="{x}" y2="{SY + SH - 10}" stroke="#34427a" stroke-width=".8" stroke-dasharray="2 3"/>')
-    p.append(f'<line x1="{SX + 12}" y1="{SY + 34}" x2="{SX + SW - 12}" y2="{SY + 34}" stroke="#34427a" stroke-width="1"/>')
+        p.append(f'<line x1="{x}" y1="{SY + 40}" x2="{x}" y2="{SY + SH - 10}" stroke="#3a3d4b" stroke-width=".8" stroke-dasharray="2 3"/>')
     # Heading. Two versions: the look-ahead with its weeks (chapters 5-6), and
     # chapter 2's, which says the boards are views of the same tasks (styles.css swaps them).
     head = [f'<text class="sheet-title" x="{SX + 14}" y="{SY + 23}" fill="#dfe6ff" font-size="12.5" font-weight="700">Level 2 · Look-ahead</text>']
@@ -538,16 +559,37 @@ def layer_sheet():
     for (x, y) in ((SX, SY), (SX + SW, SY), (SX, SY + SH), (SX + SW, SY + SH)):                 # drafting corner ticks
         p.append(f'<path d="M{x-8} {y} H{x+8} M{x} {y-8} V{y+8}" stroke="{LINE}" stroke-width="1"/>')
 
-    # Reports (chapter 6): plan completion (PPC) donut, why work slipped, progress
-    rep = [f'<g class="rep rep-donut" transform="translate({SX + 248} {SY + 118})"><circle r="38" fill="none" stroke="#34427a" stroke-width="12"/>'
-           f'<circle class="donut" r="38" fill="none" stroke="{GREEN}" stroke-width="12" stroke-dasharray="239" stroke-dashoffset="239" transform="rotate(-90)"/>'
-           f'<text y="5" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">PPC</text></g>']
-    for i, (label, w, colour) in enumerate((("Weather", 70, CORAL), ("Materials", 40, YELLOW), ("Crew", 26, BLUE))):
-        y = SY + 182 + i * 20
-        rep.append(f'<g class="rep rep-bar" style="--i:{i}"><text x="{SX + 172}" y="{y + 9}" fill="#b8c6fb" font-size="10" font-weight="600">{label}</text>'
-                   f'<rect class="rep-fill" x="{SX + 232}" y="{y}" width="{w}" height="10" rx="3" fill="{colour}"/></g>')
-    rep.append(f'<g class="rep rep-progress"><text x="{SX + 172}" y="{SY + 62}" fill="#b8c6fb" font-size="10" font-weight="600">Progress</text>'
-               f'<rect x="{SX + 232}" y="{SY + 53}" width="84" height="10" rx="3" fill="#34427a"/><rect class="rep-fill" x="{SX + 232}" y="{SY + 53}" width="58" height="10" rx="3" fill="{BLUE}"/></g>')
+    # Reports (chapter 6), drawn like Hoylu's Insights panel: a header with the
+    # task count and PPC, a donut of task states in Hoylu's chart colours, a
+    # legend, and bars of why work slipped (variance reasons). Sample numbers.
+    rx0, ry0, rw = SX + 160, SY + 44, 184
+    rep = [f'<g class="rep"><rect x="{rx0}" y="{ry0}" width="{rw}" height="198" rx="4" fill="{UI_PANEL}" stroke="{UI_LINE}" stroke-width="1"/>'
+           f'<path d="M{rx0} {ry0 + 20} V{ry0 + 4} a4 4 0 0 1 4 -4 H{rx0 + rw - 4} a4 4 0 0 1 4 4 V{ry0 + 20} Z" fill="{UI_HEAD}"/>'
+           f'<text x="{rx0 + 8}" y="{ry0 + 14}" fill="#fff" font-size="10" font-weight="700">Insights</text>'
+           f'<text x="{rx0 + rw - 8}" y="{ry0 + 14}" text-anchor="end" fill="{UI_MUTED}" font-size="8.5" font-weight="600">Tasks <tspan fill="#fff" font-weight="700">24</tspan>   PPC <tspan fill="#fff" font-weight="700">78%</tspan></text></g>']
+    states = (("Complete", 14, "#7dc142"), ("Committed", 4, YELLOW), ("Planned", 4, "#d3d6de"), ("Incomplete", 2, "#e8452c"))
+    cx, cy, r = rx0 + 48, ry0 + 72, 30
+    circ, start = 2 * math.pi * r, 0.0
+    segs = []
+    for i, (name, n, colour) in enumerate(states):
+        length = circ * n / 24
+        segs.append(f'<circle class="donut-seg" r="{r}" fill="none" stroke="{colour}" stroke-width="13" '
+                    f'stroke-dasharray="{length - 1:.1f} {circ:.1f}" style="--len:{length:.1f};--i:{i}" '
+                    f'transform="rotate({-90 + start * 360 / circ:.1f})"/>')
+        start += length
+    rep.append(f'<g class="rep rep-donut" transform="translate({cx} {cy})">' + "".join(segs)
+               + '<circle r="20" fill="#1f2129"/><text y="2" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">78%</text>'
+               + f'<text y="11" text-anchor="middle" fill="{UI_MUTED}" font-size="6.5" font-weight="700">PPC</text></g>')
+    rep.append('<g class="rep">' + "".join(
+        f'<circle cx="{rx0 + 100}" cy="{ry0 + 51 + i * 13}" r="3" fill="{colour}"/>'
+        f'<text x="{rx0 + 107}" y="{ry0 + 54 + i * 13}" fill="#dfe2ec" font-size="8" font-weight="600">{name} <tspan fill="{UI_MUTED}">{n}</tspan></text>'
+        for i, (name, n, colour) in enumerate(states)) + '</g>')
+    rep.append(f'<text class="rep" x="{rx0 + 8}" y="{ry0 + 128}" fill="#fff" font-size="9" font-weight="700">Why work slipped</text>')
+    for i, (label, w, colour) in enumerate((("Weather", 92, "#e8452c"), ("Materials", 52, YELLOW), ("Crew", 30, "#a8dcf5"))):
+        y = ry0 + 138 + i * 18
+        rep.append(f'<g class="rep rep-bar" style="--i:{i}"><text x="{rx0 + 8}" y="{y + 8}" fill="{UI_MUTED}" font-size="8.5" font-weight="600">{label}</text>'
+                   f'<rect x="{rx0 + 60}" y="{y}" width="{rw - 70}" height="9" rx="2" fill="#3a3d4b"/>'
+                   f'<rect class="rep-fill" x="{rx0 + 60}" y="{y}" width="{w}" height="9" rx="2" fill="{colour}"/></g>')
     p.append(g("".join(rep), cls="reports"))
 
     # Ways to plan (chapter 2): the same tasks as a pull plan, a look-ahead, a daily huddle and a takt plan
@@ -560,11 +602,13 @@ def layer_sheet():
                        [("c1", 9, 28, 46), ("c2", 30, 41, 46), ("c3", 58, 54, 46), ("c4", 72, 28, 40), ("c5", 96, 67, 46), ("c6", 112, 80, 36)],
                        "".join(f'<line x1="{x0 + 163 + 9 + k * 28}" y1="{y0 + 24}" x2="{x0 + 163 + 9 + k * 28}" y2="{y0 + 92}" stroke="#34427a" stroke-dasharray="2 3"/>' for k in range(6))),   # day lines
         planning_board(x0, y0 + 104, "Daily huddle",
-                       [(c, 9, 25 + k * 11, 98, 8) for k, c in enumerate(("c1", "c3", "c5", "c2", "c4", "c6"))],   # 8 tall, so all six fit with room below
-                       "".join(f'<circle cx="{x0 + 124}" cy="{y0 + 104 + 29 + k * 11}" r="3.5" fill="{GREEN if k < 3 else "none"}" stroke="{GREEN}" stroke-width="1.2"/>' for k in range(6))),   # check-ins
+                       [(c, 9, 25 + k * 11, 104, 8) for k, c in enumerate(("c1", "c3", "c5", "c2", "c4", "c6"))],   # 8 tall, so all six fit with room below
+                       "".join(f'<rect x="{x0 + 120}" y="{y0 + 104 + 25 + k * 11}" width="8" height="8" rx="1.5" fill="{"#4a90e2" if k < 3 else "none"}" stroke="{"#4a90e2" if k < 3 else UI_MUTED}" stroke-width="1"/>'
+                               + (f'<path d="M{x0 + 121.8} {y0 + 104 + 29 + k * 11} l1.8 1.8 l3 -3.4" fill="none" stroke="#fff" stroke-width="1.1"/>' if k < 3 else "") for k in range(6))),   # check-ins, Hoylu's task tick
         planning_board(x0 + 163, y0 + 104, "Takt plan",                                          # a "train" of trades moving zone by zone
-                       [(c, 30 + (z + k) * 24, 26 + z * 20, 22) for z in range(3) for k, c in enumerate(("c1", "c3", "c5"))],
-                       "".join(f'<text x="{x0 + 163 + 9}" y="{y0 + 104 + 34 + z * 20}" fill="#8f9cc9" font-size="8.5" font-weight="700">Z{z + 1}</text>' for z in range(3))),
+                       [(c, 32 + (z + k) * 24, 26 + z * 20, 22) for z in range(3) for k, c in enumerate(("c1", "c3", "c5"))],
+                       "".join(f'<rect x="{x0 + 163 + 6}" y="{y0 + 104 + 25 + z * 20}" width="20" height="12" rx="2" fill="#159a8c"/>'
+                               f'<text x="{x0 + 163 + 16}" y="{y0 + 104 + 33.5 + z * 20}" text-anchor="middle" fill="#fff" font-size="7.5" font-weight="700">Z{z + 1}</text>' for z in range(3))),   # zones, as Hoylu's area labels
     ]
     p.append(g("".join(f'<g class="fmt" style="--i:{i}">{b}</g>' for i, b in enumerate(boards)), cls="formats"))
 
@@ -582,12 +626,6 @@ def layer_signal():
     end = (BX0 + BWd / 2, BY0 + BHt + 2)
     return g(f'<path class="signal-path" d="M{phone[0]:.1f} {phone[1]:.1f} C{phone[0]:.1f} {phone[1] - 110:.1f} {end[0] + 60:.1f} {end[1] + 70:.1f} {end[0] + 40:.1f} {end[1]:.1f}" fill="none" stroke="{GREEN}" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 14"/>'
              f'<circle class="signal-end" cx="{end[0] + 40:.1f}" cy="{end[1]:.1f}" r="5" fill="{GREEN}"/>', id_="signal")
-
-
-def tint(hex_colour, amount=.55):
-    """hex_colour mixed toward white by amount (0 = unchanged, 1 = white)."""
-    r, gr, b = (int(hex_colour[i:i + 2], 16) for i in (1, 3, 5))
-    return "#" + "".join(f"{round(c + (255 - c) * amount):02x}" for c in (r, gr, b))
 
 
 def layer_cards():

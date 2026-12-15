@@ -740,7 +740,10 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    A dashed pulse runs from his phone to the board on the site trailer
    (script.js adds .pulse-on to the stage), and the board's live bar turns
    green. */
-:is([data-step="0"], [data-step="3"]) .site #trailer-board { opacity: 1; }
+:is([data-step="0"], [data-step="3"], [data-step="4"]) .site #trailer-board { opacity: 1; }
+[data-step="4"] .site .tb-live { fill: var(--coral); transition-delay: .6s; }                 /* rain: the pour is delayed */
+.site .tb-bar { transition: transform .6s var(--ease-in-out); }
+[data-step="4"] .site .tb-bar:last-of-type { transform: translateX(14px); transition-delay: 1s; }   /* …and the work after it moves right */
 .pulse-on .site .signal-path { opacity: 1; animation: signal 1.1s linear 4; }
 @keyframes signal { to { stroke-dashoffset: -40; } }
 .site .signal-end { opacity: 0; transition: opacity .3s var(--ease) 1.2s; }
@@ -770,7 +773,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    the eye goes to what changes (the foreman and Level 2, the rain and the
    pour, the board). */
 [data-step="3"] .site :is(#crane-a, #crane-b, #loader, #pickup, #mixer) { opacity: .3; }
-[data-step="4"] .site :is(#crane-a, #crane-b, #loader, #pickup, #trailer, #trailer-board) { opacity: .3; }
+[data-step="4"] .site :is(#crane-a, #crane-b, #loader, #pickup) { opacity: .3; }
 [data-step="5"] .site :is(#crane-a, #crane-b, #loader, #pickup, #mixer, #pour) { opacity: .3; }
 [data-step="6"] .site :is(#loader, #pickup, #mixer, #pour) { opacity: .3; }
 
@@ -813,12 +816,12 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 
 /* --- Chapter 6: daily planning becomes clear reporting.
    The building has progressed (more glass, Level 2 green); the board turns
-   into reports: a PPC donut and bars of why work slipped. */
+   into Hoylu's Insights panel: task states, PPC and why work slipped. */
 [data-step="6"] .site .glazing-late { opacity: 1; }
 [data-step="6"] .site .zone-flag { opacity: 1; fill: var(--green); stroke: var(--green); }
 [data-step="6"] .site .reports { opacity: 1; }
-.site .donut { transition: stroke-dashoffset 1.2s var(--ease) .5s; }
-[data-step="6"] .site .donut { stroke-dashoffset: 55; }
+.site .donut-seg { stroke-dashoffset: var(--len); transition: stroke-dashoffset .7s var(--ease) calc(.5s + var(--i) * .25s); }   /* each slice sweeps in, one after another */
+[data-step="6"] .site .donut-seg { stroke-dashoffset: 0; }
 .site .rep-fill { transform-box: fill-box; transform-origin: left; transform: scaleX(0); transition: transform .8s var(--ease) calc(.7s + var(--i, 0) * .12s); }
 [data-step="6"] .site .rep-fill { transform: none; }
 
