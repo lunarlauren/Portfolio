@@ -82,7 +82,7 @@ const CHAPTERS = [
       ["pour", "Pour stopped", "coral", [10, 30]],
     ],
   },
-  { // 5 · Four trades, one floor — they settle the order together; see SEQUENCES[5]
+  { // 5 · Every trade, one floor — they settle the order together; see SEQUENCES[5]
     camera: { desktop: [-115, -45, 750, 614], phone: [4, 0, 480, 410] },
     cards: "conflict", status: { c1: "complete", c2: "complete", c3: "clash", c4: "clash", c5: "committed" }, links: true,
     labels: [["conflict", "Trades collide here", "coral", [60, -10]]],
