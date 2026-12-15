@@ -1,5 +1,4 @@
 import {admin,track} from './analytics.js';
-import {hoyluGate} from './hoylu-gate.js';
 // Route portfolio pages and preserve links shared before the /ux move.
 export default {
   async fetch(request, env, ctx) {
@@ -27,11 +26,6 @@ export default {
       url.pathname = '/ux/';
       return env.ASSETS.fetch(new Request(url, request));
     }
-    if (path.startsWith('/hoylu/')) {
-      // Private: a password is needed to see anything under /hoylu.
-      const gate=await hoyluGate(request,env);
-      if(gate) return gate;
-    }
     let response=await env.ASSETS.fetch(request);
     if (path.startsWith('/hoylu/')) {
       // Concept work: keep every /hoylu file out of search results.
@@ -40,10 +34,9 @@ export default {
       // Repeat visits: files whose address changes when they change (the ?v= on
       // styles.css and script.js, and the font) are kept for a year without
       // re-checking; images for a day; the page itself is always re-checked.
-      // 'private': behind the password, so only the visitor's browser keeps them.
       if(response.ok){
-        if(url.searchParams.has('v')||path.startsWith('/hoylu/fonts/')) response.headers.set('Cache-Control','private, max-age=31536000, immutable');
-        else if(/\.(svg|webp|jpg|png)$/.test(path)) response.headers.set('Cache-Control','private, max-age=86400, stale-while-revalidate=604800');
+        if(url.searchParams.has('v')||path.startsWith('/hoylu/fonts/')) response.headers.set('Cache-Control','public, max-age=31536000, immutable');
+        else if(/\.(svg|webp|jpg|png)$/.test(path)) response.headers.set('Cache-Control','public, max-age=86400, stale-while-revalidate=604800');
       }
     }
     if(response.ok && ctx) ctx.waitUntil(track(request,env).catch(console.error));
