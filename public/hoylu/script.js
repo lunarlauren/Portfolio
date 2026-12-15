@@ -55,7 +55,7 @@ const CHAPTERS = [
     pulse: true,
   },
   { // 1 · Visualize where work happens — the building lifts apart into its floors
-    camera: { desktop: [300, -60, 640, 600], phone: [392, 120, 440, 460] },
+    camera: { desktop: [300, -60, 640, 600], phone: [438, 150, 384, 400] },
     cards: "zones", status: { c1: "committed", c2: "committed" }, links: false,   // pins on the rooms instead of links
     labels: [["lv1", "Level 2 floor plan", "blue", [-150, -10]]],
   },
@@ -88,7 +88,7 @@ const CHAPTERS = [
     labels: [["conflict", "Trades collide here", "coral", [60, -10]]],
   },
   { // 6 · Daily planning becomes clear reporting — the board becomes reports
-    camera: { desktop: [-140, -55, 950, 736], phone: [4, 0, 380, 312] },
+    camera: { desktop: [-60, -40, 640, 500], phone: [4, 0, 380, 312] },   // close on the board so the reports are readable
     cards: "reports", status: { c1: "complete", c2: "complete", c3: "complete", c4: "complete", c5: "committed", c6: "incomplete" }, links: false,
     labels: [],
   },

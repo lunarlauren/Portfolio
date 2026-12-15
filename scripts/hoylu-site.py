@@ -520,11 +520,17 @@ UI_BG, UI_COL, UI_PANEL, UI_HEAD, UI_LINE, UI_MUTED = "#17171d", "#252731", "#34
 UI_BLUE, UI_GREEN, UI_YELLOW, UI_CORAL, UI_TEAL = "#b4caf6", "#9af371", "#f2d150", "#ee825e", "#89f3f5"
 
 
+# Each task's status on chapter 2's boards, in Hoylu's colours
+BOARD_STATUS = {"c1": "#9af371", "c2": "#f2d150", "c3": "#f2d150", "c4": "#b4caf6", "c5": "#b4caf6", "c6": "#ee825e"}
+
+
 def mini_task(x, y, w, cid, h=10):
     """A task as it appears on Hoylu's boards: tinted in the trade's colour,
-    with a darker tab on its left edge."""
+    with a darker tab on its left edge and Hoylu's status notch (a corner
+    triangle running into a bottom stripe) in the task's status colour."""
     return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="2" fill="{tint(CHIP[cid], .45)}"/>'
-            f'<path d="M{x + 2} {y} H{x + 5} V{y + h} H{x + 2} a2 2 0 0 1 -2 -2 V{y + 2} a2 2 0 0 1 2 -2 Z" fill="{CHIP[cid]}"/>')
+            f'<path d="M{x + 2} {y} H{x + 5} V{y + h} H{x + 2} a2 2 0 0 1 -2 -2 V{y + 2} a2 2 0 0 1 2 -2 Z" fill="{CHIP[cid]}"/>'
+            f'<path d="M{x + 5} {y + h - 1.6} H{x + w - 6} L{x + w} {y + h - 6} V{y + h - 2} a2 2 0 0 1 -2 2 H{x + 5} Z" fill="{BOARD_STATUS[cid]}" stroke="#1b2236" stroke-width=".4" stroke-opacity=".5"/>')
 
 
 def planning_board(x, y, title, chips, extra=""):
