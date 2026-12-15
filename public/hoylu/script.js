@@ -304,7 +304,7 @@ if (stage && site && chapters.length) {
   /* ---------------------------------------------------------------------------
      Short sequences inside a chapter, played after it starts.
      --------------------------------------------------------------------------- */
-  const cursorAna = site.querySelector("#cur-ana"), cursorDev = site.querySelector("#cur-dev"), cursorMia = site.querySelector("#cur-mia");
+  const cursorPM = site.querySelector("#cur-pm"), cursorElec = site.querySelector("#cur-elec"), cursorDry = site.querySelector("#cur-dry");
   const cursorAt = new Map();                         // where each cursor is, in drawing units
   const moveCursor = (el, x, y) => { cursorAt.set(el, [x, y]); el.style.transform = `translate(${x}px, ${y}px)`; };
 
@@ -351,8 +351,8 @@ if (stage && site && chapters.length) {
   const collaborate = async () => {
     const run = glideRun;
     const moves = [
-      [cursorDev, "c3", 18, 0], [cursorMia, "c5", 16, 0], [cursorAna, "c6", -14, 0],
-      [cursorDev, "c3", -18, 0], [cursorMia, "c5", -16, 0], [cursorAna, "c6", 14, 0],
+      [cursorElec, "c3", 18, 0], [cursorDry, "c5", 16, 0], [cursorPM, "c6", -14, 0],
+      [cursorElec, "c3", -18, 0], [cursorDry, "c5", -16, 0], [cursorPM, "c6", 14, 0],
     ];
     for (let i = 0; run === glideRun; i = (i + 1) % moves.length) {
       if (!(await drag(...moves[i]))) return;
@@ -369,15 +369,16 @@ if (stage && site && chapters.length) {
       cards.c5.dataset.st = "committed";
       stage.classList.add("seq-done");
     }),
-    // Chapter 5: Ana (PM) drags plumbing after electrical while Dev and Mia
-    // watch; the lines turn from coral to calm. Then all three keep
+    // Chapter 5: the project manager drags plumbing after electrical while the
+    // electrical and drywall leads watch; the lines turn from coral to calm.
+    // Then all three keep
     // fine-tuning the plan in a slow loop (collaborate) while you read.
     5: async status => {
       const run = glideRun;
       const [ex, ey] = cardPos.c3, [dx, dy] = cardPos.c5;
-      moveCursor(cursorAna, cardPos.c4[0] - 30, cardPos.c4[1] + 60);
-      moveCursor(cursorDev, ex + 70, ey - 20);
-      moveCursor(cursorMia, dx + 80, dy + 50);
+      moveCursor(cursorPM, cardPos.c4[0] - 30, cardPos.c4[1] + 60);
+      moveCursor(cursorElec, ex + 70, ey - 20);
+      moveCursor(cursorDry, dx + 80, dy + 50);
       if (reduceMotion.matches) {                     // no dragging: show the settled plan
         arrangeCards("resolved", { ...status, c3: "plan", c4: "plan" });
         drawLinks(true, false); stage.classList.add("seq-done");
@@ -386,10 +387,10 @@ if (stage && site && chapters.length) {
       await pause(700);
       if (run !== glideRun) return;
       const target = blueprint.layouts.resolved.c4;
-      if (!(await glide(cursorAna, grip("c4"), 800))) return;
+      if (!(await glide(cursorPM, grip("c4"), 800))) return;
       await pause(250);
       const [gx, gy] = grip("c4");
-      if (!(await glide(cursorAna, [gx + target[0] - cardPos.c4[0], gy + target[1] - cardPos.c4[1]], 1500, "c4"))) return;
+      if (!(await glide(cursorPM, [gx + target[0] - cardPos.c4[0], gy + target[1] - cardPos.c4[1]], 1500, "c4"))) return;
       cards.c3.dataset.st = "plan"; cards.c4.dataset.st = "plan";
       drawLinks(true, false); stage.classList.add("seq-done");
       await pause(1600);

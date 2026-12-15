@@ -768,8 +768,8 @@ def cursor(id_, name, colour, ink="#fff"):
 
 def layer_cursors():
     """Chapter 5: three people moving tasks around the plan together."""
-    return g(cursor("cur-ana", "Ana · PM", UI_CORAL, UI_BG) + cursor("cur-dev", "Dev · Electrical", UI_TEAL, UI_BG)
-             + cursor("cur-mia", "Mia · Drywall", UI_YELLOW, UI_BG), id_="cursors")
+    return g(cursor("cur-pm", "Project manager", UI_CORAL, UI_BG) + cursor("cur-elec", "Electrical", UI_TEAL, UI_BG)
+             + cursor("cur-dry", "Drywall", UI_YELLOW, UI_BG), id_="cursors")   # roles, not names
 
 
 # =============================================================================

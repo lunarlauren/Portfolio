@@ -829,7 +829,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 @keyframes rain { from { transform: translate(0, -20px); opacity: 0; } 30% { opacity: 1; } to { transform: translate(-12px, 26px); opacity: 0; } }
 
 /* --- Chapter 5: every trade wants Level 2.
-   The clashing area glows coral; two named cursors (Ana, Dev) reorder the
+   The clashing area glows coral; the trades' cursors (project manager, electrical, drywall) reorder the
    cards, and the glow clears once they agree (.seq-done). */
 [data-step="5"] .site #cursors { opacity: 1; }
 [data-step="5"] .site .zone-conflict { opacity: .75; }
