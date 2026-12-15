@@ -112,12 +112,14 @@ TX, TY = 2, 17                            # site trailer corner (9 × 3.6 units)
 BX0, BY0, BWd, BHt = 232, 300, 156, 92    # the trailer's "The plan" board: x, y, width, height
 SX, SY, SW, SH = 24, 40, 330, 250         # the look-ahead board (#sheet): x, y, width, height
 LINE, GREEN = "#8aa2ff", "#3EE07A"        # drafting lines on navy; "done" green
-CARD_W, CARD_H = 100, 28                  # task card size
+CARD_W, CARD_H = 118, 28                  # task card size
 CHIP = {"c1": YELLOW, "c2": CORAL, "c3": BLUE, "c4": "#12d4c9", "c5": GREEN, "c6": "#b8c6fb"}   # each task's colour on the four planning boards
 
 # The task cards: id and label. script.js moves them; styles.css colours them by status.
 CARDS = [("c1", "Framing · L2"), ("c2", "Pour slab · L3"), ("c3", "Electrical · L2"),
          ("c4", "Plumbing · L2"), ("c5", "Drywall · L2"), ("c6", "Inspection · L2")]
+# Each card's trade, shown as a coloured chip like the team chips in Hoylu's app
+TRADE = {"c1": "FRM", "c2": "CON", "c3": "ELC", "c4": "PL", "c5": "DW", "c6": "INS"}
 
 RAIN_DROPS = 120                          # chapter 4's rain
 RAIN_SEED = 4                             # fixed, so the drops land in the same places every run
@@ -434,8 +436,9 @@ def layer_people():
 def layer_phone():
     """A phone floating beside the foreman (chapters 3 and 4), drawn as a
     simple illustration of a mobile task list: a row of tabs, a header, then
-    one row per task (trade colour chip, task name, due date, status). The top
-    task carries a green tick (the foreman just marked it done); two rows carry
+    one card per task (trade colour chip, task name, due date, status), in
+    Hoylu's app style. The top task is selected (light blue) with a green tick
+    (the foreman just marked it done); two rows carry
     a red warning (the variance he logs). Fills only, no outlines, so it stays
     crisp at this small size."""
     x, y, w, h = 492, 386, 64, 139
@@ -458,15 +461,17 @@ def layer_phone():
     ry, rh = y + 32, 12.8
     for n, (chip, tw, status) in enumerate(rows):
         top = ry + n * rh
-        parts += [rect(x + 2, top, w - 4, rh - 0.8, "#2a3049" if n % 2 == 0 else "#242a40", 0.8),
-                  rect(x + 4, top + 5.2, 7, 3, chip, 0.6),
-                  rect(x + 14, top + 3.2, tw, 1.8, "#d8dcef", 0.9),
-                  rect(x + 14, top + 6.6, tw * 0.6, 1.5, "#8e95b3", 0.75),
-                  rect(x + 40, top + 5, 8, 1.6, "#b4bad3", 0.8)]
-        sx, sy = x + 56.5, top + 6
-        if status == "done":
-            parts.append(f'<circle cx="{sx:.1f}" cy="{sy:.1f}" r="2.8" fill="#3ddc97"/>'
-                         f'<path d="M{sx - 1.4:.1f} {sy:.1f} l1 1 l1.9 -2" fill="none" stroke="#1d2235" stroke-width=".8" stroke-linecap="round" stroke-linejoin="round"/>')
+        done = status == "done"   # the task he just marked done is selected: Hoylu's light-blue card
+        ink, ink2 = ("#141a2b", "#3b4466") if done else ("#d8dcef", "#8e95b3")
+        parts += [rect(x + 2.5, top, w - 5, rh - 1.8, "#a9c4ff" if done else "#383b4d", 1.4),
+                  rect(x + 4.5, top + 2.2, 7, 6.6, chip, 1),
+                  rect(x + 14, top + 3, tw, 1.8, ink, 0.9),
+                  rect(x + 14, top + 6.2, tw * 0.6, 1.5, ink2, 0.75),
+                  rect(x + 40, top + 4.6, 8, 1.6, ink2, 0.8)]
+        sx, sy = x + 56.5, top + 5.5
+        if done:
+            parts.append(f'<circle cx="{sx:.1f}" cy="{sy:.1f}" r="2.8" fill="#1fa86a"/>'
+                         f'<path d="M{sx - 1.4:.1f} {sy:.1f} l1 1 l1.9 -2" fill="none" stroke="#fff" stroke-width=".8" stroke-linecap="round" stroke-linejoin="round"/>')
         else:
             parts.append(rect(sx - 1.6, sy - 1.8, 3.2, 3.4, "#c9cde0", 0.5))
             if status == "late":
@@ -491,10 +496,10 @@ def layer_weather():
 
 def planning_board(x, y, title, chips, extra=""):
     """One of chapter 2's four small boards: a title and the six task chips
-    (chips: (card id, x, y, width) inside the board)."""
+    (chips: (card id, x, y, width[, height]) inside the board; height defaults to 10)."""
     b = [f'<rect x="{x}" y="{y}" width="157" height="98" rx="5" fill="#232c48" stroke="#4a5ea8" stroke-width="1"/>',
          f'<text x="{x + 9}" y="{y + 16}" fill="#fff" font-size="11" font-weight="700">{title}</text>', extra]
-    b += [f'<rect x="{x + cx}" y="{y + cy}" width="{w}" height="10" rx="3" fill="{CHIP[c]}"/>' for c, cx, cy, w in chips]
+    b += [f'<rect x="{x + cx}" y="{y + cy}" width="{w}" height="{h[0] if h else 10}" rx="3" fill="{CHIP[c]}"/>' for c, cx, cy, w, *h in chips]
     return "".join(b)
 
 
@@ -507,9 +512,13 @@ def layer_sheet():
     for x in range(SX + 100, SX + SW, 58):                                                     # week columns
         p.append(f'<line x1="{x}" y1="{SY + 40}" x2="{x}" y2="{SY + SH - 10}" stroke="#34427a" stroke-width=".8" stroke-dasharray="2 3"/>')
     p.append(f'<line x1="{SX + 12}" y1="{SY + 34}" x2="{SX + SW - 12}" y2="{SY + 34}" stroke="#34427a" stroke-width="1"/>')
-    p.append(f'<text class="sheet-title" x="{SX + 14}" y="{SY + 23}" fill="#dfe6ff" font-size="12.5" font-weight="700">Level 2 · Look-ahead</text>')
+    # Heading. Two versions: the look-ahead with its weeks (chapters 5-6), and
+    # chapter 2's, which names the four boards instead (styles.css swaps them).
+    head = [f'<text class="sheet-title" x="{SX + 14}" y="{SY + 23}" fill="#dfe6ff" font-size="12.5" font-weight="700">Level 2 · Look-ahead</text>']
     for k, week in enumerate(("Wk 1", "Wk 2", "Wk 3", "Wk 4")):
-        p.append(f'<text x="{SX + 160 + k * 44}" y="{SY + 23}" fill="#8f9cc9" font-size="10" font-weight="600">{week}</text>')
+        head.append(f'<text x="{SX + 160 + k * 44}" y="{SY + 23}" fill="#8f9cc9" font-size="10" font-weight="600">{week}</text>')
+    p.append(g("".join(head), cls="head-lookahead"))
+    p.append(g(f'<text x="{SX + 14}" y="{SY + 23}" fill="#dfe6ff" font-size="12.5" font-weight="700">Level 2 · Same tasks, four views</text>', cls="head-formats"))
     for (x, y) in ((SX, SY), (SX + SW, SY), (SX, SY + SH), (SX + SW, SY + SH)):                 # drafting corner ticks
         p.append(f'<path d="M{x-8} {y} H{x+8} M{x} {y-8} V{y+8}" stroke="{LINE}" stroke-width="1"/>')
 
@@ -535,8 +544,8 @@ def layer_sheet():
                        [("c1", 9, 28, 46), ("c2", 30, 41, 46), ("c3", 58, 54, 46), ("c4", 72, 28, 40), ("c5", 96, 67, 46), ("c6", 112, 80, 36)],
                        "".join(f'<line x1="{x0 + 163 + 9 + k * 28}" y1="{y0 + 24}" x2="{x0 + 163 + 9 + k * 28}" y2="{y0 + 92}" stroke="#34427a" stroke-dasharray="2 3"/>' for k in range(6))),   # day lines
         planning_board(x0, y0 + 104, "Daily huddle",
-                       [(c, 9, 26 + k * 12, 98) for k, c in enumerate(("c1", "c3", "c5", "c2", "c4", "c6"))],
-                       "".join(f'<circle cx="{x0 + 124}" cy="{y0 + 104 + 31 + k * 12}" r="4" fill="{GREEN if k < 3 else "none"}" stroke="{GREEN}" stroke-width="1.2"/>' for k in range(6))),   # check-ins
+                       [(c, 9, 25 + k * 11, 98, 8) for k, c in enumerate(("c1", "c3", "c5", "c2", "c4", "c6"))],   # 8 tall, so all six fit with room below
+                       "".join(f'<circle cx="{x0 + 124}" cy="{y0 + 104 + 29 + k * 11}" r="3.5" fill="{GREEN if k < 3 else "none"}" stroke="{GREEN}" stroke-width="1.2"/>' for k in range(6))),   # check-ins
         planning_board(x0 + 163, y0 + 104, "Retro",
                        [("c1", 9, 34, 62), ("c5", 9, 50, 62), ("c6", 9, 66, 62), ("c2", 86, 34, 62), ("c3", 86, 50, 62), ("c4", 86, 66, 62)],
                        f'<text x="{x0 + 163 + 9}" y="{y0 + 104 + 29}" fill="{GREEN}" font-size="9.5" font-weight="700">WENT WELL</text>'
@@ -561,14 +570,21 @@ def layer_signal():
 
 
 def layer_cards():
-    """Six task cards, white with a status bar on the left. They start in the
-    "sched" layout; script.js moves them per chapter. #deps holds the
-    dependency lines script.js draws."""
+    """Six task cards in Hoylu's app style: a dark rounded card, a coloured
+    trade chip with the trade's short name (the same colour the task has on the
+    planning boards), the task name in white, and a status dot on the right
+    that styles.css colours by status. They start in the "sched" layout;
+    script.js moves them per chapter. #deps holds the dependency lines
+    script.js draws."""
     cards = []
     for cid, label in CARDS:
         x, y = LAYOUTS["sched"][cid]
-        cards.append(f'<g class="card" id="{cid}" transform="translate({x} {y})"><rect class="card-bg" width="{CARD_W}" height="{CARD_H}" rx="5"/><rect class="card-bar" width="5" height="{CARD_H}" rx="2"/>'
-                     f'<text x="12" y="18" font-size="11" font-weight="700" fill="#1b2236">{label}</text></g>')
+        cards.append(f'<g class="card" id="{cid}" transform="translate({x} {y})">'
+                     f'<rect class="card-bg" width="{CARD_W}" height="{CARD_H}" rx="5"/>'
+                     f'<rect x="4" y="4" width="20" height="20" rx="3" fill="{CHIP[cid]}"/>'
+                     f'<text x="14" y="16.6" text-anchor="middle" font-size="6.5" font-weight="700" fill="#141a2b">{TRADE[cid]}</text>'
+                     f'<text x="29" y="18" font-size="9.5" font-weight="700" fill="{WHITE}">{label}</text>'
+                     f'<circle class="card-dot" cx="{CARD_W - 7}" cy="{CARD_H / 2}" r="2.6"/></g>')
     return g('<g id="deps"></g>' + "".join(cards), id_="cards")
 
 

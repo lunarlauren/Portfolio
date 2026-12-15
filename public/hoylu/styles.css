@@ -79,7 +79,7 @@
   --text: #ffffff;
   --muted: #b8c0d6;       /* body copy on navy (8.9:1) */
   --text-dim: #a7afc8;    /* chapters you're not reading (still 4.5:1 or better) */
-  --ink: #1b2236;         /* dark text on white cards and sticky notes */
+  --ink: #1b2236;         /* dark text on sticky notes */
 
   /* brand colours — and what they mean in the story */
   --blue: #6082fa;        /* Hoylu blue: planning */
@@ -701,11 +701,14 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    data-st sets the status colour: plan (blue), wip (yellow), done/ready
    (green), block (coral). Dependency lines (.dep) are drawn by script.js. */
 .site .card { transition: transform .9s var(--ease-in-out); }
-.site .card-bg { fill: #fff; stroke: #c9d4f5; stroke-width: 1; transition: stroke .4s var(--ease), stroke-width .4s var(--ease); }
-.site .card-bar { fill: var(--blue); transition: fill .4s var(--ease); }
-.site .card[data-st="wip"] .card-bar { fill: var(--yellow); }
-.site .card[data-st="done"] .card-bar, .site .card[data-st="ready"] .card-bar { fill: var(--green); }
-.site .card[data-st="block"] .card-bar { fill: var(--coral); }
+/* Cards look like Hoylu's app: dark card, coloured trade chip, white name.
+   The dot on the right shows status (blue planned, yellow in progress, green
+   done or ready, coral blocked); blocked and ready cards also get an outline. */
+.site .card-bg { fill: #383b4d; stroke: #5b6188; stroke-width: 1; transition: stroke .4s var(--ease), stroke-width .4s var(--ease); }
+.site .card-dot { fill: var(--blue); transition: fill .4s var(--ease); }
+.site .card[data-st="wip"] .card-dot { fill: var(--yellow); }
+.site .card[data-st="done"] .card-dot, .site .card[data-st="ready"] .card-dot { fill: var(--green); }
+.site .card[data-st="block"] .card-dot { fill: var(--coral); }
 .site .card[data-st="block"] .card-bg { stroke: var(--coral); stroke-width: 2; }
 .site .card[data-st="ready"] .card-bg { stroke: var(--green); stroke-width: 2; }
 .site .dep {
@@ -747,6 +750,11 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 [data-step="2"] .site > :is(#ground, #shadows, #pour, #pour-stop, #crane-a, #building, #progress, #crane-b, #trailer, #trailer-board, #mixer, #pickup, #loader, #people, #weather, #signal) { opacity: 0; }
 .site .formats .fmt { opacity: 0; transform: translateY(10px); transition: opacity .5s var(--ease), transform .6s var(--ease); }
 [data-step="2"] .site .formats .fmt { opacity: 1; transform: none; transition-delay: calc(.3s + var(--i) * .18s); }
+/* The board's heading: "Look-ahead" with week columns, except in chapter 2,
+   where it holds four different boards and says so instead. */
+.site :is(.head-lookahead, .head-formats) { transition: opacity .4s var(--ease); }
+.site .head-formats, [data-step="2"] .site .head-lookahead { opacity: 0; }
+[data-step="2"] .site .head-formats { opacity: 1; }
 
 /* --- Chapter 3: mark it done, the next crew moves in.
    The foreman's phone shows his task list; Level 2's status band
@@ -808,7 +816,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   font-size: 16px; line-height: 1.5;
   box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .6);
 }
-.ev-num { display: block; color: var(--ink); font-size: clamp(1.9rem, 3vw, 2.6rem); font-weight: 700; line-height: 1.05; letter-spacing: -.02em; }   /* "2 months", "$1.2B", "#1" */
+.ev-num { display: block; color: var(--ink); font-size: clamp(1.4rem, 2vw, 1.75rem); font-weight: 700; line-height: 1.15; letter-spacing: -.015em; }   /* the outcome, in a few words: "2 months back on schedule" */
 .ev-num::after { content: ""; display: block; width: 32px; height: 4px; margin: 8px 0 6px; border-radius: 2px; background: var(--green); }
 .ev-who { display: block; margin-top: 4px; color: var(--ink); font-weight: 600; font-size: 14px; }   /* company · project */
 .evidence .text-link { min-height: 36px; margin-top: auto; padding-top: 10px; color: #3f5fd8; }   /* "Read the story", pinned to the card's bottom */

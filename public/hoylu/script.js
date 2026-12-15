@@ -97,14 +97,14 @@ const CHAPTERS = [
     ],
   },
   { // 5 · Four trades, one floor — they settle the order together; see SEQUENCES[5]
-    camera: { desktop: [-60, -5, 660, 540], phone: [10, 50, 470, 360] },
+    camera: { desktop: [-85, -5, 690, 564], phone: [10, 50, 470, 360] },
     cards: "conflict", status: { c1: "done", c2: "done", c3: "block", c4: "block", c5: "ready" }, links: true,
     tone: "coral",
     note: { at: [110, 385], text: "Every trade agrees the order, together." },
     labels: [["conflict", "Trades collide here", "coral", [60, -10]]],
   },
   { // 6 · Daily planning becomes clear reporting — the board becomes reports
-    camera: { desktop: [-60, -15, 850, 660], phone: [10, 32, 360, 280] },
+    camera: { desktop: [-115, -25, 910, 706], phone: [10, 32, 360, 280] },
     cards: "reports", status: { c1: "done", c2: "done", c3: "done", c4: "done", c5: "wip" }, links: false,
     tone: "blue",
     note: { at: [430, 300], text: "Reports come straight from the plan." },
