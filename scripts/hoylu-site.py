@@ -377,12 +377,12 @@ def layer_trailer_board():
     # the empty fourth row and moves forward to a later day, and the task that
     # depends on it moves with it. Everything stays inside the board's margins.
     row = lambda i: BY0 + 32 + i * 18
-    p.append(f'<rect class="tb-bar" x="{BX0 + 10}" y="{row(0)}" width="58" height="12" rx="2" fill="{BLUE}"/>')
-    p.append(f'<rect class="tb-bar tb-live" x="{BX0 + 34}" y="{row(1)}" width="62" height="12" rx="2" fill="{YELLOW}"/>')
-    p.append(f'<rect class="tb-bar tb-next" x="{BX0 + 62}" y="{row(2)}" width="56" height="12" rx="2" fill="{BLUE}"/>')
+    p.append(f'<rect class="tb-bar" x="{BX0 + 10}" y="{row(0)}" width="58" height="12" rx="2" fill="{UI_GREEN}"/>')   # complete
+    p.append(f'<rect class="tb-bar tb-live" x="{BX0 + 34}" y="{row(1)}" width="62" height="12" rx="2" fill="{UI_YELLOW}"/>')   # the pour: committed
+    p.append(f'<rect class="tb-bar tb-next" x="{BX0 + 62}" y="{row(2)}" width="56" height="12" rx="2" fill="{UI_BLUE}"/>')   # planned
     p.append(f'<g class="tb-x"><circle cx="{BX0 + 96}" cy="{row(1) + 6}" r="5.5" fill="{UI_BG}" stroke="{UI_CORAL}" stroke-width="1.4"/>'
              f'<path d="M{BX0 + 93.8} {row(1) + 3.8} l4.4 4.4 M{BX0 + 98.2} {row(1) + 3.8} l-4.4 4.4" stroke="{UI_CORAL}" stroke-width="1.4" stroke-linecap="round"/></g>')
-    p.append(f'<rect class="tb-new" x="{BX0 + 34}" y="{row(3)}" width="62" height="12" rx="2" fill="{YELLOW}" stroke="#fff" stroke-width="1" stroke-dasharray="3 2"/>')
+    p.append(f'<rect class="tb-new" x="{BX0 + 34}" y="{row(3)}" width="62" height="12" rx="2" fill="{UI_BLUE}" stroke="#fff" stroke-width="1" stroke-dasharray="3 2"/>')   # new task: planned
     return g("".join(p), id_="trailer-board")
 
 
@@ -455,10 +455,10 @@ def layer_people():
 def layer_phone():
     """A phone floating beside the foreman (chapters 3 and 4), drawn as a
     simple illustration of a mobile task list: a row of tabs, a header, then
-    one card per task (trade colour chip, task name, due date, status), in
-    Hoylu's app style. The top task is selected (light blue) with a green tick
-    (the foreman just marked it done); two rows carry
-    a red warning (the variance he logs). Fills only, no outlines, so it stays
+    one card per task (trade colour chip, task name, due date, and Hoylu's
+    status notch in the status colour), in Hoylu's app style. The top task is
+    complete (the foreman just marked it); two are red
+    (incomplete: the variance he logs). Fills only, no outlines, so it stays
     crisp at this small size."""
     x, y, w, h = 492, 386, 64, 139
     def rect(rx, ry, rw, rh, fill, r=0.6):
@@ -473,28 +473,23 @@ def layer_phone():
     parts += [rect(x + 4, y + 21, 4, 3, "#d8dcef", 0.4), rect(x + 10, y + 21.3, 16, 2.4, "#d8dcef", 1.2),
               rect(x + 4, y + 28, 7, 1.4, "#6f7697"), rect(x + 14, y + 28, 10, 1.4, "#6f7697"),
               rect(x + 40, y + 28, 7, 1.4, "#6f7697"), rect(x + 53, y + 28, 7, 1.4, "#6f7697")]
-    # task rows: (trade chip colour, name width, status) — status: done / ok / late
-    rows = [("#9fb3c8", 20, "done"), ("#e3d36b", 22, "ok"), ("#5b8def", 18, "late"),
-            ("#c77dff", 21, "ok"), ("#3ddc97", 17, "ok"), ("#efe7b4", 19, "late"),
-            ("#f5a623", 22, "ok"), ("#e3a0a0", 16, "ok")]
+    # task rows: (trade chip colour, name width, status). Each row ends in
+    # Hoylu's status notch and stripe: green complete, yellow committed, blue
+    # planned, red incomplete. The top row is the task he just marked complete.
+    rows = [("#9fb3c8", 20, "complete"), ("#e3d36b", 22, "committed"), ("#5b8def", 18, "incomplete"),
+            ("#c77dff", 21, "committed"), ("#3ddc97", 17, "planned"), ("#efe7b4", 19, "incomplete"),
+            ("#f5a623", 22, "planned"), ("#e3a0a0", 16, "planned")]
+    status_colour = {"complete": UI_GREEN, "committed": UI_YELLOW, "planned": UI_BLUE, "incomplete": UI_CORAL}
     ry, rh = y + 32, 12.8
     for n, (chip, tw, status) in enumerate(rows):
-        top = ry + n * rh
-        done = status == "done"   # the task he just marked done is selected: Hoylu's light-blue card
-        ink, ink2 = ("#141a2b", "#3b4466") if done else ("#d8dcef", "#8e95b3")
-        parts += [rect(x + 2.5, top, w - 5, rh - 1.8, UI_BLUE if done else UI_PANEL, 1.4),
+        top, colour = ry + n * rh, status_colour[status]
+        rw, rb = w - 5, ry + n * rh + rh - 1.8                  # row width and bottom edge
+        parts += [rect(x + 2.5, top, rw, rh - 1.8, UI_PANEL, 1.4),
                   rect(x + 4.5, top + 2.2, 7, 6.6, chip, 1),
-                  rect(x + 14, top + 3, tw, 1.8, ink, 0.9),
-                  rect(x + 14, top + 6.2, tw * 0.6, 1.5, ink2, 0.75),
-                  rect(x + 40, top + 4.6, 8, 1.6, ink2, 0.8)]
-        sx, sy = x + 56.5, top + 5.5
-        if done:
-            parts.append(f'<circle cx="{sx:.1f}" cy="{sy:.1f}" r="2.8" fill="#1fa86a"/>'
-                         f'<path d="M{sx - 1.4:.1f} {sy:.1f} l1 1 l1.9 -2" fill="none" stroke="#fff" stroke-width=".8" stroke-linecap="round" stroke-linejoin="round"/>')
-        else:
-            parts.append(rect(sx - 1.6, sy - 1.8, 3.2, 3.4, "#c9cde0", 0.5))
-            if status == "late":
-                parts.append(f'<path d="M{sx - 6.5:.1f} {sy + 1.8:.1f} l2 -3.8 l2 3.8 z" fill="#ff4f6d"/>')
+                  rect(x + 14, top + 3, tw, 1.8, "#d8dcef", 0.9),
+                  rect(x + 14, top + 6.2, tw * 0.6, 1.5, "#8e95b3", 0.75),
+                  rect(x + 40, top + 4.6, 8, 1.6, "#8e95b3", 0.8),
+                  f'<path d="M{x + 2.5} {rb - 1.2} H{x + 2.5 + rw - 6} L{x + 2.5 + rw} {rb - 6} V{rb} H{x + 2.5} Z" fill="{colour}"/>']   # status notch + stripe
     return g("".join(parts), id_="phone-ui")
 
 
@@ -580,7 +575,7 @@ def layer_sheet():
            f'<path d="M{rx0} {ry0 + 20} V{ry0 + 4} a4 4 0 0 1 4 -4 H{rx0 + rw - 4} a4 4 0 0 1 4 4 V{ry0 + 20} Z" fill="{UI_HEAD}"/>'
            f'<text x="{rx0 + 8}" y="{ry0 + 14}" fill="#fff" font-size="10" font-weight="700">Insights</text>'
            f'<text x="{rx0 + rw - 8}" y="{ry0 + 14}" text-anchor="end" fill="{UI_MUTED}" font-size="8.5" font-weight="600">Tasks <tspan fill="#fff" font-weight="700">24</tspan>   PPC <tspan fill="#fff" font-weight="700">78%</tspan></text></g>']
-    states = (("Complete", 14, UI_GREEN), ("Committed", 4, UI_YELLOW), ("Planned", 4, "#d3d6de"), ("Incomplete", 2, UI_CORAL))
+    states = (("Complete", 14, UI_GREEN), ("Committed", 4, UI_YELLOW), ("Planned", 4, UI_BLUE), ("Incomplete", 2, UI_CORAL))
     cx, cy, r = rx0 + 48, ry0 + 72, 30
     circ, start = 2 * math.pi * r, 0.0
     segs = []
@@ -651,9 +646,15 @@ def layer_cards():
     script.js moves them per chapter. #deps holds the dependency lines."""
     cards = []
     w, h = CARD_W, CARD_H
-    lock = (f'<g class="card-lock"><path d="M{w - 15} {h} L{w} {h - 15} V{h - 4} a4 4 0 0 1 -4 4 Z"/>'
-            f'<rect x="{w - 7.2}" y="{h - 6.6}" width="4.4" height="3.6" rx=".6" fill="#1b2236"/>'
-            f'<path d="M{w - 6.3} {h - 6.6} v-1.2 a1.3 1.3 0 0 1 2.6 0 v1.2" fill="none" stroke="#1b2236" stroke-width=".9"/></g>')
+    # Hoylu's status notch: a triangle in the bottom-right corner that runs into
+    # a stripe along the card's bottom edge, in the status colour (styles.css:
+    # blue planned, yellow committed, green complete, red incomplete), with
+    # the status's icon in the notch (lock, tick or cross; none when planned).
+    notch = (f'<path class="card-status" d="M0 {h - 3} H{w - 17} L{w} {h - 17} V{h - 4} a4 4 0 0 1 -4 4 H4 a4 4 0 0 1 -4 -4 Z"/>'
+             f'<g class="ico ico-lock"><rect x="{w - 7.6}" y="{h - 7.2}" width="4.6" height="3.8" rx=".6" fill="#1b2236"/>'
+             f'<path d="M{w - 6.6} {h - 7.2} v-1.3 a1.3 1.3 0 0 1 2.6 0 v1.3" fill="none" stroke="#1b2236" stroke-width=".9"/></g>'
+             f'<path class="ico ico-tick" d="M{w - 8} {h - 5.8} l1.6 1.6 l3 -3.4" fill="none" stroke="#1b2236" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>'
+             f'<path class="ico ico-cross" d="M{w - 7.6} {h - 8} l3.6 3.6 M{w - 4} {h - 8} l-3.6 3.6" stroke="#1b2236" stroke-width="1.2" stroke-linecap="round"/>')
     for cid, label in CARDS:
         x, y = LAYOUTS["sched"][cid]
         cards.append(f'<g class="card" id="{cid}" transform="translate({x} {y})">'
@@ -662,7 +663,7 @@ def layer_cards():
                      f'<text x="13" y="9" text-anchor="middle" font-size="7" font-weight="700" fill="#1b2236">{TRADE[cid]}</text>'
                      f'<text x="30" y="10.5" font-size="9" font-weight="700" fill="#1b2236">{label}</text>'
                      f'<text x="30" y="20" font-size="6.5" font-weight="600" fill="#3b4466">{DETAIL[cid]}</text>'
-                     f'<rect class="card-status" y="{h - 3.2}" width="{w}" height="3.2"/>' + lock + '</g>')
+                     + notch + '</g>')
     return g('<g id="deps"></g>' + "".join(cards), id_="cards")
 
 

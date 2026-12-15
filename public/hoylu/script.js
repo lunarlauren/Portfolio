@@ -39,8 +39,10 @@
               drawing units. "desktop" and "phone" framings; phones zoom in
               closer so people and cards stay readable.
      cards    Layout of the six task cards (a name from the drawing's LAYOUTS table)
-     status   Card colours: c1…c6 → "wip" (yellow), "done" / "ready" (green),
-              "block" (coral). Cards not listed are "plan" (blue).
+     status   Card status, shown as Hoylu's status notch: c1…c6 → "committed"
+              (yellow), "complete" (green), "incomplete" (red), or "clash"
+              (a planned task in a conflict, coral outline). Cards not listed
+              are "plan" (blue).
      links    true draws the dependency lines between cards.
      labels   Desktop labels: [named point, text, colour, [dx, dy] offset].
      pulse    true sends the dashed pulse from the foreman's phone to the board.
@@ -48,23 +50,23 @@
 const CHAPTERS = [
   { // 0 · Hero — "Complex projects. One connected plan."
     camera: { desktop: [40, 20, 900, 760], phone: [150, 10, 700, 720] },
-    cards: "sched", status: { c1: "wip", c2: "wip" }, links: false,
+    cards: "sched", status: { c1: "committed", c2: "committed" }, links: false,
     labels: [["board", "The plan, in the site trailer", "blue", [0, -18]]],
     pulse: true,
   },
   { // 1 · Visualize where work happens — the building lifts apart into its floors
     camera: { desktop: [300, -60, 640, 600], phone: [392, 120, 440, 460] },
-    cards: "zones", status: { c1: "wip", c2: "wip" }, links: false,   // pins on the rooms instead of links
+    cards: "zones", status: { c1: "committed", c2: "committed" }, links: false,   // pins on the rooms instead of links
     labels: [["lv1", "Level 2 floor plan", "blue", [-150, -10]]],
   },
   { // 2 · One set of tasks, every way you plan — four boards, same six tasks
     camera: { desktop: [-70, -25, 520, 430], phone: [14, 28, 352, 350] },
-    cards: "pull", status: { c1: "wip", c2: "wip" }, links: false,
+    cards: "pull", status: { c1: "committed", c2: "committed" }, links: false,
     labels: [],
   },
   { // 3 · Mark it done, the next crew moves in — see SEQUENCES[3]
     camera: { desktop: [190, 170, 620, 500], phone: [260, 250, 500, 470] },
-    cards: "sched", status: { c1: "wip", c2: "wip" }, links: false,
+    cards: "sched", status: { c1: "committed", c2: "committed" }, links: false,
     labels: [
       ["foreman", "Marked done", "green", [0, -64]],
       ["lv2face", "Level 2 ready", "green", [-20, -40]],
@@ -74,7 +76,7 @@ const CHAPTERS = [
   },
   { // 4 · Rain stops the pour — the reason goes on the task
     camera: { desktop: [190, 40, 690, 620], phone: [230, 60, 640, 700] },   // wide enough to keep the plan board in view
-    cards: "shift", status: { c1: "done", c2: "block", c5: "ready" }, links: true,
+    cards: "shift", status: { c1: "complete", c2: "incomplete", c5: "committed" }, links: true,
     labels: [
       ["foreman", "Weather logged", "coral", [0, -64]],
       ["pour", "Pour stopped", "coral", [10, 30]],
@@ -82,12 +84,12 @@ const CHAPTERS = [
   },
   { // 5 · Four trades, one floor — they settle the order together; see SEQUENCES[5]
     camera: { desktop: [-115, -45, 750, 614], phone: [4, 0, 480, 410] },
-    cards: "conflict", status: { c1: "done", c2: "done", c3: "block", c4: "block", c5: "ready" }, links: true,
+    cards: "conflict", status: { c1: "complete", c2: "complete", c3: "clash", c4: "clash", c5: "committed" }, links: true,
     labels: [["conflict", "Trades collide here", "coral", [60, -10]]],
   },
   { // 6 · Daily planning becomes clear reporting — the board becomes reports
     camera: { desktop: [-140, -55, 950, 736], phone: [4, 0, 380, 312] },
-    cards: "reports", status: { c1: "done", c2: "done", c3: "done", c4: "done", c5: "wip" }, links: false,
+    cards: "reports", status: { c1: "complete", c2: "complete", c3: "complete", c4: "complete", c5: "committed", c6: "incomplete" }, links: false,
     labels: [],
   },
 ];
@@ -363,8 +365,8 @@ if (stage && site && chapters.length) {
     // drywall is ready (green outline); styles.css turns Level 2 green and walks
     // the next crew in on .seq-done.
     3: () => later(1000, () => {
-      cards.c1.dataset.st = "done";
-      cards.c5.dataset.st = "ready";
+      cards.c1.dataset.st = "complete";
+      cards.c5.dataset.st = "committed";
       stage.classList.add("seq-done");
     }),
     // Chapter 5: Ana (PM) drags plumbing after electrical while Dev and Mia
@@ -530,7 +532,7 @@ if (stage && site && chapters.length) {
     "#crane-a": ["Tower crane", "Lifts go on the plan like any other task."],
     "#crane-b": ["Tower crane", "Lifts go on the plan like any other task."],
     "#mixer": ["Concrete truck", "Deliveries timed to the pour on the plan."],
-    ".card": ["Task card", "Trade, task, days and crew. The bottom stripe is the status: blue planned, yellow in progress, green done, coral blocked."],
+    ".card": ["Task card", "Trade, task, days and crew. The corner notch is the status: blue planned, yellow committed, green complete, red incomplete."],
   };
   const canHover = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 961px)");
   const tip = document.createElement("div");

@@ -713,21 +713,22 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 .is-offscreen .site * { animation-play-state: paused !important; }
 
 /* --- Task cards (#cards): one set of six, moved between layouts by script.js.
-   data-st sets the status colour: plan (blue), wip (yellow), done/ready
-   (green), block (coral). Dependency lines (.dep) are drawn by script.js. */
+   data-st sets the status: plan, committed, complete, incomplete (or clash).
+   Dependency lines (.dep) are drawn by script.js. */
 .site .card { transition: transform .7s var(--ease-in-out); }
 /* Cards look like Hoylu's task cards (scripts/hoylu-site.py, layer_cards):
-   tinted card, trade tab, bold name, status stripe along the bottom; blocked
-   and ready cards also get an outline. */
+   tinted card, trade tab, bold name, and the status notch below. */
 .site .card-bg { stroke: rgba(27, 34, 54, .35); stroke-width: .5; transition: stroke .4s var(--ease), stroke-width .4s var(--ease); }
-.site .card-status { fill: var(--blue); transition: fill .4s var(--ease); }     /* the status stripe along the bottom */
-.site .card[data-st="wip"] .card-status { fill: var(--yellow); }
-.site .card[data-st="done"] .card-status, .site .card[data-st="ready"] .card-status { fill: var(--green); }
-.site .card[data-st="block"] .card-status { fill: var(--coral); }
-.site .card-lock { fill: var(--coral); opacity: 0; transition: opacity .4s var(--ease); }   /* Hoylu's lock corner, on blocked tasks */
-.site .card[data-st="block"] .card-lock { opacity: 1; }
-.site .card[data-st="block"] .card-bg { stroke: var(--coral); stroke-width: 1.2; }
-.site .card[data-st="ready"] .card-bg { stroke: var(--green); stroke-width: 1.2; }
+/* Hoylu's status notch (corner triangle + bottom stripe) and its icon:
+   planned blue, committed yellow (lock), complete green (tick), incomplete red
+   (cross). "clash" is a planned task caught in a conflict: coral outline. */
+.site .card-status { fill: #b4caf6; transition: fill .4s var(--ease); }
+.site .card[data-st="committed"] .card-status { fill: #f2d150; }
+.site .card[data-st="complete"] .card-status { fill: #9af371; }
+.site .card[data-st="incomplete"] .card-status { fill: #ee825e; }
+.site .card .ico { opacity: 0; transition: opacity .3s var(--ease); }
+.site .card[data-st="committed"] .ico-lock, .site .card[data-st="complete"] .ico-tick, .site .card[data-st="incomplete"] .ico-cross { opacity: 1; }
+.site .card[data-st="clash"] .card-bg { stroke: var(--coral); stroke-width: 1.2; }
 .site .dep {
   fill: none; stroke: #8aa2ff; stroke-width: .8;
   stroke-dasharray: 420; stroke-dashoffset: 420;                       /* drawn in, one after another */
@@ -744,7 +745,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 /* Chapter 4 on the plan board: the rained-out pour is marked incomplete
    (coral, with an x), a new pour task is created below it, then pushed forward
    to a later day, and the task that depends on it moves with it. */
-[data-step="4"] .site .tb-live { fill: var(--coral); transition-delay: .6s; }
+[data-step="4"] .site .tb-live { fill: #ee825e; transition-delay: .6s; }   /* incomplete */
 .site .tb-x { opacity: 0; transition: opacity .3s var(--ease); }
 [data-step="4"] .site .tb-x { opacity: 1; transition-delay: 1s; }
 .site .tb-new { opacity: 0; transform: translateX(0); transition: opacity .3s var(--ease), transform .9s var(--ease-in-out); }
@@ -756,7 +757,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 .site .signal-end { opacity: 0; transition: opacity .3s var(--ease) 1.2s; }
 .pulse-on .site .signal-end { opacity: 1; }
 .site .tb-live { transition: fill .5s var(--ease) 1.3s; }
-.pulse-on .site .tb-live, [data-step="3"].seq-done .site .tb-live { fill: var(--green); }
+.pulse-on .site .tb-live, [data-step="3"].seq-done .site .tb-live { fill: #9af371; }   /* complete */
 
 /* --- Chapter 1: plan where the work happens.
    Only the building: its floors lift apart into evenly spaced plates; Level 2
