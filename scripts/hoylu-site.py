@@ -136,7 +136,7 @@ FIGURES = {
 # (Hoylu's art also has workers reading drawings and two planners at a table;
 #  their fine drawing detail turns into a blur at this size, so they're left out.)
 LW = 1          # every outline in the drawing is this wide (in drawing units; the camera scales all alike)
-FIGURE_FILL, FIGURE_OUTLINE = "#a9b9f5", "#141927"   # the workers: light figures with dark outlines, so they pop off the navy site
+FIGURE_FILL, FIGURE_OUTLINE = "#6082fa", "#141927"   # the workers: Hoylu blue with dark outlines
 FIGURE_LINE = 0.6    # the workers' outlines, relative to everything else (finer, so the small figures stay crisp)
 STROKE_SCALE = 0.5   # then every outline is multiplied by this: 0.5 = the fine hairline look.
                      # styles.css §11 uses the same halved widths for the task cards and dependency lines.
