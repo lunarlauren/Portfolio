@@ -327,12 +327,11 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 
 /* "Complex projects. One connected plan." — the second line in a blue-to-coral gradient */
 .hero-copy { container-type: inline-size; }   /* lets the headline size itself to this column (cqi below) */
-/* Desktop: the headline is always exactly two lines. Its size follows the
-   text column (100cqi = the column's width; "One connected plan." is about
-   10.4em wide), so on wide screens it no longer wraps into a tall stack. */
-.hero h1 { max-width: 900px; margin: 0 0 22px; font-size: min(clamp(2.6rem, 3.5vw, 3.8rem), calc(100cqi / 10.7)); line-height: 1.02; letter-spacing: -.025em; }
+/* Desktop: the headline matches the chapter headings (.j-step h2) in size and
+   wraps inside the text column rather than shrinking to fit two lines. */
+.hero h1 { max-width: 13ch; margin: 0 0 22px; font-size: clamp(2.4rem, 3.5vw, 3.7rem); line-height: 1.04; letter-spacing: -.025em; text-wrap: balance; }
 .hero h1 em {
-  display: inline-block; padding-bottom: .06em;
+  padding-bottom: .06em; -webkit-box-decoration-break: clone; box-decoration-break: clone;   /* each wrapped line gets the full gradient */
   font-style: normal; font-weight: 700;
   background: linear-gradient(90deg, #8ea5fc, var(--blue) 45%, var(--coral));
   -webkit-background-clip: text; background-clip: text; color: transparent;
