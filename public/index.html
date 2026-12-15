@@ -208,6 +208,29 @@
     .mail{padding:15px 14px;font-size:.8rem}
     .copy{width:50px}
   }
+  /* phone held sideways: name on the left, details on the right, so the whole card fits */
+  @media (orientation:landscape) and (max-height:500px) and (min-width:560px){
+    .stage{padding:12px 20px}
+    .card{
+      width:min(760px,88vw);padding:20px 28px 16px;
+      display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:28px;
+    }
+    .topline,.foot{grid-column:1/-1}
+    .wordmark{grid-column:1;grid-row:2/4;align-self:center;margin:8px 0}
+    .typer{--w:min(290px,34vw)}
+    .tags{grid-column:2;grid-row:2;align-self:end;gap:8px;margin:10px 0 12px}
+    .tag{font-size:.76rem}
+    .cta{grid-column:2;grid-row:3;align-self:start;margin-bottom:8px}
+    .mail{padding:13px 16px;font-size:.88rem}
+    .copy{width:48px}
+    .foot{margin-top:10px;padding-top:10px}
+    .art-quote{margin-top:10px;min-height:0;max-width:88vw}
+  }
+  @media (orientation:landscape) and (max-height:500px) and (min-width:560px) and (max-width:740px){
+    .card{grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);column-gap:20px;padding-inline:24px}
+    .typer{--w:28vw}
+    .mail{font-size:.8rem;padding-inline:14px}
+  }
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none!important;transition:none!important}
   }
@@ -299,22 +322,28 @@
     const RANGE = 20;        // degrees of phone movement for a full card tilt
     const SETTLE = 6000;     // ms; a new way of holding the phone slowly becomes the new "flat"
     const DEG = Math.PI / 180;
-    let flat = null, last = 0;
+    const TURN = 1200;       // ms after the screen rotates in which "flat" catches up quickly
+    let flat = null, last = 0, lastAngle = null, turned = -Infinity;
     const wrap = d => ((d + 540) % 360) - 180;
     const limit = v => Math.max(-RANGE, Math.min(RANGE, v));
     const follow = e => {
       if (e.beta == null || e.gamma == null) return;
       // which way is up, in screen terms: stays steady even when the phone is held upright
       const b = e.beta * DEG, g = e.gamma * DEG;
-      const a = (screen.orientation?.angle ?? window.orientation ?? 0) * DEG;
+      const angle = screen.orientation?.angle ?? window.orientation ?? 0;
+      const a = angle * DEG;
       const ux = -Math.cos(b) * Math.sin(g), uy = Math.sin(b), uz = Math.cos(b) * Math.cos(g);
       const sx = ux * Math.cos(a) - uy * Math.sin(a), sy = ux * Math.sin(a) + uy * Math.cos(a);
       const roll = -Math.asin(Math.max(-1, Math.min(1, sx))) / DEG;
       const pitch = Math.atan2(sy, uz) / DEG;
       const now = performance.now();
+      if (angle !== lastAngle) {   // portrait <-> landscape: start again from here
+        if (lastAngle !== null) turned = now;
+        lastAngle = angle; flat = null;
+      }
       if (!flat) { flat = { roll, pitch }; last = now; }
       const dx = limit(roll - flat.roll), dy = limit(wrap(pitch - flat.pitch));
-      const keep = Math.exp(-(now - last) / SETTLE);
+      const keep = Math.exp(-(now - last) / (now - turned < TURN ? 120 : SETTLE));
       flat = { roll: roll - dx * keep, pitch: pitch - dy * keep };
       last = now;
       const cx = dx / RANGE, cy = dy / RANGE;
@@ -325,7 +354,6 @@
     };
     const restart = () => { flat = null; };
     addEventListener("deviceorientation", follow);
-    addEventListener("orientationchange", restart);
     document.addEventListener("visibilitychange", restart);
 
     // iPhone and iPad only share motion after a tap and a yes; the email and copy buttons never ask
