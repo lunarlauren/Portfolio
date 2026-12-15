@@ -433,11 +433,13 @@ def layer_people():
 
 def layer_phone():
     """Hoylu's mobile task list, in a phone floating beside the foreman
-    (chapters 3 and 4): where he marks work done and logs why it slipped."""
+    (chapters 3 and 4): where he marks work done and logs why it slipped.
+    The picture's address is in data-href, not href, so it doesn't compete with
+    the page's first paint; script.js swaps it in once the page has loaded."""
     x, y, w = 492, 386, 64
     h = w * 874 / 402
     return g(f'<rect x="{x - 4}" y="{y - 4}" width="{w + 8}" height="{h + 8}" rx="9" fill="#141927" stroke="{EDGE}" stroke-width="1.2"/>'
-             f'<image href="/hoylu/img/task-list-mobile.webp" x="{x}" y="{y}" width="{w}" height="{h:.1f}"/>', id_="phone-ui")
+             f'<image data-href="/hoylu/img/task-list-mobile.webp" x="{x}" y="{y}" width="{w}" height="{h:.1f}"/>', id_="phone-ui")
 
 
 def layer_weather():

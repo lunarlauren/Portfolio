@@ -461,6 +461,16 @@ if (stage && site && chapters.length) {
   moveCamera(frameFor(0), true);
   onScroll();
 
+  // Load the phone screenshot (chapters 3–4) only after the page has finished
+  // loading, so it never delays the first paint. The drawing keeps its address
+  // in data-href (scripts/hoylu-site.py, layer_phone).
+  const loadLateImages = () => stage.querySelectorAll("image[data-href]").forEach(img => {
+    img.setAttribute("href", img.dataset.href);
+    img.removeAttribute("data-href");
+  });
+  if (document.readyState === "complete") loadLateImages();
+  else window.addEventListener("load", loadLateImages, { once: true });
+
   // Pause looping motion (rain, the pulse) while the drawing is off screen.
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(([entry]) => stage.classList.toggle("is-offscreen", !entry.isIntersecting), { rootMargin: "60px 0px" }).observe(stage);

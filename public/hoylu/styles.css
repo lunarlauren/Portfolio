@@ -57,8 +57,17 @@
 /* =============================================================================
    §1  DESIGN TOKENS
    Taken from hoylu.com (Dec 2026). Hoylu's typeface, Milliard, is licensed, so
-   Montserrat (Google Fonts, linked in index.html) stands in for it.
+   Montserrat stands in for it. It is self-hosted (fonts/montserrat-400-700.woff2,
+   SIL Open Font License in fonts/OFL.txt): one variable file trimmed to the
+   weights the page uses (400–700) and Latin characters, about 28 KB.
    ============================================================================= */
+@font-face {
+  font-family: Montserrat;
+  src: url("/hoylu/fonts/montserrat-400-700.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
 :root {
   /* surfaces */
   --bg: #252d43;          /* page background (navy) */

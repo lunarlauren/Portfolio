@@ -31,6 +31,13 @@ export default {
       // Concept work: keep every /hoylu file out of search results.
       response=new Response(response.body,response);
       response.headers.set('X-Robots-Tag','noindex, nofollow, noarchive');
+      // Repeat visits: files whose address changes when they change (the ?v= on
+      // styles.css and script.js, and the font) are kept for a year without
+      // re-checking; images for a day; the page itself is always re-checked.
+      if(response.ok){
+        if(url.searchParams.has('v')||path.startsWith('/hoylu/fonts/')) response.headers.set('Cache-Control','public, max-age=31536000, immutable');
+        else if(/\.(svg|webp|jpg|png)$/.test(path)) response.headers.set('Cache-Control','public, max-age=86400, stale-while-revalidate=604800');
+      }
     }
     if(response.ok && ctx) ctx.waitUntil(track(request,env).catch(console.error));
     return response;
