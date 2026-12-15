@@ -136,6 +136,7 @@ FIGURES = {
 # (Hoylu's art also has workers reading drawings and two planners at a table;
 #  their fine drawing detail turns into a blur at this size, so they're left out.)
 LW = 1          # every outline in the drawing is this wide (in drawing units; the camera scales all alike)
+FIGURE_FILL, FIGURE_OUTLINE = "#a9b9f5", "#141927"   # the workers: light figures with dark outlines, so they pop off the navy site
 FIGURE_LINE = 0.6    # the workers' outlines, relative to everything else (finer, so the small figures stay crisp)
 STROKE_SCALE = 0.5   # then every outline is multiplied by this: 0.5 = the fine hairline look.
                      # styles.css §11 uses the same halved widths for the task cards and dependency lines.
@@ -228,8 +229,9 @@ MACHINES_FILE = "/hoylu/img/machines.svg?v=1"
 
 
 def figure_symbols():
-    """Hoylu's workers as reusable <symbol>s, restyled to the drawing's one
-    outline colour and weight (numbers rounded to keep the page light)."""
+    """Hoylu's workers as reusable <symbol>s, recoloured (FIGURE_FILL with a
+    FIGURE_OUTLINE outline) at a fine line weight (numbers rounded to keep the
+    page light)."""
     out = []
     for name in FIGURES:
         src = (pathlib.Path(__file__).resolve().parent / "hoylu-art" / f"figure-{name}.svg").read_text()
@@ -237,7 +239,8 @@ def figure_symbols():
         inner = src[src.index(">", src.index("<svg")) + 1:src.rindex("</svg>")]
         inner = re.sub(r"ns0:|xmlns(:ns0)?=\"[^\"]*\"", "", inner)
         inner = re.sub(r"(-?\d+\.\d{2,})", lambda m: f"{float(m.group(1)):.1f}", inner)
-        inner = re.sub(r"stroke:#[0-9a-fA-F]{6}", f"stroke:{EDGE}", inner)
+        inner = re.sub(r"stroke:#[0-9a-fA-F]{6}", f"stroke:{FIGURE_OUTLINE}", inner)   # inverted: light figures, dark outlines
+        inner = re.sub(r"fill:#1e2024", f"fill:{FIGURE_FILL}", inner)
         vh = float(vb.split()[3])
         inner = re.sub(r"stroke-width:[\d.]+px", f"stroke-width:{LW * STROKE_SCALE * FIGURE_LINE * vh / FIG_HEIGHT:.3f}px", inner)   # same weight as everything else once scaled
         styles = set(re.findall(r'style="([^"]*)"', inner))
