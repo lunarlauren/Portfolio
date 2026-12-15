@@ -133,6 +133,8 @@ FIGURES = {
 # (Hoylu's art also has workers reading drawings and two planners at a table;
 #  their fine drawing detail turns into a blur at this size, so they're left out.)
 LW = 1          # every outline in the drawing is this wide (in drawing units; the camera scales all alike)
+STROKE_SCALE = 0.5   # then every outline is multiplied by this: 0.5 = the fine hairline look.
+                     # styles.css §11 uses the same halved widths for the task cards and dependency lines.
 FIG_HEIGHT = 64  # workers are drawn about this tall, so their outlines are scaled to match LW
 
 
@@ -200,7 +202,7 @@ def figure_symbols():
         inner = re.sub(r"(-?\d+\.\d{2,})", lambda m: f"{float(m.group(1)):.1f}", inner)
         inner = re.sub(r"stroke:#[0-9a-fA-F]{6}", f"stroke:{EDGE}", inner)
         vh = float(vb.split()[3])
-        inner = re.sub(r"stroke-width:[\d.]+px", f"stroke-width:{LW * vh / FIG_HEIGHT:.2f}px", inner)   # same weight as everything else once scaled
+        inner = re.sub(r"stroke-width:[\d.]+px", f"stroke-width:{LW * STROKE_SCALE * vh / FIG_HEIGHT:.3f}px", inner)   # same weight as everything else once scaled
         out.append(f'<symbol id="fig-{name}" viewBox="{vb}">{inner}</symbol>')
     return "".join(out)
 
@@ -680,11 +682,9 @@ svg = (f'<svg class="site" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/s
        f'font-family="Montserrat, system-ui, sans-serif" data-blueprint=\'{json.dumps(BLUEPRINT, separators=(",", ":"))}\'>'
        + "".join(LAYERS) + '</svg>')
 
-# Line weight for the whole drawing, applied last: every outline (stroke-width up
-# to 4; the PPC donut's thick ring is a shape, not an outline) is multiplied by
-# this. 0.5 = the fine hairline look. styles.css §11 uses the same halved widths
-# for the task cards and dependency lines.
-STROKE_SCALE = 0.5
+# STROKE_SCALE (set at the top, beside LW) is applied last to every outline
+# attribute (stroke-width up to 4; the PPC donut's thick ring is a shape, not an
+# outline). The workers' strokes sit in style="" and are scaled in figure_symbols().
 svg = re.sub(r'stroke-width="([0-9.]+)"',
              lambda m: f'stroke-width="{float(m.group(1)) * STROKE_SCALE:g}"' if float(m.group(1)) <= 4 else m.group(0), svg)
 
