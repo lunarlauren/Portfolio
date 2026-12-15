@@ -70,7 +70,7 @@ const CHAPTERS = [
     labels: [
       ["foreman", "Marked done", "green", [-72, -36]],                 // just left of the foreman
       ["lv2face", "Level 2 ready", "green", [124, -10]],               // on Level 2's green band, right of the phone
-      ["crew", "Drywall crew moves in", "green", [2, -100]],           // left of the crew where they end up (styles.css walks them in)
+      ["crew", "Next crew moves in", "green", [2, -100]],           // left of the crew where they end up (styles.css walks them in)
     ],
     pulse: true,
   },
@@ -534,7 +534,7 @@ if (stage && site && chapters.length) {
     "#lead": ["Trade lead", "Commits to the work their crew can get done."],
     "#pour-1": ["Concrete crew", "Their pour is a task on the plan, linked to what depends on it."],
     "#pour-2": ["Concrete crew", "Their pour is a task on the plan, linked to what depends on it."],
-    "#next-crew": ["Drywall crew", "They see when their area is ready to start."],
+    "#next-crew": ["Next crew", "Contractors checking their area is ready before they start."],
     "#building": ["The building", "Each floor and room is a place tasks are mapped to."],
     "#crane-a": ["Tower crane", "Lifts go on the plan like any other task."],
     "#crane-b": ["Tower crane", "Lifts go on the plan like any other task."],

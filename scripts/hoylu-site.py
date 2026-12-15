@@ -529,7 +529,7 @@ def layer_vehicles():
 
 def layer_people():
     """Everyone on site: Hoylu's workers from its crane illustration.
-    #foreman marks work done on his tablet (chapters 0, 3, 4); #next-crew, the
+    #foreman marks work done on his tablet (chapters 0, 3, 4); #next-crew (two contractors), the
     drywall crew with their barrows, walks to the building in chapter 3."""
     crews = [
         figure("tablet", 12.9, 17.6, height=64, flip=True, id_="pm"),                   # project manager by the trailer door
@@ -537,8 +537,8 @@ def layer_people():
         figure("tablet", 20.5, 20.5, height=68, id_="foreman"),                         # marks work done; the pulse starts at his tablet
         figure("wheelbarrow", 24.2, 17.2, height=62, id_="pour-1"),                     # concrete crew at the pour
         figure("wheelbarrow", 27.4, 20.4, height=62, flip=True, id_="pour-2"),
-        g(figure("wheelbarrow", 13, 24, height=62, id_="drywall-1")
-          + figure("wheelbarrow", 15.4, 24.8, height=62, id_="drywall-2"), id_="next-crew"),
+        g(figure("tablet", 13, 24, height=64, id_="crew-1")                     # the next crew: two contractors
+          + figure("tablet", 14.6, 24.9, height=64, flip=True, id_="crew-2"), id_="next-crew"),   # facing each other, checking the plan
     ]
     return g("".join(crews), id_="people")
 
