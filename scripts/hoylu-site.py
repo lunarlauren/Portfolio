@@ -491,18 +491,18 @@ def layer_vehicles():
 
     # --- Concrete mixer truck by the pour bay, cab to the front (+x) --------
     mx, my, w = 24.4, 23, 2.4
-    mixer = [box(mx, my, .5, 8.7, w, .35, top=RIGHT),                            # chassis
-             box(mx + 6.5, my + .05, .85, 2.2, w - .1, 2.05),                     # cab
-             box(mx + 8.7, my, .45, .3, w, .45, top=RIGHT)]                       # bumper
+    mixer = [box(mx, my, .5, 8.7, w, .35, top=RIGHT)]                            # chassis
+    cab = [box(mx + 6.5, my + .05, .85, 2.2, w - .1, 2.05),                       # cab (drawn after the drum: it's nearer)
+           box(mx + 8.7, my, .45, .3, w, .45, top=RIGHT)]                         # bumper
     cx0 = mx + 8.71                                                               # the cab's front face
-    mixer.append(poly([(cx0, my + .3, 2.0), (cx0, my + w - .35, 2.0), (cx0, my + w - .35, 2.75), (cx0, my + .3, 2.75)], fill=GLASS, stroke=EDGE, sw=LW))   # windscreen
-    mixer.append(poly([(mx + 6.8, my + w - .04, 2.0), (mx + 8.2, my + w - .04, 2.0), (mx + 8.2, my + w - .04, 2.75), (mx + 6.8, my + w - .04, 2.75)], fill=GLASS, stroke=EDGE, sw=LW))   # door window
-    mixer += [line((cx0, my + .5, z), (cx0, my + w - .5, z), stroke=EDGE, sw=LW) for z in (1.2, 1.4, 1.6)]   # grille
-    mixer += [poly([(cx0 + .01, y0, 1.15), (cx0 + .01, y0 + .3, 1.15), (cx0 + .01, y0 + .3, 1.45), (cx0 + .01, y0, 1.45)], fill=PALE, stroke=EDGE, sw=LW * .6) for y0 in (my + .12, my + w - .45)]   # headlights
+    cab.append(poly([(cx0, my + .3, 2.0), (cx0, my + w - .35, 2.0), (cx0, my + w - .35, 2.75), (cx0, my + .3, 2.75)], fill=GLASS, stroke=EDGE, sw=LW))   # windscreen
+    cab.append(poly([(mx + 6.8, my + w - .04, 2.0), (mx + 8.2, my + w - .04, 2.0), (mx + 8.2, my + w - .04, 2.75), (mx + 6.8, my + w - .04, 2.75)], fill=GLASS, stroke=EDGE, sw=LW))   # door window
+    cab += [line((cx0, my + .5, z), (cx0, my + w - .5, z), stroke=EDGE, sw=LW) for z in (1.2, 1.4, 1.6)]   # grille
+    cab += [poly([(cx0 + .01, y0, 1.15), (cx0 + .01, y0 + .3, 1.15), (cx0 + .01, y0 + .3, 1.45), (cx0 + .01, y0, 1.45)], fill=PALE, stroke=EDGE, sw=LW * .6) for y0 in (my + .12, my + w - .45)]   # headlights
     # The drum: rings across its length, tipped up toward the back. Its outline
     # is the hull of the rings; the visible half of a few rings are its fins.
     cyd = my + w / 2
-    rings = [(mx + 6.1, 2.35, .5), (mx + 5.4, 2.55, 1.05), (mx + 4.3, 2.85, 1.25), (mx + 3.0, 3.15, 1.2), (mx + 1.9, 3.4, .95), (mx + 1.2, 3.55, .6)]
+    rings = [(mx + 5.7, 2.35, .5), (mx + 5.1, 2.55, 1.0), (mx + 4.1, 2.85, 1.2), (mx + 2.9, 3.15, 1.15), (mx + 1.9, 3.4, .92), (mx + 1.2, 3.55, .6)]
     circle = lambda x, z, r, a0=0, a1=2 * math.pi, n=24: [iso(x, cyd + r * math.cos(a0 + (a1 - a0) * k / n), z + r * math.sin(a0 + (a1 - a0) * k / n)) for k in range(n + 1)]
     outline = hull([q for x, z, r in rings for q in circle(x, z, r)])
     mixer.append(f'<polygon points="{" ".join(f"{a:.1f},{b:.1f}" for a, b in outline)}" fill="{TOP}" stroke="{EDGE}" stroke-width="{LW}"/>')
@@ -510,6 +510,7 @@ def layer_vehicles():
         arc = circle(x, z, r, -math.pi / 4, 3 * math.pi / 4, 14)
         mixer.append(f'<polyline points="{" ".join(f"{a:.1f},{b:.1f}" for a, b in arc)}" fill="none" stroke="{EDGE}" stroke-width="{LW}"/>')
     mixer.append(poly([(mx + .2, my + .9, 2.7), (mx + .2, my + 1.5, 2.7), (mx - .7, my + 1.5, 1.6), (mx - .7, my + .9, 1.6)], fill=RIGHT, stroke=EDGE, sw=LW))   # chute
+    mixer += cab
     mixer += [wheel(mx + x, my + w, .55) for x in (1.3, 2.5, 7.6)]
 
     # --- Flatbed truck by the trailer, bringing materials ------------------
