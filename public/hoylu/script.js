@@ -110,33 +110,39 @@ const DEPENDENCIES = [["c1", "c3"], ["c1", "c5"], ["c3", "c5"], ["c4", "c5"], ["
 const bar = document.querySelector(".read-progress");
 if (bar) {
   const fill = bar.querySelector("span");
-  const scrollable = () => Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  // The page's scrollable height, cached: reading scrollHeight on every frame
+  // forces a layout. It is re-measured only when the page or window changes size.
+  let maxScroll = 1;
+  const measure = () => { maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight); };
+  const scrollable = () => maxScroll;
+  measure();
 
   // On phones script.js fills it: the browser bars sliding in and out, iOS
   // rubber-band scrolling and the menu's scroll lock made the CSS version jump.
-  // The fill eases toward the scroll position, so a jump in page or screen
-  // height glides instead of snapping.
+  // One write per frame, only when the value changes; the fill eases toward
+  // the scroll position, so a jump in page height glides instead of snapping.
   const cssCanFill = CSS.supports("animation-timeline: scroll()") && matchMedia("(hover: hover)").matches
     && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let queue = () => {};
   if (!cssCanFill && fill) {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let shown = -1, queued = false;
-    const target = () => Math.min(1, Math.max(0, window.scrollY / scrollable()));
+    let shown = -1, queued = false, written = "";
     const paint = () => {
       queued = false;
-      const goal = target();
+      const goal = Math.min(1, Math.max(0, window.scrollY / maxScroll));
       shown = shown < 0 || still ? goal : shown + (goal - shown) * .35;
       if (Math.abs(goal - shown) < .0015) shown = goal;
-      fill.style.transform = `scaleY(${shown.toFixed(4)})`;
+      const value = `scaleY(${shown.toFixed(4)})`;
+      if (value !== written) { fill.style.transform = value; written = value; }
       if (shown !== goal) queue();
     };
-    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };   // at most once per frame
+    queue = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };   // at most once per frame
     window.addEventListener("scroll", queue, { passive: true });
-    window.addEventListener("resize", queue);
-    if (window.visualViewport) visualViewport.addEventListener("resize", queue);
-    new ResizeObserver(queue).observe(document.body);   // the page growing or shrinking
     paint();
   }
+  const remeasure = () => { measure(); queue(); };
+  window.addEventListener("resize", remeasure);
+  new ResizeObserver(remeasure).observe(document.body);   // the page growing or shrinking
 
   // Click or drag: the pointer's height on screen maps to the same fraction of the page.
   // (scroll-behavior is switched off for the jump: some browsers don't accept "instant")
@@ -223,10 +229,13 @@ if (stage && site && chapters.length) {
      --------------------------------------------------------------------------- */
   let cam = null;
   let camTimer = 0;
+  let camWritten = "";    // the transform last written, so an identical move is never restarted
+  let artW = 0, artH = 0; // the drawing box's size, cached (measureLayout below)
   const frameFor = n => CHAPTERS[n].camera[isPhone.matches ? "phone" : "desktop"];
+  const camMs = () => (isPhone.matches ? 400 : 800);  // styles.css §11: .site transition (.4s on phones)
 
   const moveCamera = (frame, instant = false) => {
-    const boxW = art.clientWidth, boxH = art.clientHeight;
+    const boxW = artW, boxH = artH;
     if (!boxW || !boxH) return;
     // How the browser fits the whole drawing in the box (no transform)…
     const fitScale = Math.min(boxW / DRAWING[2], boxH / DRAWING[3]);
@@ -237,14 +246,19 @@ if (stage && site && chapters.length) {
     const moveX = boxW / 2 - scale * (frame[0] + frame[2] / 2) - zoom * fitX;
     const moveY = boxH / 2 - scale * (frame[1] + frame[3] / 2) - zoom * fitY;
 
+    const transform = `translate(${moveX.toFixed(1)}px, ${moveY.toFixed(1)}px) scale(${zoom.toFixed(4)})`;
+    cam = { x: moveX + zoom * fitX, y: moveY + zoom * fitY, s: scale, w: boxW, h: boxH };
+    if (transform === camWritten) return;            // already there (or on its way): don't restart the move
+    camWritten = transform;
+    // A new move simply retargets the one in progress (CSS transitions start
+    // from wherever the drawing is), so moves never queue up behind each other.
     const still = instant || reduceMotion.matches;
     site.classList.toggle("cam-moving", !still);
     site.style.transition = still ? "none" : "";
-    site.style.transform = `translate(${moveX.toFixed(1)}px, ${moveY.toFixed(1)}px) scale(${zoom.toFixed(4)})`;
-    cam = { x: moveX + zoom * fitX, y: moveY + zoom * fitY, s: scale, w: boxW, h: boxH };
+    site.style.transform = transform;
     placeLabels();
     clearTimeout(camTimer);
-    camTimer = setTimeout(() => site.classList.remove("cam-moving"), still ? 0 : 850);    // just after the .8s move (styles.css §11)
+    camTimer = setTimeout(() => site.classList.remove("cam-moving"), still ? 0 : camMs() + 50);    // just after the move ends
   };
 
 
@@ -264,13 +278,18 @@ if (stage && site && chapters.length) {
     return el;
   }));
 
+  // Each pill's size, measured once (and again when fonts load or the window
+  // resizes), so placing them while the camera moves never forces a layout.
+  const labelSize = new Map();
+  const measureLabels = () => labels.forEach(label => labelSize.set(label, [label.offsetWidth || 120, label.offsetHeight || 28]));
   function placeLabels() {
     if (!cam) return;
     labels.forEach(label => {
       const [x, y] = label.dataset.at.split(",").map(Number);
       // Keep the whole pill on screen: inside the frame, clear of the chapter
       // picker on the right edge, and below the top / above the bottom.
-      const half = (label.offsetWidth || 120) / 2 + 8, halfH = (label.offsetHeight || 28) / 2 + 8;
+      const [w, h] = labelSize.get(label) || [120, 28];
+      const half = w / 2 + 8, halfH = h / 2 + 8;
       label.style.left = `${Math.max(half, Math.min(cam.w - half - 64, cam.x + cam.s * x)).toFixed(1)}px`;
       label.style.top = `${Math.max(halfH, Math.min(cam.h - halfH, cam.y + cam.s * y)).toFixed(1)}px`;
     });
@@ -336,6 +355,8 @@ if (stage && site && chapters.length) {
     const card = cardId && cards[cardId], cardFrom = cardId && [...cardPos[cardId]];
     const offset = cardId && [cardFrom[0] - from[0], cardFrom[1] - from[1]];   // the grip stays put on the card
     cursor.style.transition = "none"; if (card) card.style.transition = "none";
+    let tick = 0;
+    const linkEvery = isPhone.matches ? 4 : 1;       // phones: re-route the lines every 4th frame, not every frame
     const frame = now => {
       if (run !== glideRun) return done(false);
       const t = Math.min(1, (now - start) / ms), k = ease(t);
@@ -344,7 +365,7 @@ if (stage && site && chapters.length) {
       if (card) {
         cardPos[cardId] = [x + offset[0], y + offset[1]];
         card.style.transform = `translate(${cardPos[cardId][0]}px, ${cardPos[cardId][1]}px)`;
-        followLinks();
+        if (t >= 1 || ++tick % linkEvery === 0) followLinks();
       }
       if (t < 1) requestAnimationFrame(frame);
       else { cursor.style.transition = ""; if (card) card.style.transition = ""; done(true); }
@@ -365,15 +386,18 @@ if (stage && site && chapters.length) {
   };
 
   /** Chapter 5 after the clash is settled: the three collaborators keep
-      fine-tuning the plan, in a slow loop, until the chapter changes. */
+      fine-tuning the plan, in a slow loop, until the chapter changes. On
+      phones they make one round of moves and stop, to spare the battery. */
   const collaborate = async () => {
     const run = glideRun;
     const moves = [
       [cursorElec, "c3", 18, 0], [cursorDry, "c5", 16, 0], [cursorPM, "c6", -14, 0],
       [cursorElec, "c3", -18, 0], [cursorDry, "c5", -16, 0], [cursorPM, "c6", 14, 0],
     ];
+    const once = isPhone.matches;
     for (let i = 0; run === glideRun; i = (i + 1) % moves.length) {
       if (!(await drag(...moves[i]))) return;
+      if (once && i === 2) return;                     // phones: one round
       await pause(900);
     }
   };
@@ -481,55 +505,119 @@ if (stage && site && chapters.length) {
   };
 
   const heroLines = [...document.querySelectorAll(".hero-copy > *")];
-  // Once a hero line's entrance animation ends, drop it so the scroll fade
-  // below can set the line's opacity.
-  heroLines.forEach(line => line.addEventListener("animationend", () => line.classList.add("is-entered"), { once: true }));
   const stories = document.querySelector("#proof");   // the customer stories, right after the story
+
+  /* ---------------------------------------------------------------------------
+     Layout cache. Everything the scroll handler needs to know about where
+     things are is measured here, in one batch of reads, and only when the
+     layout can have changed: the page or a chapter resizing, the window's
+     width changing, the web font arriving. Scrolling itself then reads only
+     window.scrollY, and writes only what changed.
+     Positions are page coordinates (distance from the top of the page).
+     --------------------------------------------------------------------------- */
+  const L = { vh: 0, steps: [], lines: [], artEdge: 0, stories: Infinity };
+  const pageTop = el => el.getBoundingClientRect().top + window.scrollY;
+  const measureLayout = () => {
+    L.vh = window.innerHeight;
+    artW = art.clientWidth; artH = art.clientHeight;
+    L.steps = chapters.map(chapter => {
+      const top = pageTop(chapter), card = chapter.querySelector(".j-card");
+      return { el: chapter, step: chapter.dataset.step, top, bottom: top + chapter.offsetHeight, cardH: card ? card.offsetHeight : 0 };
+    });
+    // Hero lines are measured without their entrance animation's offset.
+    L.lines = heroLines.map(line => {
+      let top = 0;
+      for (let node = line; node; node = node.offsetParent) top += node.offsetTop;
+      return { el: line, top, h: line.offsetHeight, o: null };
+    });
+    // The drawing's lower edge on screen while it is pinned: the stage's sticky
+    // top + the drawing box's bottom inside it, less the faded band the hero
+    // text starts over.
+    L.artEdge = (parseFloat(getComputedStyle(stage).top) || 0) + art.offsetTop + artH - 48;
+    L.stories = stories ? pageTop(stories) : Infinity;
+  };
+
+  // Reading state, so each write happens only when its value changes.
+  const S = { done: null, pickerOn: null };
+  const nearest = y => {
+    // Desktop: the chapter at the middle of the screen. Phones: the chapter
+    // whose text card is pinned to the bottom edge (the card is sticky, so its
+    // bottom sits at the screen's bottom while its chapter's track passes).
+    const phone = isPhone.matches, vh = L.vh, mid = vh * .5;
+    let best = L.steps[0], bestDistance = Infinity;
+    for (const st of L.steps) {
+      const top = st.top - y, bottom = st.bottom - y;
+      let distance;
+      if (phone) {
+        const edge = st.cardH ? Math.min(Math.max(vh, top + st.cardH), bottom) : bottom;   // the hero has no card
+        distance = Math.abs(edge - vh);
+      } else distance = top <= mid && bottom >= mid ? 0 : Math.min(Math.abs(top - mid), Math.abs(bottom - mid));
+      if (distance < bestDistance) { best = st; bestDistance = distance; }
+    }
+    return best ? best.step : "0";
+  };
 
   const onScroll = () => {
     ticking = false;
-    const mid = window.innerHeight * 0.5;
-    let best = chapters[0], bestDistance = Infinity;
-    for (const chapter of chapters) {
-      const box = chapter.getBoundingClientRect();
-      const card = isPhone.matches && chapter.querySelector(".j-card");
-      const distance = card ? Math.abs(card.getBoundingClientRect().bottom - window.innerHeight)
-        : isPhone.matches ? Math.abs(box.bottom - window.innerHeight)        // the hero has no card
-        : box.top <= mid && box.bottom >= mid ? 0 : Math.min(Math.abs(box.top - mid), Math.abs(box.bottom - mid));
-      if (distance < bestDistance) { best = chapter; bestDistance = distance; }
-    }
-    setChapter(best.dataset.step);
+    const y = window.scrollY;                         // the only read
+    setChapter(nearest(y));
 
     if (isPhone.matches) {
       // Hero lines fade gradually as they slide up under the drawing: fully
       // visible until they reach its edge, gone once it is 56px or 70% of its height under it…
-      const artBottom = art.getBoundingClientRect().bottom - 48;   // the hero starts over the drawing's faded bottom
-      heroLines.forEach(line => {
-        const r = line.getBoundingClientRect(), span = Math.max(56, r.height * .7);
-        const o = Math.min(1, Math.max(0, (r.top - artBottom + span) / span));
-        line.style.opacity = o.toFixed(3);
-        line.style.visibility = o < .02 ? "hidden" : "";
-      });
+      for (const line of L.lines) {
+        if (line.top - y > L.vh + 40 && line.o === 1) continue;   // far below: nothing to do
+        const span = Math.max(56, line.h * .7);
+        const o = Math.round(Math.min(1, Math.max(0, (line.top - y - L.artEdge + span) / span)) * 50) / 50;
+        if (o !== line.o) {
+          line.o = o;
+          line.el.style.opacity = String(o);
+          line.el.style.visibility = o < .02 ? "hidden" : "";
+        }
+      }
       // …and the drawing bows out as the customer stories arrive.
-      if (stories) stage.classList.toggle("is-done", stories.getBoundingClientRect().top < window.innerHeight * 0.92);
-    } else {
+      const done = L.stories - y < L.vh * 0.92;
+      if (done !== S.done) { S.done = done; stage.classList.toggle("is-done", done); }
+    } else if (S.done !== false) {
+      S.done = false;
       stage.classList.remove("is-done");
-      heroLines.forEach(line => { line.style.opacity = ""; line.style.visibility = ""; });
+      L.lines.forEach(line => { line.o = null; line.el.style.opacity = ""; line.el.style.visibility = ""; });
     }
     // The chapter picker leaves once the customer stories reach the middle of the screen.
-    if (picker) picker.classList.toggle("is-on", !stage.classList.contains("is-offscreen")
-      && !(stories && stories.getBoundingClientRect().top < window.innerHeight * 0.6));
+    if (picker) {
+      const on = !stage.classList.contains("is-offscreen") && !(L.stories - y < L.vh * 0.6);
+      if (on !== S.pickerOn) { S.pickerOn = on; picker.classList.toggle("is-on", on); }
+    }
   };
   let ticking = false;    // at most one check per frame
-  window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  const requestScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };
+  window.addEventListener("scroll", requestScroll, { passive: true });
 
-  // Re-frame instantly when the window changes size or crosses the phone breakpoint.
+  // Re-measure when the layout changes, then re-check the chapter. The camera
+  // re-frames only if the drawing box itself changed size: Safari's address
+  // bar sliding in and out changes the window's height, but not the drawing
+  // box (it is sized in svh), so it never triggers a re-frame. Resizes are
+  // debounced; the cheap height update for the chapter check happens at once.
   const shownChapter = () => Number(shown ?? reading) || 0;
-  window.addEventListener("resize", () => { moveCamera(frameFor(shownChapter()), true); onScroll(); });
-  isPhone.addEventListener("change", () => moveCamera(frameFor(shownChapter()), true));
-  if (document.fonts) document.fonts.ready.then(placeLabels);   // label widths change once the web font loads
+  let relayoutTimer = 0;
+  const relayout = () => {
+    const w = artW, h = artH;
+    measureLayout();
+    measureLabels();
+    if (artW !== w || artH !== h) moveCamera(frameFor(shownChapter()), true);
+    else placeLabels();
+    requestScroll();
+  };
+  const relayoutSoon = () => { clearTimeout(relayoutTimer); relayoutTimer = setTimeout(relayout, 150); };
+  window.addEventListener("resize", () => { L.vh = window.innerHeight; requestScroll(); relayoutSoon(); });
+  new ResizeObserver(relayoutSoon).observe(document.querySelector(".journey-grid") || document.body);
+  isPhone.addEventListener("change", () => { camWritten = ""; S.done = null; measureLayout(); moveCamera(frameFor(shownChapter()), true); requestScroll(); });
+  if (document.fonts) document.fonts.ready.then(relayout);   // text heights and label widths change once the web font loads
+  heroLines.forEach(line => line.addEventListener("animationend", () => { line.classList.add("is-entered"); relayoutSoon(); }, { once: true }));
 
-  // Start: frame the whole site, then find the chapter in view.
+  // Start: measure, frame the whole site, then find the chapter in view.
+  measureLayout();
+  measureLabels();
   moveCamera(frameFor(0), true);
   onScroll();
 
@@ -575,6 +663,12 @@ if (stage && site && chapters.length) {
     ".card": ["Task card", "Trade, task, days and crew."],
   };
   const canHover = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 961px)");
+  // Set up only on screens with a mouse or trackpad (and the first time one
+  // appears, e.g. a window widened past the phone breakpoint): phones skip it.
+  let hoverReady = false;
+  const initHover = () => {
+  if (hoverReady || !canHover.matches) return;
+  hoverReady = true;
   const tip = document.createElement("div");
   tip.className = "art-tip";
   tip.setAttribute("aria-hidden", "true");             // decorative: the chapter text carries the story
@@ -621,7 +715,10 @@ if (stage && site && chapters.length) {
     const x = Math.min(event.clientX + 16, innerWidth - tip.offsetWidth - 12);
     tip.style.transform = `translate(${x}px, ${event.clientY + 18}px)`;
   });
-  window.addEventListener("scroll", cool, { passive: true });
+  window.addEventListener("scroll", () => { if (hotStack.length) cool(); }, { passive: true });
+  };
+  initHover();
+  canHover.addEventListener("change", initHover);
 
   // Clicking a circle in the chapter picker glides to that chapter, centred.
   pickerLinks.forEach(link => link.addEventListener("click", event => {
@@ -633,11 +730,24 @@ if (stage && site && chapters.length) {
     history.replaceState(null, "", link.hash);
   }));
 
-  // Pause looping motion (rain, the pulse) while the drawing is off screen.
+  // Pause looping motion while nobody can see it: CSS loops (rain, the pulse)
+  // pause on .is-offscreen; the chapter 5 collaborators stop when the drawing
+  // leaves the screen or the tab is hidden, and pick up again on return.
+  const halt = () => { glideRun++; cancelLater(); };
+  const resume = () => {
+    const n = Number(shown);
+    if (shown === null || !SEQUENCES[n] || reduceMotion.matches) return;
+    if (!stage.classList.contains("seq-done")) showChapter(n);  // interrupted mid-way: replay it
+    else if (n === 5 && !isPhone.matches) collaborate();        // desktop: the collaborators carry on
+  };
+  document.addEventListener("visibilitychange", () => (document.hidden ? halt() : resume()));
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(([entry]) => {
-      stage.classList.toggle("is-offscreen", !entry.isIntersecting);
-      updatePicker(reading);                                   // the picker hides with the drawing
+      const off = !entry.isIntersecting;
+      if (off === stage.classList.contains("is-offscreen")) return;
+      stage.classList.toggle("is-offscreen", off);
+      S.pickerOn = null; requestScroll();                       // the picker hides with the drawing
+      if (off) halt(); else resume();
     }, { rootMargin: "60px 0px" }).observe(stage);
   }
 }
