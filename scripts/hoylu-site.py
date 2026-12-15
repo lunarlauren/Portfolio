@@ -46,7 +46,7 @@ LAYERS (back to front) — the ids styles.css and script.js rely on
     #building        .level.lv0 … .lv4: each floor's slab, rooms (.zone) and
                      columns (.cols); .glazing on the lower two floors
     #progress        later glazing (.glazing-late / -final), .rebar, Level 2's
-                     status band (.zone-flag) and the clash glow (.zone-conflict)
+                     status tint (.zone-flag) and the clash glow (.zone-conflict)
     #crane-b         tower crane in front of the building
     #trailer         the site trailer
     #trailer-board   the small "The plan" panel above the trailer (.tb-live bar)
@@ -327,8 +327,8 @@ def layer_building():
 def layer_progress():
     """How far the building has come: glass on Levels 3-4 (.glazing-late, shown
     in chapter 6) and the roof (.glazing-final), rebar on the roof, Level 2's
-    status band on the front face (.zone-flag: yellow in progress, green once
-    the field marks it done) and the coral clash glow on the side (.zone-conflict)."""
+    status, a see-through tint over the whole floor (.zone-flag: yellow in
+    progress, green once the field marks it done) and the coral clash glow on the side (.zone-conflict)."""
     late = []
     for lv, cls in ((2, "glazing-late"), (3, "glazing-late"), (4, "glazing-final")):
         z = lv * FH + .45
@@ -337,11 +337,13 @@ def layer_progress():
     rebar = "".join(line((BX + cx, BY + cy, 4 * FH + .45), (BX + cx, BY + cy, 4 * FH + 1.6), stroke=LAVENDER, sw=1.1)
                     for cx in (0.2, 4.2, 8.2, 11.8) for cy in (0.2, 4.7, 8.8))
     fy, z0, z1 = BY + BD + .02, FH + .5, 2 * FH - .1        # Level 2's band on the front face
-    flag = poly([(BX, fy, z0), (BX + 6, fy, z0), (BX + 6, fy, z1), (BX, fy, z1)], cls="zone-flag", fill=YELLOW)
-    flag_b = poly([(BX + 6, fy, z0), (BX + 12, fy, z0), (BX + 12, fy, z1), (BX + 6, fy, z1)], cls="zone-flag zone-flag-b", fill=BLUE)
-    sx = BX + 12.02                                         # the clash glow on the side face
+    sx = BX + 12.02                                         # the side face (clash glow, and Level 2's status)
+    # Level 2's status wraps the whole floor (front and side) so it reads as
+    # "this floor", not as a stray panel; styles.css tints it see-through.
+    flag = g(poly([(BX, fy, z0), (BX + BW, fy, z0), (BX + BW, fy, z1), (BX, fy, z1)])
+             + poly([(sx, BY, z0), (sx, BY + BD, z0), (sx, BY + BD, z1), (sx, BY, z1)]), cls="zone-flag")
     clash = poly([(sx, BY, z0), (sx, BY + 9, z0), (sx, BY + 9, z1), (sx, BY, z1)], cls="zone-conflict", fill=CORAL)
-    return g("".join(late) + g(rebar, cls="rebar") + flag + flag_b + clash, id_="progress")
+    return g("".join(late) + g(rebar, cls="rebar") + flag + clash, id_="progress")
 
 
 def layer_trailer():
@@ -641,7 +643,7 @@ ANCHORS = {                                                       # points label
     "foreman":  [round(v, 1) for v in iso(20.5, 20.5)],
     "pour":     [round(v, 1) for v in iso(PX + 4, PY + 3.5)],
     "crew":     [round(v, 1) for v in iso(14, 24.4)],
-    "lv2face":  [round(v, 1) for v in iso(BX + 3, BY + BD, 1.5 * FH + .2)],         # Level 2's front face
+    "lv2face":  [round(v, 1) for v in iso(BX + 6, BY + BD, 1.5 * FH + .2)],         # Level 2's front face
     "conflict": [round(v, 1) for v in iso(BX + 12, BY + 4.5, 1.5 * FH + .2)],       # Level 2's side face
     "lv1":      [round(v, 1) for v in room_centre(1, 6, 0)],                         # Level 2's back edge, lifted
     "board":    [BX0 + BWd / 2, BY0],                                                 # top of the trailer's plan board

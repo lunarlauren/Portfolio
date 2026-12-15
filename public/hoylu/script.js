@@ -81,7 +81,7 @@ const CHAPTERS = [
     note: { at: [720, 380], text: "Done on site: the next crew is ready." },
     labels: [
       ["foreman", "Marked done", "green", [0, -64]],
-      ["lv2face", "Level 2 ready", "green", [-100, -14]],
+      ["lv2face", "Level 2 ready", "green", [-20, -40]],
       ["crew", "Drywall crew moves in", "green", [0, 18]],
     ],
     pulse: true,
