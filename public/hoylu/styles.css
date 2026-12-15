@@ -568,9 +568,6 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 }
 
 /* "Illustration with fictional project data; not product screenshots." */
-.journey-stage figcaption { position: absolute; left: 10%; bottom: 2.2%; color: var(--muted); font-size: 12px; }
-@media (min-width: 961px) { .journey-stage figcaption { left: auto; right: calc(var(--edge) + 28px); } }
-@media (max-width: 960px) { .journey-stage figcaption { display: none; } }
 
 
 /* =============================================================================
