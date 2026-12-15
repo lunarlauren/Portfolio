@@ -116,12 +116,9 @@
     font-size:.72rem;font-weight:600;letter-spacing:.22em;text-transform:uppercase;
     color:var(--muted);
   }
-  .topline .loc{display:inline-flex;align-items:center;gap:.55em;color:#ffb3e6}
-  .topline .loc i{width:7px;height:7px;border-radius:50%;background:var(--pink);box-shadow:0 0 10px var(--pink);animation:pulse 2s ease-in-out infinite}
-  @keyframes pulse{50%{opacity:.35}}
+  .topline .loc{color:#ffb3e6}
   /* A small creative thought below the card. */
-  .art-quote{max-width:min(560px,90vw);margin:20px auto 0;padding:0 14px;text-align:center;font-size:clamp(.84rem,2.5vw,.96rem);line-height:1.55;color:var(--muted);font-style:italic;min-height:3.1em;display:flex;align-items:flex-start;justify-content:center;gap:9px}
-  .art-quote .spark{color:var(--pink);font-style:normal;flex:none}
+  .art-quote{max-width:min(560px,90vw);margin:20px auto 0;padding:0 14px;text-align:center;font-size:clamp(.84rem,2.5vw,.96rem);line-height:1.55;color:var(--muted);font-style:italic;min-height:3.1em;display:flex;align-items:flex-start;justify-content:center}
   @media (max-height:600px){html,body{height:auto;min-height:100%}body{min-height:100dvh;overflow-x:hidden;overflow-y:auto}.stage{padding-block:16px}.art-quote{margin-top:12px}}
 
   /* ---------- wordmark: real text (Playfair Display Black Italic) ---------- */
@@ -224,7 +221,7 @@
   <main class="stage">
     <article class="card" id="card">
       <div class="topline">
-        <span class="loc"><i></i>Artist · FL, USA</span>
+        <span class="loc">Artist · FL, USA</span>
       </div>
 
       <h1 class="wordmark"><span class="typer"><span class="line"><span class="wm" data-text="Laur3n"><span class="fill">Laur3n</span></span><i class="caret" aria-hidden="true"></i></span><svg class="swoosh" viewBox="30 0 1270 425" aria-hidden="true"><path pathLength="1" fill="none" stroke="#72eaff" stroke-width="13.5" stroke-linecap="round" d="M137.50 401.31C477.50 306.60 817.50 256.90 1157.50 220.94"/></svg></span></h1>
@@ -251,7 +248,7 @@
         <span class="sig">LL</span>
       </div>
     </article>
-    <p class="art-quote"><span class="spark" aria-hidden="true">✦</span><span id="art-quote">Make something only you could make.</span></p>
+    <p class="art-quote"><span id="art-quote">Make something only you could make.</span></p>
   </main>
 
   <div class="grain"></div>
