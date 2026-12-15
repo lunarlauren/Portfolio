@@ -150,8 +150,8 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -.015em; font-weight: 400; }
 /* =============================================================================
    §3  SCROLLBAR
    A gradient bar on the right edge replaces the browser's scrollbar. It fills
-   as you scroll (with a CSS scroll timeline; script.js fills it in browsers
-   without one) and you can click or drag it like a normal scrollbar.
+   as you scroll (with a CSS scroll timeline; script.js fills it on phones and
+   in browsers without one) and you can click or drag it like a normal scrollbar.
    ============================================================================= */
 html { scrollbar-width: none; }               /* hide the native scrollbar (Firefox) */
 html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
@@ -178,7 +178,9 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 
 @keyframes read-progress { to { transform: scaleY(1); } }
 @supports (animation-timeline: scroll()) {
-  .read-progress span { animation: read-progress linear both; animation-timeline: scroll(root block); }
+  @media (hover: hover) {   /* phones fill it from script.js instead: steadier while the browser bars slide and when the menu locks scrolling */
+    .read-progress span { animation: read-progress linear both; animation-timeline: scroll(root block); }
+  }
 }
 @media (hover: none) and (pointer: coarse) {
   .read-progress { width: 4px; pointer-events: none; }   /* touch screens: indicator only, swipes pass through */

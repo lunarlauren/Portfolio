@@ -112,13 +112,29 @@ if (bar) {
   const fill = bar.querySelector("span");
   const scrollable = () => Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
 
-  const cssCanFill = CSS.supports("animation-timeline: scroll()") && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // On phones script.js fills it: the browser bars sliding in and out, iOS
+  // rubber-band scrolling and the menu's scroll lock made the CSS version jump.
+  // The fill eases toward the scroll position, so a jump in page or screen
+  // height glides instead of snapping.
+  const cssCanFill = CSS.supports("animation-timeline: scroll()") && matchMedia("(hover: hover)").matches
+    && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!cssCanFill && fill) {
-    let queued = false;
-    const paint = () => { queued = false; fill.style.transform = `scaleY(${Math.min(1, window.scrollY / scrollable())})`; };
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let shown = -1, queued = false;
+    const target = () => Math.min(1, Math.max(0, window.scrollY / scrollable()));
+    const paint = () => {
+      queued = false;
+      const goal = target();
+      shown = shown < 0 || still ? goal : shown + (goal - shown) * .35;
+      if (Math.abs(goal - shown) < .0015) shown = goal;
+      fill.style.transform = `scaleY(${shown.toFixed(4)})`;
+      if (shown !== goal) queue();
+    };
     const queue = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };   // at most once per frame
     window.addEventListener("scroll", queue, { passive: true });
     window.addEventListener("resize", queue);
+    if (window.visualViewport) visualViewport.addEventListener("resize", queue);
+    new ResizeObserver(queue).observe(document.body);   // the page growing or shrinking
     paint();
   }
 
