@@ -252,9 +252,11 @@ if (stage && site && chapters.length) {
     if (!cam) return;
     labels.forEach(label => {
       const [x, y] = label.dataset.at.split(",").map(Number);
-      const half = (label.offsetWidth || 120) / 2 + 6;   // keep the whole pill inside the frame
-      label.style.left = `${Math.max(half, Math.min(cam.w - half, cam.x + cam.s * x)).toFixed(1)}px`;
-      label.style.top = `${(cam.y + cam.s * y).toFixed(1)}px`;
+      // Keep the whole pill on screen: inside the frame, clear of the chapter
+      // picker on the right edge, and below the top / above the bottom.
+      const half = (label.offsetWidth || 120) / 2 + 8, halfH = (label.offsetHeight || 28) / 2 + 8;
+      label.style.left = `${Math.max(half, Math.min(cam.w - half - 64, cam.x + cam.s * x)).toFixed(1)}px`;
+      label.style.top = `${Math.max(halfH, Math.min(cam.h - halfH, cam.y + cam.s * y)).toFixed(1)}px`;
     });
   }
 

@@ -294,7 +294,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   will-change: transform;
 }
 .bg-hexes span:first-child {                                             /* blue, left */
-  height: 64vh; left: -9vw; top: 14vh;
+  height: 64vh; left: -9vw; top: -22vh;                                  /* floats high, its top running off the page */
   background: linear-gradient(180deg, rgba(110, 138, 250, .2), rgba(110, 138, 250, .06));
   animation: hex-drift 19s ease-in-out infinite alternate;
 }
@@ -305,7 +305,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 }
 @keyframes hex-drift { from { transform: translateY(-5vh); } to { transform: translateY(5vh); } }
 @media (max-width: 960px) {
-  .bg-hexes span:first-child { height: 46vh; left: -22vw; top: 8vh; }
+  .bg-hexes span:first-child { height: 46vh; left: -22vw; top: -16vh; }
   .bg-hexes span:last-child { height: 32vh; right: -16vw; top: 52vh; }
 }
 
@@ -646,7 +646,9 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    Both are HTML, created by script.js inside .art-tags and pinned to points
    in the drawing, so they stay crisp and readable at any zoom.
    ============================================================================= */
-.art-tags { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+/* The pills sit over the drawing's box but outside it in the markup, so the
+   drawing's soft faded edge never fades or clips them; they always read. */
+.art-tags { position: absolute; z-index: 3; inset: 1% 0 3% calc(var(--edge, 0px) + var(--content, 100vw) * .38); pointer-events: none; }
 @media (max-width: 960px) { .art-tags { display: none; } }   /* phones: the pinned text explains each chapter */
 
 /* Labels ("Weather logged", "Trades collide here"): a pill with a coloured
@@ -656,7 +658,8 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   position: absolute; left: 0; top: 0;
   padding: 6px 12px 6px 10px;
   border: 1.5px solid var(--tag); border-radius: 999px;
-  background: rgba(22, 27, 42, .92); color: var(--text);
+  background: rgba(22, 27, 42, .97); color: var(--text);
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .7);
   font-size: 13px; font-weight: 700; line-height: 1.1; white-space: nowrap;
 }
 .art-tag::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--tag); vertical-align: 1px; }
