@@ -109,7 +109,7 @@ PX, PY = 22, 15                           # pour bay corner (8 × 7 units)
 TX, TY = 2, 17                            # site trailer corner (9 × 3.6 units)
 
 # Flat panels (the plan, read straight on), in drawing pixels
-BX0, BY0, BWd, BHt = 232, 300, 156, 92    # the trailer's "The plan" board: x, y, width, height
+BX0, BY0, BWd, BHt = 232, 282, 156, 110   # the trailer's "The plan" board: x, y, width, height
 SX, SY, SW, SH = 24, 40, 330, 250         # the look-ahead board (#sheet): x, y, width, height
 LINE, GREEN = "#8aa2ff", "#3EE07A"        # drafting lines on navy; "done" green
 CARD_W, CARD_H = 118, 28                  # task card size
@@ -365,14 +365,24 @@ def layer_trailer():
 def layer_trailer_board():
     """"The plan": a small schedule board on a post above the trailer, where
     the foreman's update lands in chapters 0 and 3 (.tb-live turns green), and
-    in chapter 4 the rained-out task turns coral and the next one moves right."""
+    in chapter 4 the rained-out pour is marked incomplete and a new pour task is
+    created and pushed forward."""
     roof = iso(TX + 4.5, TY + 1.8, 3.5)
     p = [f'<line x1="{roof[0]:.1f}" y1="{roof[1]:.1f}" x2="{roof[0]:.1f}" y2="{BY0 + BHt}" stroke="{EDGE}" stroke-width="1.6"/>',
          f'<rect x="{BX0}" y="{BY0}" width="{BWd}" height="{BHt}" rx="6" fill="{UI_COL}" stroke="{UI_LINE}" stroke-width="1.4"/>',
          f'<path d="M{BX0} {BY0 + 24} V{BY0 + 6} a6 6 0 0 1 6 -6 H{BX0 + BWd - 6} a6 6 0 0 1 6 6 V{BY0 + 24} Z" fill="{UI_BG}"/>',   # Hoylu's title bar
          f'<text x="{BX0 + 10}" y="{BY0 + 16}" fill="#fff" font-size="11" font-weight="700">The plan</text>']
-    for i, (x0, w, cls) in enumerate(((10, 70, "tb-bar"), (40, 80, "tb-bar tb-live"), (70, 70, "tb-bar"))):
-        p.append(f'<rect class="{cls}" x="{BX0 + x0}" y="{BY0 + 32 + i * 18}" width="{w}" height="12" rx="2" fill="{BLUE if i != 1 else YELLOW}"/>')
+    # Three tasks; the middle one is the pour. In chapter 4 (styles.css) the
+    # pour is marked incomplete (coral, with an x), a new pour task appears in
+    # the empty fourth row and moves forward to a later day, and the task that
+    # depends on it moves with it. Everything stays inside the board's margins.
+    row = lambda i: BY0 + 32 + i * 18
+    p.append(f'<rect class="tb-bar" x="{BX0 + 10}" y="{row(0)}" width="58" height="12" rx="2" fill="{BLUE}"/>')
+    p.append(f'<rect class="tb-bar tb-live" x="{BX0 + 34}" y="{row(1)}" width="62" height="12" rx="2" fill="{YELLOW}"/>')
+    p.append(f'<rect class="tb-bar tb-next" x="{BX0 + 62}" y="{row(2)}" width="56" height="12" rx="2" fill="{BLUE}"/>')
+    p.append(f'<g class="tb-x"><circle cx="{BX0 + 96}" cy="{row(1) + 6}" r="5.5" fill="{UI_BG}" stroke="{UI_CORAL}" stroke-width="1.4"/>'
+             f'<path d="M{BX0 + 93.8} {row(1) + 3.8} l4.4 4.4 M{BX0 + 98.2} {row(1) + 3.8} l-4.4 4.4" stroke="{UI_CORAL}" stroke-width="1.4" stroke-linecap="round"/></g>')
+    p.append(f'<rect class="tb-new" x="{BX0 + 34}" y="{row(3)}" width="62" height="12" rx="2" fill="{YELLOW}" stroke="#fff" stroke-width="1" stroke-dasharray="3 2"/>')
     return g("".join(p), id_="trailer-board")
 
 
