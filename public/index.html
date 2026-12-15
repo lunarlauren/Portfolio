@@ -297,6 +297,53 @@
     });
   }
 
+  // on phones and tablets, tilt + sheen follow the motion sensors instead
+  if (!reduce && "DeviceOrientationEvent" in window && matchMedia("(pointer: coarse)").matches) {
+    const RANGE = 20;        // degrees of phone movement for a full card tilt
+    const SETTLE = 6000;     // ms; a new way of holding the phone slowly becomes the new "flat"
+    const DEG = Math.PI / 180;
+    let flat = null, last = 0;
+    const wrap = d => ((d + 540) % 360) - 180;
+    const limit = v => Math.max(-RANGE, Math.min(RANGE, v));
+    const follow = e => {
+      if (e.beta == null || e.gamma == null) return;
+      // which way is up, in screen terms: stays steady even when the phone is held upright
+      const b = e.beta * DEG, g = e.gamma * DEG;
+      const a = (screen.orientation?.angle ?? window.orientation ?? 0) * DEG;
+      const ux = -Math.cos(b) * Math.sin(g), uy = Math.sin(b), uz = Math.cos(b) * Math.cos(g);
+      const sx = ux * Math.cos(a) - uy * Math.sin(a), sy = ux * Math.sin(a) + uy * Math.cos(a);
+      const roll = -Math.asin(Math.max(-1, Math.min(1, sx))) / DEG;
+      const pitch = Math.atan2(sy, uz) / DEG;
+      const now = performance.now();
+      if (!flat) { flat = { roll, pitch }; last = now; }
+      const dx = limit(roll - flat.roll), dy = limit(wrap(pitch - flat.pitch));
+      const keep = Math.exp(-(now - last) / SETTLE);
+      flat = { roll: roll - dx * keep, pitch: pitch - dy * keep };
+      last = now;
+      const cx = dx / RANGE, cy = dy / RANGE;
+      card.style.setProperty("--ry", (cx * 8) + "deg");
+      card.style.setProperty("--rx", (-cy * 8) + "deg");
+      card.style.setProperty("--mx", (50 + cx * 50) + "%");
+      card.style.setProperty("--my", (50 + cy * 50) + "%");
+    };
+    const restart = () => { flat = null; };
+    addEventListener("deviceorientation", follow);
+    addEventListener("orientationchange", restart);
+    document.addEventListener("visibilitychange", restart);
+
+    // iPhone and iPad only share motion after a tap and a yes; the email and copy buttons never ask
+    if (typeof DeviceOrientationEvent.requestPermission === "function") {
+      const ask = async e => {
+        if (e.target.closest("a,button")) return;
+        try {
+          await DeviceOrientationEvent.requestPermission();
+          card.removeEventListener("click", ask);
+        } catch { /* the request didn't go through; a later tap can try again */ }
+      };
+      card.addEventListener("click", ask);
+    }
+  }
+
   // Choose a new creative thought on each page load, avoiding immediate repeats in the same tab.
   (async () => {
     try {
