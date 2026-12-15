@@ -571,16 +571,18 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
      instead of a CSS mask. A mask makes the browser re-composite the whole
      zoomed drawing through it on every camera frame; the overlay is a static
      layer drawn once. */
+  /* The box starts right under the header and spans the screen's width, so
+     its top and sides are clipped by the header and the screen edges; only the
+     bottom needs a fade. (Fading the top and sides too drew visible bands
+     across the background hexagons.) */
   .stage-art {
-    inset: 8px 0 auto; height: calc(var(--art-h) - 16px);
+    inset: 0 0 auto; height: calc(var(--art-h) - 8px);
     overflow: hidden;
     -webkit-mask-image: none; mask-image: none;
   }
   .stage-art::after {
     content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-    background:
-      linear-gradient(var(--bg), rgba(37, 45, 67, 0) 5%, rgba(37, 45, 67, 0) 72%, var(--bg) 97%),
-      linear-gradient(90deg, var(--bg), rgba(37, 45, 67, 0) 5%, rgba(37, 45, 67, 0) 95%, var(--bg));
+    background: linear-gradient(rgba(37, 45, 67, 0) 72%, var(--bg) 97%);
   }
 }
 
