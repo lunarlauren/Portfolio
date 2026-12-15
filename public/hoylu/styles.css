@@ -691,7 +691,8 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   transform-origin: 0 0;
   transition: transform .8s var(--ease-in-out);
 }
-.site.cam-moving { will-change: transform; }   /* only while moving, so the drawing re-renders sharp when it lands */
+.site.cam-moving { will-change: transform; }
+.site { -webkit-user-select: none; user-select: none; }   /* the drawing's words are pictures, not text to select */   /* only while moving, so the drawing re-renders sharp when it lands */
 
 /* Every layer fades in and out with the chapters. */
 .site > g { transition: opacity .7s var(--ease); }
@@ -758,7 +759,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 /* Chapter 4 on the plan board: the rained-out pour is marked incomplete
    (coral, with an x), a new pour task is created below it, then pushed forward
    to a later day, and the task that depends on it moves with it. */
-[data-step="4"] .site .tb-live { fill: #ee825e; transition-delay: .6s; }   /* incomplete */
+[data-step="4"] .site .tb-live .tb-status { fill: #ee825e; transition-delay: .6s; }   /* incomplete */
 .site .tb-x { opacity: 0; transition: opacity .3s var(--ease); }
 [data-step="4"] .site .tb-x { opacity: 1; transition-delay: 1s; }
 .site .tb-new { opacity: 0; transform: translateX(0); transition: opacity .3s var(--ease), transform .9s var(--ease-in-out); }
@@ -769,8 +770,8 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 @keyframes signal { to { stroke-dashoffset: -40; } }
 .site .signal-end { opacity: 0; transition: opacity .3s var(--ease) 1.2s; }
 .pulse-on .site .signal-end { opacity: 1; }
-.site .tb-live { transition: fill .5s var(--ease) 1.3s; }
-.pulse-on .site .tb-live, [data-step="3"].seq-done .site .tb-live { fill: #9af371; }   /* complete */
+.site .tb-live .tb-status { transition: fill .5s var(--ease) 1.3s; }
+.pulse-on .site .tb-live .tb-status, [data-step="3"].seq-done .site .tb-live .tb-status { fill: #9af371; }   /* complete */
 
 /* --- Chapter 1: plan where the work happens.
    Only the building: its floors lift apart into evenly spaced plates; Level 2
