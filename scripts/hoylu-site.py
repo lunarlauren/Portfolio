@@ -426,8 +426,8 @@ def layer_people():
     #foreman marks work done on his tablet (chapters 0, 3, 4); #next-crew, the
     drywall crew with their barrows, walks to the building in chapter 3."""
     crews = [
-        figure("tablet", 7.4, 15.6, height=64, flip=True, id_="pm"),                    # project manager by the trailer
-        figure("tablet", 10.8, 16.2, height=64, id_="lead"),                            # superintendent
+        figure("tablet", 12.9, 17.6, height=64, flip=True, id_="pm"),                   # project manager by the trailer door
+        figure("tablet", 13.4, 20.4, height=64, id_="lead"),                            # superintendent, in front of the trailer
         figure("tablet", 20.5, 20.5, height=68, id_="foreman"),                         # marks work done; the pulse starts at his tablet
         figure("wheelbarrow", 24.2, 17.2, height=62, id_="pour-1"),                     # concrete crew at the pour
         figure("wheelbarrow", 27.4, 20.4, height=62, flip=True, id_="pour-2"),
