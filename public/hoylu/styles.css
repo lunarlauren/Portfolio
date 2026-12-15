@@ -412,7 +412,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
     --story-header: 69px;                                      /* header height incl. its border */
     --story-vh: 100vh; --story-vh: 100svh;                     /* screen height without Safari's bars */
     --story-gutter: var(--side, 24px);                         /* the page's side margin */
-    --art-h: clamp(250px, 52vh, 520px); --art-h: clamp(250px, 52svh, 520px);   /* drawing height */
+    --art-h: clamp(230px, 46vh, 480px); --art-h: clamp(230px, 46svh, 480px);   /* drawing height */
     padding-bottom: 0;
   }
 }
@@ -437,8 +437,8 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   .j-step[data-step="6"] { grid-row: 7; }
 }
 @media (max-width: 960px) {
-  /* The hero text starts just under the drawing. */
-  .j-hero { position: relative; z-index: 2; min-height: 0; padding: calc(var(--art-h) + 6px) 0 28px; }
+  /* The hero text starts over the drawing's faded bottom edge. */
+  .j-hero { position: relative; z-index: 2; min-height: 0; padding: calc(var(--art-h) - 36px) 0 28px; }
   /* Chapters 1-6: each is a tall, empty scroll track; its card (.j-card)
      sits at the bottom and stays pinned while the track scrolls by. */
   .j-step:not(.j-hero) {
@@ -568,9 +568,9 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   .stage-art {
     inset: 8px 0 auto; height: calc(var(--art-h) - 16px);
     overflow: visible;
-    -webkit-mask-image: linear-gradient(transparent, #000 5%, #000 80%, transparent 99%), linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+    -webkit-mask-image: linear-gradient(transparent, #000 5%, #000 72%, transparent 97%), linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
     -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(transparent, #000 5%, #000 80%, transparent 99%), linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+    mask-image: linear-gradient(transparent, #000 5%, #000 72%, transparent 97%), linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
     mask-composite: intersect;
   }
 }

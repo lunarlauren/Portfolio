@@ -503,7 +503,7 @@ if (stage && site && chapters.length) {
     if (isPhone.matches) {
       // Hero lines fade gradually as they slide up under the drawing: fully
       // visible until they reach its edge, gone once it is 56px or 70% of its height under it…
-      const artBottom = art.getBoundingClientRect().bottom;
+      const artBottom = art.getBoundingClientRect().bottom - 48;   // the hero starts over the drawing's faded bottom
       heroLines.forEach(line => {
         const r = line.getBoundingClientRect(), span = Math.max(56, r.height * .7);
         const o = Math.min(1, Math.max(0, (r.top - artBottom + span) / span));
