@@ -867,7 +867,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    §13  ROLES (section#teams) — who Hoylu is for
    Each role has a coloured square; the colour is set inline (--c) in index.html.
    ============================================================================= */
-.roles-section h2 { max-width: 18ch; margin: 10px 0 30px; font-size: clamp(2rem, 3.2vw, 3.2rem); line-height: 1.04; }
+.roles-section h2 { max-width: 24ch; margin: 10px 0 30px; font-size: clamp(2rem, 3.2vw, 3.2rem); line-height: 1.04; }
 /* "from where they stand." runs through the four roles' colours */
 .roles-section h2 em {
   font-style: normal; font-weight: 700; color: var(--blue-soft);
@@ -904,55 +904,36 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 .roles-list > div:focus-within { outline: 2px solid #fff; outline-offset: 3px; }
 
 
+/* Headings below the story break into even lines (no single word left alone) */
+:is(.proof-section, .integrations-section, .roles-section, .closing-hoylu) h2, .ev-num, .int-list h3 { text-wrap: balance; }
+
 /* --- Works with your tools (section#integrations) ---------------------------
    One tile per integration: a coloured chip with a short mark, the name, one
    line on what it does. Tiles lift on hover, like the role cards. */
-.integrations-section h2 { max-width: 20ch; margin: 10px 0 30px; font-size: clamp(2rem, 3.2vw, 3.2rem); line-height: 1.04; }
+.integrations-section h2 { max-width: 26ch; margin: 10px 0 30px; font-size: clamp(2rem, 3.2vw, 3.2rem); line-height: 1.04; }
 .integrations-section h2 em { font-style: normal; font-weight: 700; color: var(--blue-soft); }
 .int-list { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
 @media (min-width: 700px) { .int-list { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1100px) { .int-list { grid-template-columns: repeat(3, 1fr); gap: 18px; } }
 .int-list li {
-  display: grid; grid-template-columns: 44px 1fr; grid-template-rows: auto 1fr; column-gap: 16px; align-items: start;
+  display: grid; grid-template-columns: 44px 1fr; grid-template-rows: auto auto 1fr; column-gap: 16px; align-items: start;
   padding: 20px; border-radius: 12px; background: #2c3450; border: 1px solid #3d4870;
   transition: transform .35s var(--ease), border-color .35s var(--ease), background .35s var(--ease);
 }
 .int-list li:hover { transform: translateY(-4px); border-color: var(--c); background: #323b5b; }
 .int-chip {
-  grid-row: span 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 9px;
+  grid-row: span 3; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 9px;
   background: var(--c); color: #141a2b; font-size: 12px; font-weight: 700; letter-spacing: .03em;
   transition: transform .45s cubic-bezier(.2, 1.4, .4, 1);
 }
 .int-list li:hover .int-chip { transform: rotate(-8deg) scale(1.06); }
-.int-list h3 { margin: 2px 0 4px; color: #fff; font-size: 17px; font-weight: 700; }
+.int-list h3 { margin: 0 0 4px; color: #fff; font-size: 17px; font-weight: 700; }
 .int-list p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
 .int-more { margin-top: 24px; }
 .int-more:hover span { transform: translate(2px, -2px); }
 
 
-.int-tag { display: inline-block; margin-left: 6px; padding: 2px 7px; border-radius: 999px; background: #1e2540; color: #b8c6fb; font-size: 11px; font-weight: 600; vertical-align: 2px; }
-
-/* --- FAQ (section#faq): native <details>, so it works without script ------- */
-.faq-section h2 { margin: 10px 0 26px; font-size: clamp(2rem, 3.2vw, 3.2rem); line-height: 1.04; }
-.faq-section h2 em { font-style: normal; font-weight: 700; color: var(--blue-soft); }
-.faq-list { display: grid; gap: 10px; max-width: 860px; }
-.faq-list details { border-radius: 12px; background: #2c3450; border: 1px solid #3d4870; transition: border-color .3s var(--ease), background .3s var(--ease); }
-.faq-list details:hover, .faq-list details[open] { border-color: #6a7bc0; background: #323b5b; }
-.faq-list summary {
-  position: relative; padding: 18px 56px 18px 22px; cursor: pointer; list-style: none;
-  color: #fff; font-size: 17px; font-weight: 700;
-}
-.faq-list summary::-webkit-details-marker { display: none; }
-.faq-list summary::after {                                   /* a plus that turns into a cross */
-  content: "+"; position: absolute; right: 22px; top: 50%; transform: translateY(-50%);
-  color: var(--blue-soft); font-size: 24px; font-weight: 400; line-height: 1; transition: transform .3s var(--ease);
-}
-.faq-list details[open] summary::after { transform: translateY(-50%) rotate(45deg); }
-.faq-list summary:focus-visible { outline: 2px solid #fff; outline-offset: -2px; border-radius: 12px; }
-.faq-list details p { margin: 0; padding: 0 22px 20px; color: var(--muted); font-size: 16px; line-height: 1.6; }
-.faq-list details a { color: var(--blue-soft); font-weight: 600; text-decoration: none; }
-.faq-list details a:hover { color: #fff; }
-
+.int-tag { justify-self: start; margin-bottom: 6px; padding: 2px 8px; border-radius: 999px; background: #1e2540; color: #b8c6fb; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }   /* what kind of connection, above the name */
 
 /* =============================================================================
    §14  CLOSING (section#contact) AND FOOTER
@@ -966,7 +947,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 .cm-bar { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); transition: transform .8s cubic-bezier(.2, 1, .3, 1) calc(.1s + var(--i, 0) * .15s); }
 .cm-dot { transform-box: fill-box; transform-origin: center; transform: scale(0); transition: transform .5s cubic-bezier(.2, 1.4, .4, 1) calc(.6s + var(--i, 0) * .15s); }
 .closing-hoylu.is-in :is(.cm-bar, .cm-dot) { transform: none; }
-.closing-hoylu h2 { max-width: 20ch; margin: 0 0 30px; font-size: clamp(2rem, 3.2vw, 3.2rem); line-height: 1.08; }
+.closing-hoylu h2 { max-width: 32ch; margin: 0 0 30px; font-size: clamp(2rem, 3.2vw, 3.2rem); line-height: 1.08; }
 .closing-hoylu h2 em { font-style: normal; font-weight: 700; color: var(--blue-soft); }
 .concept-footnote { max-width: 46ch; margin: 26px 0 0; color: var(--muted); font-size: 12px; }
 
