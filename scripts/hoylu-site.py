@@ -733,8 +733,8 @@ def layer_cards():
     # Hoylu's status notch, measured from its task card: a thin stripe along the
     # bottom edge that rises, at 45°, into a flat-topped block in the
     # bottom-right corner about half the card's height, with a soft shadow on
-    # its slope and a large dark icon in the block (lock = committed, tick =
-    # complete, cross = incomplete, none = planned). Colours in styles.css.
+    # its slope and a large dark icon in the block (dotted circle = planned, lock =
+    # committed, tick = complete, cross = incomplete). Colours in styles.css.
     # The card's rounded outline clips it (#card-clip). Stroke widths here are
     # doubled because STROKE_SCALE halves them.
     top, flat, foot = h - 14.8, w - 8, w - 22.8        # block top, where its flat top starts, where the slope meets the stripe
@@ -744,6 +744,7 @@ def layer_cards():
              f'<g class="ico ico-lock" fill="{NOTCH_INK}"><rect x="{w - 8.4}" y="{h - 7.4}" width="6" height="4.9" rx=".8"/>'
              f'<path d="M{w - 7.5} {h - 7.4} v-1.5 a2.1 2.1 0 0 1 4.2 0 v1.5" fill="none" stroke="{NOTCH_INK}" stroke-width="2.6"/></g>'
              f'<path class="ico ico-tick" d="M{w - 8.6} {h - 6.4} l2 2.1 l3.8 -4.4" fill="none" stroke="{NOTCH_INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
+             f'<circle class="ico ico-plan" cx="{w - 5.4}" cy="{h - 6.4}" r="2.6" fill="none" stroke="{NOTCH_INK}" stroke-width="2.2" stroke-dasharray="1.6 1.7"/>'   # planned: Hoylu's dotted circle
              f'<path class="ico ico-cross" d="M{w - 7.6} {h - 8.6} l4 4 M{w - 3.6} {h - 8.6} l-4 4" stroke="{NOTCH_INK}" stroke-width="2.8" stroke-linecap="round"/>')
     for cid, label in CARDS:
         x, y = LAYOUTS["sched"][cid]

@@ -68,9 +68,9 @@ const CHAPTERS = [
     camera: { desktop: [190, 170, 620, 500], phone: [260, 250, 500, 470] },
     cards: "sched", status: { c1: "committed", c2: "committed" }, links: false,
     labels: [
-      ["foreman", "Marked done", "green", [0, -64]],
-      ["lv2face", "Level 2 ready", "green", [-20, -40]],
-      ["crew", "Drywall crew moves in", "green", [0, 18]],
+      ["foreman", "Marked done", "green", [-72, -36]],                 // just left of the foreman
+      ["lv2face", "Level 2 ready", "green", [124, -10]],               // on Level 2's green band, right of the phone
+      ["crew", "Drywall crew moves in", "green", [2, -100]],           // left of the crew where they end up (styles.css walks them in)
     ],
     pulse: true,
   },
@@ -521,6 +521,12 @@ if (stage && site && chapters.length) {
     "#trailer-board": ["The plan", "One live plan the whole site works from."],
     "#trailer": ["Site trailer", "Where the team meets to plan around the board."],
     "#sheet": ["Look-ahead board", "The next weeks of work for Level 2, task by task."],
+    "#sheet .fmt:nth-child(1)": ["Pull plan", "Trades work back from a milestone together and agree their hand-offs."],
+    "#sheet .fmt:nth-child(2)": ["Look-ahead", "The next few weeks, so crews can line up what they need."],
+    "#sheet .fmt:nth-child(3)": ["Daily huddle", "A quick check-in on today's tasks; ticks show what's done."],
+    "#sheet .fmt:nth-child(4)": ["Takt plan", "Trades move through the zones in a steady rhythm, one after another."],
+    "#sheet .reports": ["Insights", "PPC, task states and why work slipped, straight from the plan."],
+    "#sheet .head-lookahead": ["Master schedule", "Milestones from P6 that the look-ahead works toward."],
     "#phone-ui": ["Hoylu on a phone", "The task list in the field: mark work done, log why it slipped."],
     "#foreman": ["Foreman", "Updates tasks from the floor, on a phone or tablet."],
     "#pm": ["Project manager", "Runs the plan and sorts out clashes between trades."],
@@ -535,7 +541,7 @@ if (stage && site && chapters.length) {
     "#pickup": ["Flatbed truck", "Materials arriving for the work that needs them next."],
     "#loader": ["Track loader", "Site equipment, working to the same plan as the crews."],
     "#excavator": ["Excavator", "Groundwork for the next phase, on the same plan."],
-    ".card": ["Task card", "Trade, task, days and crew. The corner notch is the status: blue planned, yellow committed, green complete, red incomplete."],
+    ".card": ["Task card", "Trade, task, days and crew."],
   };
   const canHover = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 961px)");
   const tip = document.createElement("div");
@@ -552,20 +558,32 @@ if (stage && site && chapters.length) {
     }
     return true;
   };
-  let hot = null;
-  const cool = () => { hot?.classList.remove("is-hot"); hot = null; tip.classList.remove("is-on"); };
-  parts.forEach(({ el, words }) => {
+  // Parts can sit inside other parts (a board inside the look-ahead sheet), so
+  // keep a stack: the innermost part under the pointer is the one that shows.
+  const hotStack = [];
+  const showTop = () => {
+    parts.forEach(({ el }) => el.classList.remove("is-hot"));
+    const top = hotStack[hotStack.length - 1];
+    if (!top) { tip.classList.remove("is-on"); return; }
+    top.el.classList.add("is-hot");
+    tip.querySelector("strong").textContent = top.words[0];
+    tip.querySelector("span").textContent = top.words[1];
+    tip.classList.add("is-on");
+  };
+  const cool = () => { hotStack.length = 0; showTop(); };
+  parts.forEach(part => {
+    const { el } = part;
     el.classList.add("hoverable");
-    el.addEventListener("pointerenter", event => {
+    el.addEventListener("pointerenter", () => {
       if (!canHover.matches || !isShowing(el)) return;
-      event.stopPropagation();
-      if (hot && hot !== el && hot.contains(el) === false) hot.classList.remove("is-hot");
-      hot = el; el.classList.add("is-hot");
-      tip.querySelector("strong").textContent = words[0];
-      tip.querySelector("span").textContent = words[1];
-      tip.classList.add("is-on");
+      if (!hotStack.includes(part)) hotStack.push(part);
+      hotStack.sort((a, b) => (a.el.contains(b.el) ? -1 : b.el.contains(a.el) ? 1 : 0));   // outer first, innermost last
+      showTop();
     });
-    el.addEventListener("pointerleave", () => { if (hot === el) cool(); });
+    el.addEventListener("pointerleave", () => {
+      const i = hotStack.indexOf(part);
+      if (i >= 0) { hotStack.splice(i, 1); showTop(); }
+    });
   });
   site.addEventListener("pointermove", event => {
     if (!tip.classList.contains("is-on")) return;

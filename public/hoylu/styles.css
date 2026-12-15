@@ -466,7 +466,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 @media (hover: hover) and (pointer: fine) and (min-width: 961px) {
   .site .hoverable { pointer-events: visiblePainted; cursor: help; }
   .site .hoverable { transition: filter .25s var(--ease); }
-  .site .hoverable.is-hot { filter: brightness(1.35) drop-shadow(0 0 6px rgba(142, 165, 252, .55)); }
+  .site .hoverable.is-hot { filter: brightness(1.15) drop-shadow(0 0 6px rgba(142, 165, 252, .55)); }   /* gentle, so light task tints don't wash out */
 }
 .art-tip {
   position: fixed; left: 0; top: 0; z-index: 30; max-width: 260px;
@@ -716,6 +716,11 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    boards, 5 the clash, 6 the reports). */
 :is([data-step="0"], [data-step="1"], [data-step="3"], [data-step="4"]) .site #sheet { opacity: 0; }
 :is([data-step="0"], [data-step="2"], [data-step="3"], [data-step="4"]) .site #cards { opacity: 0; }
+/* Hidden layers mustn't catch the pointer (hover tips): opacity 0 still does. */
+:is([data-step="0"], [data-step="2"], [data-step="3"], [data-step="4"]) .site #cards :is(*, .hoverable),
+:is([data-step="0"], [data-step="1"], [data-step="3"], [data-step="4"]) .site #sheet :is(*, .hoverable),
+:not([data-step="6"]) > .stage-art .site .reports :is(*, .hoverable), :not([data-step="6"]) > .stage-art .site .reports,
+:not([data-step="2"]) > .stage-art .site .formats :is(*, .hoverable), :not([data-step="2"]) > .stage-art .site .formats { pointer-events: none !important; }
 
 /* Looping motion (rain, the pulse) pauses while the drawing is off screen. */
 .is-offscreen .site * { animation-play-state: paused !important; }
@@ -735,7 +740,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 .site .card[data-st="complete"] .card-status { fill: #9af371; }
 .site .card[data-st="incomplete"] .card-status { fill: #ee825e; }
 .site .card .ico { opacity: 0; transition: opacity .3s var(--ease); }
-.site .card[data-st="committed"] .ico-lock, .site .card[data-st="complete"] .ico-tick, .site .card[data-st="incomplete"] .ico-cross { opacity: 1; }
+.site .card:is([data-st="plan"], [data-st="clash"]) .ico-plan, .site .card[data-st="committed"] .ico-lock, .site .card[data-st="complete"] .ico-tick, .site .card[data-st="incomplete"] .ico-cross { opacity: 1; }
 .site .card[data-st="clash"] .card-bg { stroke: var(--coral); stroke-width: 1.2; }
 .site .dep {
   fill: none; stroke: #8aa2ff; stroke-width: .8;
