@@ -523,7 +523,7 @@ if (stage && site && chapters.length) {
   const TIPS = {
     "#trailer-board": ["The plan", "One live plan the whole site works from."],
     "#trailer": ["Site trailer", "Where the team meets to plan around the board."],
-    "#sheet": ["Look-ahead board", "The next weeks of work for Level 2, task by task."],
+    "#sheet": ["Hoylu workspace", "One workspace for Level 2 that holds every board and view of the work."],
     "#sheet .fmt:nth-child(1)": ["Pull plan", "Trades work back from a milestone together and agree their hand-offs."],
     "#sheet .fmt:nth-child(2)": ["Look-ahead", "The next few weeks, so crews can line up what they need."],
     "#sheet .fmt:nth-child(3)": ["Daily huddle", "A quick check-in on today's tasks; ticks show what's done."],
