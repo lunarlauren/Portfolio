@@ -451,6 +451,65 @@ if (stage && site && chapters.length) {
     heldAt = now;
   }, { passive: false });
 
+  /* ---------------------------------------------------------------------------
+     Hover the drawing (desktop with a mouse or trackpad): parts of the site
+     light up and a small tip says what they are. Only parts that are showing
+     in the current chapter react. Edit the words in TIPS.
+     --------------------------------------------------------------------------- */
+  const TIPS = {
+    "#trailer-board": ["The plan", "One live plan the whole site works from."],
+    "#trailer": ["Site trailer", "Where the team meets to plan around the board."],
+    "#sheet": ["Look-ahead board", "The next weeks of work for Level 2, task by task."],
+    "#phone-ui": ["Hoylu on a phone", "The task list in the field: mark work done, log why it slipped."],
+    "#foreman": ["Foreman", "Updates tasks from the floor, on a phone or tablet."],
+    "#pm": ["Project manager", "Runs the plan and sorts out clashes between trades."],
+    "#lead": ["Trade lead", "Commits to the work their crew can get done."],
+    "#pour-1": ["Concrete crew", "Their pour is a task on the plan, linked to what depends on it."],
+    "#pour-2": ["Concrete crew", "Their pour is a task on the plan, linked to what depends on it."],
+    "#next-crew": ["Drywall crew", "They see when their area is ready to start."],
+    "#building": ["The building", "Each floor and room is a place tasks are mapped to."],
+    "#crane-a": ["Tower crane", "Lifts go on the plan like any other task."],
+    "#crane-b": ["Tower crane", "Lifts go on the plan like any other task."],
+    "#mixer": ["Concrete truck", "Deliveries timed to the pour on the plan."],
+    ".card": ["Task card", "Trade, task and status: blue planned, yellow in progress, green done, coral blocked."],
+  };
+  const canHover = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 961px)");
+  const tip = document.createElement("div");
+  tip.className = "art-tip";
+  tip.setAttribute("aria-hidden", "true");             // decorative: the chapter text carries the story
+  tip.innerHTML = "<strong></strong><span></span>";
+  document.body.append(tip);
+  const parts = Object.entries(TIPS).flatMap(([selector, words]) =>
+    [...site.querySelectorAll(selector)].map(el => ({ el, words })));
+  const isShowing = el => {                            // hidden parts (opacity 0) still take the mouse, so check
+    for (let node = el; node && node !== site; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      if (Number(style.opacity) < 0.2 || style.visibility === "hidden" || style.display === "none") return false;
+    }
+    return true;
+  };
+  let hot = null;
+  const cool = () => { hot?.classList.remove("is-hot"); hot = null; tip.classList.remove("is-on"); };
+  parts.forEach(({ el, words }) => {
+    el.classList.add("hoverable");
+    el.addEventListener("pointerenter", event => {
+      if (!canHover.matches || !isShowing(el)) return;
+      event.stopPropagation();
+      if (hot && hot !== el && hot.contains(el) === false) hot.classList.remove("is-hot");
+      hot = el; el.classList.add("is-hot");
+      tip.querySelector("strong").textContent = words[0];
+      tip.querySelector("span").textContent = words[1];
+      tip.classList.add("is-on");
+    });
+    el.addEventListener("pointerleave", () => { if (hot === el) cool(); });
+  });
+  site.addEventListener("pointermove", event => {
+    if (!tip.classList.contains("is-on")) return;
+    const x = Math.min(event.clientX + 16, innerWidth - tip.offsetWidth - 12);
+    tip.style.transform = `translate(${x}px, ${event.clientY + 18}px)`;
+  });
+  window.addEventListener("scroll", cool, { passive: true });
+
   // Clicking a circle in the chapter picker glides to that chapter, centred.
   pickerLinks.forEach(link => link.addEventListener("click", event => {
     const chapter = chapters.find(c => c.dataset.step === link.dataset.step);
