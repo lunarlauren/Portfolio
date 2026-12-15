@@ -368,8 +368,8 @@ def layer_trailer_board():
     in chapter 4 the rained-out task turns coral and the next one moves right."""
     roof = iso(TX + 4.5, TY + 1.8, 3.5)
     p = [f'<line x1="{roof[0]:.1f}" y1="{roof[1]:.1f}" x2="{roof[0]:.1f}" y2="{BY0 + BHt}" stroke="{EDGE}" stroke-width="1.6"/>',
-         f'<rect x="{BX0}" y="{BY0}" width="{BWd}" height="{BHt}" rx="6" fill="#22242d" stroke="{UI_LINE}" stroke-width="1.4"/>',
-         f'<path d="M{BX0} {BY0 + 24} V{BY0 + 6} a6 6 0 0 1 6 -6 H{BX0 + BWd - 6} a6 6 0 0 1 6 6 V{BY0 + 24} Z" fill="{UI_HEAD}"/>',   # Hoylu's title bar
+         f'<rect x="{BX0}" y="{BY0}" width="{BWd}" height="{BHt}" rx="6" fill="{UI_COL}" stroke="{UI_LINE}" stroke-width="1.4"/>',
+         f'<path d="M{BX0} {BY0 + 24} V{BY0 + 6} a6 6 0 0 1 6 -6 H{BX0 + BWd - 6} a6 6 0 0 1 6 6 V{BY0 + 24} Z" fill="{UI_BG}"/>',   # Hoylu's title bar
          f'<text x="{BX0 + 10}" y="{BY0 + 16}" fill="#fff" font-size="11" font-weight="700">The plan</text>']
     for i, (x0, w, cls) in enumerate(((10, 70, "tb-bar"), (40, 80, "tb-bar tb-live"), (70, 70, "tb-bar"))):
         p.append(f'<rect class="{cls}" x="{BX0 + x0}" y="{BY0 + 32 + i * 18}" width="{w}" height="12" rx="2" fill="{BLUE if i != 1 else YELLOW}"/>')
@@ -454,10 +454,10 @@ def layer_phone():
     def rect(rx, ry, rw, rh, fill, r=0.6):
         return f'<rect x="{rx:.1f}" y="{ry:.1f}" width="{rw:.1f}" height="{rh:.1f}" rx="{r}" fill="{fill}"/>'
     parts = [f'<rect x="{x - 4}" y="{y - 4}" width="{w + 8}" height="{h + 8}" rx="9" fill="#141927" stroke="{EDGE}" stroke-width="1.2"/>',
-             rect(x, y, w, h, "#1d2235", 6)]
+             rect(x, y, w, h, UI_COL, 6)]
     # tabs: the third (task list) is the active one, underlined
     for i in range(5):
-        parts.append(rect(x + 4 + i * 11.2, y + 6, 8, 8, "#c77dff" if i == 2 else "#353c5a", 1.6))
+        parts.append(rect(x + 4 + i * 11.2, y + 6, 8, 8, "#c77dff" if i == 2 else UI_HEAD, 1.6))
     parts.append(rect(x + 3, y + 16.5, w - 6, 0.8, "#c77dff", 0.4))
     # title line ("Task List") and the column header
     parts += [rect(x + 4, y + 21, 4, 3, "#d8dcef", 0.4), rect(x + 10, y + 21.3, 16, 2.4, "#d8dcef", 1.2),
@@ -472,7 +472,7 @@ def layer_phone():
         top = ry + n * rh
         done = status == "done"   # the task he just marked done is selected: Hoylu's light-blue card
         ink, ink2 = ("#141a2b", "#3b4466") if done else ("#d8dcef", "#8e95b3")
-        parts += [rect(x + 2.5, top, w - 5, rh - 1.8, "#a9c4ff" if done else "#383b4d", 1.4),
+        parts += [rect(x + 2.5, top, w - 5, rh - 1.8, UI_BLUE if done else UI_PANEL, 1.4),
                   rect(x + 4.5, top + 2.2, 7, 6.6, chip, 1),
                   rect(x + 14, top + 3, tw, 1.8, ink, 0.9),
                   rect(x + 14, top + 6.2, tw * 0.6, 1.5, ink2, 0.75),
@@ -509,7 +509,10 @@ def tint(hex_colour, amount=.55):
     return "#" + "".join(f"{round(c + (255 - c) * amount):02x}" for c in (r, gr, b))
 
 
-UI_PANEL, UI_HEAD, UI_LINE, UI_MUTED = "#2b2d38", "#34363f", "#454857", "#a9adbf"   # Hoylu's app greys
+# Hoylu's app colours, sampled from its Control Center: window #17171d, side
+# columns #252731, panels #343541, rows #454452, accents below.
+UI_BG, UI_COL, UI_PANEL, UI_HEAD, UI_LINE, UI_MUTED = "#17171d", "#252731", "#343541", "#454452", "#55546a", "#a3a2b3"
+UI_BLUE, UI_GREEN, UI_YELLOW, UI_CORAL, UI_TEAL = "#b4caf6", "#9af371", "#f2d150", "#ee825e", "#89f3f5"
 
 
 def mini_task(x, y, w, cid, h=10):
@@ -526,7 +529,7 @@ def planning_board(x, y, title, chips, extra=""):
     b = [f'<rect x="{x}" y="{y}" width="157" height="98" rx="4" fill="{UI_PANEL}" stroke="{UI_LINE}" stroke-width="1"/>',
          f'<path d="M{x} {y + 20} V{y + 4} a4 4 0 0 1 4 -4 H{x + 153} a4 4 0 0 1 4 4 V{y + 20} Z" fill="{UI_HEAD}"/>',
          f'<text x="{x + 8}" y="{y + 14}" fill="#fff" font-size="10" font-weight="700">{title}</text>',
-         f'<path d="M{x + 143} {y + 8.5} l3 3 l3 -3" fill="none" stroke="#8fb4ff" stroke-width="1.2" stroke-linecap="round"/>', extra]
+         f'<path d="M{x + 143} {y + 8.5} l3 3 l3 -3" fill="none" stroke="{UI_BLUE}" stroke-width="1.2" stroke-linecap="round"/>', extra]
     b += [mini_task(x + cx, y + cy, w, c, h[0] if h else 10) for c, cx, cy, w, *h in chips]
     return "".join(b)
 
@@ -536,10 +539,10 @@ def layer_sheet():
     floating above the site, with a leader line down to the trailer it lives
     in. It holds the reports (chapter 6) and the four ways to plan (chapter 2);
     the task cards (layer_cards) sit on top of it in chapters 5-6."""
-    p = [f'<rect class="sheet-bg" x="{SX}" y="{SY}" width="{SW}" height="{SH}" rx="6" fill="#22242d" stroke="{UI_LINE}" stroke-width="1.2"/>',
-         f'<path d="M{SX} {SY + 34} V{SY + 6} a6 6 0 0 1 6 -6 H{SX + SW - 6} a6 6 0 0 1 6 6 V{SY + 34} Z" fill="{UI_HEAD}"/>']   # Hoylu's title bar
+    p = [f'<rect class="sheet-bg" x="{SX}" y="{SY}" width="{SW}" height="{SH}" rx="6" fill="{UI_COL}" stroke="{UI_LINE}" stroke-width="1.2"/>',
+         f'<path d="M{SX} {SY + 34} V{SY + 6} a6 6 0 0 1 6 -6 H{SX + SW - 6} a6 6 0 0 1 6 6 V{SY + 34} Z" fill="{UI_BG}"/>']   # Hoylu's title bar
     for x in range(SX + 100, SX + SW, 58):                                                     # week columns
-        p.append(f'<line x1="{x}" y1="{SY + 40}" x2="{x}" y2="{SY + SH - 10}" stroke="#3a3d4b" stroke-width=".8" stroke-dasharray="2 3"/>')
+        p.append(f'<line x1="{x}" y1="{SY + 40}" x2="{x}" y2="{SY + SH - 10}" stroke="{UI_HEAD}" stroke-width=".8" stroke-dasharray="2 3"/>')
     # Heading. Two versions: the look-ahead with its weeks (chapters 5-6), and
     # chapter 2's, which says the boards are views of the same tasks (styles.css swaps them).
     head = [f'<text class="sheet-title" x="{SX + 14}" y="{SY + 23}" fill="#dfe6ff" font-size="12.5" font-weight="700">Level 2 · Look-ahead</text>']
@@ -567,7 +570,7 @@ def layer_sheet():
            f'<path d="M{rx0} {ry0 + 20} V{ry0 + 4} a4 4 0 0 1 4 -4 H{rx0 + rw - 4} a4 4 0 0 1 4 4 V{ry0 + 20} Z" fill="{UI_HEAD}"/>'
            f'<text x="{rx0 + 8}" y="{ry0 + 14}" fill="#fff" font-size="10" font-weight="700">Insights</text>'
            f'<text x="{rx0 + rw - 8}" y="{ry0 + 14}" text-anchor="end" fill="{UI_MUTED}" font-size="8.5" font-weight="600">Tasks <tspan fill="#fff" font-weight="700">24</tspan>   PPC <tspan fill="#fff" font-weight="700">78%</tspan></text></g>']
-    states = (("Complete", 14, "#7dc142"), ("Committed", 4, YELLOW), ("Planned", 4, "#d3d6de"), ("Incomplete", 2, "#e8452c"))
+    states = (("Complete", 14, UI_GREEN), ("Committed", 4, UI_YELLOW), ("Planned", 4, "#d3d6de"), ("Incomplete", 2, UI_CORAL))
     cx, cy, r = rx0 + 48, ry0 + 72, 30
     circ, start = 2 * math.pi * r, 0.0
     segs = []
@@ -578,17 +581,17 @@ def layer_sheet():
                     f'transform="rotate({-90 + start * 360 / circ:.1f})"/>')
         start += length
     rep.append(f'<g class="rep rep-donut" transform="translate({cx} {cy})">' + "".join(segs)
-               + '<circle r="20" fill="#1f2129"/><text y="2" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">78%</text>'
+               + f'<circle r="20" fill="{UI_COL}"/><text y="2" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">78%</text>'
                + f'<text y="11" text-anchor="middle" fill="{UI_MUTED}" font-size="6.5" font-weight="700">PPC</text></g>')
     rep.append('<g class="rep">' + "".join(
         f'<circle cx="{rx0 + 100}" cy="{ry0 + 51 + i * 13}" r="3" fill="{colour}"/>'
         f'<text x="{rx0 + 107}" y="{ry0 + 54 + i * 13}" fill="#dfe2ec" font-size="8" font-weight="600">{name} <tspan fill="{UI_MUTED}">{n}</tspan></text>'
         for i, (name, n, colour) in enumerate(states)) + '</g>')
     rep.append(f'<text class="rep" x="{rx0 + 8}" y="{ry0 + 128}" fill="#fff" font-size="9" font-weight="700">Why work slipped</text>')
-    for i, (label, w, colour) in enumerate((("Weather", 92, "#e8452c"), ("Materials", 52, YELLOW), ("Crew", 30, "#a8dcf5"))):
+    for i, (label, w, colour) in enumerate((("Weather", 92, UI_CORAL), ("Materials", 52, UI_YELLOW), ("Crew", 30, UI_TEAL))):
         y = ry0 + 138 + i * 18
         rep.append(f'<g class="rep rep-bar" style="--i:{i}"><text x="{rx0 + 8}" y="{y + 8}" fill="{UI_MUTED}" font-size="8.5" font-weight="600">{label}</text>'
-                   f'<rect x="{rx0 + 60}" y="{y}" width="{rw - 70}" height="9" rx="2" fill="#3a3d4b"/>'
+                   f'<rect x="{rx0 + 60}" y="{y}" width="{rw - 70}" height="9" rx="2" fill="{UI_HEAD}"/>'
                    f'<rect class="rep-fill" x="{rx0 + 60}" y="{y}" width="{w}" height="9" rx="2" fill="{colour}"/></g>')
     p.append(g("".join(rep), cls="reports"))
 
@@ -653,15 +656,18 @@ def layer_cards():
     return g('<g id="deps"></g>' + "".join(cards), id_="cards")
 
 
-def cursor(id_, name, colour):
-    """A collaborator's pointer (Hoylu's white arrow) with a name tag."""
-    return (f'<g class="cursor" id="{id_}"><path d="M0 0 L0 17 L5 12.5 L9 20 L12 18.6 L8 11.4 L14 11 Z" fill="{WHITE}" stroke="#1e2024" stroke-width="1.2" stroke-linejoin="round"/>'
-            f'<rect x="12" y="18" width="{len(name) * 6.6 + 14:.0f}" height="19" rx="9.5" fill="{colour}"/><text x="19" y="31" font-size="11" font-weight="700" fill="#141a2b">{name}</text></g>')
+def cursor(id_, name, colour, ink="#fff"):
+    """A collaborator's pointer, as Hoylu draws them: an arrow filled in the
+    person's colour with a white outline, and a name tag in the same colour."""
+    return (f'<g class="cursor" id="{id_}"><path d="M0 0 L0 17 L5 12.5 L9 20 L12 18.6 L8 11.4 L14 11 Z" fill="{colour}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>'
+            f'<rect x="11" y="15" width="{len(name) * 5.1 + 11:.0f}" height="14" rx="3" fill="{colour}" stroke="#fff" stroke-width="1"/>'
+            f'<text x="16.5" y="25" font-size="8.5" font-weight="700" fill="{ink}">{name}</text></g>')
 
 
 def layer_cursors():
-    """Chapter 5: two people reordering the plan together."""
-    return g(cursor("cur-ana", "Ana · PM", CORAL) + cursor("cur-dev", "Dev · Electrical", MINT), id_="cursors")
+    """Chapter 5: three people moving tasks around the plan together."""
+    return g(cursor("cur-ana", "Ana · PM", UI_CORAL, UI_BG) + cursor("cur-dev", "Dev · Electrical", UI_TEAL, UI_BG)
+             + cursor("cur-mia", "Mia · Drywall", UI_YELLOW, UI_BG), id_="cursors")
 
 
 # =============================================================================

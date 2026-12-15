@@ -274,15 +274,23 @@ if (stage && site && chapters.length) {
 
   /** Redraw the dependency lines. With `clash`, the two lines into the
       clashing card (c5) are drawn in coral. */
+  let linkPaths = [];                                 // [path, from, to] for the lines on screen
+  const linkD = (from, to) => {
+    const [ax, ay] = cardPos[from], [bx, by] = cardPos[to];
+    const x1 = ax + CARD_W, y1 = ay + CARD_H / 2, x2 = bx, y2 = by + CARD_H / 2;
+    const bend = Math.max(24, Math.abs(x2 - x1) / 2);
+    return `M${x1} ${y1} C${x1 + bend} ${y1} ${x2 - bend} ${y2} ${x2} ${y2}`;   // a soft S-curve
+  };
+  /** Re-route the lines on screen to where the cards are now (no redraw animation). */
+  const followLinks = () => linkPaths.forEach(([path, from, to]) => path.setAttribute("d", linkD(from, to)));
   const drawLinks = (on, clash = false) => {
     linkLayer.replaceChildren();
+    linkPaths = [];
     if (!on) return;
     DEPENDENCIES.forEach(([from, to], i) => {
-      const [ax, ay] = cardPos[from], [bx, by] = cardPos[to];
-      const x1 = ax + CARD_W, y1 = ay + CARD_H / 2, x2 = bx, y2 = by + CARD_H / 2;
-      const bend = Math.max(24, Math.abs(x2 - x1) / 2);
       const path = document.createElementNS(SVG_NS, "path");
-      path.setAttribute("d", `M${x1} ${y1} C${x1 + bend} ${y1} ${x2 - bend} ${y2} ${x2} ${y2}`);   // a soft S-curve
+      path.setAttribute("d", linkD(from, to));
+      linkPaths.push([path, from, to]);
       const isClash = clash && to === "c5" && (from === "c3" || from === "c4");
       path.setAttribute("class", isClash ? "dep dep-clash" : "dep");
       path.style.setProperty("--i", i);              // stagger: lines draw in one after another
@@ -294,8 +302,61 @@ if (stage && site && chapters.length) {
   /* ---------------------------------------------------------------------------
      Short sequences inside a chapter, played after it starts.
      --------------------------------------------------------------------------- */
-  const cursorAna = site.querySelector("#cur-ana"), cursorDev = site.querySelector("#cur-dev");
-  const moveCursor = (el, x, y) => { el.style.transform = `translate(${x}px, ${y}px)`; };
+  const cursorAna = site.querySelector("#cur-ana"), cursorDev = site.querySelector("#cur-dev"), cursorMia = site.querySelector("#cur-mia");
+  const cursorAt = new Map();                         // where each cursor is, in drawing units
+  const moveCursor = (el, x, y) => { cursorAt.set(el, [x, y]); el.style.transform = `translate(${x}px, ${y}px)`; };
+
+  /* Collaborators dragging cards (chapter 5). glide() moves a cursor, and
+     optionally a card with it, frame by frame, so the dependency lines can
+     follow the card the whole way. Each glide stops if the chapter changes. */
+  let glideRun = 0;                                    // bumped on every chapter change to stop running glides
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const glide = (cursor, to, ms, cardId = null) => new Promise(done => {
+    const run = glideRun, from = cursorAt.get(cursor) || to, start = performance.now();
+    const card = cardId && cards[cardId], cardFrom = cardId && [...cardPos[cardId]];
+    const offset = cardId && [cardFrom[0] - from[0], cardFrom[1] - from[1]];   // the grip stays put on the card
+    cursor.style.transition = "none"; if (card) card.style.transition = "none";
+    const frame = now => {
+      if (run !== glideRun) return done(false);
+      const t = Math.min(1, (now - start) / ms), k = ease(t);
+      const x = from[0] + (to[0] - from[0]) * k, y = from[1] + (to[1] - from[1]) * k;
+      moveCursor(cursor, x, y);
+      if (card) {
+        cardPos[cardId] = [x + offset[0], y + offset[1]];
+        card.style.transform = `translate(${cardPos[cardId][0]}px, ${cardPos[cardId][1]}px)`;
+        followLinks();
+      }
+      if (t < 1) requestAnimationFrame(frame);
+      else { cursor.style.transition = ""; if (card) card.style.transition = ""; done(true); }
+    };
+    requestAnimationFrame(frame);
+  });
+  const pause = ms => new Promise(done => later(ms, () => done(true)));
+  const grip = id => [cardPos[id][0] + CARD_W - 22, cardPos[id][1] + 14];   // where a cursor holds a card (its right end, so the name tag hangs outside)
+
+  /** One collaborator picks up a card and drags it by (dx, dy), then lets go. */
+  const drag = async (cursor, id, dx, dy) => {
+    const run = glideRun;
+    if (!(await glide(cursor, grip(id), 900)) || run !== glideRun) return false;
+    await pause(250);
+    if (run !== glideRun) return false;
+    const [gx, gy] = grip(id);
+    return glide(cursor, [gx + dx, gy + dy], 1300, id);
+  };
+
+  /** Chapter 5 after the clash is settled: the three collaborators keep
+      fine-tuning the plan, in a slow loop, until the chapter changes. */
+  const collaborate = async () => {
+    const run = glideRun;
+    const moves = [
+      [cursorDev, "c3", 18, 0], [cursorMia, "c5", 16, 0], [cursorAna, "c6", -14, 0],
+      [cursorDev, "c3", -18, 0], [cursorMia, "c5", -16, 0], [cursorAna, "c6", 14, 0],
+    ];
+    for (let i = 0; run === glideRun; i = (i + 1) % moves.length) {
+      if (!(await drag(...moves[i]))) return;
+      await pause(900);
+    }
+  };
 
   const SEQUENCES = {
     // Chapter 3: once the pulse reaches the board, framing is done (green) and
@@ -306,18 +367,31 @@ if (stage && site && chapters.length) {
       cards.c5.dataset.st = "ready";
       stage.classList.add("seq-done");
     }),
-    // Chapter 5: Ana (PM) and Dev (Electrical) point at the clash, then move
-    // plumbing after electrical; the lines redraw without the clash.
-    5: status => {
-      const [ax, ay] = cardPos.c4, [dx, dy] = cardPos.c5;
-      moveCursor(cursorAna, ax + 60, ay + 40);
-      moveCursor(cursorDev, dx + 70, dy + 44);
-      later(900, () => {
+    // Chapter 5: Ana (PM) drags plumbing after electrical while Dev and Mia
+    // watch; the lines turn from coral to calm. Then all three keep
+    // fine-tuning the plan in a slow loop (collaborate) while you read.
+    5: async status => {
+      const run = glideRun;
+      const [ex, ey] = cardPos.c3, [dx, dy] = cardPos.c5;
+      moveCursor(cursorAna, cardPos.c4[0] - 30, cardPos.c4[1] + 60);
+      moveCursor(cursorDev, ex + 70, ey - 20);
+      moveCursor(cursorMia, dx + 80, dy + 50);
+      if (reduceMotion.matches) {                     // no dragging: show the settled plan
         arrangeCards("resolved", { ...status, c3: "plan", c4: "plan" });
-        const [nx, ny] = cardPos.c4;
-        moveCursor(cursorAna, nx + 60, ny + 14);
-        later(800, () => { drawLinks(true, false); stage.classList.add("seq-done"); });
-      });
+        drawLinks(true, false); stage.classList.add("seq-done");
+        return;
+      }
+      await pause(700);
+      if (run !== glideRun) return;
+      const target = blueprint.layouts.resolved.c4;
+      if (!(await glide(cursorAna, grip("c4"), 800))) return;
+      await pause(250);
+      const [gx, gy] = grip("c4");
+      if (!(await glide(cursorAna, [gx + target[0] - cardPos.c4[0], gy + target[1] - cardPos.c4[1]], 1500, "c4"))) return;
+      cards.c3.dataset.st = "plan"; cards.c4.dataset.st = "plan";
+      drawLinks(true, false); stage.classList.add("seq-done");
+      await pause(1600);
+      collaborate();
     },
   };
 
@@ -335,6 +409,7 @@ if (stage && site && chapters.length) {
     moveCamera(frameFor(n));
     labels.forEach(label => label.classList.toggle("is-on", label.dataset.chapter === String(n)));
     stage.classList.toggle("pulse-on", Boolean(chapter.pulse));
+    glideRun++;                                       // stop any collaborators still dragging
     SEQUENCES[n]?.(chapter.status);
   };
 
