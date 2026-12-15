@@ -414,28 +414,47 @@ def layer_trailer_board():
     roof = iso(TX + 4.5, TY + 1.8, 3.5)
     p = [f'<line x1="{roof[0]:.1f}" y1="{roof[1]:.1f}" x2="{roof[0]:.1f}" y2="{BY0 + BHt}" stroke="{EDGE}" stroke-width="1.6"/>',
          f'<rect x="{BX0}" y="{BY0}" width="{BWd}" height="{BHt}" rx="6" fill="{UI_COL}" stroke="{UI_LINE}" stroke-width="1.4"/>',
-         f'<path d="M{BX0} {BY0 + 24} V{BY0 + 6} a6 6 0 0 1 6 -6 H{BX0 + BWd - 6} a6 6 0 0 1 6 6 V{BY0 + 24} Z" fill="{UI_BG}"/>',   # Hoylu's title bar
-         f'<text x="{BX0 + 10}" y="{BY0 + 16}" fill="#fff" font-size="11" font-weight="700">The plan</text>']
-    # Three tasks; the middle one is the pour. In chapter 4 (styles.css) the
-    # pour is marked incomplete (coral, with an x), a new pour task appears in
-    # the empty fourth row and moves forward to a later day, and the task that
-    # depends on it moves with it. Everything stays inside the board's margins.
-    row = lambda i: BY0 + 32 + i * 18
+         f'<path d="M{BX0} {BY0 + 22} V{BY0 + 6} a6 6 0 0 1 6 -6 H{BX0 + BWd - 6} a6 6 0 0 1 6 6 V{BY0 + 22} Z" fill="{UI_BG}"/>',   # Hoylu's title bar
+         f'<text x="{BX0 + 10}" y="{BY0 + 15}" fill="#fff" font-size="10" font-weight="700">The plan</text>']
+    # Zoomed out like a real pull plan: two swimlanes of small tasks on a day
+    # grid. Four tasks carry the story: framing (complete), the pour (.tb-live),
+    # electrical after it (.tb-next) and, in chapter 4, a new pour task that
+    # appears in the empty row and moves forward (styles.css).
+    x0, h = BX0 + 14, 7
+    row = lambda i: BY0 + 30 + i * 9.6
+    for k in range(8):                                                          # day columns
+        gx = x0 + k * 18
+        p.append(f'<line x1="{gx}" y1="{BY0 + 26}" x2="{gx}" y2="{BY0 + BHt - 4}" stroke="{UI_PANEL}" stroke-width="1"/>')
+    lane2 = row(5) - 1.6
+    p.append(f'<line x1="{BX0 + 4}" y1="{lane2}" x2="{BX0 + BWd - 4}" y2="{lane2}" stroke="{UI_LINE}" stroke-width="1"/>')
+    p.append(f'<rect x="{BX0 + 5}" y="{BY0 + 28}" width="4" height="{lane2 - BY0 - 30}" rx="1.5" fill="{UI_TEAL}"/>')        # Area 1
+    p.append(f'<rect x="{BX0 + 5}" y="{lane2 + 2}" width="4" height="{BY0 + BHt - lane2 - 7}" rx="1.5" fill="{UI_CORAL}"/>')  # Area 2
 
     def task(cls, x, y, w, cid, status, extra=""):
         """A small Hoylu task on the plan: trade-tinted, a darker tab, and the
         status notch (stripe rising into a corner block) in the status colour.
         Chapter 3/4 recolour .tb-live's notch in styles.css."""
-        h = 12
         return (f'<g class="{cls}" style="--st:{status}">'
-                f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="2" fill="{tint(CHIP[cid], .45)}"{extra}/>'
-                f'<path d="M{x + 2} {y} H{x + 5} V{y + h} H{x + 2} a2 2 0 0 1 -2 -2 V{y + 2} a2 2 0 0 1 2 -2 Z" fill="{CHIP[cid]}"/>'
-                f'<path class="tb-status" d="M{x + 5} {y + h - 1.3} H{x + w - 10} L{x + w - 3.6} {y + h - 6.6} H{x + w} V{y + h - 2} a2 2 0 0 1 -2 2 H{x + 5} Z" fill="{status}"/></g>')
-    p.append(task("tb-bar", BX0 + 10, row(0), 58, "c1", UI_GREEN))                     # framing: complete
-    p.append(task("tb-bar tb-live", BX0 + 34, row(1), 62, "c2", COMMITTED))            # the pour: committed
-    p.append(task("tb-bar tb-next", BX0 + 62, row(2), 56, "c3", UI_BLUE))              # electrical: planned
-    p.append(f'<path class="tb-x" d="M{BX0 + 92.6} {row(1) + 7} l2.4 2.4 M{BX0 + 95} {row(1) + 7} l-2.4 2.4" stroke="{NOTCH_INK}" stroke-width="2.2" stroke-linecap="round"/>')   # incomplete: the cross in the notch
-    p.append(task("tb-new", BX0 + 34, row(3), 62, "c2", UI_BLUE, ' stroke="#fff" stroke-width="2" stroke-dasharray="3 2"'))   # the new pour task: planned
+                f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="1.5" fill="{tint(CHIP[cid], .45)}"{extra}/>'
+                f'<path d="M{x + 1.5} {y} H{x + 3} V{y + h} H{x + 1.5} a1.5 1.5 0 0 1 -1.5 -1.5 V{y + 1.5} a1.5 1.5 0 0 1 1.5 -1.5 Z" fill="{CHIP[cid]}"/>'
+                f'<path class="tb-status" d="M{x + 3} {y + h - .9} H{x + w - 7} L{x + w - 3.4} {y + h - 4.3} H{x + w} V{y + h - 1.5} a1.5 1.5 0 0 1 -1.5 1.5 H{x + 3} Z" fill="{status}"/></g>')
+    G, Y, B = UI_GREEN, COMMITTED, UI_BLUE
+    filler = [  # (row, x offset, width, trade, status)
+        (0, 0, 32, "c4", G), (0, 40, 28, "c6", G), (0, 98, 32, "c5", B),
+        (1, 50, 30, "c4", G), (1, 112, 26, "c6", B),
+        (2, 0, 20, "c6", G),
+        (5, 4, 30, "c6", Y), (5, 62, 34, "c1", B), (5, 108, 28, "c4", B),
+        (6, 24, 44, "c4", B), (6, 102, 34, "c3", B),
+        (7, 0, 26, "c5", Y), (7, 56, 36, "c6", B), (7, 104, 30, "c2", B)]
+    for r, dx, w, cid, st in filler:
+        p.append(task("tb-bg", x0 + dx, row(r), w, cid, st))
+    p.append(task("tb-bar", x0 + 4, row(1), 40, "c1", G))                           # framing: complete
+    lx, lw = x0 + 26, 42
+    p.append(task("tb-bar tb-live", lx, row(3), lw, "c2", Y))                        # the pour: committed
+    p.append(task("tb-bar tb-next", x0 + 74, row(2), 34, "c3", B))   # electrical: planned
+    cx, cy = lx + lw - 2.2, row(3) + h - 2.1
+    p.append(f'<path class="tb-x" d="M{cx - 1} {cy - 1} l2 2 M{cx + 1} {cy - 1} l-2 2" stroke="{NOTCH_INK}" stroke-width="1.8" stroke-linecap="round"/>')   # incomplete: the cross in the notch
+    p.append(task("tb-new", lx, row(4), lw, "c2", B, ' stroke="#fff" stroke-width="1.6" stroke-dasharray="2.5 1.5"'))   # the new pour task: planned
     return g("".join(p), id_="trailer-board")
 
 
