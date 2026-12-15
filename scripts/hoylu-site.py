@@ -453,21 +453,66 @@ def crane(id_, x, y, height, jib, counter, trolley=.62):
 
 def layer_vehicles():
     """Hoylu's track loader (back right) and excavator (front right), drawn
-    from Lauren's illustration; a concrete mixer by the pour bay and a pickup by
-    the trailer, in the same line style as the building."""
-    def wheel(px, py, z, r=5.5):
-        c = iso(px, py, z)
-        return f'<circle cx="{c[0]:.1f}" cy="{c[1]:.1f}" r="{r}" fill="{GROUND_R}" stroke="{EDGE}" stroke-width="{LW}"/>'
-    mx, my = 25, 23.2                                                            # mixer
-    mixer = [box(mx, my, .6, 7.5, 2.4, .5), box(mx + 6, my, 1.1, 2, 2.4, 1.9),
-             poly([(mx + 6.3, my + 2.41, 2), (mx + 7.7, my + 2.41, 2), (mx + 7.7, my + 2.41, 2.8), (mx + 6.3, my + 2.41, 2.8)], fill=GLASS, stroke=EDGE, sw=LW)]
-    cx, cy = iso(mx + 3, my + 1.2, 2.6)
-    mixer.append(f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="30" ry="17" fill="{TOP}" stroke="{EDGE}" stroke-width="{LW}" transform="rotate(30 {cx:.1f} {cy:.1f})"/>'
-                 f'<path d="M{cx-20:.1f} {cy-6:.1f} Q{cx:.1f} {cy+8:.1f} {cx+20:.1f} {cy+6:.1f} M{cx-10:.1f} {cy-13:.1f} Q{cx+6:.1f} {cy-2:.1f} {cx+26:.1f} {cy-4:.1f}" stroke="{EDGE}" stroke-width="{LW}" fill="none"/>')
-    mixer += [wheel(mx + wx, my + 2.4, .55) for wx in (1, 3.2, 6.8)]
-    pickup = [box(1, 23.2, .5, 4.6, 2.1, .9), box(3.4, 23.2, 1.4, 1.9, 2.1, 1)]
-    pickup.append(poly([(3.6, 25.31, 1.6), (5.1, 25.31, 1.6), (5.1, 25.31, 2.2), (3.6, 25.31, 2.2)], fill=GLASS, stroke=EDGE, sw=LW))
-    pickup += [wheel(1 + wx, 25.3, .45, 5) for wx in (.9, 3.6)]
+    from Lauren's illustration; a concrete mixer truck by the pour bay and a
+    flatbed truck bringing materials by the trailer (ids #mixer and #pickup),
+    drawn here in the same line style as the building."""
+    def wheel(x, y, z, r=.52):
+        """A wheel on a truck's near side (the plane y = const), drawn as the
+        true isometric ellipse, with a hub."""
+        rim = lambda rr: " ".join(f"{a:.1f},{b:.1f}" for a, b in (iso(x + rr * math.cos(t), y, z + rr * math.sin(t)) for t in (k * math.pi / 10 for k in range(20))))
+        return (f'<polygon points="{rim(r)}" fill="#141927" stroke="{EDGE}" stroke-width="{LW}"/>'
+                f'<polygon points="{rim(r * .45)}" fill="{RIGHT}" stroke="{EDGE}" stroke-width="{LW}"/>')
+
+    def hull(points):
+        """Convex hull (monotone chain) of drawing points."""
+        pts_ = sorted(set(points))
+        def half(seq):
+            out = []
+            for q in seq:
+                while len(out) >= 2 and (out[-1][0] - out[-2][0]) * (q[1] - out[-2][1]) - (out[-1][1] - out[-2][1]) * (q[0] - out[-2][0]) <= 0:
+                    out.pop()
+                out.append(q)
+            return out
+        lower, upper = half(pts_), half(reversed(pts_))
+        return lower[:-1] + upper[:-1]
+
+    # --- Concrete mixer truck by the pour bay, cab to the front (+x) --------
+    mx, my, w = 24.4, 23, 2.4
+    mixer = [box(mx, my, .5, 8.7, w, .35, top=RIGHT),                            # chassis
+             box(mx + 6.5, my + .05, .85, 2.2, w - .1, 2.05),                     # cab
+             box(mx + 8.7, my, .45, .3, w, .45, top=RIGHT)]                       # bumper
+    cx0 = mx + 8.71                                                               # the cab's front face
+    mixer.append(poly([(cx0, my + .3, 2.0), (cx0, my + w - .35, 2.0), (cx0, my + w - .35, 2.75), (cx0, my + .3, 2.75)], fill=GLASS, stroke=EDGE, sw=LW))   # windscreen
+    mixer.append(poly([(mx + 6.8, my + w - .04, 2.0), (mx + 8.2, my + w - .04, 2.0), (mx + 8.2, my + w - .04, 2.75), (mx + 6.8, my + w - .04, 2.75)], fill=GLASS, stroke=EDGE, sw=LW))   # door window
+    mixer += [line((cx0, my + .5, z), (cx0, my + w - .5, z), stroke=EDGE, sw=LW) for z in (1.2, 1.4, 1.6)]   # grille
+    mixer += [poly([(cx0 + .01, y0, 1.15), (cx0 + .01, y0 + .3, 1.15), (cx0 + .01, y0 + .3, 1.45), (cx0 + .01, y0, 1.45)], fill=PALE, stroke=EDGE, sw=LW * .6) for y0 in (my + .12, my + w - .45)]   # headlights
+    # The drum: rings across its length, tipped up toward the back. Its outline
+    # is the hull of the rings; the visible half of a few rings are its fins.
+    cyd = my + w / 2
+    rings = [(mx + 6.1, 2.35, .5), (mx + 5.4, 2.55, 1.05), (mx + 4.3, 2.85, 1.25), (mx + 3.0, 3.15, 1.2), (mx + 1.9, 3.4, .95), (mx + 1.2, 3.55, .6)]
+    circle = lambda x, z, r, a0=0, a1=2 * math.pi, n=24: [iso(x, cyd + r * math.cos(a0 + (a1 - a0) * k / n), z + r * math.sin(a0 + (a1 - a0) * k / n)) for k in range(n + 1)]
+    outline = hull([q for x, z, r in rings for q in circle(x, z, r)])
+    mixer.append(f'<polygon points="{" ".join(f"{a:.1f},{b:.1f}" for a, b in outline)}" fill="{TOP}" stroke="{EDGE}" stroke-width="{LW}"/>')
+    for x, z, r in rings[1:-1]:                                                    # fins: the near half of each ring
+        arc = circle(x, z, r, -math.pi / 4, 3 * math.pi / 4, 14)
+        mixer.append(f'<polyline points="{" ".join(f"{a:.1f},{b:.1f}" for a, b in arc)}" fill="none" stroke="{EDGE}" stroke-width="{LW}"/>')
+    mixer.append(poly([(mx + .2, my + .9, 2.7), (mx + .2, my + 1.5, 2.7), (mx - .7, my + 1.5, 1.6), (mx - .7, my + .9, 1.6)], fill=RIGHT, stroke=EDGE, sw=LW))   # chute
+    mixer += [wheel(mx + x, my + w, .55) for x in (1.3, 2.5, 7.6)]
+
+    # --- Flatbed truck by the trailer, bringing materials ------------------
+    fx, fy, fw = .6, 23.1, 2.2
+    pickup = [box(fx, fy, .5, 7.2, fw, .3, top=RIGHT),                             # chassis
+              box(fx, fy, .8, 5.0, fw, .22, top="#4a5c99"),                       # the flat bed
+              box(fx + .4, fy + .35, 1.02, 1.5, 1.5, .25, top=TOP),               # pallet
+              box(fx + .5, fy + .45, 1.27, 1.3, 1.3, .9),                         # load on the pallet
+              box(fx + 2.3, fy + .35, 1.02, 1.5, 1.5, .25, top=TOP),
+              box(fx + 2.4, fy + .45, 1.27, 1.3, 1.3, .6),
+              box(fx + 5.2, fy + .05, .8, 2.0, fw - .1, 1.75)]                    # cab
+    fx0 = fx + 7.2
+    pickup.append(poly([(fx0, fy + .3, 1.75), (fx0, fy + fw - .35, 1.75), (fx0, fy + fw - .35, 2.4), (fx0, fy + .3, 2.4)], fill=GLASS, stroke=EDGE, sw=LW))
+    pickup.append(poly([(fx + 5.5, fy + fw - .04, 1.75), (fx + 6.8, fy + fw - .04, 1.75), (fx + 6.8, fy + fw - .04, 2.4), (fx + 5.5, fy + fw - .04, 2.4)], fill=GLASS, stroke=EDGE, sw=LW))
+    pickup += [wheel(fx + x, fy + fw, .5, .48) for x in (1.1, 6.2)]
+
     return (machine("loader", 31.5, 6, "loader")                                 # Hoylu's track loader, back right
             + machine("excavator", 33, 14, "excavator")                            # Hoylu's excavator, front right
             + g("".join(mixer), id_="mixer") + g("".join(pickup), id_="pickup"))
