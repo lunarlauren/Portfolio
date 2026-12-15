@@ -396,12 +396,14 @@ if (stage && site && chapters.length) {
        Desktop: the chapter at the middle of the screen.
        Phones:  the chapter whose text card is pinned to the bottom edge.
      The text's state (.is-active / .is-past) changes at once. On touch
-     screens the drawing waits until the scroll comes to rest (140ms), so its
-     animations never compete with a swipe.
+     screens the drawing follows a moment later: as soon as the scroll pauses
+     (100ms), and at most 220ms after the chapter changed even if the swipe is
+     still going, so a fast flick never leaves the drawing behind.
      --------------------------------------------------------------------------- */
   let reading = null;     // chapter whose text is active
   let shown = null;       // chapter the drawing shows
-  let restTimer = 0;
+  let restTimer = 0;      // fires when the scroll pauses
+  let catchUpTimer = 0;   // fires at the latest 220ms after the chapter changed
 
   const setChapter = number => {
     if (number !== reading) {
@@ -411,9 +413,14 @@ if (stage && site && chapters.length) {
         chapter.classList.toggle("is-past", Number(chapter.dataset.step) < Number(number));
       });
     }
+    const show = () => {
+      clearTimeout(restTimer); clearTimeout(catchUpTimer); catchUpTimer = 0;
+      if (shown !== reading) { shown = reading; showChapter(Number(reading)); }
+    };
+    if (!isTouch.matches || shown === null) return show();
     clearTimeout(restTimer);
-    const show = () => { if (shown !== reading) { shown = reading; showChapter(Number(reading)); } };
-    if (isTouch.matches && shown !== null) restTimer = setTimeout(show, 140); else show();
+    restTimer = setTimeout(show, 100);
+    if (shown !== reading && !catchUpTimer) catchUpTimer = setTimeout(show, 220);
   };
 
   const heroLines = [...document.querySelectorAll(".hero-copy > *")];
