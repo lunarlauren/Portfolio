@@ -437,8 +437,9 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   .j-step[data-step="6"] { grid-row: 7; }
 }
 @media (max-width: 960px) {
-  /* The hero text starts over the drawing's faded bottom edge. */
-  .j-hero { position: relative; z-index: 2; min-height: 0; padding: calc(var(--art-h) - 36px) 0 28px; }
+  /* The hero text starts over the drawing's faded bottom edge, and stays in
+     front of the drawing (z-index above the stage's 3) as it scrolls up. */
+  .j-hero { position: relative; z-index: 4; min-height: 0; padding: calc(var(--art-h) - 36px) 0 28px; }
   /* Chapters 1-6: each is a tall, empty scroll track; its card (.j-card)
      sits at the bottom and stays pinned while the track scrolls by. */
   .j-step:not(.j-hero) {
