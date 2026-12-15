@@ -132,6 +132,7 @@ RAIN_SEED = 4                             # fixed, so the drops land in the same
 FIGURES = {
     "tablet":      (.62, .98),    # a site lead with a tablet
     "wheelbarrow": (.3, .97),     # a labourer with a wheelbarrow
+    "gesture":     (.5, .97),     # a worker in overalls explaining with an open hand (drawn for the concept in Hoylu's style)
 }
 # (Hoylu's art also has workers reading drawings and two planners at a table;
 #  their fine drawing detail turns into a blur at this size, so they're left out.)
@@ -537,8 +538,8 @@ def layer_people():
         figure("tablet", 20.5, 20.5, height=68, id_="foreman"),                         # marks work done; the pulse starts at his tablet
         figure("wheelbarrow", 25.5, 15.3, height=62, id_="pour-1"),                      # concrete crew at the back of the pour, clear of the truck
         figure("wheelbarrow", 29.6, 16.8, height=62, flip=True, id_="pour-2"),
-        g(figure("tablet", 13, 24, height=64, id_="crew-1")                     # the next crew: two contractors
-          + figure("tablet", 14.6, 24.9, height=64, flip=True, id_="crew-2"), id_="next-crew"),   # facing each other, checking the plan
+        g(figure("gesture", 13, 24, height=64, id_="crew-1")                    # the next crew: one explains with an open hand…
+          + figure("tablet", 14.6, 24.9, height=64, flip=True, id_="crew-2"), id_="next-crew"),   # …the other checks the plan
     ]
     return g("".join(crews), id_="people")
 
