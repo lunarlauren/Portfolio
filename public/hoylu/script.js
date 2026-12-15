@@ -10,7 +10,6 @@
             hide and move parts of the drawing
           • moves the camera (zooms and pans the drawing)
           • arranges the six task cards and draws the lines between them
-          • flies the sticky note to its spot with a one-line explanation
           • shows the labels that name things in the drawing (desktop)
           • plays the short sequences in chapters 3 and 5
      4. The closing: builds the Hoylu mark when it scrolls into view
@@ -43,11 +42,6 @@
      status   Card colours: c1…c6 → "wip" (yellow), "done" / "ready" (green),
               "block" (coral). Cards not listed are "plan" (blue).
      links    true draws the dependency lines between cards.
-     tone     The sticky note's colour: "blue", "yellow", "green" or "coral".
-              Keep it the same as the chapter's headline colour (styles.css §9).
-     note     The sticky note: where it lands ([x, y] in drawing units; it is
-              kept inside the frame) and what it says. Keep it under ~50
-              characters so it fits the square.
      labels   Desktop labels: [named point, text, colour, [dx, dy] offset].
      pulse    true sends the dashed pulse from the foreman's phone to the board.
    ----------------------------------------------------------------------------- */
@@ -55,30 +49,22 @@ const CHAPTERS = [
   { // 0 · Hero — "Complex projects. One connected plan."
     camera: { desktop: [40, 20, 900, 760], phone: [150, 10, 700, 720] },
     cards: "sched", status: { c1: "wip", c2: "wip" }, links: false,
-    tone: "blue",
-    note: { at: [330, 640], text: "A foreman's update reaches the plan." },
     labels: [["board", "The plan, in the site trailer", "blue", [0, -18]]],
     pulse: true,
   },
   { // 1 · Visualize where work happens — the building lifts apart into its floors
-    camera: { desktop: [330, -70, 660, 620], phone: [350, -75, 400, 640] },
-    cards: "zones", status: { c1: "wip", c2: "wip" }, links: true,
-    tone: "blue",
-    note: { at: [400, 150], text: "Every task lives on the room it's for." },
+    camera: { desktop: [300, -60, 640, 600], phone: [392, 120, 440, 460] },
+    cards: "zones", status: { c1: "wip", c2: "wip" }, links: false,   // pins on the rooms instead of links
     labels: [["lv1", "Level 2 floor plan", "blue", [-150, -10]]],
   },
   { // 2 · One set of tasks, every way you plan — four boards, same six tasks
     camera: { desktop: [-70, -25, 520, 430], phone: [14, 28, 352, 350] },
     cards: "pull", status: { c1: "wip", c2: "wip" }, links: false,
-    tone: "yellow",
-    note: { at: [300, 336], text: "Same tasks, four ways to plan." },
     labels: [],
   },
   { // 3 · Mark it done, the next crew moves in — see SEQUENCES[3]
     camera: { desktop: [190, 170, 620, 500], phone: [260, 250, 500, 470] },
     cards: "sched", status: { c1: "wip", c2: "wip" }, links: false,
-    tone: "green",
-    note: { at: [720, 380], text: "Done on site: the next crew is ready." },
     labels: [
       ["foreman", "Marked done", "green", [0, -64]],
       ["lv2face", "Level 2 ready", "green", [-20, -40]],
@@ -89,8 +75,6 @@ const CHAPTERS = [
   { // 4 · Rain stops the pour — the reason goes on the task
     camera: { desktop: [300, 60, 600, 560], phone: [360, 60, 520, 600] },
     cards: "shift", status: { c1: "done", c2: "block", c5: "ready" }, links: true,
-    tone: "coral",
-    note: { at: [760, 430], text: "Rain stops the pour. Weather goes on the task." },
     labels: [
       ["foreman", "Weather logged", "coral", [0, -64]],
       ["pour", "Pour stopped", "coral", [10, 30]],
@@ -99,15 +83,11 @@ const CHAPTERS = [
   { // 5 · Four trades, one floor — they settle the order together; see SEQUENCES[5]
     camera: { desktop: [-85, -5, 690, 564], phone: [10, 50, 470, 360] },
     cards: "conflict", status: { c1: "done", c2: "done", c3: "block", c4: "block", c5: "ready" }, links: true,
-    tone: "coral",
-    note: { at: [110, 385], text: "Every trade agrees the order, together." },
     labels: [["conflict", "Trades collide here", "coral", [60, -10]]],
   },
   { // 6 · Daily planning becomes clear reporting — the board becomes reports
     camera: { desktop: [-115, -25, 910, 706], phone: [10, 32, 360, 280] },
     cards: "reports", status: { c1: "done", c2: "done", c3: "done", c4: "done", c5: "wip" }, links: false,
-    tone: "blue",
-    note: { at: [430, 300], text: "Reports come straight from the plan." },
     labels: [],
   },
 ];
@@ -306,43 +286,6 @@ if (stage && site && chapters.length) {
 
 
   /* ---------------------------------------------------------------------------
-     The sticky note — one note that flies from spot to spot.
-     --------------------------------------------------------------------------- */
-  const note = document.createElement("div");
-  note.className = "sticky";
-  note.setAttribute("aria-hidden", "true");          // decorative: the chapter text says the same thing
-  note.innerHTML = '<div class="sticky-paper"><p></p></div>';
-  labelLayer.append(note);
-  const noteText = note.querySelector("p");
-
-  const flyNote = n => {
-    const { tone, note: target } = CHAPTERS[n];
-    note.dataset.tone = tone || "blue";
-    if (!target) { note.classList.remove("is-on"); return; }
-    if (!cam) return;
-    const [px, py] = target.at;
-    const noteW = note.offsetWidth || 140, noteH = note.offsetHeight || 140;
-    const margin = Math.min(cam.w, cam.h) * 0.08;    // keep this far from the frame's edges
-    const x = Math.max(margin, Math.min(cam.w - margin - noteW, cam.x + cam.s * px - noteW / 2));
-    let y = Math.max(margin, Math.min(cam.h - margin - noteH, cam.y + cam.s * py - noteH / 2));
-    if (isPhone.matches) {
-      // Phones: stay above the pinned text card that covers the drawing's lower edge.
-      const card = chapters.find(c => c.dataset.step === String(n))?.querySelector(".j-card");
-      const artTop = art.getBoundingClientRect().top;
-      const lowest = card ? window.innerHeight - card.offsetHeight - artTop + 30 - noteH - 8 : cam.h - margin - noteH;
-      y = Math.max(margin * 0.5, Math.min(y, lowest));
-    }
-    const first = !note.classList.contains("is-on");
-    note.classList.add("is-on");
-    // Restart the flutter animation (removing and re-adding the class needs a reflow in between).
-    note.classList.remove("flying"); void note.offsetWidth;
-    if (!first && !reduceMotion.matches) note.classList.add("flying");
-    note.style.transform = `translate(${x.toFixed(0)}px, ${y.toFixed(0)}px)`;
-    later(first ? 0 : 450, () => { noteText.textContent = target.text; });   // swap the words mid-flight
-  };
-
-
-  /* ---------------------------------------------------------------------------
      Short sequences inside a chapter, played after it starts.
      --------------------------------------------------------------------------- */
   const cursorAna = site.querySelector("#cur-ana"), cursorDev = site.querySelector("#cur-dev");
@@ -384,7 +327,6 @@ if (stage && site && chapters.length) {
     arrangeCards(chapter.cards, chapter.status);
     drawLinks(chapter.links, n === 5);               // chapter 5 starts with the clash in coral
     moveCamera(frameFor(n));
-    flyNote(n);
     labels.forEach(label => label.classList.toggle("is-on", label.dataset.chapter === String(n)));
     stage.classList.toggle("pulse-on", Boolean(chapter.pulse));
     SEQUENCES[n]?.(chapter.status);
@@ -469,7 +411,7 @@ if (stage && site && chapters.length) {
 
   // Re-frame instantly when the window changes size or crosses the phone breakpoint.
   const shownChapter = () => Number(shown ?? reading) || 0;
-  window.addEventListener("resize", () => { moveCamera(frameFor(shownChapter()), true); flyNote(shownChapter()); onScroll(); });
+  window.addEventListener("resize", () => { moveCamera(frameFor(shownChapter()), true); onScroll(); });
   isPhone.addEventListener("change", () => moveCamera(frameFor(shownChapter()), true));
   if (document.fonts) document.fonts.ready.then(placeLabels);   // label widths change once the web font loads
 

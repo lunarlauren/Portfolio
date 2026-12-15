@@ -28,7 +28,7 @@ The page is one scrolling story: a drawing of a construction site stays pinned w
 | --- | --- |
 | The words | `public/hoylu/index.html` (the outline is in the comment at its top) |
 | Colours, type, layout, what each chapter shows in the drawing | `public/hoylu/styles.css` (numbered contents at the top; chapters are in §11) |
-| Camera framing, sticky-note text, labels, card layouts per chapter | `CHAPTERS` at the top of `public/hoylu/script.js` |
+| Camera framing, labels, card layouts per chapter | `CHAPTERS` at the top of `public/hoylu/script.js` |
 | The drawing itself | `scripts/hoylu-site.py`, then run `python3 scripts/hoylu-site.py` from the repo root (it rewrites the `svg.site` in `index.html`; don't edit that SVG by hand) |
 
 After an edit, bump the `?v=` on the CSS and JS links in `index.html` so browsers fetch the new files.

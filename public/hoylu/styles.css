@@ -14,7 +14,7 @@
                   each chapter
      script.js    works out which chapter is being read and writes it onto the
                   stage as data-step="0"…"6"; also moves the camera, the task
-                  cards and the sticky note
+                  cards and the labels
      scripts/hoylu-site.py   draws svg.site. Edit the drawing there and run
                   `python3 scripts/hoylu-site.py` from the repo root.
 
@@ -28,7 +28,7 @@
      §7  Hero — the opening headline
      §8  Story layout — chapters beside (desktop) or over (phones) the drawing
      §9  Chapter text — reading state, colours, the pinned phone cards
-     §10 Labels and the sticky note on the drawing
+     §10 Labels on the drawing
      §11 The drawing — base, camera, and what each chapter shows
      §12 Customer stories
      §13 Roles
@@ -79,7 +79,7 @@
   --text: #ffffff;
   --muted: #b8c0d6;       /* body copy on navy (8.9:1) */
   --text-dim: #a7afc8;    /* chapters you're not reading (still 4.5:1 or better) */
-  --ink: #1b2236;         /* dark text on sticky notes */
+  --ink: #1b2236;         /* dark text on white cards */
 
   /* brand colours — and what they mean in the story */
   --blue: #6082fa;        /* Hoylu blue: planning */
@@ -383,7 +383,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    Markup: section.hero.journey > .journey-grid, holding
      .j-step[data-step="0…6"]   the chapters (0 is the hero)
      figure.journey-stage       the pinned drawing: .stage-art > svg.site,
-                                plus .art-tags (labels and the sticky note)
+                                plus .art-tags (labels)
 
    Desktop: a two-column grid. The stage spans the full width and stays pinned
    under the header; each chapter sits on its own grid row in the left column
@@ -551,8 +551,8 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 
 .step-detail { max-width: 44ch; margin: 0; color: var(--muted); font-size: clamp(18px, 1.5vw, 21px); line-height: 1.55; }
 
-/* Colour story: each chapter's headline colour (the sticky note's colour is
-   set to match in script.js, TONE). Blue = planning, yellow = in progress,
+/* Colour story: each chapter's headline colour.
+   Blue = planning, yellow = in progress,
    green = done, coral = delays and conflicts. */
 .j-step:is([data-step="1"], [data-step="6"]) { --accent: var(--blue-soft); }
 .j-step[data-step="2"] { --accent: var(--yellow); }
@@ -628,45 +628,6 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 }
 .art-tags .art-tag.is-on { opacity: 1; transform: translate(-50%, -50%); transition-delay: .6s; }
 
-/* The sticky note: a square note, Hoylu-style — flat colour, a darker band
-   at the top and a white-ringed pin. It flies to a new spot each chapter
-   (script.js sets its transform and data-tone) and flutters on the way. */
-.sticky {
-  position: absolute; left: 0; top: 0; z-index: 4;
-  width: 148px; height: 148px;
-  opacity: 0; pointer-events: none;
-  transition: transform 1.15s var(--ease-in-out), opacity .4s var(--ease);
-  --paper: #7aa9ea; --band: #6a95d6; --pin: #3c5fb0;              /* blue (default) */
-}
-.sticky[data-tone="green"]  { --paper: #56e8b4; --band: #49d29f; --pin: #1f9a6c; }
-.sticky[data-tone="yellow"] { --paper: #ffe95c; --band: #f0d64a; --pin: #c9a400; }
-.sticky[data-tone="coral"]  { --paper: #ff83ac; --band: #ee6f99; --pin: #c43d6c; }
-.sticky.is-on { opacity: 1; }
-.sticky-paper {
-  position: absolute; inset: 0;
-  padding: 34px 14px 12px;
-  background: linear-gradient(var(--band) 0 22px, var(--paper) 22px);
-  color: var(--ink);
-  box-shadow: 0 14px 22px -12px rgba(0, 0, 0, .55);
-  transition: background .5s var(--ease);
-}
-.sticky-paper::before {                                            /* the pin */
-  content: ""; position: absolute; left: 50%; top: -9px;
-  width: 18px; height: 18px; margin-left: -9px; border-radius: 50%;
-  background: var(--pin);
-  box-shadow: 0 0 0 2.5px #fff, 0 2px 4px rgba(0, 0, 0, .3);
-}
-.sticky p { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.28; letter-spacing: -.01em; }
-.sticky.flying .sticky-paper { animation: note-flutter 1.15s ease-in-out; }
-.sticky.flying p { animation: note-text 1.15s var(--ease); }       /* the old text fades out mid-flight, the new one in */
-@keyframes note-flutter { 35% { transform: translateY(-12px) rotate(5deg); } 70% { transform: translateY(-6px) rotate(-4deg); } }
-@keyframes note-text { 0%, 100% { opacity: 1; } 30%, 55% { opacity: 0; } }
-@media (max-width: 960px) {
-  .sticky { width: 96px; height: 96px; }
-  .sticky-paper { padding: 22px 8px 6px; background: linear-gradient(var(--band) 0 14px, var(--paper) 14px); }
-  .sticky-paper::before { width: 14px; height: 14px; margin-left: -7px; top: -7px; }
-  .sticky p { font-size: 11px; line-height: 1.22; }
-}
 
 
 /* =============================================================================
@@ -772,6 +733,9 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    weekly plan, a daily huddle and a retro, appearing one after another. */
 [data-step="2"] .site > :is(#ground, #shadows, #pour, #pour-stop, #crane-a, #building, #progress, #crane-b, #trailer, #trailer-board, #mixer, #pickup, #loader, #people, #weather, #signal) { opacity: 0; }
 .site .formats .fmt { opacity: 0; transform: translateY(10px); transition: opacity .5s var(--ease), transform .6s var(--ease); }
+/* Chapter 1: a pin on each task's room, with a line to its card (layer_room_pins) */
+.site .room-pins { opacity: 0; transition: opacity .4s var(--ease); }
+[data-step="1"] .site .room-pins { opacity: 1; transition: opacity .6s var(--ease) .7s; }   /* after the floors lift */
 [data-step="2"] .site .formats .fmt { opacity: 1; transform: none; transition-delay: calc(.3s + var(--i) * .18s); }
 /* The board's heading: "Look-ahead" with week columns, except in chapter 2,
    where it holds four different boards and says so instead. */

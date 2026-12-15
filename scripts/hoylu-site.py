@@ -517,12 +517,12 @@ def layer_sheet():
         p.append(f'<line x1="{x}" y1="{SY + 40}" x2="{x}" y2="{SY + SH - 10}" stroke="#34427a" stroke-width=".8" stroke-dasharray="2 3"/>')
     p.append(f'<line x1="{SX + 12}" y1="{SY + 34}" x2="{SX + SW - 12}" y2="{SY + 34}" stroke="#34427a" stroke-width="1"/>')
     # Heading. Two versions: the look-ahead with its weeks (chapters 5-6), and
-    # chapter 2's, which names the four boards instead (styles.css swaps them).
+    # chapter 2's, which says the boards are views of the same tasks (styles.css swaps them).
     head = [f'<text class="sheet-title" x="{SX + 14}" y="{SY + 23}" fill="#dfe6ff" font-size="12.5" font-weight="700">Level 2 · Look-ahead</text>']
     for k, week in enumerate(("Wk 1", "Wk 2", "Wk 3", "Wk 4")):
         head.append(f'<text x="{SX + 160 + k * 44}" y="{SY + 23}" fill="#8f9cc9" font-size="10" font-weight="600">{week}</text>')
     p.append(g("".join(head), cls="head-lookahead"))
-    p.append(g(f'<text x="{SX + 14}" y="{SY + 23}" fill="#dfe6ff" font-size="12.5" font-weight="700">Level 2 · Same tasks, four views</text>', cls="head-formats"))
+    p.append(g(f'<text x="{SX + 14}" y="{SY + 23}" fill="#dfe6ff" font-size="12.5" font-weight="700">Level 2 · Same tasks, any view</text>', cls="head-formats"))
     for (x, y) in ((SX, SY), (SX + SW, SY), (SX, SY + SH), (SX + SW, SY + SH)):                 # drafting corner ticks
         p.append(f'<path d="M{x-8} {y} H{x+8} M{x} {y-8} V{y+8}" stroke="{LINE}" stroke-width="1"/>')
 
@@ -628,6 +628,34 @@ def rows(xs, dy=0):
     return {f"c{i+1}": [CX0 + xs[i], SY + 48 + i * 32 + dy] for i in range(6)}
 
 
+# Chapter 1: where each task happens. A pin on its room (floor lv, point x, y
+# on that floor), and its card in a tidy column to the right of the lifted
+# floors, joined by a thin leader line (layer_room_pins). Cards sit in the
+# order of their pins, top to bottom, so no two lines cross.
+ROOMS = {"c2": (2, 6, 4.5),                                   # Pour slab · L3: the whole Level 3 deck
+         "c1": (1, 3, 2.4), "c3": (1, 9, 2.4),                # Level 2's four rooms
+         "c6": (1, 6, 4.5),                                   # Inspection · L2: the whole floor
+         "c4": (1, 3, 6.7), "c5": (1, 9, 6.7)}
+ZONE_X = 690                                                  # the column's left edge
+_pins = sorted(ROOMS, key=lambda c: room_centre(*ROOMS[c])[1])
+ZONE_CARDS = {}
+for _i, _c in enumerate(_pins):
+    _y = 214 if _i == 0 else 296 + (_i - 1) * 36            # Level 3's task, then a gap, then Level 2's five
+    ZONE_CARDS[_c] = [ZONE_X, _y]
+
+
+def layer_room_pins():
+    """Chapter 1: a dot in each task's colour on its room, with a thin line to
+    the task's card in the column beside the floors."""
+    p = []
+    for c, (lv, x, y) in ROOMS.items():
+        px, py = room_centre(lv, x, y)
+        cx, cy = ZONE_CARDS[c][0], ZONE_CARDS[c][1] + CARD_H / 2
+        p.append(f'<path d="M{px:.1f} {py:.1f} L{cx - 14:.1f} {cy:.1f} H{cx}" fill="none" stroke="{CHIP[c]}" stroke-width="1" opacity=".8"/>'
+                 f'<circle cx="{px:.1f}" cy="{py:.1f}" r="5" fill="{CHIP[c]}" stroke="#1b2238" stroke-width="2"/>')
+    return g("".join(p), cls="room-pins")
+
+
 LAYOUTS = {
     "sched":    rows([0, 40, 84, 110, 150, 196]),                 # the schedule: each task after the one it depends on
     "shift":    rows([0, 40, 84, 110, 194, 214]),                 # chapter 4: rain delay pushes the later tasks right
@@ -635,9 +663,7 @@ LAYOUTS = {
     "resolved": rows([0, 40, 84, 166, 196, 214]),                 # chapter 5, after: plumbing moved after electrical
     "pull":     {"c1": [CX0, SY + 70], "c2": [CX0, SY + 104], "c3": [CX0 + 102, SY + 70],      # chapter 2 (hidden behind the four boards)
                  "c4": [CX0 + 102, SY + 104], "c5": [CX0 + 204, SY + 70], "c6": [CX0 + 204, SY + 104]},
-    "zones":    {"c1": card_at(*room_centre(1, 3, 2.4)), "c3": card_at(*room_centre(1, 9, 2.4)),   # chapter 1: each task on its room
-                 "c4": card_at(*room_centre(1, 3, 6.7)), "c5": card_at(*room_centre(1, 9, 6.7)),
-                 "c2": card_at(*room_centre(2, 3, 2.4)), "c6": card_at(*room_centre(2, 9, 6.7))},
+    "zones":    ZONE_CARDS,                                       # chapter 1: a tidy list beside the floors, pinned to rooms
     "reports":  {f"c{i+1}": [CX0, SY + 52 + i * 30] for i in range(6)},   # chapter 6: a list beside the reports
 }
 
@@ -673,6 +699,7 @@ LAYERS = [
     layer_weather(),
     layer_sheet(),
     layer_signal(),
+    layer_room_pins(),
     layer_cards(),
     layer_cursors(),
 ]
