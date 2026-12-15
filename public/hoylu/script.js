@@ -532,6 +532,8 @@ if (stage && site && chapters.length) {
     "#crane-a": ["Tower crane", "Lifts go on the plan like any other task."],
     "#crane-b": ["Tower crane", "Lifts go on the plan like any other task."],
     "#mixer": ["Concrete truck", "Deliveries timed to the pour on the plan."],
+    "#loader": ["Track loader", "Site equipment, working to the same plan as the crews."],
+    "#excavator": ["Excavator", "Groundwork for the next phase, on the same plan."],
     ".card": ["Task card", "Trade, task, days and crew. The corner notch is the status: blue planned, yellow committed, green complete, red incomplete."],
   };
   const canHover = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 961px)");

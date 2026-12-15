@@ -193,6 +193,39 @@ def g(content, cls="", id_="", extra=""):
 
 
 
+def machine_symbols():
+    """Hoylu's machines (scripts/hoylu-art/machine-*.svg, simplified from
+    Lauren's illustration) as <symbol>s in the drawing's line style. Their
+    outline width is set so it matches LW once drawn at MACHINE_WIDTH."""
+    out = []
+    for name, width in MACHINE_WIDTH.items():
+        src = (pathlib.Path(__file__).resolve().parent / "hoylu-art" / f"machine-{name}.svg").read_text()
+        vb = re.search(r'viewBox="([^"]+)"', src).group(1)
+        vw = float(vb.split()[2])
+        inner = re.sub(r"<!--.*?-->", "", src[src.index(">", src.index("<svg")) + 1:src.rindex("</svg>")], flags=re.S)
+        sw = LW * STROKE_SCALE * vw / width
+        out.append(f'<symbol id="mach-{name}" viewBox="{vb}" style="fill:{LEFT};stroke:{EDGE};stroke-width:{sw:.2f}px;'
+                   f'stroke-linejoin:round;stroke-linecap:round">{inner}</symbol>')
+    return "".join(out)
+
+
+def machine(name, x, y, id_):
+    """Place a machine so the bottom-centre of its picture sits on site point (x, y)."""
+    src = (pathlib.Path(__file__).resolve().parent / "hoylu-art" / f"machine-{name}.svg").read_text()
+    _, _, vw, vh = map(float, re.search(r'viewBox="([^"]+)"', src).group(1).split())
+    w = MACHINE_WIDTH[name]
+    h = w * vh / vw
+    px, py = iso(x, y)
+    return g(f'<use href="{MACHINES_FILE}#mach-{name}" x="{px - w / 2:.1f}" y="{py - h:.1f}" width="{w}" height="{h:.1f}"/>', id_=id_)
+
+
+MACHINE_WIDTH = {"loader": 80, "excavator": 104}   # drawn width of each machine, in drawing units
+# The machines are detailed (the loader alone is ~60 KB), so they live in their
+# own file, which the browser fetches after the page and caches, instead of
+# inside index.html. Bump ?v= when they change.
+MACHINES_FILE = "/hoylu/img/machines.svg?v=1"
+
+
 def figure_symbols():
     """Hoylu's workers as reusable <symbol>s, restyled to the drawing's one
     outline colour and weight (numbers rounded to keep the page light)."""
@@ -419,8 +452,9 @@ def crane(id_, x, y, height, jib, counter, trolley=.62):
 
 
 def layer_vehicles():
-    """A concrete mixer by the pour bay, a track loader at the back and a
-    pickup by the trailer, all in the same line style as the building."""
+    """Hoylu's track loader (back right) and excavator (front right), drawn
+    from Lauren's illustration; a concrete mixer by the pour bay and a pickup by
+    the trailer, in the same line style as the building."""
     def wheel(px, py, z, r=5.5):
         c = iso(px, py, z)
         return f'<circle cx="{c[0]:.1f}" cy="{c[1]:.1f}" r="{r}" fill="{GROUND_R}" stroke="{EDGE}" stroke-width="{LW}"/>'
@@ -431,16 +465,12 @@ def layer_vehicles():
     mixer.append(f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="30" ry="17" fill="{TOP}" stroke="{EDGE}" stroke-width="{LW}" transform="rotate(30 {cx:.1f} {cy:.1f})"/>'
                  f'<path d="M{cx-20:.1f} {cy-6:.1f} Q{cx:.1f} {cy+8:.1f} {cx+20:.1f} {cy+6:.1f} M{cx-10:.1f} {cy-13:.1f} Q{cx+6:.1f} {cy-2:.1f} {cx+26:.1f} {cy-4:.1f}" stroke="{EDGE}" stroke-width="{LW}" fill="none"/>')
     mixer += [wheel(mx + wx, my + 2.4, .55) for wx in (1, 3.2, 6.8)]
-    lx, ly = 28.5, 2.5                                                           # track loader
-    loader = [box(lx, ly, 0, 5, 3, .9), box(lx + .6, ly + .3, .9, 3.4, 2.4, 1.1), box(lx + .9, ly + .6, 2, 2, 1.8, 1.6, top=TOP),
-              poly([(lx + 2.91, ly + .8, 2.3), (lx + 2.91, ly + 2.2, 2.3), (lx + 2.91, ly + 2.2, 3.3), (lx + 2.91, ly + .8, 3.3)], fill=GLASS, stroke=EDGE, sw=LW)]
-    loader += [line((lx + k * .6, ly + 3, 0), (lx + k * .6, ly + 3, .9), sw=LW) for k in range(1, 9)]   # track treads
-    loader.append(line((lx + 3.6, ly + 1.5, 1.6), (lx + 6.2, ly + 1.5, .6), sw=LW))                    # arm
-    loader.append(box(lx + 6, ly - .1, 0, 1.3, 3.2, .9))                                                # bucket
     pickup = [box(1, 23.2, .5, 4.6, 2.1, .9), box(3.4, 23.2, 1.4, 1.9, 2.1, 1)]
     pickup.append(poly([(3.6, 25.31, 1.6), (5.1, 25.31, 1.6), (5.1, 25.31, 2.2), (3.6, 25.31, 2.2)], fill=GLASS, stroke=EDGE, sw=LW))
     pickup += [wheel(1 + wx, 25.3, .45, 5) for wx in (.9, 3.6)]
-    return g("".join(loader), id_="loader") + g("".join(mixer), id_="mixer") + g("".join(pickup), id_="pickup")
+    return (machine("loader", 31.5, 6, "loader")                                 # Hoylu's track loader, back right
+            + machine("excavator", 33, 14, "excavator")                            # Hoylu's excavator, front right
+            + g("".join(mixer), id_="mixer") + g("".join(pickup), id_="pickup"))
 
 
 def layer_people():
@@ -816,6 +846,10 @@ svg = re.sub(r'stroke-width="([0-9.]+)"',
              lambda m: f'stroke-width="{float(m.group(1)) * STROKE_SCALE:g}"' if float(m.group(1)) <= 4 else m.group(0), svg)
 
 if __name__ == "__main__":
+    machines = pathlib.Path(__file__).resolve().parent.parent / "public" / "hoylu" / "img" / "machines.svg"
+    machines.parent.mkdir(exist_ok=True)
+    machines.write_text('<svg xmlns="http://www.w3.org/2000/svg"><!-- Generated by scripts/hoylu-site.py from '
+                        'scripts/hoylu-art/machine-*.svg: do not edit by hand. --><defs>' + machine_symbols() + '</defs></svg>')
     page = pathlib.Path(__file__).resolve().parent.parent / "public" / "hoylu" / "index.html"
     html, n = re.subn(r'<svg class="site" viewBox.*?</svg>', lambda m: svg, page.read_text(), count=1, flags=re.S)
     assert n == 1, "Couldn't find <svg class=\"site\"> in index.html"
