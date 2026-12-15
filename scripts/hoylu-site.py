@@ -119,7 +119,10 @@ CHIP = {"c1": YELLOW, "c2": CORAL, "c3": BLUE, "c4": "#12d4c9", "c5": GREEN, "c6
 CARDS = [("c1", "Framing · L2"), ("c2", "Pour slab · L3"), ("c3", "Electrical · L2"),
          ("c4", "Plumbing · L2"), ("c5", "Drywall · L2"), ("c6", "Inspection · L2")]
 # Each card's trade, shown as a coloured chip like the team chips in Hoylu's app
-TRADE = {"c1": "FRM", "c2": "CON", "c3": "ELC", "c4": "PL", "c5": "DW", "c6": "INS"}
+TRADE = {"c1": "Fram", "c2": "Conc", "c3": "Elec", "c4": "Plmb", "c5": "Dry", "c6": "Insp"}
+# A line of sample detail on each card, as Hoylu shows duration and crew size
+DETAIL = {"c1": "3 days · 6 crew", "c2": "2 days · 8 crew", "c3": "4 days · 4 crew",
+          "c4": "3 days · 3 crew", "c5": "5 days · 6 crew", "c6": "1 day · 2 crew"}
 
 RAIN_DROPS = 120                          # chapter 4's rain
 RAIN_SEED = 4                             # fixed, so the drops land in the same places every run
@@ -581,22 +584,34 @@ def layer_signal():
              f'<circle class="signal-end" cx="{end[0] + 40:.1f}" cy="{end[1]:.1f}" r="5" fill="{GREEN}"/>', id_="signal")
 
 
+def tint(hex_colour, amount=.55):
+    """hex_colour mixed toward white by amount (0 = unchanged, 1 = white)."""
+    r, gr, b = (int(hex_colour[i:i + 2], 16) for i in (1, 3, 5))
+    return "#" + "".join(f"{round(c + (255 - c) * amount):02x}" for c in (r, gr, b))
+
+
 def layer_cards():
-    """Six task cards in Hoylu's app style: a dark rounded card, a coloured
-    trade chip with the trade's short name (the same colour the task has on the
-    planning boards), the task name in white, and a status dot on the right
-    that styles.css colours by status. They start in the "sched" layout;
-    script.js moves them per chapter. #deps holds the dependency lines
-    script.js draws."""
+    """Six task cards drawn like Hoylu's task cards: a card tinted in the
+    trade's colour, a darker tab in the top-left corner with the trade's short
+    name, the task in bold dark text, a line of detail (days · crew), and a
+    status stripe along the bottom that styles.css colours by status (blue
+    planned, yellow in progress, green done or ready, coral blocked; a blocked
+    card also shows Hoylu's lock corner). They start in the "sched" layout;
+    script.js moves them per chapter. #deps holds the dependency lines."""
     cards = []
+    w, h = CARD_W, CARD_H
+    lock = (f'<g class="card-lock"><path d="M{w - 15} {h} L{w} {h - 15} V{h - 4} a4 4 0 0 1 -4 4 Z"/>'
+            f'<rect x="{w - 7.2}" y="{h - 6.6}" width="4.4" height="3.6" rx=".6" fill="#1b2236"/>'
+            f'<path d="M{w - 6.3} {h - 6.6} v-1.2 a1.3 1.3 0 0 1 2.6 0 v1.2" fill="none" stroke="#1b2236" stroke-width=".9"/></g>')
     for cid, label in CARDS:
         x, y = LAYOUTS["sched"][cid]
         cards.append(f'<g class="card" id="{cid}" transform="translate({x} {y})">'
-                     f'<rect class="card-bg" width="{CARD_W}" height="{CARD_H}" rx="5"/>'
-                     f'<rect x="4" y="4" width="20" height="20" rx="3" fill="{CHIP[cid]}"/>'
-                     f'<text x="14" y="16.6" text-anchor="middle" font-size="6.5" font-weight="700" fill="#141a2b">{TRADE[cid]}</text>'
-                     f'<text x="29" y="18" font-size="9.5" font-weight="700" fill="{WHITE}">{label}</text>'
-                     f'<circle class="card-dot" cx="{CARD_W - 7}" cy="{CARD_H / 2}" r="2.6"/></g>')
+                     f'<rect class="card-bg" width="{w}" height="{h}" rx="4" fill="{tint(CHIP[cid])}"/>'
+                     f'<path d="M0 4 a4 4 0 0 1 4 -4 H26 V9.5 a3 3 0 0 1 -3 3 H0 Z" fill="{CHIP[cid]}"/>'
+                     f'<text x="13" y="9" text-anchor="middle" font-size="7" font-weight="700" fill="#1b2236">{TRADE[cid]}</text>'
+                     f'<text x="30" y="10.5" font-size="9" font-weight="700" fill="#1b2236">{label}</text>'
+                     f'<text x="30" y="20" font-size="6.5" font-weight="600" fill="#3b4466">{DETAIL[cid]}</text>'
+                     f'<rect class="card-status" y="{h - 3.2}" width="{w}" height="3.2"/>' + lock + '</g>')
     return g('<g id="deps"></g>' + "".join(cards), id_="cards")
 
 

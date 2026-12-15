@@ -455,7 +455,7 @@ if (stage && site && chapters.length) {
     "#crane-a": ["Tower crane", "Lifts go on the plan like any other task."],
     "#crane-b": ["Tower crane", "Lifts go on the plan like any other task."],
     "#mixer": ["Concrete truck", "Deliveries timed to the pour on the plan."],
-    ".card": ["Task card", "Trade, task and status: blue planned, yellow in progress, green done, coral blocked."],
+    ".card": ["Task card", "Trade, task, days and crew. The bottom stripe is the status: blue planned, yellow in progress, green done, coral blocked."],
   };
   const canHover = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 961px)");
   const tip = document.createElement("div");

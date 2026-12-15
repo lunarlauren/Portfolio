@@ -716,14 +716,16 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    data-st sets the status colour: plan (blue), wip (yellow), done/ready
    (green), block (coral). Dependency lines (.dep) are drawn by script.js. */
 .site .card { transition: transform .7s var(--ease-in-out); }
-/* Cards look like Hoylu's app: dark card, coloured trade chip, white name.
-   The dot on the right shows status (blue planned, yellow in progress, green
-   done or ready, coral blocked); blocked and ready cards also get an outline. */
-.site .card-bg { fill: #383b4d; stroke: #5b6188; stroke-width: .5; transition: stroke .4s var(--ease), stroke-width .4s var(--ease); }
-.site .card-dot { fill: var(--blue); transition: fill .4s var(--ease); }
-.site .card[data-st="wip"] .card-dot { fill: var(--yellow); }
-.site .card[data-st="done"] .card-dot, .site .card[data-st="ready"] .card-dot { fill: var(--green); }
-.site .card[data-st="block"] .card-dot { fill: var(--coral); }
+/* Cards look like Hoylu's task cards (scripts/hoylu-site.py, layer_cards):
+   tinted card, trade tab, bold name, status stripe along the bottom; blocked
+   and ready cards also get an outline. */
+.site .card-bg { stroke: rgba(27, 34, 54, .35); stroke-width: .5; transition: stroke .4s var(--ease), stroke-width .4s var(--ease); }
+.site .card-status { fill: var(--blue); transition: fill .4s var(--ease); }     /* the status stripe along the bottom */
+.site .card[data-st="wip"] .card-status { fill: var(--yellow); }
+.site .card[data-st="done"] .card-status, .site .card[data-st="ready"] .card-status { fill: var(--green); }
+.site .card[data-st="block"] .card-status { fill: var(--coral); }
+.site .card-lock { fill: var(--coral); opacity: 0; transition: opacity .4s var(--ease); }   /* Hoylu's lock corner, on blocked tasks */
+.site .card[data-st="block"] .card-lock { opacity: 1; }
 .site .card[data-st="block"] .card-bg { stroke: var(--coral); stroke-width: 1.2; }
 .site .card[data-st="ready"] .card-bg { stroke: var(--green); stroke-width: 1.2; }
 .site .dep {
