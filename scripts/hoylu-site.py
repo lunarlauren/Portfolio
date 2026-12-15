@@ -221,11 +221,11 @@ def machine(name, x, y, id_):
     return g(f'<use href="{MACHINES_FILE}#mach-{name}" x="{px - w / 2:.1f}" y="{py - h:.1f}" width="{w}" height="{h:.1f}"/>', id_=id_)
 
 
-MACHINE_WIDTH = {"loader": 80, "excavator": 104}   # drawn width of each machine, in drawing units
+MACHINE_WIDTH = {"loader": 112, "excavator": 140}   # drawn width of each machine, in drawing units
 # The machines are detailed (the loader alone is ~60 KB), so they live in their
 # own file, which the browser fetches after the page and caches, instead of
 # inside index.html. Bump ?v= when they change.
-MACHINES_FILE = "/hoylu/img/machines.svg?v=1"
+MACHINES_FILE = "/hoylu/img/machines.svg?v=2"
 
 
 def figure_symbols():
@@ -526,7 +526,7 @@ def layer_vehicles():
     pickup.append(poly([(fx + 5.5, fy + fw - .04, 1.75), (fx + 6.8, fy + fw - .04, 1.75), (fx + 6.8, fy + fw - .04, 2.4), (fx + 5.5, fy + fw - .04, 2.4)], fill=GLASS, stroke=EDGE, sw=LW))
     pickup += [wheel(fx + x, fy + fw, .5, .48) for x in (1.1, 6.2)]
 
-    return (machine("loader", 31.5, 6, "loader")                                 # Hoylu's track loader, back right
+    return (machine("loader", 32.6, 7.4, "loader")                                 # Hoylu's track loader, back right
             + machine("excavator", 33, 14, "excavator")                            # Hoylu's excavator, front right
             + g("".join(mixer), id_="mixer") + g("".join(pickup), id_="pickup"))
 
