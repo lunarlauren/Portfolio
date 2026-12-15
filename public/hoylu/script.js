@@ -410,7 +410,6 @@ if (stage && site && chapters.length) {
   const pickerLinks = picker ? [...picker.querySelectorAll("a[data-step]")] : [];
   const updatePicker = number => {
     const n = Number(number);
-    picker?.classList.toggle("is-on", !stage.classList.contains("is-offscreen"));
     pickerLinks.forEach(link => {
       const step = Number(link.dataset.step);
       if (step === n) link.setAttribute("aria-current", "step"); else link.removeAttribute("aria-current");
@@ -461,6 +460,9 @@ if (stage && site && chapters.length) {
       // …and the drawing bows out as the customer stories arrive.
       if (stories) stage.classList.toggle("is-done", stories.getBoundingClientRect().top < window.innerHeight * 0.92);
     } else stage.classList.remove("is-done");
+    // The chapter picker leaves once the customer stories reach the middle of the screen.
+    if (picker) picker.classList.toggle("is-on", !stage.classList.contains("is-offscreen")
+      && !(stories && stories.getBoundingClientRect().top < window.innerHeight * 0.6));
   };
   let ticking = false;    // at most one check per frame
   window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
