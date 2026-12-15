@@ -48,7 +48,7 @@
      pulse    true sends the dashed pulse from the foreman's phone to the board.
    ----------------------------------------------------------------------------- */
 const CHAPTERS = [
-  { // 0 · Hero — "Complex projects. One connected plan."
+  { // 0 · Hero — "Visual Construction Collaboration"
     camera: { desktop: [40, 20, 900, 760], phone: [150, 10, 700, 720] },
     cards: "sched", status: { c1: "committed", c2: "committed" }, links: false,
     labels: [["board", "The plan, in the site trailer", "blue", [0, -18]]],

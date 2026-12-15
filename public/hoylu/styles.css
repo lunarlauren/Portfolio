@@ -329,7 +329,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 .hero-copy { container-type: inline-size; }   /* lets the headline size itself to this column (cqi below) */
 /* Desktop: the headline matches the chapter headings (.j-step h2) in size and
    wraps inside the text column rather than shrinking to fit two lines. */
-.hero h1 { max-width: 13ch; margin: 0 0 22px; font-size: clamp(2.4rem, 3.5vw, 3.7rem); line-height: 1.04; letter-spacing: -.025em; text-wrap: balance; }
+.hero h1 { max-width: 14ch; margin: 0 0 22px; font-size: clamp(2.4rem, 3.5vw, 3.7rem); line-height: 1.04; letter-spacing: -.025em; text-wrap: balance; }
 .hero h1 em {
   padding-bottom: .06em; -webkit-box-decoration-break: clone; box-decoration-break: clone;   /* each wrapped line gets the full gradient */
   font-style: normal; font-weight: 700;
