@@ -96,7 +96,7 @@ const CHAPTERS = [
       ["pour", "Pour stopped", "coral", [10, 30]],
     ],
   },
-  { // 5 · Every trade wants Level 2 — they agree the order together; see SEQUENCES[5]
+  { // 5 · Four trades, one floor — they settle the order together; see SEQUENCES[5]
     camera: { desktop: [-60, -5, 660, 540], phone: [10, 50, 470, 360] },
     cards: "conflict", status: { c1: "done", c2: "done", c3: "block", c4: "block", c5: "ready" }, links: true,
     tone: "coral",
