@@ -356,6 +356,13 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 
 /* The concept disclosure ("Website concept by Laur3n · not the official Hoylu
    site"). Keep it while the page lives on laur3n.net. */
+/* One customer result under the hero buttons (links to the published story) */
+.hero-proof { margin: 26px 0 0; padding-top: 18px; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.5; }
+.hero-proof a { color: var(--muted); text-decoration: none; transition: color .25s var(--ease); }
+.hero-proof strong { color: var(--green); font-weight: 700; }
+.hero-proof span { display: inline-block; color: var(--blue-soft); transition: transform .3s var(--ease); }
+.hero-proof a:hover { color: #fff; }
+.hero-proof a:hover span { transform: translate(2px, -2px); }
 .concept-note { margin: 14px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .concept-note a { color: #c3d0ff; }
 
@@ -442,6 +449,16 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
     justify-content: flex-end;
     scroll-margin-top: 0;
   }
+}
+
+/* --- Gentle snap (desktop) ----------------------------------------------------
+   When a scroll comes to rest near a chapter, the browser eases that chapter's
+   words to the centre of the screen. "proximity" only acts when you stop close
+   to one, so fast scrolling, the scrollbar and the keyboard are never blocked.
+   Off on phones and for reduced motion. */
+@media (min-width: 961px) and (prefers-reduced-motion: no-preference) {
+  html { scroll-snap-type: y proximity; scroll-padding-top: var(--header-h); }
+  .j-step { scroll-snap-align: center; }
 }
 
 /* --- Hovering the drawing (script.js TIPS) ---------------------------------
@@ -752,6 +769,14 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    weekly plan, a daily huddle and a retro, appearing one after another. */
 [data-step="2"] .site > :is(#ground, #shadows, #pour, #pour-stop, #crane-a, #building, #progress, #crane-b, #trailer, #trailer-board, #mixer, #pickup, #loader, #people, #weather, #signal) { opacity: 0; }
 .site .formats .fmt { opacity: 0; transform: translateY(10px); transition: opacity .5s var(--ease), transform .6s var(--ease); }
+/* Focus: in each chapter, parts that aren't part of its story step back so
+   the eye goes to what changes (the foreman and Level 2, the rain and the
+   pour, the board). */
+[data-step="3"] .site :is(#crane-a, #crane-b, #loader, #pickup, #mixer) { opacity: .3; }
+[data-step="4"] .site :is(#crane-a, #crane-b, #loader, #pickup, #trailer, #trailer-board) { opacity: .3; }
+[data-step="5"] .site :is(#crane-a, #crane-b, #loader, #pickup, #mixer, #pour) { opacity: .3; }
+[data-step="6"] .site :is(#loader, #pickup, #mixer, #pour) { opacity: .3; }
+
 /* Chapter 1: a pin on each task's room, with a line to its card (layer_room_pins) */
 .site .room-pins { opacity: 0; transition: opacity .4s var(--ease); }
 [data-step="1"] .site .room-pins { opacity: 1; transition: opacity .6s var(--ease) .7s; }   /* after the floors lift */
@@ -888,7 +913,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 @media (min-width: 700px) { .int-list { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1100px) { .int-list { grid-template-columns: repeat(3, 1fr); gap: 18px; } }
 .int-list li {
-  display: grid; grid-template-columns: 44px 1fr; column-gap: 16px; align-items: start;
+  display: grid; grid-template-columns: 44px 1fr; grid-template-rows: auto 1fr; column-gap: 16px; align-items: start;
   padding: 20px; border-radius: 12px; background: #2c3450; border: 1px solid #3d4870;
   transition: transform .35s var(--ease), border-color .35s var(--ease), background .35s var(--ease);
 }
@@ -903,6 +928,30 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 .int-list p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
 .int-more { margin-top: 24px; }
 .int-more:hover span { transform: translate(2px, -2px); }
+
+
+.int-tag { display: inline-block; margin-left: 6px; padding: 2px 7px; border-radius: 999px; background: #1e2540; color: #b8c6fb; font-size: 11px; font-weight: 600; vertical-align: 2px; }
+
+/* --- FAQ (section#faq): native <details>, so it works without script ------- */
+.faq-section h2 { margin: 10px 0 26px; font-size: clamp(2rem, 3.2vw, 3.2rem); line-height: 1.04; }
+.faq-section h2 em { font-style: normal; font-weight: 700; color: var(--blue-soft); }
+.faq-list { display: grid; gap: 10px; max-width: 860px; }
+.faq-list details { border-radius: 12px; background: #2c3450; border: 1px solid #3d4870; transition: border-color .3s var(--ease), background .3s var(--ease); }
+.faq-list details:hover, .faq-list details[open] { border-color: #6a7bc0; background: #323b5b; }
+.faq-list summary {
+  position: relative; padding: 18px 56px 18px 22px; cursor: pointer; list-style: none;
+  color: #fff; font-size: 17px; font-weight: 700;
+}
+.faq-list summary::-webkit-details-marker { display: none; }
+.faq-list summary::after {                                   /* a plus that turns into a cross */
+  content: "+"; position: absolute; right: 22px; top: 50%; transform: translateY(-50%);
+  color: var(--blue-soft); font-size: 24px; font-weight: 400; line-height: 1; transition: transform .3s var(--ease);
+}
+.faq-list details[open] summary::after { transform: translateY(-50%) rotate(45deg); }
+.faq-list summary:focus-visible { outline: 2px solid #fff; outline-offset: -2px; border-radius: 12px; }
+.faq-list details p { margin: 0; padding: 0 22px 20px; color: var(--muted); font-size: 16px; line-height: 1.6; }
+.faq-list details a { color: var(--blue-soft); font-weight: 600; text-decoration: none; }
+.faq-list details a:hover { color: #fff; }
 
 
 /* =============================================================================

@@ -81,12 +81,12 @@ const CHAPTERS = [
     ],
   },
   { // 5 · Four trades, one floor — they settle the order together; see SEQUENCES[5]
-    camera: { desktop: [-85, -5, 690, 564], phone: [10, 50, 470, 360] },
+    camera: { desktop: [-115, -45, 750, 614], phone: [4, 0, 480, 410] },
     cards: "conflict", status: { c1: "done", c2: "done", c3: "block", c4: "block", c5: "ready" }, links: true,
     labels: [["conflict", "Trades collide here", "coral", [60, -10]]],
   },
   { // 6 · Daily planning becomes clear reporting — the board becomes reports
-    camera: { desktop: [-115, -25, 910, 706], phone: [10, 32, 360, 280] },
+    camera: { desktop: [-140, -55, 950, 736], phone: [4, 0, 380, 312] },
     cards: "reports", status: { c1: "done", c2: "done", c3: "done", c4: "done", c5: "wip" }, links: false,
     labels: [],
   },
@@ -121,7 +121,13 @@ if (bar) {
   }
 
   // Click or drag: the pointer's height on screen maps to the same fraction of the page.
-  const seek = event => window.scrollTo({ top: (event.clientY / window.innerHeight) * scrollable(), behavior: "instant" });
+  // (scroll-behavior is switched off for the jump: some browsers don't accept "instant")
+  const seek = event => {
+    const root = document.documentElement, before = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    window.scrollTo(0, (event.clientY / window.innerHeight) * scrollable());
+    root.style.scrollBehavior = before;
+  };
   bar.addEventListener("pointerdown", event => {
     if (event.button !== 0) return;               // left button only
     event.preventDefault();
@@ -419,37 +425,15 @@ if (stage && site && chapters.length) {
   moveCamera(frameFor(0), true);
   onScroll();
 
-  // Trackpads make it easy to fly past a chapter. On desktop, when a scroll
-  // would carry a chapter past the middle of the screen, the page stops with
-  // that chapter's words centred and holds: the rest of that swipe (its
-  // momentum) is ignored, so one swipe moves one chapter. The next swipe, after
-  // a short pause in scrolling (GAP_MS), carries on; a hold never lasts more
-  // than MAX_HOLD_MS. Off for reduced motion and on phones. Keyboard,
-  // scrollbar and links are never held.
-  const GAP_MS = 160, MAX_HOLD_MS = 3000;
-  const canHold = window.matchMedia("(min-width: 961px) and (prefers-reduced-motion: no-preference)");
+  // The scroll position that centres a chapter below the header (used by the
+  // chapter picker). Resting near a chapter eases it to the centre: that's CSS
+  // scroll snapping (styles.css §8 "Gentle snap"), not script, so visitors keep
+  // full control of their pace.
   const header = document.querySelector(".site-header");
-  let heldAt = 0, lastWheel = 0;
-  const centredAt = el => {                          // the scroll position that centres el below the header
+  const centredAt = el => {
     const box = el.getBoundingClientRect(), top = header ? header.offsetHeight : 68;
     return Math.round(box.top + scrollY + box.height / 2 - (top + (innerHeight - top) / 2));
   };
-  window.addEventListener("wheel", event => {
-    if (!canHold.matches || event.ctrlKey || Math.abs(event.deltaY) < Math.abs(event.deltaX)) return;
-    const now = performance.now(), sinceLast = now - lastWheel;
-    lastWheel = now;
-    if (heldAt) {
-      if (sinceLast < GAP_MS && now - heldAt < MAX_HOLD_MS) { event.preventDefault(); return; }
-      heldAt = 0;                                    // a new swipe: let it through
-    }
-    const dy = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
-    const from = scrollY, to = from + dy;
-    const stop = chapters.map(centredAt).find(y => dy > 0 ? y > from + 2 && y <= to : y < from - 2 && y >= to);
-    if (stop === undefined) return;
-    event.preventDefault();
-    window.scrollTo({ top: stop, behavior: "instant" });
-    heldAt = now;
-  }, { passive: false });
 
   /* ---------------------------------------------------------------------------
      Hover the drawing (desktop with a mouse or trackpad): parts of the site
@@ -516,7 +500,7 @@ if (stage && site && chapters.length) {
     if (!chapter) return;
     event.preventDefault();
     const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: centredAt(chapter), behavior: smooth ? "smooth" : "instant" });
+    window.scrollTo({ top: centredAt(chapter), behavior: smooth ? "smooth" : "auto" });
     history.replaceState(null, "", link.hash);
   }));
 

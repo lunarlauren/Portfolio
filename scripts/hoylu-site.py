@@ -521,6 +521,15 @@ def layer_sheet():
     head = [f'<text class="sheet-title" x="{SX + 14}" y="{SY + 23}" fill="#dfe6ff" font-size="12.5" font-weight="700">Level 2 · Look-ahead</text>']
     for k, week in enumerate(("Wk 1", "Wk 2", "Wk 3", "Wk 4")):
         head.append(f'<text x="{SX + 160 + k * 44}" y="{SY + 23}" fill="#8f9cc9" font-size="10" font-weight="600">{week}</text>')
+    # The master schedule (from P6) above the look-ahead: the milestones the
+    # field plan works toward, with dashed lines down into the weeks.
+    my = SY - 22
+    head.append(f'<text x="{SX}" y="{my + 4}" fill="#fff" font-size="10" font-weight="700">Master schedule · P6</text>'
+                f'<line x1="{SX + 112}" y1="{my}" x2="{SX + SW}" y2="{my}" stroke="#8494cf" stroke-width="1.4"/>')
+    for wx, name in ((SX + 194, "Level 2 framed"), (SX + 300, "Level 2 dry-in")):
+        head.append(f'<line x1="{wx}" y1="{my + 5}" x2="{wx}" y2="{SY}" stroke="#8494cf" stroke-width="1" stroke-dasharray="2 3"/>'
+                    f'<path d="M{wx} {my - 5} l5 5 l-5 5 l-5 -5 z" fill="{YELLOW}"/>'
+                    f'<text x="{wx - 8}" y="{my - 8}" text-anchor="end" fill="#dfe6ff" font-size="8.5" font-weight="600">{name}</text>')
     p.append(g("".join(head), cls="head-lookahead"))
     p.append(g(f'<text x="{SX + 14}" y="{SY + 23}" fill="#dfe6ff" font-size="12.5" font-weight="700">Level 2 · Same tasks, any view</text>', cls="head-formats"))
     for (x, y) in ((SX, SY), (SX + SW, SY), (SX, SY + SH), (SX + SW, SY + SH)):                 # drafting corner ticks
@@ -538,22 +547,21 @@ def layer_sheet():
                f'<rect x="{SX + 232}" y="{SY + 53}" width="84" height="10" rx="3" fill="#34427a"/><rect class="rep-fill" x="{SX + 232}" y="{SY + 53}" width="58" height="10" rx="3" fill="{BLUE}"/></g>')
     p.append(g("".join(rep), cls="reports"))
 
-    # Four ways to plan (chapter 2): the same six tasks on four boards
+    # Ways to plan (chapter 2): the same tasks as a pull plan, a look-ahead, a daily huddle and a takt plan
     x0, y0 = SX + 6, SY + 42
     boards = [
         planning_board(x0, y0, "Pull plan",
                        [("c1", 9, 30, 40), ("c2", 9, 46, 40), ("c3", 58, 30, 40), ("c4", 58, 46, 40), ("c5", 107, 30, 40), ("c6", 107, 46, 40)],
                        "".join(f'<path d="M{x0 + 51 + k * 49} {y0 + 40} h5" stroke="#8aa2ff" stroke-width="1.4"/>' for k in range(2))),          # hand-off arrows
-        planning_board(x0 + 163, y0, "Weekly plan",
+        planning_board(x0 + 163, y0, "Look-ahead",
                        [("c1", 9, 28, 46), ("c2", 30, 41, 46), ("c3", 58, 54, 46), ("c4", 72, 28, 40), ("c5", 96, 67, 46), ("c6", 112, 80, 36)],
                        "".join(f'<line x1="{x0 + 163 + 9 + k * 28}" y1="{y0 + 24}" x2="{x0 + 163 + 9 + k * 28}" y2="{y0 + 92}" stroke="#34427a" stroke-dasharray="2 3"/>' for k in range(6))),   # day lines
         planning_board(x0, y0 + 104, "Daily huddle",
                        [(c, 9, 25 + k * 11, 98, 8) for k, c in enumerate(("c1", "c3", "c5", "c2", "c4", "c6"))],   # 8 tall, so all six fit with room below
                        "".join(f'<circle cx="{x0 + 124}" cy="{y0 + 104 + 29 + k * 11}" r="3.5" fill="{GREEN if k < 3 else "none"}" stroke="{GREEN}" stroke-width="1.2"/>' for k in range(6))),   # check-ins
-        planning_board(x0 + 163, y0 + 104, "Retro",
-                       [("c1", 9, 34, 62), ("c5", 9, 50, 62), ("c6", 9, 66, 62), ("c2", 86, 34, 62), ("c3", 86, 50, 62), ("c4", 86, 66, 62)],
-                       f'<text x="{x0 + 163 + 9}" y="{y0 + 104 + 29}" fill="{GREEN}" font-size="9.5" font-weight="700">WENT WELL</text>'
-                       f'<text x="{x0 + 163 + 86}" y="{y0 + 104 + 29}" fill="{CORAL}" font-size="9.5" font-weight="700">IMPROVE</text>'),
+        planning_board(x0 + 163, y0 + 104, "Takt plan",                                          # a "train" of trades moving zone by zone
+                       [(c, 30 + (z + k) * 24, 26 + z * 20, 22) for z in range(3) for k, c in enumerate(("c1", "c3", "c5"))],
+                       "".join(f'<text x="{x0 + 163 + 9}" y="{y0 + 104 + 34 + z * 20}" fill="#8f9cc9" font-size="8.5" font-weight="700">Z{z + 1}</text>' for z in range(3))),
     ]
     p.append(g("".join(f'<g class="fmt" style="--i:{i}">{b}</g>' for i, b in enumerate(boards)), cls="formats"))
 
