@@ -763,7 +763,8 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    (coral, with an x), a new pour task is created below it, then pushed forward
    to a later day, and the task that depends on it moves with it. */
 [data-step="4"] .site .tb-live .tb-status { fill: #ee825e; transition-delay: .6s; }   /* incomplete */
-.site .tb-bg { opacity: .3; }   /* background tasks on the plan: only the story tasks stand out */
+.site .tb-bg { transition: opacity .4s var(--ease); }
+:is([data-step="3"], [data-step="4"]) .site .tb-bg { opacity: .3; }   /* background tasks on the plan: only the story tasks stand out */
 .site .tb-x { opacity: 0; transition: opacity .3s var(--ease); }
 [data-step="4"] .site .tb-x { opacity: 1; transition-delay: 1s; }
 .site .tb-new { opacity: 0; transform: translateX(0); transition: opacity .3s var(--ease), transform .9s var(--ease-in-out); }
