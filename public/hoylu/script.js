@@ -226,7 +226,7 @@ if (stage && site && chapters.length) {
     cam = { x: moveX + zoom * fitX, y: moveY + zoom * fitY, s: scale, w: boxW, h: boxH };
     placeLabels();
     clearTimeout(camTimer);
-    camTimer = setTimeout(() => site.classList.remove("cam-moving"), still ? 0 : 1150);   // just after the 1.1s move
+    camTimer = setTimeout(() => site.classList.remove("cam-moving"), still ? 0 : 850);    // just after the .8s move (styles.css §11)
   };
 
 
@@ -301,7 +301,7 @@ if (stage && site && chapters.length) {
     // Chapter 3: once the pulse reaches the board, framing is done (green) and
     // drywall is ready (green outline); styles.css turns Level 2 green and walks
     // the next crew in on .seq-done.
-    3: () => later(1300, () => {
+    3: () => later(1000, () => {
       cards.c1.dataset.st = "done";
       cards.c5.dataset.st = "ready";
       stage.classList.add("seq-done");

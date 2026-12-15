@@ -420,7 +420,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 /* --- Chapters --------------------------------------------------------------- */
 .j-step {
   grid-column: 1;
-  min-height: 86vh;                                  /* scroll distance per chapter on desktop */
+  min-height: 74vh;                                  /* scroll distance per chapter on desktop */
   display: flex; flex-direction: column; justify-content: center;
   padding: 48px 0;
 }
@@ -686,7 +686,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   /* The camera: script.js frames each chapter by scaling and moving the whole
      drawing with this transform (cheap for phones to animate). */
   transform-origin: 0 0;
-  transition: transform 1.1s var(--ease-in-out);
+  transition: transform .8s var(--ease-in-out);
 }
 .site.cam-moving { will-change: transform; }   /* only while moving, so the drawing re-renders sharp when it lands */
 
@@ -702,8 +702,8 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 .site #trailer-board { opacity: 0; }
 
 /* Things that move or fade between chapters, and how quickly */
-.site .level { transition: transform 1.1s var(--ease-in-out), opacity .6s var(--ease); }
-.site #next-crew, .site .cursor { transition: transform 1.1s var(--ease-in-out); }
+.site .level { transition: transform .8s var(--ease-in-out), opacity .5s var(--ease); }
+.site #next-crew, .site .cursor { transition: transform .9s var(--ease-in-out); }
 .site .glazing, .site .rebar, .site .cols { transition: opacity .5s var(--ease); }
 .site .zone { transition: fill .6s var(--ease); }
 .site .zone-flag { fill: var(--yellow); fill-opacity: .4; stroke: var(--yellow); stroke-width: .6; transition: opacity .6s var(--ease), fill .6s var(--ease), stroke .6s var(--ease); }
@@ -720,7 +720,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 /* --- Task cards (#cards): one set of six, moved between layouts by script.js.
    data-st sets the status colour: plan (blue), wip (yellow), done/ready
    (green), block (coral). Dependency lines (.dep) are drawn by script.js. */
-.site .card { transition: transform .9s var(--ease-in-out); }
+.site .card { transition: transform .7s var(--ease-in-out); }
 /* Cards look like Hoylu's app: dark card, coloured trade chip, white name.
    The dot on the right shows status (blue planned, yellow in progress, green
    done or ready, coral blocked); blocked and ready cards also get an outline. */
