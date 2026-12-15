@@ -136,6 +136,7 @@ FIGURES = {
 # (Hoylu's art also has workers reading drawings and two planners at a table;
 #  their fine drawing detail turns into a blur at this size, so they're left out.)
 LW = 1          # every outline in the drawing is this wide (in drawing units; the camera scales all alike)
+FIGURE_LINE = 0.6    # the workers' outlines, relative to everything else (finer, so the small figures stay crisp)
 STROKE_SCALE = 0.5   # then every outline is multiplied by this: 0.5 = the fine hairline look.
                      # styles.css §11 uses the same halved widths for the task cards and dependency lines.
 FIG_HEIGHT = 64  # workers are drawn about this tall, so their outlines are scaled to match LW
@@ -238,7 +239,7 @@ def figure_symbols():
         inner = re.sub(r"(-?\d+\.\d{2,})", lambda m: f"{float(m.group(1)):.1f}", inner)
         inner = re.sub(r"stroke:#[0-9a-fA-F]{6}", f"stroke:{EDGE}", inner)
         vh = float(vb.split()[3])
-        inner = re.sub(r"stroke-width:[\d.]+px", f"stroke-width:{LW * STROKE_SCALE * vh / FIG_HEIGHT:.3f}px", inner)   # same weight as everything else once scaled
+        inner = re.sub(r"stroke-width:[\d.]+px", f"stroke-width:{LW * STROKE_SCALE * FIGURE_LINE * vh / FIG_HEIGHT:.3f}px", inner)   # same weight as everything else once scaled
         styles = set(re.findall(r'style="([^"]*)"', inner))
         if len(styles) == 1:                         # every shape shares one style: state it once, on the symbol
             style = styles.pop()
