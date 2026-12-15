@@ -730,8 +730,8 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 /* Hoylu's status notch (corner triangle + bottom stripe) and its icon:
    planned blue, committed yellow (lock), complete green (tick), incomplete red
    (cross). "clash" is a planned task caught in a conflict: coral outline. */
-.site .card-status { fill: #b4caf6; stroke: rgba(27, 34, 54, .5); stroke-width: .6; transition: fill .4s var(--ease); }   /* the thin dark edge keeps blue visible on blue cards */
-.site .card[data-st="committed"] .card-status { fill: #f2d150; }
+.site .card-status { fill: #b4caf6; transition: fill .4s var(--ease); }
+.site .card[data-st="committed"] .card-status { fill: #fcf037; }
 .site .card[data-st="complete"] .card-status { fill: #9af371; }
 .site .card[data-st="incomplete"] .card-status { fill: #ee825e; }
 .site .card .ico { opacity: 0; transition: opacity .3s var(--ease); }

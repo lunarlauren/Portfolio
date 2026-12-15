@@ -258,6 +258,7 @@ def defs():
     """Gradients and Hoylu's workers, used by the layers."""
     return ('<defs>' + figure_symbols() +
             '<radialGradient id="stormg"><stop offset="0" stop-color="#0b1020" stop-opacity=".62"/><stop offset=".7" stop-color="#0b1020" stop-opacity=".4"/><stop offset="1" stop-color="#0b1020" stop-opacity="0"/></radialGradient>'
+            f'<clipPath id="card-clip"><rect width="{CARD_W}" height="{CARD_H}" rx="4"/></clipPath>'   # a task card's outline (layer_cards)
             '</defs>')
 
 
@@ -384,7 +385,7 @@ def layer_trailer_board():
     # depends on it moves with it. Everything stays inside the board's margins.
     row = lambda i: BY0 + 32 + i * 18
     p.append(f'<rect class="tb-bar" x="{BX0 + 10}" y="{row(0)}" width="58" height="12" rx="2" fill="{UI_GREEN}"/>')   # complete
-    p.append(f'<rect class="tb-bar tb-live" x="{BX0 + 34}" y="{row(1)}" width="62" height="12" rx="2" fill="{UI_YELLOW}"/>')   # the pour: committed
+    p.append(f'<rect class="tb-bar tb-live" x="{BX0 + 34}" y="{row(1)}" width="62" height="12" rx="2" fill="{COMMITTED}"/>')   # the pour: committed
     p.append(f'<rect class="tb-bar tb-next" x="{BX0 + 62}" y="{row(2)}" width="56" height="12" rx="2" fill="{UI_BLUE}"/>')   # planned
     p.append(f'<g class="tb-x"><circle cx="{BX0 + 96}" cy="{row(1) + 6}" r="5.5" fill="{UI_BG}" stroke="{UI_CORAL}" stroke-width="1.4"/>'
              f'<path d="M{BX0 + 93.8} {row(1) + 3.8} l4.4 4.4 M{BX0 + 98.2} {row(1) + 3.8} l-4.4 4.4" stroke="{UI_CORAL}" stroke-width="1.4" stroke-linecap="round"/></g>')
@@ -485,7 +486,7 @@ def layer_phone():
     rows = [("#9fb3c8", 20, "complete"), ("#e3d36b", 22, "committed"), ("#5b8def", 18, "incomplete"),
             ("#c77dff", 21, "committed"), ("#3ddc97", 17, "planned"), ("#efe7b4", 19, "incomplete"),
             ("#f5a623", 22, "planned"), ("#e3a0a0", 16, "planned")]
-    status_colour = {"complete": UI_GREEN, "committed": UI_YELLOW, "planned": UI_BLUE, "incomplete": UI_CORAL}
+    status_colour = {"complete": UI_GREEN, "committed": COMMITTED, "planned": UI_BLUE, "incomplete": UI_CORAL}
     ry, rh = y + 32, 12.8
     for n, (chip, tw, status) in enumerate(rows):
         top, colour = ry + n * rh, status_colour[status]
@@ -495,7 +496,7 @@ def layer_phone():
                   rect(x + 14, top + 3, tw, 1.8, "#d8dcef", 0.9),
                   rect(x + 14, top + 6.2, tw * 0.6, 1.5, "#8e95b3", 0.75),
                   rect(x + 40, top + 4.6, 8, 1.6, "#8e95b3", 0.8),
-                  f'<path d="M{x + 2.5} {rb - 1.2} H{x + 2.5 + rw - 6} L{x + 2.5 + rw} {rb - 6} V{rb} H{x + 2.5} Z" fill="{colour}"/>']   # status notch + stripe
+                  f'<path d="M{x + 2.5} {rb - 1} H{x + 2.5 + rw - 8.5} L{x + 2.5 + rw - 3.5} {rb - 5.5} H{x + 2.5 + rw} V{rb} H{x + 2.5} Z" fill="{colour}"/>']   # status notch + stripe, Hoylu's shape
     return g("".join(parts), id_="phone-ui")
 
 
@@ -524,6 +525,7 @@ def tint(hex_colour, amount=.55):
 # columns #252731, panels #343541, rows #454452, accents below.
 UI_BG, UI_COL, UI_PANEL, UI_HEAD, UI_LINE, UI_MUTED = "#17171d", "#252731", "#343541", "#454452", "#55546a", "#a3a2b3"
 UI_BLUE, UI_GREEN, UI_YELLOW, UI_CORAL, UI_TEAL = "#b4caf6", "#9af371", "#f2d150", "#ee825e", "#89f3f5"
+COMMITTED, NOTCH_INK = "#fcf037", "#393a46"   # Hoylu's committed yellow and notch icon colour, from its task card
 
 
 def mini_task(x, y, w, cid, h=10):
@@ -582,7 +584,7 @@ def layer_sheet():
            f'<path d="M{rx0} {ry0 + 20} V{ry0 + 4} a4 4 0 0 1 4 -4 H{rx0 + rw - 4} a4 4 0 0 1 4 4 V{ry0 + 20} Z" fill="{UI_HEAD}"/>'
            f'<text x="{rx0 + 8}" y="{ry0 + 14}" fill="#fff" font-size="10" font-weight="700">Insights</text>'
            f'<text x="{rx0 + rw - 8}" y="{ry0 + 14}" text-anchor="end" fill="{UI_MUTED}" font-size="8.5" font-weight="600">Tasks <tspan fill="#fff" font-weight="700">24</tspan>   PPC <tspan fill="#fff" font-weight="700">78%</tspan></text></g>']
-    states = (("Complete", 14, UI_GREEN), ("Committed", 4, UI_YELLOW), ("Planned", 4, UI_BLUE), ("Incomplete", 2, UI_CORAL))
+    states = (("Complete", 14, UI_GREEN), ("Committed", 4, COMMITTED), ("Planned", 4, UI_BLUE), ("Incomplete", 2, UI_CORAL))
     cx, cy, r = rx0 + 48, ry0 + 72, 30
     circ, start = 2 * math.pi * r, 0.0
     segs = []
@@ -653,15 +655,21 @@ def layer_cards():
     script.js moves them per chapter. #deps holds the dependency lines."""
     cards = []
     w, h = CARD_W, CARD_H
-    # Hoylu's status notch: a triangle in the bottom-right corner that runs into
-    # a stripe along the card's bottom edge, in the status colour (styles.css:
-    # blue planned, yellow committed, green complete, red incomplete), with
-    # the status's icon in the notch (lock, tick or cross; none when planned).
-    notch = (f'<path class="card-status" d="M0 {h - 3} H{w - 17} L{w} {h - 17} V{h - 4} a4 4 0 0 1 -4 4 H4 a4 4 0 0 1 -4 -4 Z"/>'
-             f'<g class="ico ico-lock"><rect x="{w - 7.6}" y="{h - 7.2}" width="4.6" height="3.8" rx=".6" fill="#1b2236"/>'
-             f'<path d="M{w - 6.6} {h - 7.2} v-1.3 a1.3 1.3 0 0 1 2.6 0 v1.3" fill="none" stroke="#1b2236" stroke-width=".9"/></g>'
-             f'<path class="ico ico-tick" d="M{w - 8} {h - 5.8} l1.6 1.6 l3 -3.4" fill="none" stroke="#1b2236" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>'
-             f'<path class="ico ico-cross" d="M{w - 7.6} {h - 8} l3.6 3.6 M{w - 4} {h - 8} l-3.6 3.6" stroke="#1b2236" stroke-width="1.2" stroke-linecap="round"/>')
+    # Hoylu's status notch, measured from its task card: a thin stripe along the
+    # bottom edge that rises, at 45°, into a flat-topped block in the
+    # bottom-right corner about half the card's height, with a soft shadow on
+    # its slope and a large dark icon in the block (lock = committed, tick =
+    # complete, cross = incomplete, none = planned). Colours in styles.css.
+    # The card's rounded outline clips it (#card-clip). Stroke widths here are
+    # doubled because STROKE_SCALE halves them.
+    top, flat, foot = h - 14.8, w - 8, w - 22.8        # block top, where its flat top starts, where the slope meets the stripe
+    notch = (f'<g clip-path="url(#card-clip)">'
+             f'<path d="M{foot - .9} {h} L{flat - .9} {top}" stroke="#000" stroke-opacity=".16" stroke-width="3"/>'   # the slope's shadow
+             f'<path class="card-status" d="M0 {h - 1.7} H{foot + 1.7} L{flat} {top} H{w} V{h} H0 Z"/></g>'
+             f'<g class="ico ico-lock" fill="{NOTCH_INK}"><rect x="{w - 8.4}" y="{h - 7.4}" width="6" height="4.9" rx=".8"/>'
+             f'<path d="M{w - 7.5} {h - 7.4} v-1.5 a2.1 2.1 0 0 1 4.2 0 v1.5" fill="none" stroke="{NOTCH_INK}" stroke-width="2.6"/></g>'
+             f'<path class="ico ico-tick" d="M{w - 8.6} {h - 6.4} l2 2.1 l3.8 -4.4" fill="none" stroke="{NOTCH_INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
+             f'<path class="ico ico-cross" d="M{w - 7.6} {h - 8.6} l4 4 M{w - 3.6} {h - 8.6} l-4 4" stroke="{NOTCH_INK}" stroke-width="2.8" stroke-linecap="round"/>')
     for cid, label in CARDS:
         x, y = LAYOUTS["sched"][cid]
         cards.append(f'<g class="card" id="{cid}" transform="translate({x} {y})">'
