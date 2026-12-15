@@ -373,13 +373,10 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 .js .j-hero.is-active > :nth-child(2) { transition-delay: .06s; }
 .js .j-hero.is-active > :nth-child(3) { transition-delay: .12s; }
 
-/* Phones: as you scroll, each hero line fades out when it slides up under the
-   drawing (script.js adds .is-under). !important beats the entrance animation,
-   which otherwise holds opacity at 1. */
-@media (max-width: 960px) {
-  .js .hero-copy > * { transition: opacity .3s var(--ease); }
-  .js .hero-copy > .is-under { opacity: 0 !important; }
-}
+/* Phones: as you scroll, each hero line fades out gradually as it slides up
+   under the drawing (script.js sets its opacity from its position, once the
+   entrance animation has finished: .is-entered). */
+.js .hero-copy > .is-entered { animation: none; }
 
 
 /* =============================================================================

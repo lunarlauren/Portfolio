@@ -465,6 +465,9 @@ if (stage && site && chapters.length) {
   };
 
   const heroLines = [...document.querySelectorAll(".hero-copy > *")];
+  // Once a hero line's entrance animation ends, drop it so the scroll fade
+  // below can set the line's opacity.
+  heroLines.forEach(line => line.addEventListener("animationend", () => line.classList.add("is-entered"), { once: true }));
   const stories = document.querySelector("#proof");   // the customer stories, right after the story
 
   const onScroll = () => {
@@ -482,12 +485,21 @@ if (stage && site && chapters.length) {
     setChapter(best.dataset.step);
 
     if (isPhone.matches) {
-      // Hero lines fade as they slide up under the drawing…
+      // Hero lines fade gradually as they slide up under the drawing: fully
+      // visible until they reach its edge, gone once it is 56px or 70% of its height under it…
       const artBottom = art.getBoundingClientRect().bottom;
-      heroLines.forEach(line => line.classList.toggle("is-under", line.getBoundingClientRect().top < artBottom - 8));
+      heroLines.forEach(line => {
+        const r = line.getBoundingClientRect(), span = Math.max(56, r.height * .7);
+        const o = Math.min(1, Math.max(0, (r.top - artBottom + span) / span));
+        line.style.opacity = o.toFixed(3);
+        line.style.visibility = o < .02 ? "hidden" : "";
+      });
       // …and the drawing bows out as the customer stories arrive.
       if (stories) stage.classList.toggle("is-done", stories.getBoundingClientRect().top < window.innerHeight * 0.92);
-    } else stage.classList.remove("is-done");
+    } else {
+      stage.classList.remove("is-done");
+      heroLines.forEach(line => { line.style.opacity = ""; line.style.visibility = ""; });
+    }
     // The chapter picker leaves once the customer stories reach the middle of the screen.
     if (picker) picker.classList.toggle("is-on", !stage.classList.contains("is-offscreen")
       && !(stories && stories.getBoundingClientRect().top < window.innerHeight * 0.6));
