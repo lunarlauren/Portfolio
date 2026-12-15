@@ -206,7 +206,13 @@ def figure_symbols():
         inner = re.sub(r"stroke:#[0-9a-fA-F]{6}", f"stroke:{EDGE}", inner)
         vh = float(vb.split()[3])
         inner = re.sub(r"stroke-width:[\d.]+px", f"stroke-width:{LW * STROKE_SCALE * vh / FIG_HEIGHT:.3f}px", inner)   # same weight as everything else once scaled
-        out.append(f'<symbol id="fig-{name}" viewBox="{vb}">{inner}</symbol>')
+        styles = set(re.findall(r'style="([^"]*)"', inner))
+        if len(styles) == 1:                         # every shape shares one style: state it once, on the symbol
+            style = styles.pop()
+            inner = inner.replace(f' style="{style}"', "")
+            out.append(f'<symbol id="fig-{name}" viewBox="{vb}" style="{style}">{inner}</symbol>')
+        else:
+            out.append(f'<symbol id="fig-{name}" viewBox="{vb}">{inner}</symbol>')
     return "".join(out)
 
 
@@ -503,9 +509,9 @@ def layer_weather():
     drops = []
     for _ in range(RAIN_DROPS):              # each drop: a spot over the site, then its start delay
         x, y = rng.uniform(330, 900), rng.uniform(150, 660)
-        drops.append(f'<line class="drop" x1="{x:.0f}" y1="{y:.0f}" x2="{x-8:.0f}" y2="{y+22:.0f}" stroke="{LAVENDER}" stroke-width="2" stroke-linecap="round" style="--d:{rng.random():.2f}s"/>')
+        drops.append(f'<line x1="{x:.0f}" y1="{y:.0f}" x2="{x-8:.0f}" y2="{y+22:.0f}" style="--d:{rng.random():.2f}s"/>'.replace(":0.", ":."))
     storm = '<ellipse class="storm" cx="610" cy="400" rx="430" ry="360" fill="url(#stormg)"/>'
-    return g(storm + g("".join(drops), cls="rain") + "".join(clouds), id_="weather")
+    return g(storm + g("".join(drops), cls="rain", extra=f'stroke="{LAVENDER}" stroke-width="2" stroke-linecap="round"') + "".join(clouds), id_="weather")
 
 
 def tint(hex_colour, amount=.55):
@@ -520,17 +526,12 @@ UI_BG, UI_COL, UI_PANEL, UI_HEAD, UI_LINE, UI_MUTED = "#17171d", "#252731", "#34
 UI_BLUE, UI_GREEN, UI_YELLOW, UI_CORAL, UI_TEAL = "#b4caf6", "#9af371", "#f2d150", "#ee825e", "#89f3f5"
 
 
-# Each task's status on chapter 2's boards, in Hoylu's colours
-BOARD_STATUS = {"c1": "#9af371", "c2": "#f2d150", "c3": "#f2d150", "c4": "#b4caf6", "c5": "#b4caf6", "c6": "#ee825e"}
-
-
 def mini_task(x, y, w, cid, h=10):
-    """A task as it appears on Hoylu's boards: tinted in the trade's colour,
-    with a darker tab on its left edge and Hoylu's status notch (a corner
-    triangle running into a bottom stripe) in the task's status colour."""
+    """A task as it appears in Hoylu's board and report views: tinted in the
+    trade's colour, with a darker tab on its left edge (no status notch: that
+    belongs to the full task card)."""
     return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="2" fill="{tint(CHIP[cid], .45)}"/>'
-            f'<path d="M{x + 2} {y} H{x + 5} V{y + h} H{x + 2} a2 2 0 0 1 -2 -2 V{y + 2} a2 2 0 0 1 2 -2 Z" fill="{CHIP[cid]}"/>'
-            f'<path d="M{x + 5} {y + h - 1.6} H{x + w - 6} L{x + w} {y + h - 6} V{y + h - 2} a2 2 0 0 1 -2 2 H{x + 5} Z" fill="{BOARD_STATUS[cid]}" stroke="#1b2236" stroke-width=".4" stroke-opacity=".5"/>')
+            f'<path d="M{x + 2} {y} H{x + 5} V{y + h} H{x + 2} a2 2 0 0 1 -2 -2 V{y + 2} a2 2 0 0 1 2 -2 Z" fill="{CHIP[cid]}"/>')
 
 
 def planning_board(x, y, title, chips, extra=""):
@@ -792,6 +793,13 @@ BLUEPRINT = {"layouts": LAYOUTS, "anchors": ANCHORS, "card": [CARD_W, CARD_H]}
 svg = (f'<svg class="site" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true" '
        f'font-family="Montserrat, system-ui, sans-serif" data-blueprint=\'{json.dumps(BLUEPRINT, separators=(",", ":"))}\'>'
        + "".join(LAYERS) + '</svg>')
+
+# Keep the page light: coordinates to one decimal place (well below a pixel at
+# any zoom), and no leading zeros ("0.5" -> ".5").
+_GEOMETRY = re.compile(r'\b(points|d|x|y|x1|y1|x2|y2|cx|cy|r|rx|ry|width|height|transform)="([^"]*)"')
+svg = _GEOMETRY.sub(lambda m: f'{m.group(1)}="' + re.sub(r"-?\d+\.\d{2,}", lambda n: f"{float(n.group(0)):.1f}", m.group(2)) + '"', svg)
+_open, _body = svg[:svg.index(">") + 1], svg[svg.index(">") + 1:]   # (the opening tag holds the JSON blueprint: leave it alone)
+svg = _open + re.sub(r'(?<=[="\s,(:-])0\.(?=\d)', ".", _body)
 
 # STROKE_SCALE (set at the top, beside LW) is applied last to every outline
 # attribute (stroke-width up to 4; the PPC donut's thick ring is a shape, not an

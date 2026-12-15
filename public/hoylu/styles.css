@@ -819,8 +819,8 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 [data-step="4"] .site #pour-stop { opacity: .55; }
 .site .storm { opacity: 0; transition: opacity .8s var(--ease); }
 [data-step="4"] .site .storm { opacity: .38; }
-.site .drop { animation: rain .9s linear var(--d) infinite; animation-play-state: paused; }   /* each drop has its own delay (--d) */
-[data-step="4"] .site .drop { animation-play-state: running; }
+.site .rain line { animation: rain .9s linear var(--d) infinite; animation-play-state: paused; }   /* each drop has its own delay (--d) */
+[data-step="4"] .site .rain line { animation-play-state: running; }
 @keyframes rain { from { transform: translate(0, -20px); opacity: 0; } 30% { opacity: 1; } to { transform: translate(-12px, 26px); opacity: 0; } }
 
 /* --- Chapter 5: every trade wants Level 2.
