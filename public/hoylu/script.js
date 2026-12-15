@@ -405,9 +405,23 @@ if (stage && site && chapters.length) {
   let restTimer = 0;      // fires when the scroll pauses
   let catchUpTimer = 0;   // fires at the latest 220ms after the chapter changed
 
+  // The chapter picker (index.html nav.chapter-nav): one circle per chapter.
+  const picker = document.querySelector(".chapter-nav");
+  const pickerLinks = picker ? [...picker.querySelectorAll("a[data-step]")] : [];
+  const updatePicker = number => {
+    const n = Number(number);
+    picker?.classList.toggle("is-on", !stage.classList.contains("is-offscreen"));
+    pickerLinks.forEach(link => {
+      const step = Number(link.dataset.step);
+      if (step === n) link.setAttribute("aria-current", "step"); else link.removeAttribute("aria-current");
+      link.classList.toggle("is-read", step < n);
+    });
+  };
+
   const setChapter = number => {
     if (number !== reading) {
       reading = number;
+      updatePicker(number);
       chapters.forEach(chapter => {
         chapter.classList.toggle("is-active", chapter.dataset.step === number);
         chapter.classList.toggle("is-past", Number(chapter.dataset.step) < Number(number));
@@ -493,9 +507,22 @@ if (stage && site && chapters.length) {
     heldAt = now;
   }, { passive: false });
 
+  // Clicking a circle in the chapter picker glides to that chapter, centred.
+  pickerLinks.forEach(link => link.addEventListener("click", event => {
+    const chapter = chapters.find(c => c.dataset.step === link.dataset.step);
+    if (!chapter) return;
+    event.preventDefault();
+    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: centredAt(chapter), behavior: smooth ? "smooth" : "instant" });
+    history.replaceState(null, "", link.hash);
+  }));
+
   // Pause looping motion (rain, the pulse) while the drawing is off screen.
   if ("IntersectionObserver" in window) {
-    new IntersectionObserver(([entry]) => stage.classList.toggle("is-offscreen", !entry.isIntersecting), { rootMargin: "60px 0px" }).observe(stage);
+    new IntersectionObserver(([entry]) => {
+      stage.classList.toggle("is-offscreen", !entry.isIntersecting);
+      updatePicker(reading);                                   // the picker hides with the drawing
+    }, { rootMargin: "60px 0px" }).observe(stage);
   }
 }
 

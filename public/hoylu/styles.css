@@ -444,6 +444,38 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   }
 }
 
+/* --- Chapter picker (nav.chapter-nav) --------------------------------------
+   One circle per chapter on the right edge, joined by a line. script.js adds
+   .is-on while the story is on screen and aria-current="step" to the chapter
+   being read; read chapters get .is-read. Each circle's colour is --c. */
+.chapter-nav { display: none; }
+@media (min-width: 961px) {
+  .chapter-nav {
+    display: block; position: fixed; z-index: 15; top: 50%; right: 30px;
+    transform: translateY(-50%);
+    opacity: 0; visibility: hidden; transition: opacity .4s var(--ease), visibility .4s;
+  }
+  .chapter-nav.is-on { opacity: 1; visibility: visible; }
+  .chapter-nav ol { position: relative; display: flex; flex-direction: column; gap: 22px; margin: 0; padding: 0; list-style: none; }
+  .chapter-nav ol::before { content: ""; position: absolute; top: 6px; bottom: 6px; left: 50%; width: 1px; margin-left: -.5px; background: #4a5683; }
+  .chapter-nav a {
+    position: relative; display: block; width: 12px; height: 12px; border-radius: 50%;
+    border: 1.5px solid #8494cf; background: var(--bg);
+    transition: background .3s var(--ease), border-color .3s var(--ease), transform .3s var(--ease);
+  }
+  .chapter-nav a::after { content: ""; position: absolute; inset: -9px; }       /* a bigger target to click */
+  .chapter-nav a.is-read { background: #8494cf; }
+  .chapter-nav a[aria-current="step"] { background: var(--c); border-color: var(--c); transform: scale(1.35); }
+  .chapter-nav a:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+  .cn-label {
+    position: absolute; top: 50%; right: 24px; transform: translate(6px, -50%);
+    padding: 5px 10px; border-radius: 6px; background: #1b2236; color: #fff;
+    font-size: 12px; font-weight: 600; white-space: nowrap;
+    opacity: 0; pointer-events: none; transition: opacity .25s var(--ease), transform .25s var(--ease);
+  }
+  .chapter-nav a:is(:hover, :focus-visible) .cn-label { opacity: 1; transform: translate(0, -50%); }
+}
+
 /* --- The stage (pinned drawing) ------------------------------------------- */
 .journey-stage {
   grid-column: 2; grid-row: 1 / span 7;           /* 7 = the number of chapters; change it if you add one */
@@ -824,6 +856,10 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 .roles-list > div { position: relative; padding-left: 22px; }
 .roles-list > div::before { content: ""; position: absolute; left: 0; top: 9px; width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
 .roles-list dt { color: #fff; font-size: 18px; font-weight: 700; }
+.roles-list dt a { color: inherit; text-decoration: none; }
+.roles-list dt a span { display: inline-block; color: var(--blue-soft); font-size: .8em; transition: transform .35s var(--ease); }
+.roles-list dt a:hover { color: var(--blue-soft); }
+.roles-list dt a:hover span { transform: translate(2px, -2px); }
 .roles-list dd { margin: 2px 0 0; color: var(--muted); font-size: 16px; line-height: 1.5; }
 
 
@@ -835,6 +871,8 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 .closing-hoylu { padding: clamp(72px, 12vh, 140px) 0; text-align: center; }
 .closing-hoylu .wrap { display: grid; justify-items: center; }
 .close-mark { width: clamp(80px, 8vw, 112px); height: auto; margin-bottom: 28px; overflow: visible; }
+.close-p6 { max-width: 46ch; margin: -4px 0 26px; color: var(--muted); font-size: 17px; line-height: 1.5; }
+.close-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 22px; }
 .cm-bar { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); transition: transform .8s cubic-bezier(.2, 1, .3, 1) calc(.1s + var(--i, 0) * .15s); }
 .cm-dot { transform-box: fill-box; transform-origin: center; transform: scale(0); transition: transform .5s cubic-bezier(.2, 1.4, .4, 1) calc(.6s + var(--i, 0) * .15s); }
 .closing-hoylu.is-in :is(.cm-bar, .cm-dot) { transform: none; }

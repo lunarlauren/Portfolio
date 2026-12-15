@@ -48,7 +48,7 @@
        from this site (fonts/, declared in styles.css §1) and preloaded so the
        first paint already uses it: no trip to Google Fonts. -->
   <link rel="preload" href="/hoylu/fonts/montserrat-400-700.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/hoylu/styles.css?v=74-thin-people">
+  <link rel="stylesheet" href="/hoylu/styles.css?v=75-picker">
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -79,6 +79,23 @@
          its number is written onto the drawing's figure, which changes to match.
          On phones each chapter's words sit in .j-card, pinned to the bottom of
          the screen. Nav links point at chapters 1 (#story), 3 (#field), 6 (#reports). -->
+    <!-- ===================== CHAPTER PICKER =====================
+         Desktop only: one circle per chapter on the right edge, joined by a
+         line. The current chapter is filled in its colour, read ones are
+         filled grey-blue; hover or focus shows the name; click to jump.
+         script.js keeps it in step (aria-current) and shows it only while the
+         story is on screen. -->
+    <nav class="chapter-nav" aria-label="Chapters">
+      <ol>
+          <li style="--c:var(--blue-soft)"><a href="#story" data-step="1"><span class="cn-label">1 · Visualize the work</span></a></li>
+          <li style="--c:var(--yellow)"><a href="#chapter-2" data-step="2"><span class="cn-label">2 · Every way you plan</span></a></li>
+          <li style="--c:var(--green)"><a href="#field" data-step="3"><span class="cn-label">3 · Connect the field</span></a></li>
+          <li style="--c:var(--coral)"><a href="#chapter-4" data-step="4"><span class="cn-label">4 · Why plans change</span></a></li>
+          <li style="--c:var(--coral)"><a href="#chapter-5" data-step="5"><span class="cn-label">5 · Settle the order</span></a></li>
+          <li style="--c:var(--blue-soft)"><a href="#reports" data-step="6"><span class="cn-label">6 · Clear reporting</span></a></li>
+      </ol>
+    </nav>
+
     <section class="hero journey" id="top" aria-labelledby="hero-title">
       <div class="wrap journey-grid">
 
@@ -90,7 +107,7 @@
           <p class="lede">Hoylu connects the master schedule to the work happening in the field, so every team plans together, coordinates what depends on what, and sees change as it happens.</p>
           <div class="hero-actions">
             <a class="btn" href="https://www.hoylu.com/meet/" target="_blank" rel="noopener noreferrer">Request a demo <span aria-hidden="true">↗</span></a>
-            <a class="text-link" href="#story">See how it works <span aria-hidden="true">↓</span></a>
+            <a class="text-link" href="https://www.hoylu.com/videos/?wchannelid=v6x0n6nzic&amp;wmediaid=0ky14rnazt" target="_blank" rel="noopener noreferrer">Watch the video <span aria-hidden="true">↗</span></a>
           </div>
           <p class="concept-note">Website concept by <a href="mailto:Aphrosanimation@gmail.com">Laur3n</a> · work in progress · not the official Hoylu site</p>
         </div>
@@ -226,7 +243,7 @@
         </article>
 
         <!-- Chapter 2. Drawing: the site steps aside; the same six tasks on four boards (pull plan, weekly, huddle, retro). -->
-        <article class="j-step" data-step="2" aria-labelledby="step-2">
+        <article class="j-step" data-step="2" id="chapter-2" aria-labelledby="step-2">
           <div class="j-card">
             <p class="step-label">02 · A workspace that adapts</p>
             <h2 id="step-2">One set of tasks.<br><em>Every way you plan.</em></h2>
@@ -246,7 +263,7 @@
         </article>
 
         <!-- Chapter 4. Drawing: storm, rain, the pour stopped; cards shift right. -->
-        <article class="j-step" data-step="4" aria-labelledby="step-4">
+        <article class="j-step" data-step="4" id="chapter-4" aria-labelledby="step-4">
           <div class="j-card">
             <p class="step-label">04 · Understand why plans change</p>
             <h2 id="step-4">Rain stops the pour.<br><em>The reason goes on the task.</em></h2>
@@ -256,7 +273,7 @@
         </article>
 
         <!-- Chapter 5. Drawing: the clash on Level 2 glows coral; Ana and Dev reorder the cards. -->
-        <article class="j-step" data-step="5" aria-labelledby="step-5">
+        <article class="j-step" data-step="5" id="chapter-5" aria-labelledby="step-5">
           <div class="j-card">
             <p class="step-label">05 · Resolve conflicts together</p>
             <h2 id="step-5">Four trades. One floor.<br><em>Settle the order together.</em></h2>
@@ -299,10 +316,10 @@
         <p class="step-label">One project, every perspective</p>
         <h2 id="teams-title">Everyone sees the plan<br><em>from where they stand.</em></h2>
         <dl class="roles-list">
-          <div style="--c:var(--blue)"><dt>General contractors</dt><dd>Run the plan from the trailer, sort out clashes and keep progress in view.</dd></div>
-          <div style="--c:var(--yellow)"><dt>Trade partners</dt><dd>Update work from the floor, log why it slipped and see when an area is ready.</dd></div>
-          <div style="--c:var(--green)"><dt>Owners</dt><dd>Follow the whole building from pre-construction to handover.</dd></div>
-          <div style="--c:var(--coral)"><dt>Design-build teams</dt><dd>Mark up drawings and connect design changes to the work on site.</dd></div>
+          <div style="--c:var(--blue)"><dt><a href="https://www.hoylu.com/hoylu-for-general-contractors/" target="_blank" rel="noopener noreferrer">General contractors <span aria-hidden="true">↗</span></a></dt><dd>Run the plan from the trailer, sort out clashes and keep progress in view.</dd></div>
+          <div style="--c:var(--yellow)"><dt><a href="https://www.hoylu.com/hoylu-for-trade-contractors/" target="_blank" rel="noopener noreferrer">Trade partners <span aria-hidden="true">↗</span></a></dt><dd>Update work from the floor, log why it slipped and see when an area is ready.</dd></div>
+          <div style="--c:var(--green)"><dt><a href="https://www.hoylu.com/hoylu-for-owners/" target="_blank" rel="noopener noreferrer">Owners <span aria-hidden="true">↗</span></a></dt><dd>Follow the whole building from pre-construction to handover.</dd></div>
+          <div style="--c:var(--coral)"><dt><a href="https://www.hoylu.com/hoylu-for-design-and-design-build-firms/" target="_blank" rel="noopener noreferrer">Design-build teams <span aria-hidden="true">↗</span></a></dt><dd>Mark up drawings and connect design changes to the work on site.</dd></div>
         </dl>
       </div>
     </section>
@@ -319,7 +336,11 @@
           <circle class="cm-dot" cx="50.5" cy="86.72" r="12.78" fill="#fff" style="--i:2"/>
         </svg>
         <h2 id="close-title">The master schedule tells you where you’re going.<br><em>Hoylu helps everyone get there.</em></h2>
-        <a class="btn" href="https://www.hoylu.com/meet/" target="_blank" rel="noopener noreferrer">Request a demo <span aria-hidden="true">↗</span></a>
+        <p class="close-p6">Works with your master schedule: import and export plans with Primavera&nbsp;P6.</p>
+        <div class="close-actions">
+          <a class="btn" href="https://www.hoylu.com/meet/" target="_blank" rel="noopener noreferrer">Request a demo <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="https://www.hoylu.com/videos/?wchannelid=v6x0n6nzic&amp;wmediaid=0ky14rnazt" target="_blank" rel="noopener noreferrer">Watch the video <span aria-hidden="true">↗</span></a>
+        </div>
         <p class="concept-footnote">Concept website by Laur3n · Claims, customer proof, and product visuals should be reviewed by Hoylu before production.</p>
       </div>
     </section>
@@ -327,6 +348,6 @@
 
   <!-- ===================== FOOTER ===================== -->
   <footer class="site-footer"><div class="wrap">Hoylu website concept · Laur3n · Not an official Hoylu property</div></footer>
-  <script src="/hoylu/script.js?v=74-thin-people" defer></script>
+  <script src="/hoylu/script.js?v=75-picker" defer></script>
 </body>
 </html>
