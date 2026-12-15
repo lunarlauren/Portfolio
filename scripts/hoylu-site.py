@@ -13,8 +13,8 @@ WHAT THIS MAKES
     Everything is vector line art with ONE outline weight (LW); the workers'
     outlines are scaled so they match it at their drawn size. The workers are Hoylu's own,
     cut from its crane illustration (scripts/hoylu-art/figure-*.svg) and
-    restyled to the same outline; the only picture is Hoylu's mobile task list
-    on the foreman's phone (public/hoylu/img/task-list-mobile.webp).
+    restyled to the same outline. There are no pictures: even the task list on
+    the foreman's phone is drawn.
 
     The page never swaps drawings. The same drawing stays on screen through the
     whole story, and each chapter shows, hides, recolours or moves its parts:
@@ -53,7 +53,7 @@ LAYERS (back to front) — the ids styles.css and script.js rely on
     #loader #mixer #pickup   vehicles
     #people          Hoylu's workers; #foreman (with tablet) and #next-crew
                      (drywall) are the ones the story moves
-    #phone-ui        Hoylu's mobile task list, beside the foreman (chapters 3-4)
+    #phone-ui        a phone with a task list, beside the foreman (chapters 3-4)
     #weather         .storm sky, .rain drops (.drop), clouds (chapter 4)
     #sheet           the "Level 2 · Look-ahead" board, read straight on, with
                      .formats (four ways to plan, chapter 2) and .reports (PPC
@@ -432,14 +432,46 @@ def layer_people():
 
 
 def layer_phone():
-    """Hoylu's mobile task list, in a phone floating beside the foreman
-    (chapters 3 and 4): where he marks work done and logs why it slipped.
-    The picture's address is in data-href, not href, so it doesn't compete with
-    the page's first paint; script.js swaps it in once the page has loaded."""
-    x, y, w = 492, 386, 64
-    h = w * 874 / 402
-    return g(f'<rect x="{x - 4}" y="{y - 4}" width="{w + 8}" height="{h + 8}" rx="9" fill="#141927" stroke="{EDGE}" stroke-width="1.2"/>'
-             f'<image data-href="/hoylu/img/task-list-mobile.webp" x="{x}" y="{y}" width="{w}" height="{h:.1f}"/>', id_="phone-ui")
+    """A phone floating beside the foreman (chapters 3 and 4), drawn as a
+    simple illustration of a mobile task list: a row of tabs, a header, then
+    one row per task (trade colour chip, task name, due date, status). The top
+    task carries a green tick (the foreman just marked it done); two rows carry
+    a red warning (the variance he logs). Fills only, no outlines, so it stays
+    crisp at this small size."""
+    x, y, w, h = 492, 386, 64, 139
+    def rect(rx, ry, rw, rh, fill, r=0.6):
+        return f'<rect x="{rx:.1f}" y="{ry:.1f}" width="{rw:.1f}" height="{rh:.1f}" rx="{r}" fill="{fill}"/>'
+    parts = [f'<rect x="{x - 4}" y="{y - 4}" width="{w + 8}" height="{h + 8}" rx="9" fill="#141927" stroke="{EDGE}" stroke-width="1.2"/>',
+             rect(x, y, w, h, "#1d2235", 6)]
+    # tabs: the third (task list) is the active one, underlined
+    for i in range(5):
+        parts.append(rect(x + 4 + i * 11.2, y + 6, 8, 8, "#c77dff" if i == 2 else "#353c5a", 1.6))
+    parts.append(rect(x + 3, y + 16.5, w - 6, 0.8, "#c77dff", 0.4))
+    # title line ("Task List") and the column header
+    parts += [rect(x + 4, y + 21, 4, 3, "#d8dcef", 0.4), rect(x + 10, y + 21.3, 16, 2.4, "#d8dcef", 1.2),
+              rect(x + 4, y + 28, 7, 1.4, "#6f7697"), rect(x + 14, y + 28, 10, 1.4, "#6f7697"),
+              rect(x + 40, y + 28, 7, 1.4, "#6f7697"), rect(x + 53, y + 28, 7, 1.4, "#6f7697")]
+    # task rows: (trade chip colour, name width, status) — status: done / ok / late
+    rows = [("#9fb3c8", 20, "done"), ("#e3d36b", 22, "ok"), ("#5b8def", 18, "late"),
+            ("#c77dff", 21, "ok"), ("#3ddc97", 17, "ok"), ("#efe7b4", 19, "late"),
+            ("#f5a623", 22, "ok"), ("#e3a0a0", 16, "ok")]
+    ry, rh = y + 32, 12.8
+    for n, (chip, tw, status) in enumerate(rows):
+        top = ry + n * rh
+        parts += [rect(x + 2, top, w - 4, rh - 0.8, "#2a3049" if n % 2 == 0 else "#242a40", 0.8),
+                  rect(x + 4, top + 5.2, 7, 3, chip, 0.6),
+                  rect(x + 14, top + 3.2, tw, 1.8, "#d8dcef", 0.9),
+                  rect(x + 14, top + 6.6, tw * 0.6, 1.5, "#8e95b3", 0.75),
+                  rect(x + 40, top + 5, 8, 1.6, "#b4bad3", 0.8)]
+        sx, sy = x + 56.5, top + 6
+        if status == "done":
+            parts.append(f'<circle cx="{sx:.1f}" cy="{sy:.1f}" r="2.8" fill="#3ddc97"/>'
+                         f'<path d="M{sx - 1.4:.1f} {sy:.1f} l1 1 l1.9 -2" fill="none" stroke="#1d2235" stroke-width=".8" stroke-linecap="round" stroke-linejoin="round"/>')
+        else:
+            parts.append(rect(sx - 1.6, sy - 1.8, 3.2, 3.4, "#c9cde0", 0.5))
+            if status == "late":
+                parts.append(f'<path d="M{sx - 6.5:.1f} {sy + 1.8:.1f} l2 -3.8 l2 3.8 z" fill="#ff4f6d"/>')
+    return g("".join(parts), id_="phone-ui")
 
 
 def layer_weather():

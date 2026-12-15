@@ -745,7 +745,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 [data-step="2"] .site .formats .fmt { opacity: 1; transform: none; transition-delay: calc(.3s + var(--i) * .18s); }
 
 /* --- Chapter 3: mark it done, the next crew moves in.
-   The foreman's phone shows Hoylu's mobile task list; Level 2's status band
+   The foreman's phone shows his task list; Level 2's status band
    turns green once the pulse lands (script.js adds .seq-done), and the
    drywall crew walks to the building. */
 :is([data-step="3"], [data-step="4"]) .site #phone-ui { opacity: 1; }
