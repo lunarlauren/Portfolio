@@ -184,6 +184,10 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 }
 @media (hover: none) and (pointer: coarse) {
   .read-progress { width: 4px; pointer-events: none; }   /* touch screens: indicator only, swipes pass through */
+  /* Stop short of the bottom edge: Safari on iPhone treats a fixed element that
+     touches the bottom as a bar and paints its colour behind the toolbar, which
+     hid the page's lowest few lines. 100svh ends above the toolbar. */
+  .read-progress { bottom: auto; height: 100vh; height: 100svh; }
 }
 
 
