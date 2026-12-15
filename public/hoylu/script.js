@@ -60,7 +60,7 @@ const CHAPTERS = [
     labels: [["board", "The plan, in the site trailer", "blue", [0, -18]]],
     pulse: true,
   },
-  { // 1 · Plan where the work happens — the building lifts apart into its floors
+  { // 1 · Visualize where work happens — the building lifts apart into its floors
     camera: { desktop: [330, -70, 660, 620], phone: [350, -75, 400, 640] },
     cards: "zones", status: { c1: "wip", c2: "wip" }, links: true,
     tone: "blue",
@@ -460,6 +460,38 @@ if (stage && site && chapters.length) {
   // Start: frame the whole site, then find the chapter in view.
   moveCamera(frameFor(0), true);
   onScroll();
+
+  // Trackpads make it easy to fly past a chapter. On desktop, when a scroll
+  // would carry a chapter past the middle of the screen, the page stops with
+  // that chapter's words centred and holds: the rest of that swipe (its
+  // momentum) is ignored, so one swipe moves one chapter. The next swipe, after
+  // a short pause in scrolling (GAP_MS), carries on; a hold never lasts more
+  // than MAX_HOLD_MS. Off for reduced motion and on phones. Keyboard,
+  // scrollbar and links are never held.
+  const GAP_MS = 160, MAX_HOLD_MS = 3000;
+  const canHold = window.matchMedia("(min-width: 961px) and (prefers-reduced-motion: no-preference)");
+  const header = document.querySelector(".site-header");
+  let heldAt = 0, lastWheel = 0;
+  const centredAt = el => {                          // the scroll position that centres el below the header
+    const box = el.getBoundingClientRect(), top = header ? header.offsetHeight : 68;
+    return Math.round(box.top + scrollY + box.height / 2 - (top + (innerHeight - top) / 2));
+  };
+  window.addEventListener("wheel", event => {
+    if (!canHold.matches || event.ctrlKey || Math.abs(event.deltaY) < Math.abs(event.deltaX)) return;
+    const now = performance.now(), sinceLast = now - lastWheel;
+    lastWheel = now;
+    if (heldAt) {
+      if (sinceLast < GAP_MS && now - heldAt < MAX_HOLD_MS) { event.preventDefault(); return; }
+      heldAt = 0;                                    // a new swipe: let it through
+    }
+    const dy = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
+    const from = scrollY, to = from + dy;
+    const stop = chapters.map(centredAt).find(y => dy > 0 ? y > from + 2 && y <= to : y < from - 2 && y >= to);
+    if (stop === undefined) return;
+    event.preventDefault();
+    window.scrollTo({ top: stop, behavior: "instant" });
+    heldAt = now;
+  }, { passive: false });
 
   // Pause looping motion (rain, the pulse) while the drawing is off screen.
   if ("IntersectionObserver" in window) {

@@ -680,6 +680,14 @@ svg = (f'<svg class="site" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/s
        f'font-family="Montserrat, system-ui, sans-serif" data-blueprint=\'{json.dumps(BLUEPRINT, separators=(",", ":"))}\'>'
        + "".join(LAYERS) + '</svg>')
 
+# Line weight for the whole drawing, applied last: every outline (stroke-width up
+# to 4; the PPC donut's thick ring is a shape, not an outline) is multiplied by
+# this. 0.5 = the fine hairline look. styles.css §11 uses the same halved widths
+# for the task cards and dependency lines.
+STROKE_SCALE = 0.5
+svg = re.sub(r'stroke-width="([0-9.]+)"',
+             lambda m: f'stroke-width="{float(m.group(1)) * STROKE_SCALE:g}"' if float(m.group(1)) <= 4 else m.group(0), svg)
+
 if __name__ == "__main__":
     page = pathlib.Path(__file__).resolve().parent.parent / "public" / "hoylu" / "index.html"
     html, n = re.subn(r'<svg class="site" viewBox.*?</svg>', lambda m: svg, page.read_text(), count=1, flags=re.S)
