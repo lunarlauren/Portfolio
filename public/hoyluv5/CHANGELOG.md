@@ -12,6 +12,36 @@ Ground rules (kept by every run):
   placeholders until Hoylu supplies approved ones.
 - Render and inspect desktop and phone, scroll both ways, before deploying.
 
+## 2026-12-21 · Each team card carries its own customer voice
+Sources: Genesys Growth, "Best practices for designing persona-based landing
+pages" (Feb 2026): "CTOs need to see technical credibility signals. CFOs need
+ROI indicators. End users need usability proof."; ConversionWax, "Role-Based
+Feature Highlighting": "Stop showing one-size-fits-all product tours."
+Customer stories read in full on hoylu.com this run: "How DAVIS Construction
+uses Hoylu to enhance scheduling, safety, and collaboration" (Shawn Mongold,
+Senior superintendent); "W. M. Jordan Company drives successful corporate
+Lean practices with Hoylu" (Josh Nelms, superintendent and Lean coach);
+Walbridge / Scout Motors (already cited on the page).
+- The hero's "Built for" chips send each role to its card in Solutions, but
+  every card held only a generic sentence and a link off the page, so a
+  superintendent or trade partner who self-identified got no proof that
+  people like them use Hoylu.
+- General contractors: DAVIS's senior superintendent, "It gets your trade
+  partners talking with each other and prompts us to set up those
+  coordination meetings". Trade partners: W. M. Jordan's superintendent,
+  "Two of our trade contractors now use Hoylu exclusively". Owners: the
+  Scout Motors owner plans alongside Walbridge and the trades (paraphrase of
+  the case study, not a quote). Each links "Read the story" to hoylu.com.
+  Design teams get nothing: no design-firm story was found, so none invented.
+- Quotes verbatim and unpunctuated where the source sentence goes on; no
+  numbers added. Both new names are already published by Hoylu; they fall
+  under the existing review note on customer claims.
+- Checked at 1440×900, 390×844 (with and without reduced motion) and 375×667:
+  wheel-scrolled the whole page forward and back, no console errors, no
+  horizontal overflow, quotes and links wrap cleanly beside the drawings.
+  axe-core: 0 violations at both sizes. check-content passes.
+  styles.css ?v=v5-8.
+
 ## 2026-12-21 · A demo ask straight after the customer proof
 Sources: SaaS Hero, "Landing Page CTA Placement: The 7-Position Framework"
 (updated Dec 17 2026): position 3, the trust-boost CTA, "Placing CTAs near

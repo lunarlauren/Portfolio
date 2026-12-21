@@ -1568,3 +1568,10 @@ html { scroll-snap-type: none !important; }
   .proof-cta { margin-top: 32px; padding: 18px; }
   .proof-cta p { font-size: 16px; }
 }
+
+/* Solutions: one published customer voice per role (2026-12-21) */
+.team-list .team-proof { max-width: 46ch; margin: 0 0 14px; padding-left: 12px; border-left: 2px solid var(--blue-soft); }
+.team-list .team-proof blockquote { margin: 0 0 4px; color: #fff; font-size: 15px; font-weight: 500; line-height: 1.45; }
+.team-list .team-proof figcaption, .team-list p.team-proof-note { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.team-list .team-proof a { display: block; width: fit-content; margin-top: 2px; color: var(--blue-soft); font-weight: 600; white-space: nowrap; }
+@media (max-width: 960px) { .team-list li { align-items: start; } }
