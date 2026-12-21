@@ -12,6 +12,28 @@ Ground rules (kept by every run):
   placeholders until Hoylu supplies approved ones.
 - Render and inspect desktop and phone, scroll both ways, before deploying.
 
+## 2026-12-21 · Hero proof moved up beside the demo button
+Sources: KrishaWeb, "What a High-Converting SaaS Homepage Needs in 2026"
+(Apr 28 2026): "Social proof works when it is specific, near the decision,
+and visible without scrolling"; Tenet, "SaaS Website Hero Section Best
+Practices" (Feb 7 2026): "Bring trust signals into the hero section instead
+of hiding them further down the page" and "One or two strong signals work
+better than many weak ones"; dev.to, "What Should Be Above the Fold on Your
+SaaS Website": put the strongest proof "within visual reach of the CTA".
+- The hero's two real proof points (Chandos "2 months" regained, linked to
+  the story, and "130,000+ users") sat below the second paragraph and the
+  planning methods: at 1440×900 they ended at the very bottom edge, and at
+  390×844 they started about 200px below the first screen. They now sit
+  straight under "Request a demo" (top at y≈562 on desktop, y≈765 on a
+  390×844 phone, so the Chandos line is fully in the first screen).
+- The six placeholder logo tiles stay lower, after the planning methods, so
+  the first screen shows one or two specific signals, not empty boxes.
+  Same words, same links; nothing new claimed.
+- Checked at 1440×900, 1280×720, 390×844 (with and without reduced motion)
+  and 375×667: wheel-scrolled the whole page forward and back, no console
+  errors, no horizontal overflow, proof text wraps cleanly. check-content
+  passes. styles.css ?v=v5-6.
+
 ## 2026-12-21 · FAQ answers the security and IT question
 Sources: support.hoylu.com, "Enterprise FAQ" (updated Mar 27 2026): data
 "stored on Microsoft's Azure Cloud Services"; "Organizations own their own
