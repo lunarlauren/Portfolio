@@ -23,10 +23,11 @@ WHAT THIS MAKES
                                      (.build-one/-two/-three/-glass)
         step 6  .model-finish        the glazed building, plaza, trees and people
 
-    The drawing carries no text: the chapter copy beside it tells the story.
-    So this script also removes V2's original in-drawing words (the lifecycle
-    stepper, chapter titles, callouts, planning panels and caption), and the
-    camera (fit_camera) zooms the scene to fill the whole drawing.
+    Like V1, each chapter also shows Hoylu at work in the scene: a small,
+    wordless plan board (top right) whose coloured tasks are tied by dashed
+    lines to the part of the site they plan, and ONE short label (LABELS).
+    V2's older in-drawing words (lifecycle stepper, chapter titles, callouts,
+    planning panels, caption) are removed; the chapter copy tells the story.
 
 HOW TO RUN (from the repo root)
     python3 scripts/hoyluv2-scene.py
@@ -374,6 +375,187 @@ def strip_text(svg):
     return head + model_ + tail
 
 
+# =============================================================================
+# Hoylu in the scene: one plan board and one short label per chapter
+# =============================================================================
+# The board floats in the sky at the top right, like V1's plan above the
+# trailer. Its tasks are wordless coloured bars; dashed lines tie them to the
+# part of the site they plan. Each chapter's board and label sit in
+# <g class="life-state" data-life="k">, which V2's CSS shows one at a time.
+BD_X, BD_Y, BD_W, BD_H = 474, 40, 232, 124      # the board, in drawing pixels
+LABELS = {
+    0: (LAVENDER, "One plan, concept to handover"),
+    1: (BLUE, "Every option on one board"),
+    2: (YELLOW, "Design steps in sequence"),
+    3: (GREEN, "Owner and bidders, one plan"),
+    4: (YELLOW, "Each task tied to its route"),
+    5: (GREEN, "Done on site, updated in the plan"),
+    6: (GREEN, "Every issue closed and signed off"),
+}
+CHIPS = {"blue": v1.UI_BLUE, "green": v1.UI_GREEN, "yellow": v1.COMMITTED, "coral": v1.UI_CORAL,
+         "teal": v1.UI_TEAL, "lav": "#c9c4fb"}
+
+
+def board_frame(cols=0):
+    x, y, w, h = BD_X, BD_Y, BD_W, BD_H
+    p = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="7" fill="{v1.UI_COL}" stroke="{v1.UI_LINE}" stroke-width="1.2"/>',
+         f'<path d="M{x} {y + 16} V{y + 7} a7 7 0 0 1 7 -7 H{x + w - 7} a7 7 0 0 1 7 7 V{y + 16} Z" fill="{v1.UI_BG}"/>']
+    p += [f'<circle cx="{x + 10 + i * 8}" cy="{y + 8}" r="2.2" fill="{c}"/>' for i, c in enumerate((CORAL, YELLOW, GREEN))]
+    p.append(f'<rect x="{x + w - 46}" y="{y + 5.5}" width="36" height="5" rx="2.5" fill="{v1.UI_PANEL}"/>')
+    for k in range(1, cols):
+        cx = x + 8 + k * (w - 16) / cols
+        p.append(f'<line x1="{cx:.1f}" y1="{y + 22}" x2="{cx:.1f}" y2="{y + h - 6}" stroke="{v1.UI_PANEL}" stroke-width="1"/>')
+    return "".join(p)
+
+
+def task(x, y, w, chip, cls="", h=9):
+    """A wordless Hoylu task: tinted body, a solid tab and a status notch."""
+    c = CHIPS[chip]
+    k = f' class="{cls}"' if cls else ""
+    return (f'<g{k}><rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h}" rx="2" fill="{v1.tint(c, .5)}"/>'
+            f'<rect class="tk-tab" x="{x:.1f}" y="{y:.1f}" width="3.2" height="{h}" rx="1.5" fill="{c}"/>'
+            f'<rect x="{x + 6:.1f}" y="{y + h / 2 - 1:.1f}" width="{max(4, w * .45):.1f}" height="2" rx="1" fill="{v1.UI_PANEL}" opacity=".55"/></g>')
+
+
+def link(x0, y0, site_pt, colour=EDGE, ring=True):
+    """A dashed line from a board task to a point on site, with a ring there."""
+    x1, y1 = iso(*site_pt)
+    out = (f'<path d="M{x0:.1f} {y0:.1f}L{x1:.1f} {y1:.1f}" fill="none" stroke="{colour}" stroke-width="1.1" '
+           f'stroke-dasharray="3 4" stroke-linecap="round" class="life-flow"/>')
+    if ring:
+        out += (f'<circle cx="{x1:.1f}" cy="{y1:.1f}" r="5" fill="{colour}" opacity=".18"/>'
+                f'<circle cx="{x1:.1f}" cy="{y1:.1f}" r="2.6" fill="{v1.UI_BG}" stroke="{colour}" stroke-width="1.3"/>')
+    return out
+
+
+def label(k):
+    colour, text = LABELS[k]
+    w = 30 + len(text) * 8.1
+    x, y = BD_X + BD_W - w, BD_Y - 35
+    return (f'<g class="scene-label"><rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="27" rx="13.5" fill="{v1.UI_BG}" stroke="{EDGE_SOFT}" stroke-width="1"/>'
+            f'<circle cx="{x + 14:.1f}" cy="{y + 13.5}" r="3.8" fill="{colour}"/>'
+            f'<text x="{x + 24:.1f}" y="{y + 18.4}" font-size="14" font-weight="700" fill="#fff">{text}</text></g>')
+
+
+def rows(n, top=None, gap=14):
+    top = BD_Y + 26 if top is None else top
+    return [top + i * gap for i in range(n)]
+
+
+def state(k, content):
+    return f'<g class="life-state scene-state" data-life="{k}">{content}{label(k)}</g>'
+
+
+def chapter_states():
+    x0, xw = BD_X + 10, BD_W - 20
+    L = BD_X                                             # links leave from the board's left edge
+    out = []
+
+    # 0 · one plan across the whole life of the building: six phases, work spanning them
+    p = [board_frame()]
+    seg = xw / 6
+    phase = ("lav", "blue", "teal", "yellow", "green", "green")
+    p += [f'<rect x="{x0 + i * seg + 1:.1f}" y="{BD_Y + 24}" width="{seg - 2:.1f}" height="5" rx="2.5" fill="{CHIPS[c]}"/>' for i, c in enumerate(phase)]
+    for r, (a, b, c) in zip(rows(6, BD_Y + 36, 13.5), ((0, 1.6, "lav"), (1, 2.4, "blue"), (1.8, 3.2, "teal"), (2.6, 4.4, "yellow"), (3.8, 5.6, "green"), (5, 6, "green"))):
+        p.append(task(x0 + a * seg, r, (b - a) * seg - 2, c))
+    p.append(link(L, BD_Y + 60, (BX + BW, BY, NL * FH), LAVENDER))
+    out.append(state(0, "".join(p)))
+
+    # 1 · concept options as sticky notes, each tied to its zone on the plot
+    p = [board_frame()]
+    notes = [("blue", (BX + 3.2, BY + 2.4, 0)), ("lav", (BX + 8.8, BY + 2.4, 0)),
+             ("teal", (BX + 3.2, BY + 6.3, 0)), ("coral", (BX + 8.8, BY + 6.3, 0))]
+    line_col = {"blue": BLUE, "lav": LAVENDER, "teal": MINT, "coral": CORAL}
+    for i, (c, pt) in enumerate(notes):
+        nx, ny = x0 + 6 + (i % 2) * 52, BD_Y + 28 + (i // 2) * 46
+        p.append(f'<rect x="{nx}" y="{ny}" width="42" height="38" rx="3" fill="{CHIPS[c] if c != "teal" else v1.UI_TEAL}" opacity=".9"/>'
+                 f'<rect x="{nx + 6}" y="{ny + 9}" width="26" height="3" rx="1.5" fill="{v1.UI_BG}" opacity=".35"/>'
+                 f'<rect x="{nx + 6}" y="{ny + 16}" width="18" height="3" rx="1.5" fill="{v1.UI_BG}" opacity=".35"/>')
+        p.append(link(nx, ny + 19, pt, line_col[c]))
+    for j, (dx, dy) in enumerate(((122, 30), (162, 44), (128, 76), (170, 92))):
+        p.append(f'<rect x="{BD_X + dx}" y="{BD_Y + dy}" width="30" height="24" rx="3" fill="{v1.UI_PANEL}"/>')
+    out.append(state(1, "".join(p)))
+
+    # 2 · design steps in order, each waiting on the last, landing on the massing
+    p = [board_frame()]
+    steps = [(0, 60, "blue"), (56, 64, "yellow"), (116, 70, "green")]
+    for r, (a, w, c) in zip(rows(3, BD_Y + 34, 28), steps):
+        p.append(task(x0 + a, r, w, c, h=12))
+    for (a, w, _), (b, _, _), r in zip(steps, steps[1:], rows(2, BD_Y + 34, 28)):
+        p.append(f'<path d="M{x0 + a + w:.1f} {r + 6} h6 v22 h{b - a - w - 6:.1f}" fill="none" stroke="{LAVENDER}" stroke-width="1.1" stroke-dasharray="2 3"/>')
+    p.append(link(x0 + 116, BD_Y + 96, (BX + BW, BY + 3, NL * FH * .6), YELLOW))
+    out.append(state(2, "".join(p)))
+
+    # 3 · the owner's side and the bidder's side of the same plan
+    p = [board_frame(cols=2)]
+    half = (BD_W - 16) / 2
+    for r in rows(5, BD_Y + 28, 18):
+        p.append(task(x0, r, half - 16, "blue"))
+        p.append(task(x0 + half + 2, r, half - 16, "green"))
+    my = BD_Y + 62
+    p.append(f'<path d="M{x0 + half - 12:.1f} {my} h18 m-4 -3 l4 3 l-4 3" fill="none" stroke="{BLUE}" stroke-width="1.3"/>'
+             f'<path d="M{x0 + half + 8:.1f} {my + 18} h-18 m4 -3 l-4 3 l4 3" fill="none" stroke="{GREEN}" stroke-width="1.3"/>')
+    p.append(link(L, BD_Y + 46, (5.9, 17.8, 4.2), BLUE))                    # to the owner's people
+    p.append(link(L, BD_Y + 98, (BX + BW, BY + 4, NL * FH * .55), GREEN))  # to the building being bid
+    out.append(state(3, "".join(p)))
+
+    # 4 · a pull plan whose three tasks are the three routes in the frame
+    p = [board_frame()]
+    sx, sy = BX + 5, BY + 3.4
+    routes = [("yellow", YELLOW, (BX + BW - .8, sy + .7, 1 * FH + 2.4)),
+              ("green", GREEN, (BX + 1, BY + BD - .8, 2 * FH + 2.4)),
+              ("blue", BLUE, (BX + BW - .8, BY + BD - 1, 3 * FH + 2.4))]
+    for i, (r, (c, colour, pt)) in enumerate(zip(rows(3, BD_Y + 32, 30), routes)):
+        p.append(task(x0 + i * 52, r, 96, c, h=12))
+        p.append(link(x0 + i * 52, r + 6, pt, colour))
+    out.append(state(4, "".join(p)))
+
+    # 5 · the week's work: each floor's task turns green as the floor is built
+    p = [board_frame(cols=5)]
+    for i, r in enumerate(rows(3, BD_Y + 28, 24)):
+        p.append(task(x0 + i * 40, r, 92, "yellow", cls=f"wk wk-{i + 1}", h=12))
+    mx, my = x0, BD_Y + BD_H - 18
+    p.append(f'<rect x="{mx}" y="{my}" width="{xw}" height="6" rx="3" fill="{v1.UI_PANEL}"/>'
+             f'<rect class="wk-meter" x="{mx}" y="{my}" width="{xw}" height="6" rx="3" fill="{v1.UI_GREEN}"/>')
+    p.append(link(L, BD_Y + 46, (BX + BW, BY + BD / 2, 3 * FH), GREEN))           # to the floor going up
+    fx, fy = iso(BX + 8.5, BY + BD + 2.2, 4.2)                                      # from the crew's tablet
+    p.append(f'<path d="M{fx:.1f} {fy:.1f}Q{(fx + L) / 2:.1f} {fy - 40:.1f} {L:.1f} {BD_Y + 98}" fill="none" stroke="{GREEN}" stroke-width="1.1" stroke-dasharray="3 4" class="life-flow"/>')
+    out.append(state(5, "".join(p)))
+
+    # 6 · handover issues moving to done, pinned to where they are on the building
+    p = [board_frame(cols=3)]
+    colw = (BD_W - 16) / 3
+    cards = [(0, ["coral"]), (1, ["yellow", "yellow"]), (2, ["green", "green", "green"])]
+    for col, cs in cards:
+        for j, c in enumerate(cs):
+            p.append(task(BD_X + 12 + col * colw, BD_Y + 26 + j * 26, colw - 10, c, h=18))
+    p.append(link(BD_X + 12, BD_Y + 35, (BX + 5.3, BY + BD, 2.2), CORAL))               # the entrance doors
+    for pt in ((BX + BW, BY + 2.5, 2.5 * FH), (BX + 2.5, BY + BD, 3.5 * FH)):
+        x, y = iso(*pt)
+        p.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="{GREEN}" opacity=".2"/><circle cx="{x:.1f}" cy="{y:.1f}" r="2.6" fill="{v1.UI_BG}" stroke="{GREEN}" stroke-width="1.3"/>')
+    out.append(state(6, "".join(p)))
+    return "".join(out)
+
+
+CSS_START, CSS_END = "/* hoyluv2-scene:start */", "/* hoyluv2-scene:end */"
+CSS = CSS_START + """
+/* Written by scripts/hoyluv2-scene.py. The week's plan in chapter 5 turns
+   green floor by floor as the building rises (data-build 0, 1, 2). */
+.wk :is(rect){transition:fill .45s ease}
+.wk-meter{transform-box:fill-box;transform-origin:left;transform:scaleX(.2);transition:transform .6s ease}
+.lifecycle-stage[data-build="1"] .wk-meter{transform:scaleX(.55)}
+.lifecycle-stage[data-build="2"] .wk-meter{transform:scaleX(.9)}
+.lifecycle-stage[data-build="0"] .wk-1 .tk-tab,
+.lifecycle-stage[data-build="1"] :is(.wk-1,.wk-2) .tk-tab,
+.lifecycle-stage[data-build="2"] :is(.wk-1,.wk-2,.wk-3) .tk-tab{fill:#9af371}
+.lifecycle-stage[data-build="0"] .wk-1 > rect:first-child,
+.lifecycle-stage[data-build="1"] :is(.wk-1,.wk-2) > rect:first-child,
+.lifecycle-stage[data-build="2"] :is(.wk-1,.wk-2,.wk-3) > rect:first-child{fill:#cdf9b8}
+@media(prefers-reduced-motion:reduce){.wk :is(rect),.wk-meter{transition:none}}
+""" + CSS_END
+
+
+
 def gend(t, i):
     d = 0
     for m in re.finditer(r"<g\b|</g>", t[i:]):
@@ -393,11 +575,16 @@ def main():
     svg = svg[:m0] + model() + svg[gend(svg, m0):]
 
     svg = strip_text(svg)
+    svg = svg + chapter_states()
     if 'id="fig-tablet"' not in svg:
         svg = svg.replace("</defs>", v1.figure_symbols() + "</defs>", 1)
     svg = svg.replace(' data-style="v1-line"', "")
     html = html[:a] + svg + html[b:]
     html = re.sub(r'\s*<figcaption class="lifecycle-caption">[^<]*</figcaption>', "", html)
+    if CSS_START in html:
+        html = html[:html.index(CSS_START)] + CSS + html[html.index(CSS_END) + len(CSS_END):]
+    else:
+        html = html.replace("</style>", CSS + "\n</style>", 1)
     PAGE.write_text(html)
     print(f"Updated {PAGE.relative_to(ROOT)}: scene is {len(model()):,} characters.")
 
