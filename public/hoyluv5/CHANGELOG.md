@@ -12,6 +12,31 @@ Ground rules (kept by every run):
   placeholders until Hoylu supplies approved ones.
 - Render and inspect desktop and phone, scroll both ways, before deploying.
 
+## 2026-12-21 · FAQ answers the security and IT question
+Sources: support.hoylu.com, "Enterprise FAQ" (updated Mar 27 2026): data
+"stored on Microsoft's Azure Cloud Services"; "Organizations own their own
+workspace data, and Hoylu does not have access to any private workspace
+content"; "principle of least privileged access"; "Hoylu follows GDPR
+regulations"; single sign-on through Azure Active Directory (Entra ID) and a
+Management Portal for licenses and security settings. hoylu.com/legal
+(Customer Terms, effective Jun 9 2026): "Customer will own all Customer Data."
+SaaS Hero, "Enterprise landing page design for SaaS demo conversions" (2026):
+a page that fails to answer security, legal and procurement questions "is
+disqualified before product evaluation begins". The FAQ covered price,
+adoption and tools, but not the question IT and procurement ask before an
+enterprise GC books a demo.
+- New FAQ item after pricing: "Is our project data secure?" Data ownership,
+  Azure hosting, least privilege, GDPR, Enterprise SSO and the Management
+  Portal, linking the Enterprise FAQ and hoylu.com/legal. Added to the FAQ
+  structured data.
+- No certifications named (none are named on the pages read in full); a
+  review note says to confirm before adding any. No encryption or backup
+  claims for the same reason.
+- Checked at 1440×900, 390×844 and 390×844 with reduced motion: wheel-scrolled
+  the whole page forward and back, opened the item, no console errors, no
+  horizontal overflow, text and links wrap cleanly. check-content passes.
+  No CSS/JS change, so no ?v= bump.
+
 ## 2026-12-21 · Customer proof inside the journey, where the doubt is
 Sources: SaaS Hero, "Landing page social proof: the B2B SaaS playbook" (2026):
 "Place proof where doubt appears in the journey rather than where it simply
