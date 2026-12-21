@@ -23,9 +23,10 @@ WHAT THIS MAKES
                                      (.build-one/-two/-three/-glass)
         step 6  .model-finish        the glazed building, plaza, trees and people
 
-    It also floats each chapter's planning panel over the scene as a smaller
-    card (.life-panel) and points the two callouts of each chapter at the
-    scene (ANCHORS below).
+    The drawing carries no text: the chapter copy beside it tells the story.
+    So this script also removes V2's original in-drawing words (the lifecycle
+    stepper, chapter titles, callouts, planning panels and caption), and the
+    camera (fit_camera) zooms the scene to fill the whole drawing.
 
 HOW TO RUN (from the repo root)
     python3 scripts/hoyluv2-scene.py
@@ -44,7 +45,8 @@ v1 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(v1)          # builds V1's drawing in memory only; writes nothing
 
 # --- V2's camera: same projection, fitted to V2's 720 × 590 drawing ---------
-v1.S, v1.OX, v1.OY = 11.0, 330.0, 214.0
+VIEW_W, VIEW_H, MARGIN = 720, 590, 14
+v1.S, v1.OX, v1.OY = 13.0, 0.0, 0.0        # fit_camera() sets the origin
 v1.MACHINE_WIDTH = {"loader": 92, "excavator": 116}
 iso, box, poly, line, g, figure = v1.iso, v1.box, v1.poly, v1.line, v1.g, v1.figure
 TOP, LEFT, RIGHT, EDGE, EDGE_SOFT, GRID = v1.TOP, v1.LEFT, v1.RIGHT, v1.EDGE, v1.EDGE_SOFT, v1.GRID
@@ -328,40 +330,48 @@ def model():
 
 
 # =============================================================================
-# Callouts and floating panels
+# Camera and clean-up
 # =============================================================================
-TOPZ = NL * FH
-ANCHORS = {   # chapter → (left callout's point, right callout's point), in site units
-    0: ((BX, BY + BD, TOPZ), (BX + BW, BY + BD / 2, TOPZ * .5)),
-    1: ((BX + 3, BY + 2.4, 0), (BX + BW - 2.6, BY + 6.3, 0)),
-    2: ((BX + 2, BY + BD, TOPZ * .7), (BX + BW, BY + 3, TOPZ * .6)),
-    3: ((BX + 2, BY + BD, TOPZ * .7), (BX + BW, BY + 3, TOPZ * .6)),
-    4: ((BX + 2, BY + BD, 2 * FH), (BX + 5.7, BY + 3.4, TOPZ + .2)),
-    5: ((BX + 3, BY + BD + 2.6, 1.6), (CRANE[0] + 1 + CRANE[3] * .6, CRANE[1] + .5, CRANE[2] - 6.8)),
-    6: ((BX, BY + BD, 3 * FH), (BX + 5.3, BY + BD + 1, 2.5)),
-}
-PANEL_T = "translate(-4.5 146.5) scale(.82)"   # its 676 × 133 box lands at (14, 479)     # the planning panel: smaller, floating at the bottom left
-PANEL_SHADOW = ('<filter id="life-panel-shadow" x="-10%" y="-20%" width="120%" height="150%">'
-                '<feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#060a14" flood-opacity=".55"/></filter>')
+def fit_camera():
+    """Centre the scene in the drawing: its extremes are the plate's corners
+    (with its edge), the crane's top and the back trees."""
+    v1.OX = v1.OY = 0.0
+    cx, cy, ch, jib = CRANE
+    pts_ = [iso(0, 0, 3.4), iso(GX, 0, -1.1), iso(GX, GY, -1.1), iso(0, GY, -1.1),
+            iso(cx - 3.5, cy, ch + 3.4), iso(cx + 1 + jib, cy, ch + 1.5), iso(GX + 2.6, 0, 0)]
+    xs, ys = [p[0] for p in pts_], [p[1] for p in pts_]
+    w, h = max(xs) - min(xs), max(ys) - min(ys)
+    scale = min((VIEW_W - 2 * MARGIN) / w, (VIEW_H - 2 * MARGIN) / h)
+    v1.S *= scale
+    v1.OX, v1.OY = 0.0, 0.0
+    pts_ = [iso(0, 0, 3.4), iso(GX, 0, -1.1), iso(GX, GY, -1.1), iso(0, GY, -1.1),
+            iso(cx - 3.5, cy, ch + 3.4), iso(cx + 1 + jib, cy, ch + 1.5), iso(GX + 2.6, 0, 0)]
+    xs, ys = [p[0] for p in pts_], [p[1] for p in pts_]
+    v1.OX = (VIEW_W - (max(xs) - min(xs))) / 2 - min(xs)
+    v1.OY = (VIEW_H - (max(ys) - min(ys))) / 2 - min(ys)
 
 
-def callouts(state, k):
-    (la, ra) = ANCHORS[k]
-    lp, rp = iso(*la), iso(*ra)
-    paths = list(re.finditer(r'<path d="M([\d.]+) ([\d.]+)L[\d. ]+"', state))
-    state = state.replace(paths[0].group(0), f'<path d="M{paths[0].group(1)} {paths[0].group(2)}L{lp[0]:.0f} {lp[1]:.0f}"', 1)
-    state = state.replace(paths[1].group(0), f'<path d="M{paths[1].group(1)} {paths[1].group(2)}L{rp[0]:.0f} {rp[1]:.0f}"', 1)
-    # a small ring where each line meets the scene
-    rings = "".join(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="3" fill="#1a2a40" stroke="{EDGE}" stroke-width="1.2"/>' for x, y in (lp, rp))
-    return state.replace('</g>', rings + '</g>', 1) if '<g class="life-annotations">' in state else state
-
-
-def float_panel(state):
-    if 'class="life-panel"' in state:
-        state = re.sub(r'<g class="life-panel"[^>]*>', '<g class="life-panel" transform="%s" filter="url(#life-panel-shadow)">' % PANEL_T, state, count=1)
-        return state
-    i = state.index('<rect x="22" y="405"')
-    return state[:i] + f'<g class="life-panel" transform="{PANEL_T}" filter="url(#life-panel-shadow)">' + state[i:-4] + "</g></g>"
+def strip_text(svg):
+    """Remove every visible word from the drawing (its <title> and <desc>
+    stay for screen readers)."""
+    m0 = svg.index('<g id="life-model"')
+    end = gend(svg, m0)
+    head, model_, tail = svg[:m0], svg[m0:end], svg[end:]
+    # before the model: the frame, "PROJECT LIFECYCLE", the stepper line and nodes
+    head = re.sub(r'<rect x="12" y="12" width="696" height="566"[^>]*/>', "", head)
+    head = re.sub(r'<text x="40" y="42"[^>]*>PROJECT LIFECYCLE</text>', "", head)
+    head = re.sub(r'<path d="M56 69L665 69"[^>]*/>', "", head)
+    while '<g class="life-node"' in head:
+        i = head.index('<g class="life-node"')
+        head = head[:i] + head[gend(head, i):]
+    # after it: each chapter's title, callouts and planning panel, and the tagline bar
+    while '<g class="life-state"' in tail:
+        i = tail.index('<g class="life-state"')
+        tail = tail[:i] + tail[gend(tail, i):]
+    tail = re.sub(r'<rect x="22" y="545" width="676" height="24"[^>]*/>\s*<text x="360" y="561"[^>]*>[^<]*</text>', "", tail)
+    tail = re.sub(r'<filter id="life-panel-shadow".*?</filter>', "", tail)
+    head = re.sub(r'<filter id="life-panel-shadow".*?</filter>', "", head)
+    return head + model_ + tail
 
 
 def gend(t, i):
@@ -373,6 +383,7 @@ def gend(t, i):
 
 
 def main():
+    fit_camera()
     html = PAGE.read_text()
     a = html.index('<svg class="lifecycle-art"')
     b = html.index("</svg>", a)
@@ -381,22 +392,13 @@ def main():
     m0 = svg.index('<g id="life-model"')
     svg = svg[:m0] + model() + svg[gend(svg, m0):]
 
-    for k in range(7):
-        i = svg.index(f'<g class="life-state" data-life="{k}">')
-        j = gend(svg, i)
-        state = svg[i:j]
-        # drop old rings before re-pointing
-        state = re.sub(r'<circle cx="\d+" cy="\d+" r="3" fill="#1a2a40" stroke="[^"]+" stroke-width="1.2"/>', "", state)
-        svg = svg[:i] + float_panel(callouts(state, k)) + svg[j:]
-
-    # the framed tagline under the old panel goes: the scene has no frame now
-    svg = re.sub(r'<rect x="22" y="545" width="676" height="24"[^>]*/><text x="360" y="561"[^>]*>[^<]*</text>', "", svg)
-    if "life-panel-shadow" not in svg.split("</defs>")[0]:
-        svg = svg.replace("</defs>", PANEL_SHADOW + "</defs>", 1)
+    svg = strip_text(svg)
     if 'id="fig-tablet"' not in svg:
         svg = svg.replace("</defs>", v1.figure_symbols() + "</defs>", 1)
     svg = svg.replace(' data-style="v1-line"', "")
-    PAGE.write_text(html[:a] + svg + html[b:])
+    html = html[:a] + svg + html[b:]
+    html = re.sub(r'\s*<figcaption class="lifecycle-caption">[^<]*</figcaption>', "", html)
+    PAGE.write_text(html)
     print(f"Updated {PAGE.relative_to(ROOT)}: scene is {len(model()):,} characters.")
 
 
