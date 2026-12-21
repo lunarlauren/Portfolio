@@ -12,6 +12,28 @@ Ground rules (kept by every run):
   placeholders until Hoylu supplies approved ones.
 - Render and inspect desktop and phone, scroll both ways, before deploying.
 
+## 2026-12-21 · Customer proof inside the journey, where the doubt is
+Sources: SaaS Hero, "Landing page social proof: the B2B SaaS playbook" (2026):
+"Place proof where doubt appears in the journey rather than where it simply
+fits the layout"; hoylu.com, "Chandos taps Hoylu to get Canmore project back
+on track" (John Kyle, Superintendent: "a clear road map that everyone can
+look at, agree to, and be accountable"); hoylu.com, "Walbridge sets Scout
+Motors up for successful production using Hoylu" (project director: "The
+predecessor/successor links have been very helpful").
+- The journey made its biggest claims (trades plan together; linked tasks
+  settle the order) with no evidence until the customer section further down.
+  Chapter 4 (construction) now carries the Chandos superintendent's quote and
+  chapter 7 (one floor, many trades) the Walbridge project director's, each
+  with "Read the story" to the hoylu.com case study. Quotes verbatim, no new
+  numbers; the Walbridge speaker is named only by role, as the story gives
+  just a surname.
+- Short phones (≤700px tall) hide chapter 4's "In Hoylu:" line to keep the
+  quote in the pinned card.
+- Checked at 1440×900, 390×844 (with and without reduced motion) and 375×667,
+  wheel-scrolling to each chapter and through the page forward and back: no
+  console errors, no horizontal overflow, quote and link fully on screen.
+  check-content passes. styles.css ?v=v5-5.
+
 ## 2026-12-21 · FAQ answers "will our team actually use it?"
 Sources: hoylu.com, "How Hoylu digitized construction planning for EllisDon"
 ("The team started small by creating a pull plan for the interior concrete

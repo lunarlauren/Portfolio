@@ -1522,3 +1522,21 @@ html { scroll-snap-type: none !important; }
 @media (max-width: 960px) and (max-height: 700px) {
   .j-step[data-step="9"] .j-meta { display: none; }   /* short phones: room for the ask */
 }
+
+/* --- Journey proof: a customer's words beside the claim they back ----------------
+   Proof placed where doubt arises, not only in the customer section: the
+   trades chapter (4) carries a Chandos superintendent's quote, the linked-task
+   chapter (7) a Walbridge project director's. Verbatim from hoylu.com stories. */
+.j-proof { max-width: 44ch; margin: 22px 0 0; padding-left: 16px; border-left: 3px solid var(--accent, var(--blue-soft)); }
+.j-proof blockquote { margin: 0 0 6px; color: #fff; font-size: clamp(16px, 1.25vw, 18px); font-weight: 500; line-height: 1.45; }
+.j-proof figcaption { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.j-proof figcaption a { display: block; width: fit-content; margin-top: 2px; color: var(--blue-soft); font-weight: 600; white-space: nowrap; }
+.js .j-step:not(.j-hero):not(.is-active) .j-proof :is(blockquote, figcaption) { color: var(--text-dim); }
+@media (max-width: 960px) {
+  .j-proof { margin-top: 12px; padding-left: 12px; }
+  .j-proof blockquote { margin-bottom: 4px; font-size: 15px; line-height: 1.4; }
+  .j-proof figcaption { font-size: 12px; }
+}
+@media (max-width: 960px) and (max-height: 700px) {
+  .j-step[data-step="4"] .j-meta { display: none; }   /* short phones: room for the quote */
+}
