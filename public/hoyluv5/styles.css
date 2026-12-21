@@ -1,0 +1,1360 @@
+/* =============================================================================
+   HOYLU WEBSITE CONCEPT V2 — styles.css
+   laur3n.net/hoyluv2 · an unofficial concept by Laur3n (not the official Hoylu site)
+   V1's styles (§1-§15, unchanged) plus §16: the project lifecycle.
+
+   What the page is
+     A single scrolling story. A drawing of one construction site stays pinned
+     on screen while seven short chapters scroll past; each chapter changes what
+     the drawing shows. After the story come the customer stories, the roles,
+     and the closing call to action.
+
+   How the pieces fit together
+     index.html   the words, and the drawing (svg.site, generated — see below)
+     styles.css   this file: layout, colours, and what the drawing shows in
+                  each chapter
+     script.js    works out which chapter is being read and writes it onto the
+                  stage as data-step="0"…"6"; also moves the camera, the task
+                  cards and the labels
+     scripts/hoylu-site.py   draws svg.site. Edit the drawing there and run
+                  `python3 scripts/hoylu-site.py` from the repo root.
+
+   Contents (search for the § number to jump)
+     §1  Design tokens — colours, fonts, easing, sizes
+     §2  Base — reset, type, links, focus ring, page width
+     §3  Scrollbar — the gradient bar on the right edge
+     §4  Header and menu
+     §5  Buttons and text links
+     §6  Background hexagons
+     §7  Hero — the opening headline
+     §8  Story layout — chapters beside (desktop) or over (phones) the drawing
+     §9  Chapter text — reading state, colours, the pinned phone cards
+     §10 Labels on the drawing
+     §11 The drawing — base, camera, and what each chapter shows
+     §12 Customer stories
+     §13 Roles
+     §14 Closing and footer
+     §15 Reduced motion
+     §16 V2 · the project lifecycle (beats, rail, closing building)
+
+   Common edits
+     • Change a brand colour ............ §1 (every rule uses these variables)
+     • Change a chapter's colour ........ §9 "Colour story" (+ TONE in script.js)
+     • Show/hide something in a chapter . §11, under that chapter's heading
+     • Change phone text size ........... §9 "Phones: pinned text cards"
+     • Change the floating hexagons ..... §6
+
+   Conventions
+     • Breakpoints: phones and small tablets ≤ 960px; desktop ≥ 961px; the menu
+       collapses ≤ 1040px. Phone rules sit right after the rule they adjust.
+     • [data-step="N"] is on the stage (figure.journey-stage) and on each
+       chapter (.j-step). .is-active / .is-past mark the chapter being read
+       and the ones above it. .js is on <html> when JavaScript runs; without
+       it the page is a plain, static article.
+     • Motion uses transform and opacity only, so it stays smooth on phones,
+       and §15 switches it all off for people who ask for reduced motion.
+   ============================================================================= */
+
+
+/* =============================================================================
+   §1  DESIGN TOKENS
+   Taken from hoylu.com (Dec 2026). Hoylu's typeface, Milliard, is licensed, so
+   Montserrat stands in for it. It is self-hosted (fonts/montserrat-400-700.woff2,
+   SIL Open Font License in fonts/OFL.txt): one variable file trimmed to the
+   weights the page uses (400–700) and Latin characters, about 28 KB.
+   ============================================================================= */
+@font-face {
+  font-family: Montserrat;
+  src: url("/hoyluv5/fonts/montserrat-400-700.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  /* surfaces */
+  --bg: #252d43;          /* page background (navy) */
+  --bg-deep: #1f2638;     /* footer, scrollbar track */
+  --surface: #2c3550;     /* open phone menu */
+  --line: #3a4462;        /* hairlines and borders */
+
+  /* text */
+  --text: #ffffff;
+  --muted: #b8c0d6;       /* body copy on navy (8.9:1) */
+  --text-dim: #a7afc8;    /* chapters you're not reading (still 4.5:1 or better) */
+  --ink: #1b2236;         /* dark text on white cards */
+
+  /* brand colours — and what they mean in the story */
+  --blue: #6082fa;        /* Hoylu blue: planning */
+  --blue-soft: #8ea5fc;   /* blue for text on navy */
+  --yellow: #ffd000;      /* work in progress */
+  --green: #3ee07a;       /* done / ready */
+  --coral: #f9667f;       /* delays and conflicts */
+  --magenta: #da59e5;     /* scrollbar gradient only */
+
+  /* shape and layout */
+  --radius: 4px;          /* buttons */
+  --wrap: 1160px;         /* max content width */
+  --header-h: 68px;       /* sticky header height */
+
+  /* type and motion */
+  --font: Milliard, Montserrat, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ease: cubic-bezier(.22, .8, .24, 1);         /* quick start, soft landing: most fades */
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);   /* camera moves and things travelling across the drawing */
+}
+
+
+/* =============================================================================
+   §2  BASE
+   ============================================================================= */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 84px;           /* in-page links land below the sticky header */
+}
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--bg);
+  font: 16px/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+@media (max-width: 960px) {
+  html { scroll-behavior: auto; }     /* phones: instant jumps, no fighting the pinned drawing */
+}
+
+a { color: var(--blue-soft); }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }   /* keyboard focus ring (3.8:1 on navy) */
+
+h1, h2, h3, p { margin-top: 0; }
+h1, h2, h3 { line-height: 1.1; letter-spacing: -.015em; font-weight: 400; }
+
+/* Page width: content is centred, max 1160px. On phones every section shares
+   one side margin (24px; 20px on the smallest screens) so everything hangs
+   from the same left edge; only the drawing runs edge to edge. */
+.wrap { max-width: var(--wrap); margin: 0 auto; padding-inline: 28px; }
+@media (max-width: 960px) { .wrap { padding-inline: var(--side, 24px); } }
+@media (max-width: 360px) { :root { --side: 20px; } }
+
+.section { padding: 90px 0; }
+@media (max-width: 960px) { .section { padding-block: 64px; } }
+
+/* "Skip to content" for keyboard users: hidden above the screen until focused. */
+.skip-link {
+  position: fixed; z-index: 40; top: 8px; left: 8px;
+  padding: 10px 14px; border-radius: var(--radius);
+  background: var(--blue); color: #000; font-weight: 700;
+  transform: translateY(-150%);
+}
+.skip-link:focus { transform: none; }
+
+
+/* =============================================================================
+   §3  SCROLLBAR
+   A gradient bar on the right edge replaces the browser's scrollbar. It fills
+   as you scroll (with a CSS scroll timeline; script.js fills it on phones and
+   in browsers without one) and you can click or drag it like a normal scrollbar.
+   ============================================================================= */
+html { scrollbar-width: none; }               /* hide the native scrollbar (Firefox) */
+html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
+
+.read-progress {                               /* the hit area: 14px wide, easy to grab */
+  position: fixed; z-index: 35; inset: 0 0 0 auto;
+  width: 14px;
+  cursor: pointer; touch-action: none;
+}
+.read-progress::before {                       /* the track */
+  content: ""; position: absolute; inset: 0 0 0 auto;
+  width: 4px; background: var(--bg-deep);
+  transition: width .25s var(--ease);
+}
+.read-progress span {                          /* the fill */
+  position: absolute; inset: 0 0 0 auto;
+  width: 4px;
+  background: linear-gradient(var(--blue), var(--magenta), var(--coral));
+  transform: scaleY(0); transform-origin: top;
+  transition: width .25s var(--ease);
+}
+.read-progress:hover::before, .read-progress:hover span,
+.read-progress.dragging::before, .read-progress.dragging span { width: 8px; }   /* widens under the pointer */
+
+@keyframes read-progress { to { transform: scaleY(1); } }
+@supports (animation-timeline: scroll()) {
+  @media (hover: hover) {   /* phones fill it from script.js instead: steadier while the browser bars slide and when the menu locks scrolling */
+    .read-progress span { animation: read-progress linear both; animation-timeline: scroll(root block); }
+  }
+}
+@media (hover: none) and (pointer: coarse) {
+  .read-progress { width: 4px; pointer-events: none; }   /* touch screens: indicator only, swipes pass through */
+  /* Stop short of the bottom edge: Safari on iPhone treats a fixed element that
+     touches the bottom as a bar and paints its colour behind the toolbar, which
+     hid the page's lowest few lines. 100svh ends above the toolbar. */
+  .read-progress { bottom: auto; height: 100vh; height: 100svh; }
+}
+
+
+/* =============================================================================
+   §4  HEADER AND MENU
+   ============================================================================= */
+.site-header {
+  position: sticky; top: 0; z-index: 20;
+  border-bottom: 1px solid var(--line);
+  background: rgba(37, 45, 67, .94);
+  backdrop-filter: blur(12px);
+}
+/* Touch screens: a solid header without the live blur, which mobile Safari
+   would re-render on every frame while the drawing animates underneath. */
+@media (hover: none) and (pointer: coarse) {
+  .site-header { background: var(--bg); backdrop-filter: none; }
+}
+.header-inner { display: flex; min-height: var(--header-h); align-items: center; justify-content: space-between; gap: 20px; }
+
+/* Hoylu's logo (white version, public/hoyluv5/hoylu-logo.svg) */
+.wordmark { display: inline-flex; min-height: 44px; align-items: center; color: var(--text); font-size: 1.25rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.wordmark-logo { display: block; width: auto; height: 26px; }
+@media (max-width: 960px) { .wordmark-logo { height: 24px; } }
+
+/* Navigation links: uppercase, with a blue underline that draws in on hover */
+.site-nav { display: flex; align-items: center; gap: clamp(14px, 2.5vw, 30px); }
+.site-nav a:not(.btn) {
+  position: relative; display: inline-flex; min-height: 44px; align-items: center;
+  color: var(--text); font-size: 12px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; text-decoration: none;
+  transition: color .25s var(--ease);
+}
+.site-nav a:not(.btn)::after {
+  content: ""; position: absolute; left: 0; right: .2em; bottom: 8px; height: 2px;
+  background: var(--blue);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform .35s var(--ease);
+}
+.site-nav a:not(.btn):hover { color: var(--blue-soft); }
+.site-nav a:not(.btn):hover::after { transform: scaleX(1); }
+
+/* The MENU button (script.js toggles .open on the nav and aria-expanded on the button) */
+.nav-toggle {
+  display: none; min-height: 44px; padding: 0 16px;
+  border: 2px solid var(--blue); border-radius: var(--radius);
+  background: transparent; color: var(--text);
+  font: 600 12px/1 var(--font); letter-spacing: .15em; text-transform: uppercase;
+}
+/* Four links plus the demo button need about 1000px; narrower, they fold into the menu. */
+@media (max-width: 1040px) {
+  .nav-toggle { display: inline-flex; align-items: center; }
+  .site-nav {
+    display: none; position: absolute; top: 100%; left: 0; right: 0;
+    flex-direction: column; align-items: stretch; gap: 4px;
+    padding: 12px 20px 18px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: 0 14px 28px rgba(0, 0, 0, .35);
+  }
+  .site-nav.open { display: flex; animation: rise-in .35s var(--ease) both; }
+  .site-nav a:not(.btn) { padding-inline: 8px; }
+  .site-nav a:not(.btn)::after { display: none; }
+  .site-nav .btn { margin-top: 6px; }
+}
+
+
+/* =============================================================================
+   §5  BUTTONS AND TEXT LINKS
+   Buttons follow hoylu.com: uppercase, tracked, 4px radius, black on brand blue.
+   ============================================================================= */
+.btn {
+  display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 10px;
+  padding: 0 24px;
+  border: 2px solid var(--blue); border-radius: var(--radius);
+  background: var(--blue); color: #000;
+  font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; text-decoration: none;
+  transition: transform .35s var(--ease), background-color .25s var(--ease), border-color .25s var(--ease), box-shadow .35s var(--ease);
+}
+.btn:hover { transform: translateY(-2px); background: var(--blue-soft); border-color: var(--blue-soft); box-shadow: 0 10px 28px rgba(96, 130, 250, .35); }
+.btn:active { transform: translateY(0); box-shadow: none; transition-duration: .1s; }
+.btn span { display: inline-block; transition: transform .35s var(--ease); }   /* the ↗ arrow */
+.btn:hover span { transform: translate(2px, -2px); }
+.btn-small { min-height: 44px; padding-inline: 18px; font-size: 11px; }        /* the demo button in the header */
+
+/* Text links ("See how it works ↓", "Read the story ↗") */
+.text-link {
+  display: inline-flex; min-height: 44px; align-items: center; gap: 8px;
+  color: var(--blue-soft); font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; text-decoration: none;
+  transition: color .25s var(--ease);
+}
+.text-link span { display: inline-block; transition: transform .35s var(--ease); }
+.text-link:hover { color: var(--text); }
+.text-link:hover span { transform: translateY(3px); }
+/* "Learn more ↗" under each chapter's paragraph (opens hoylu.com in a new tab) */
+.step-more { align-self: flex-start; margin-top: 18px; }
+.step-more:hover span { transform: translate(2px, -2px); }
+@media (max-width: 960px) { .step-more { min-height: 32px; margin-top: 8px; font-size: 12px; } }
+
+
+/* =============================================================================
+   §6  BACKGROUND HEXAGONS
+   Two upright hexagons (Hoylu's brand shape) drift slowly up and down behind
+   the whole page, all the time. They are fixed to the screen, not to the
+   drawing. The markup is <div class="bg-hexes"> right after <body>.
+   ============================================================================= */
+.bg-hexes { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.bg-hexes span {
+  position: absolute;
+  aspect-ratio: 1 / 1.1547;                                              /* a regular hexagon, point up */
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  will-change: transform;
+}
+.bg-hexes span:first-child {                                             /* blue, left */
+  height: 64vh; left: -9vw; top: -22vh;                                  /* floats high, its top running off the page */
+  background: linear-gradient(180deg, rgba(110, 138, 250, .2), rgba(110, 138, 250, .06));
+  animation: hex-drift 19s ease-in-out infinite alternate;
+}
+.bg-hexes span:last-child {                                              /* coral, right */
+  height: 44vh; right: -5vw; top: 46vh;
+  background: linear-gradient(180deg, rgba(249, 102, 127, .11), rgba(249, 102, 127, .03));
+  animation: hex-drift 15s ease-in-out -6s infinite alternate-reverse;
+}
+@keyframes hex-drift { from { transform: translateY(-5vh); } to { transform: translateY(5vh); } }
+@media (max-width: 960px) { .bg-hexes span { animation: none; will-change: auto; } }   /* phones: still hexagons (decoration only) */
+@media (max-width: 960px) {
+  .bg-hexes span:first-child { height: 46vh; left: -22vw; top: -16vh; }
+  .bg-hexes span:last-child { height: 32vh; right: -16vw; top: 52vh; }
+}
+
+
+/* =============================================================================
+   §7  HERO — the opening headline (chapter 0 of the story)
+   The hero is also the first chapter (.j-step.j-hero), so it sits in the
+   story grid of §8 beside the drawing.
+   ============================================================================= */
+.hero {
+  position: relative; isolation: isolate;
+  overflow: visible; overflow-x: clip;   /* the drawing may reach the screen edge, but never scrolls the page sideways */
+  padding: 0;
+}
+@media (max-width: 960px) { .hero { overflow: visible; } }
+
+.hero-copy { max-width: 580px; }
+@media (max-width: 960px) { .hero-copy { max-width: 640px; } }
+
+/* "Complex projects. One connected plan." — the second line in a blue-to-coral gradient */
+.hero-copy { container-type: inline-size; }   /* lets the headline size itself to this column (cqi below) */
+/* Desktop: the headline matches the chapter headings (.j-step h2) in size and
+   wraps inside the text column rather than shrinking to fit two lines. */
+.hero h1 { max-width: 14ch; margin: 0 0 22px; font-size: clamp(2.4rem, 3.5vw, 3.7rem); line-height: 1.04; letter-spacing: -.025em; text-wrap: balance; }
+.hero h1 em {
+  padding-bottom: .06em; -webkit-box-decoration-break: clone; box-decoration-break: clone;   /* each wrapped line gets the full gradient */
+  font-style: normal; font-weight: 700;
+  background: linear-gradient(90deg, #8ea5fc, var(--blue) 45%, var(--coral));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+@media (max-width: 960px) {
+  .hero h1 { margin-bottom: 14px; font-size: clamp(2.2rem, 9.4vw, 3rem); line-height: 1.04; }   /* the whole headline fits under the drawing */
+}
+
+/* "Construction planning software": plain small caps, like the chapter labels */
+.eyebrow { margin: 0 0 16px; color: var(--blue-soft); font-size: 13px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; }
+@media (max-width: 960px) { .hero .eyebrow { margin-bottom: 10px; font-size: 11px; letter-spacing: .16em; } }
+
+/* Intro paragraph */
+.lede { max-width: 520px; margin: 0 0 30px; color: var(--muted); font-size: clamp(18px, 1.5vw, 21px); line-height: 1.55; }
+@media (max-width: 960px) { .lede { margin-bottom: 22px; font-size: 17px; line-height: 1.5; } }
+
+.hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; }
+@media (max-width: 700px) { .hero-actions .btn { flex: 1 1 100%; } }   /* full-width demo button on small phones */
+
+/* "Built for: General contractors · Trade partners · …" */
+
+/* The concept disclosure ("Website concept by Laur3n · not the official Hoylu
+   site"). Keep it while the page lives on laur3n.net. */
+/* One customer result under the hero buttons (links to the published story) */
+.hero-proof { margin: 26px 0 0; padding-top: 18px; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.5; }
+.hero-proof a { color: var(--muted); text-decoration: none; transition: color .25s var(--ease); }
+.hero-proof strong { color: var(--green); font-weight: 700; }
+.hero-proof span { display: inline-block; color: var(--blue-soft); transition: transform .3s var(--ease); }
+.hero-proof a:hover { color: #fff; }
+.hero-proof a:hover span { transform: translate(2px, -2px); }
+
+/* Entrance: the hero lines rise in one after another when the page loads. */
+@keyframes rise-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.js .hero-copy > * { animation: rise-in .9s var(--ease) both; }
+.js .hero-copy > :nth-child(2) { animation-delay: .08s; }
+.js .hero-copy > :nth-child(3) { animation-delay: .16s; }
+.js .hero-copy > :nth-child(4) { animation-delay: .24s; }
+.js .hero-copy > :nth-child(5) { animation-delay: .32s; }
+.js .j-hero.is-active > :nth-child(2) { transition-delay: .06s; }
+.js .j-hero.is-active > :nth-child(3) { transition-delay: .12s; }
+
+/* Phones: as you scroll, each hero line fades out gradually as it slides up
+   under the drawing (script.js sets its opacity from its position, once the
+   entrance animation has finished: .is-entered). */
+.js .hero-copy > .is-entered { animation: none; }
+
+
+/* =============================================================================
+   §8  STORY LAYOUT
+   Markup: section.hero.journey > .journey-grid, holding
+     .j-step[data-step="0…6"]   the chapters (0 is the hero)
+     figure.journey-stage       the pinned drawing: .stage-art > svg.site,
+                                plus .art-tags (labels)
+
+   Desktop: a two-column grid. The stage spans the full width and stays pinned
+   under the header; each chapter sits on its own grid row in the left column
+   and scrolls past the drawing on the right.
+
+   Phones: one column. The stage is pinned under the header and fills the
+   screen (the drawing in its top part, --art-h tall); each chapter's words sit
+   in a card pinned to the bottom of the screen, over the drawing's lower edge
+   (§9). Small viewport units (svh) keep Safari's toolbar from resizing things.
+   ============================================================================= */
+.journey-grid {
+  display: grid;
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  column-gap: clamp(24px, 4vw, 56px);
+}
+@media (max-width: 960px) {
+  .journey-grid {
+    display: flex; flex-direction: column;
+    --story-header: 69px;                                      /* header height incl. its border */
+    --story-vh: 100vh; --story-vh: 100svh;                     /* screen height without Safari's bars */
+    --story-gutter: var(--side, 24px);                         /* the page's side margin */
+    --art-h: clamp(230px, 46vh, 480px); --art-h: clamp(230px, 46svh, 480px);   /* drawing height */
+    padding-bottom: 0;
+  }
+}
+
+/* --- Chapters --------------------------------------------------------------- */
+.j-step {
+  grid-column: 1;
+  min-height: 74vh;                                  /* scroll distance per chapter on desktop */
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 48px 0;
+}
+.j-hero { min-height: calc(100vh - var(--header-h)); padding: 40px 0; }   /* the words centre on the screen below the header, level with the drawing */
+@media (min-width: 961px) {
+  .j-step { position: relative; z-index: 2; }
+  /* The stage spans both columns, so each chapter gets its own row beside it. */
+  .j-step[data-step="0"] { grid-row: 1; }
+  .j-step[data-step="1"] { grid-row: 2; }
+  .j-step[data-step="2"] { grid-row: 3; }
+  .j-step[data-step="3"] { grid-row: 4; }
+  .j-step[data-step="4"] { grid-row: 5; }
+  .j-step[data-step="5"] { grid-row: 6; }
+  .j-step[data-step="6"] { grid-row: 7; }
+}
+@media (max-width: 960px) {
+  /* The hero text starts over the drawing's faded bottom edge, and stays in
+     front of the drawing (z-index above the stage's 3) as it scrolls up. */
+  .j-hero { position: relative; z-index: 4; min-height: 0; padding: calc(var(--art-h) - 36px) 0 28px; }
+  /* Chapters 1-6: each is a tall, empty scroll track; its card (.j-card)
+     sits at the bottom and stays pinned while the track scrolls by. */
+  .j-step:not(.j-hero) {
+    position: relative; z-index: 4;
+    flex-shrink: 0;
+    min-height: calc(var(--story-vh) * .95);
+    padding: 0;
+    justify-content: flex-end;
+    scroll-margin-top: 0;
+  }
+}
+
+/* --- Gentle snap (desktop) ----------------------------------------------------
+   When a scroll comes to rest near a chapter, the browser eases that chapter's
+   words to the centre of the screen. "proximity" only acts when you stop close
+   to one, so fast scrolling, the scrollbar and the keyboard are never blocked.
+   Off on phones and for reduced motion. */
+@media (min-width: 961px) and (prefers-reduced-motion: no-preference) {
+  html { scroll-snap-type: y proximity; scroll-padding-top: var(--header-h); }
+  .j-step { scroll-snap-align: center; }
+}
+
+/* --- Hovering the drawing (script.js TIPS) ---------------------------------
+   Desktop with a mouse: named parts take the pointer, light up, and a tip
+   follows the cursor. The stage itself ignores the pointer so text stays
+   clickable. */
+@media (hover: hover) and (pointer: fine) and (min-width: 961px) {
+  .site .hoverable { pointer-events: visiblePainted; cursor: help; }
+  .site .hoverable { transition: filter .25s var(--ease); }
+  .site .hoverable.is-hot { filter: brightness(1.15) drop-shadow(0 0 6px rgba(142, 165, 252, .55)); }   /* gentle, so light task tints don't wash out */
+}
+.art-tip {
+  position: fixed; left: 0; top: 0; z-index: 30; max-width: 260px;
+  padding: 9px 12px; border-radius: 8px; border: 1px solid #4a5683;
+  background: #1b2236; color: var(--muted); font-size: 13px; line-height: 1.4;
+  box-shadow: 0 12px 24px -12px rgba(0, 0, 0, .7);
+  opacity: 0; pointer-events: none; transition: opacity .2s var(--ease);
+}
+.art-tip.is-on { opacity: 1; }
+.art-tip strong { display: block; margin-bottom: 2px; color: #fff; font-size: 13px; }
+
+/* --- Chapter picker (nav.chapter-nav) --------------------------------------
+   One circle per chapter on the right edge, joined by a line. script.js adds
+   .is-on while the story is on screen and aria-current="step" to the chapter
+   being read; read chapters get .is-read. Each circle's colour is --c. */
+.chapter-nav { display: none; }
+@media (min-width: 961px) {
+  .chapter-nav {
+    display: block; position: fixed; z-index: 15; top: 50%; right: 30px;
+    transform: translateY(-50%);
+    opacity: 0; visibility: hidden; transition: opacity .4s var(--ease), visibility .4s;
+  }
+  .chapter-nav.is-on { opacity: 1; visibility: visible; }
+  .chapter-nav ol { position: relative; display: flex; flex-direction: column; gap: 22px; margin: 0; padding: 0; list-style: none; }
+  .chapter-nav ol::before { content: ""; position: absolute; top: 6px; bottom: 6px; left: 50%; width: 1px; margin-left: -.5px; background: #4a5683; }
+  .chapter-nav a {
+    position: relative; display: block; width: 12px; height: 12px; border-radius: 50%;
+    border: 1.5px solid #8494cf; background: var(--bg);
+    transition: background .3s var(--ease), border-color .3s var(--ease), transform .3s var(--ease);
+  }
+  .chapter-nav a::after { content: ""; position: absolute; inset: -9px; }       /* a bigger target to click */
+  .chapter-nav a.is-read { background: #8494cf; }
+  .chapter-nav a[aria-current="step"] { background: var(--c); border-color: var(--c); transform: scale(1.35); }
+  .chapter-nav a:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+  .cn-label {
+    position: absolute; top: 50%; right: 24px; transform: translate(6px, -50%);
+    padding: 5px 10px; border-radius: 6px; background: #1b2236; color: #fff;
+    font-size: 12px; font-weight: 600; white-space: nowrap;
+    opacity: 0; pointer-events: none; transition: opacity .25s var(--ease), transform .25s var(--ease);
+  }
+  .chapter-nav a:is(:hover, :focus-visible) .cn-label { opacity: 1; transform: translate(0, -50%); }
+}
+
+/* --- The stage (pinned drawing) ------------------------------------------- */
+.journey-stage {
+  grid-column: 2; grid-row: 1 / span 7;           /* 7 = the number of chapters; change it if you add one */
+  align-self: start;
+  position: sticky; top: var(--header-h);
+  height: calc(100vh - var(--header-h)); min-height: 520px;
+  margin: 0 -6% 0 0;
+  isolation: isolate;
+  pointer-events: none;                             /* clicks pass through to the text */
+}
+@media (min-width: 961px) {
+  .journey-stage {
+    grid-column: 1 / -1;
+    margin: 0 calc(50% - 50vw);                     /* full screen width */
+    --content: min(var(--wrap), 100vw);             /* the content column's width… */
+    --edge: calc((100vw - var(--content)) / 2);     /* …and the space beside it */
+  }
+}
+@media (max-width: 960px) {
+  .journey-grid > .journey-stage { order: -1; align-self: stretch; flex: none; }   /* first in the column: the site is the first thing you see */
+  .journey-stage {
+    top: var(--story-header);
+    z-index: 3;
+    height: calc(var(--story-vh) - var(--story-header));
+    min-height: 0;
+    /* full-bleed, and a negative bottom margin so the screen-tall stage takes
+       no room in the column: the chapters scroll over it */
+    margin: 0 calc(-1 * var(--story-gutter)) calc(-1 * (var(--story-vh) - var(--story-header)));
+    overflow: clip;                                 /* nothing pokes out sideways (that would zoom the page out) */
+    transition: opacity .45s var(--ease);
+  }
+  .journey-stage.is-done { opacity: 0; }            /* the drawing bows out before the customer stories (script.js) */
+}
+
+/* The drawing's own box inside the stage. Desktop: right of the text column,
+   with a soft oval edge so nothing outside the camera's frame shows. Phones:
+   the top part of the screen, fading into the page at its edges. */
+.stage-art {
+  position: absolute; z-index: 1;
+  inset: 1% 0 3% calc(var(--edge) + var(--content) * .38);
+  overflow: hidden;
+  -webkit-mask-image: radial-gradient(closest-side, #000 74%, transparent 100%);   /* fully faded before the box edge */
+  mask-image: radial-gradient(closest-side, #000 74%, transparent 100%);
+}
+/* Chapters 5 and 6 centre on the look-ahead board: a wider oval, so the
+   board's corners (the master schedule line, the first tasks) aren't faded. */
+@media (min-width: 961px) {
+  :is([data-step="5"], [data-step="6"]) .stage-art {
+    -webkit-mask-image: radial-gradient(farthest-side, #000 82%, transparent 100%);
+    mask-image: radial-gradient(farthest-side, #000 82%, transparent 100%);
+  }
+}
+@media (max-width: 960px) {
+  /* Phones: a plain clip plus a page-coloured overlay for the soft edges,
+     instead of a CSS mask. A mask makes the browser re-composite the whole
+     zoomed drawing through it on every camera frame; the overlay is a static
+     layer drawn once. */
+  /* The box starts right under the header and spans the screen's width, so
+     its top and sides are clipped by the header and the screen edges; only the
+     bottom needs a fade. (Fading the top and sides too drew visible bands
+     across the background hexagons.) */
+  .stage-art {
+    inset: 0 0 auto; height: calc(var(--art-h) - 8px);
+    overflow: hidden;
+    -webkit-mask-image: none; mask-image: none;
+  }
+  .stage-art::after {
+    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(rgba(37, 45, 67, 0) 72%, var(--bg) 97%);
+  }
+}
+
+/* "Illustration with fictional project data; not product screenshots." */
+
+
+/* =============================================================================
+   §9  CHAPTER TEXT
+   Each chapter: a small label ("02 · A workspace that adapts"), a two-line
+   headline whose second line (<em>) is in the chapter's colour, and a
+   paragraph. On phones the three sit inside .j-card.
+   ============================================================================= */
+.step-label { margin-bottom: 13px; color: var(--blue-soft); font-size: 12px; font-weight: 600; letter-spacing: .25em; text-transform: uppercase; }
+.j-step .step-label { margin-bottom: 16px; font-size: 13px; letter-spacing: .2em; }
+
+.j-step h2 { max-width: 13ch; margin-bottom: 20px; font-size: clamp(2.4rem, 3.5vw, 3.7rem); line-height: 1.04; letter-spacing: -.025em; }
+.j-step h2 em { font-style: normal; font-weight: 700; color: var(--accent); }
+
+.step-detail { max-width: 44ch; margin: 0; color: var(--muted); font-size: clamp(18px, 1.5vw, 21px); line-height: 1.55; }
+
+/* Colour story: each chapter's headline colour.
+   Blue = planning, yellow = in progress,
+   green = done, coral = delays and conflicts. */
+.j-step:is([data-step="1"], [data-step="6"]) { --accent: var(--blue-soft); }
+.j-step[data-step="2"] { --accent: var(--yellow); }
+.j-step[data-step="3"] { --accent: var(--green); }
+.j-step:is([data-step="4"], [data-step="5"]) { --accent: var(--coral); }
+
+/* Reading state. The chapter being read (.is-active) is white and in place;
+   the others turn grey (not faded, so they still pass 4.5:1 contrast) and
+   wait 16px lower, then rise into place when they become active. */
+.js .j-step:not(.j-hero) > * {
+  transform: translateY(16px);
+  transition: color .6s var(--ease), transform .75s cubic-bezier(.16, 1, .3, 1);
+}
+.js .j-step.is-active:not(.j-hero) > * { transform: none; }
+.js .j-step:not(.j-hero):not(.is-active) :is(h2, h2 em, .step-label, .step-detail) { color: var(--text-dim); }
+
+/* --- Phones: pinned text cards -------------------------------------------
+   Each chapter's words sit in a card pinned to the bottom of the screen,
+   over the drawing's lower edge (a soft navy gradient keeps the text
+   readable). It stays put while you read; the next card slides up to
+   replace it, and cards you've passed fade out (.is-past, from script.js). */
+@media (max-width: 960px) {
+  .js .j-step:not(.j-hero) > * { transform: translateY(22px); }
+  .j-card {
+    position: sticky; bottom: 0;
+    margin: 0 calc(-1 * var(--story-gutter, 24px));
+    padding: 40px var(--story-gutter, 24px) calc(30px + env(safe-area-inset-bottom, 0px));
+    /* The card fills the whole screen below the drawing and its words start
+       at the top, right under the drawing's faded edge: on tall phones (or
+       when Safari's bars slide away) the spare room collects under the text
+       instead of opening a gap between the drawing and the words. */
+    min-height: calc(100vh - var(--story-header) - var(--art-h) + 20px);
+    min-height: calc(100dvh - var(--story-header) - var(--art-h) + 20px);
+    display: flex; flex-direction: column; justify-content: flex-start;
+  }
+  /* One shared backdrop instead of a gradient on every card: it belongs to the
+     pinned drawing, sits under all the text (the stage is z-index 3, the text
+     4), and never scrolls or fades with a card. It darkens the drawing's lower
+     edge so text over it stays readable, then clears so the background
+     hexagons still show further down. */
+  .journey-stage::after {
+    content: ""; position: absolute; z-index: 2; left: 0; right: 0;
+    top: calc(var(--art-h) - 96px); height: 260px;
+    background: linear-gradient(rgba(37, 45, 67, 0), rgba(37, 45, 67, .92) 56px, rgba(37, 45, 67, .92) 150px, rgba(37, 45, 67, 0));
+    pointer-events: none;
+  }
+  .j-card .step-label { margin-bottom: 8px; font-size: 11px; letter-spacing: .16em; }
+  .j-card h2 { max-width: none; margin-bottom: 10px; font-size: clamp(1.75rem, 7.8vw, 2.5rem); line-height: 1.06; }
+  .j-card .step-detail { margin: 0; font-size: 16px; line-height: 1.45; }
+  .js .j-step:not(.j-hero) > .j-card { transition: opacity .35s var(--ease), transform .6s cubic-bezier(.16, 1, .3, 1); }
+  .js .j-step.is-past > .j-card { opacity: 0; }
+}
+/* Short phones (e.g. iPhone SE): slightly smaller text so the card fits. */
+@media (max-width: 960px) and (max-height: 700px) {
+  .j-card h2 { font-size: clamp(1.6rem, 7.2vw, 2.1rem); }
+  .j-card .step-detail { font-size: 15px; }
+}
+/* Touch phones: room under the text for Safari's floating toolbar. */
+@media (max-width: 960px) and (hover: none) and (pointer: coarse) {
+  .j-card { padding-bottom: max(64px, calc(30px + env(safe-area-inset-bottom, 0px))); }
+}
+
+
+/* =============================================================================
+   §10  LABELS AND THE STICKY NOTE
+   Both are HTML, created by script.js inside .art-tags and pinned to points
+   in the drawing, so they stay crisp and readable at any zoom.
+   ============================================================================= */
+/* The pills sit over the drawing's box but outside it in the markup, so the
+   drawing's soft faded edge never fades or clips them; they always read. */
+.art-tags { position: absolute; z-index: 3; inset: 1% 0 3% calc(var(--edge, 0px) + var(--content, 100vw) * .38); pointer-events: none; }
+@media (max-width: 960px) { .art-tags { display: none; } }   /* phones: the pinned text explains each chapter */
+
+/* Labels ("Weather logged", "Trades collide here"): a pill with a coloured
+   dot; the colour comes from script.js (--tag). They pop up after the camera
+   lands (.is-on). */
+.art-tag {
+  position: absolute; left: 0; top: 0;
+  padding: 6px 12px 6px 10px;
+  border: 1.5px solid var(--tag); border-radius: 999px;
+  background: rgba(22, 27, 42, .97); color: var(--text);
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .7);
+  font-size: 13px; font-weight: 700; line-height: 1.1; white-space: nowrap;
+}
+.art-tag::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--tag); vertical-align: 1px; }
+.art-tags .art-tag {
+  opacity: 0;
+  transform: translate(-50%, -50%) translateY(14px) scale(.92);   /* centred on its point, waiting a little low */
+  transition: opacity .3s var(--ease), transform .5s cubic-bezier(.2, 1.25, .35, 1);
+}
+.art-tags .art-tag.is-on { opacity: 1; transform: translate(-50%, -50%); transition-delay: .6s; }
+
+
+
+/* =============================================================================
+   §11  THE DRAWING (svg.site)
+   One construction site in Hoylu's dark line style, drawn once by
+   scripts/hoylu-site.py. Its top-level groups, back to front:
+     #ground #shadows #pour #pour-stop #crane-a #building #progress #crane-b
+     #trailer #trailer-board #loader #excavator #mixer #pickup #people #phone-ui #weather
+     #sheet #signal #cards #cursors
+   (#building holds the five floors, .level.lv0…lv4; #sheet is the flat plan
+   board with .formats and .reports; #cards holds the six task cards.)
+
+   How chapters change it: script.js writes data-step="N" on the stage, and
+   the rules below, grouped by chapter, show, hide, recolour or move groups.
+   Hidden things fade (opacity), moving things glide (transform).
+   ============================================================================= */
+.site {
+  display: block; width: 100%; height: 100%;
+  overflow: visible;
+  /* The camera: script.js frames each chapter by scaling and moving the whole
+     drawing with this transform (cheap for phones to animate). */
+  transform-origin: 0 0;
+  transition: transform .8s var(--ease-in-out);
+}
+.site.cam-moving { will-change: transform; }
+@media (max-width: 960px) { .site { transition-duration: .4s; } }   /* phones: a quicker camera (script.js waits the same .4s) */
+.site { -webkit-user-select: none; user-select: none; }   /* the drawing's words are pictures, not text to select */   /* only while moving, so the drawing re-renders sharp when it lands */
+
+/* Every layer fades in and out with the chapters. */
+.site > g { transition: opacity .7s var(--ease); }
+
+/* Hidden until a chapter shows them. :where() gives this rule zero weight, so
+   any chapter rule below wins without needing to be more specific. */
+.site :where(#weather, #cursors, #pour-stop, #phone-ui, .reports, .glazing-late, .glazing-final, .zone-flag, .zone-conflict, .signal-path) {
+  opacity: 0;
+  transition: opacity .6s var(--ease);
+}
+.site #trailer-board { opacity: 0; }
+
+/* Things that move or fade between chapters, and how quickly */
+.site .level { transition: transform .8s var(--ease-in-out), opacity .5s var(--ease); }
+.site #next-crew, .site .cursor { transition: transform .9s var(--ease-in-out); }
+.site .glazing, .site .rebar, .site .cols { transition: opacity .5s var(--ease); }
+.site .zone { transition: fill .6s var(--ease); }
+.site .zone-flag { fill: var(--yellow); fill-opacity: .4; stroke: var(--yellow); stroke-width: .6; transition: opacity .6s var(--ease), fill .6s var(--ease), stroke .6s var(--ease); }
+
+/* The look-ahead board (#sheet) and its task cards (#cards) only appear in
+   the chapters about planning (1 shows the cards on the floors, 2 the four
+   boards, 5 the clash, 6 the reports). */
+:is([data-step="0"], [data-step="1"], [data-step="3"], [data-step="4"]) .site #sheet { opacity: 0; }
+:is([data-step="0"], [data-step="2"], [data-step="3"], [data-step="4"]) .site #cards { opacity: 0; }
+/* Hidden layers mustn't catch the pointer (hover tips): opacity 0 still does. */
+:is([data-step="0"], [data-step="2"], [data-step="3"], [data-step="4"]) .site #cards :is(*, .hoverable),
+:is([data-step="0"], [data-step="1"], [data-step="3"], [data-step="4"]) .site #sheet :is(*, .hoverable),
+:not([data-step="6"]) > .stage-art .site .reports :is(*, .hoverable), :not([data-step="6"]) > .stage-art .site .reports,
+:not([data-step="2"]) > .stage-art .site .formats :is(*, .hoverable), :not([data-step="2"]) > .stage-art .site .formats { pointer-events: none !important; }
+
+/* Looping motion (rain, the pulse) pauses while the drawing is off screen. */
+.is-offscreen .site * { animation-play-state: paused !important; }
+
+/* --- Task cards (#cards): one set of six, moved between layouts by script.js.
+   data-st sets the status: plan, committed, complete, incomplete (or clash).
+   Dependency lines (.dep) are drawn by script.js. */
+.site .card { transition: transform .7s var(--ease-in-out); }
+/* Cards look like Hoylu's task cards (scripts/hoylu-site.py, layer_cards):
+   tinted card, trade tab, bold name, and the status notch below. */
+.site .card-bg { stroke: rgba(27, 34, 54, .35); stroke-width: .5; transition: stroke .4s var(--ease), stroke-width .4s var(--ease); }
+/* Hoylu's status notch (corner triangle + bottom stripe) and its icon:
+   planned blue, committed yellow (lock), complete green (tick), incomplete red
+   (cross). "clash" is a planned task caught in a conflict: coral outline. */
+.site .card-status { fill: #b4caf6; transition: fill .4s var(--ease); }
+.site .card[data-st="committed"] .card-status { fill: #fcf037; }
+.site .card[data-st="complete"] .card-status { fill: #9af371; }
+.site .card[data-st="incomplete"] .card-status { fill: #ee825e; }
+.site .card .ico { opacity: 0; transition: opacity .3s var(--ease); }
+.site .card:is([data-st="plan"], [data-st="clash"]) .ico-plan, .site .card[data-st="committed"] .ico-lock, .site .card[data-st="complete"] .ico-tick, .site .card[data-st="incomplete"] .ico-cross { opacity: 1; }
+.site .card[data-st="clash"] .card-bg { stroke: var(--coral); stroke-width: 1.2; }
+.site .dep {
+  fill: none; stroke: #8aa2ff; stroke-width: .8;
+  stroke-dasharray: 420; stroke-dashoffset: 420;                       /* drawn in, one after another */
+  animation: dep-draw .9s var(--ease) calc(.8s + var(--i) * .08s) forwards;
+}
+.site .dep-clash { stroke: var(--coral); stroke-width: 1.2; }
+@keyframes dep-draw { to { stroke-dashoffset: 0; } }
+
+/* --- Chapter 0 (hero) and chapter 3: a foreman's update reaches the plan.
+   A dashed pulse runs from his phone to the board on the site trailer
+   (script.js adds .pulse-on to the stage), and the board's live bar turns
+   green. */
+:is([data-step="0"], [data-step="3"], [data-step="4"]) .site #trailer-board { opacity: 1; }
+/* Chapter 4 on the plan board: the rained-out pour is marked incomplete
+   (coral, with an x), a new pour task is created below it, then pushed forward
+   to a later day, and the task that depends on it moves with it. */
+[data-step="4"] .site .tb-live .tb-status { fill: #ee825e; transition-delay: .6s; }   /* incomplete */
+.site .tb-bg { transition: opacity .4s var(--ease); }
+:is([data-step="3"], [data-step="4"]) .site .tb-bg { opacity: .3; }   /* background tasks on the plan: only the story tasks stand out */
+.site .tb-x { opacity: 0; transition: opacity .3s var(--ease); }
+[data-step="4"] .site .tb-x { opacity: 1; transition-delay: 1s; }
+.site .tb-new { opacity: 0; transform: translateX(0); transition: opacity .3s var(--ease), transform .9s var(--ease-in-out); }
+[data-step="4"] .site .tb-new { opacity: 1; transform: translateX(30px); transition-delay: 1.6s, 2.3s; }
+.site .tb-next { transition: transform .9s var(--ease-in-out); }
+[data-step="4"] .site .tb-next { transform: translateX(20px); transition-delay: 2.5s; }
+.pulse-on .site .signal-path { opacity: 1; animation: signal 1.1s linear 4; }
+@media (max-width: 960px) { .pulse-on .site .signal-path { animation-iteration-count: 2; } }   /* phones: two runs of the pulse, not four */
+@keyframes signal { to { stroke-dashoffset: -40; } }
+.site .signal-end { opacity: 0; transition: opacity .3s var(--ease) 1.2s; }
+.pulse-on .site .signal-end { opacity: 1; }
+.site .tb-live .tb-status { transition: fill .5s var(--ease) 1.3s; }
+.pulse-on .site .tb-live .tb-status, [data-step="3"].seq-done .site .tb-live .tb-status { fill: #9af371; }   /* complete */
+
+/* --- Chapter 1: plan where the work happens.
+   Only the building: its floors lift apart into evenly spaced plates; Level 2
+   and 3 carry the tasks, the rest fade back. Cranes, trucks and crews step out. */
+[data-step="1"] .site :is(#crane-a, #crane-b, #mixer, #pickup, #loader, #excavator, #trailer, #people, #pour, #shadows, #trailer-board) { opacity: 0; }
+[data-step="1"] .site :is(.glazing, #progress, .cols) { opacity: 0; }
+[data-step="1"] .site .level.lv1 { transform: translateY(-52px); }
+[data-step="1"] .site .level.lv2 { transform: translateY(-112px); }
+[data-step="1"] .site .level.lv3 { transform: translateY(-172px); }
+[data-step="1"] .site .level.lv4 { transform: translateY(-232px); }
+[data-step="1"] .site :is(.level.lv0, .level.lv3, .level.lv4) { opacity: .4; }
+[data-step="1"] .site .zone.lv1 { fill: #5269b8; }
+[data-step="1"] .site .zone.lv2 { fill: #45579a; }
+
+/* --- Chapter 2: one set of tasks, every way you plan.
+   The site steps out; the board shows the same six tasks as a pull plan, a
+   weekly plan, a daily huddle and a retro, appearing one after another. */
+[data-step="2"] .site > :is(#ground, #shadows, #pour, #pour-stop, #crane-a, #building, #progress, #crane-b, #trailer, #trailer-board, #mixer, #pickup, #loader, #excavator, #people, #weather, #signal) { opacity: 0; }
+.site .formats .fmt { opacity: 0; transform: translateY(10px); transition: opacity .5s var(--ease), transform .6s var(--ease); }
+/* Focus: in each chapter, parts that aren't part of its story step back so
+   the eye goes to what changes (the foreman and Level 2, the rain and the
+   pour, the board). */
+[data-step="3"] .site :is(#crane-a, #crane-b, #loader, #excavator, #pickup, #mixer) { opacity: .3; }
+[data-step="4"] .site :is(#crane-a, #crane-b, #loader, #excavator, #pickup) { opacity: .3; }
+[data-step="5"] .site :is(#crane-a, #crane-b, #loader, #excavator, #pickup, #mixer, #pour) { opacity: .3; }
+[data-step="6"] .site :is(#loader, #excavator, #pickup, #mixer, #pour) { opacity: .3; }
+
+/* Chapter 1: a pin on each task's room, with a line to its card (layer_room_pins) */
+.site .room-pins { opacity: 0; transition: opacity .4s var(--ease); }
+[data-step="1"] .site .room-pins { opacity: 1; transition: opacity .6s var(--ease) .7s; }   /* after the floors lift */
+[data-step="2"] .site .formats .fmt { opacity: 1; transform: none; transition-delay: calc(.3s + var(--i) * .18s); }
+/* The board's heading: "Look-ahead" with week columns, except in chapter 2,
+   where it holds four different boards and says so instead. */
+.site :is(.head-lookahead, .head-formats) { transition: opacity .4s var(--ease); }
+.site .head-formats, [data-step="2"] .site .head-lookahead { opacity: 0; }
+[data-step="2"] .site .head-formats { opacity: 1; }
+
+/* --- Chapter 3: mark it done, the next crew moves in.
+   The foreman's phone shows his task list; Level 2's status band
+   turns green once the pulse lands (script.js adds .seq-done), and the
+   drywall crew walks to the building. */
+:is([data-step="3"], [data-step="4"]) .site #phone-ui { opacity: 1; }
+[data-step="3"] .site .zone-flag { opacity: 1; }
+[data-step="3"].seq-done .site .zone-flag { fill: var(--green); stroke: var(--green); }
+[data-step="3"].seq-done .site .signal-path { opacity: 0; }
+[data-step="3"].seq-done .site #next-crew { transform: translate(92px, -54px); }
+
+/* --- Chapter 4: rain stops the pour.
+   Clouds, heavy rain and a darker sky; the pour area is marked stopped. */
+[data-step="4"] .site #weather { opacity: 1; }
+[data-step="4"] .site #pour-stop { opacity: .55; }
+.site .storm { opacity: 0; transition: opacity .8s var(--ease); }
+[data-step="4"] .site .storm { opacity: .38; }
+.site .rain line { animation: rain .9s linear var(--d) infinite; animation-play-state: paused; }   /* each drop has its own delay (--d) */
+[data-step="4"] .site .rain line { animation-play-state: running; }
+/* Phones: a third of the drops (each moving drop repaints the drawing). */
+@media (max-width: 960px) { .site .rain line:not(:nth-child(3n + 1)) { display: none; } }
+@keyframes rain { from { transform: translate(0, -20px); opacity: 0; } 30% { opacity: 1; } to { transform: translate(-12px, 26px); opacity: 0; } }
+
+/* --- Chapter 5: every trade wants Level 2.
+   The clashing area glows coral; the trades' cursors (project manager, electrical, drywall) reorder the
+   cards, and the glow clears once they agree (.seq-done). */
+[data-step="5"] .site #cursors { opacity: 1; }
+[data-step="5"] .site .zone-conflict { opacity: .75; }
+[data-step="5"].seq-done .site .zone-conflict { opacity: 0; }
+
+/* --- Chapter 6: daily planning becomes clear reporting.
+   The building has progressed (more glass, Level 2 green); the board turns
+   into Hoylu's Insights panel: task states, PPC and why work slipped. */
+[data-step="6"] .site .glazing-late { opacity: 1; }
+[data-step="6"] .site .zone-flag { opacity: 1; fill: var(--green); stroke: var(--green); }
+[data-step="6"] .site .reports { opacity: 1; }
+.site .donut-seg { stroke-dashoffset: var(--len); transition: stroke-dashoffset .7s var(--ease) calc(.5s + var(--i) * .25s); }   /* each slice sweeps in, one after another */
+[data-step="6"] .site .donut-seg { stroke-dashoffset: 0; }
+.site .rep-fill { transform-box: fill-box; transform-origin: left; transform: scaleX(0); transition: transform .8s var(--ease) calc(.7s + var(--i, 0) * .12s); }
+[data-step="6"] .site .rep-fill { transform: none; }
+
+
+/* =============================================================================
+   §12  CUSTOMER STORIES (section#proof)
+   Three white cards. Only outcomes from Hoylu's published customer stories,
+   each linked to its source — don't add claims that aren't published.
+   ============================================================================= */
+.roles-section, .closing-hoylu { position: relative; z-index: 5; }
+
+.proof-section .step-label { color: var(--green); }
+.proof-section h2 { margin: 0 0 28px; font-size: clamp(2rem, 3.2vw, 3.2rem); line-height: 1.04; letter-spacing: -.025em; font-weight: 400; }
+.proof-section h2 em { font-style: normal; font-weight: 700; color: var(--green); }
+
+.evidence { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 0; padding: 0; list-style: none; }
+@media (max-width: 960px) { .evidence { grid-template-columns: 1fr; gap: 14px; } }
+.evidence li {
+  position: relative; display: flex; flex-direction: column;
+  padding: 24px 24px 18px;
+  border-radius: 12px;
+  background: #fff; color: #4a5368;
+  font-size: 16px; line-height: 1.5;
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .6);
+}
+.ev-num { display: block; color: var(--ink); font-size: clamp(1.4rem, 2vw, 1.75rem); font-weight: 700; line-height: 1.15; letter-spacing: -.015em; }   /* the outcome, in a few words: "2 months back on schedule" */
+.ev-num::after { content: ""; display: block; width: 32px; height: 4px; margin: 8px 0 6px; border-radius: 2px; background: var(--green); }
+.ev-who { display: block; margin-top: 4px; color: var(--ink); font-weight: 600; font-size: 14px; }   /* company · project */
+.evidence .text-link { min-height: 36px; margin-top: auto; padding-top: 10px; color: #3f5fd8; }   /* "Read the story", pinned to the card's bottom */
+/* Hover: the whole card is the link (the "Read the story" link stretches over
+   it), lifts, and its green bar grows. */
+.evidence li { transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
+.evidence .text-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.evidence li:is(:hover, :focus-within) { transform: translateY(-6px); box-shadow: 0 22px 40px -18px rgba(0, 0, 0, .75); }
+.ev-num::after { transition: width .4s var(--ease); }
+.evidence li:is(:hover, :focus-within) .ev-num::after { width: 72px; }
+.evidence li:is(:hover, :focus-within) .text-link span { transform: translate(2px, -2px); }
+.evidence li:focus-within { outline: 2px solid var(--blue); outline-offset: 3px; }
+.evidence .text-link:focus-visible { outline: none; }
+
+
+/* =============================================================================
+   §13  ROLES (section#teams) — who Hoylu is for
+   Each role has a coloured square; the colour is set inline (--c) in index.html.
+   ============================================================================= */
+.roles-section h2 { max-width: 24ch; margin: 10px 0 30px; font-size: clamp(2rem, 3.2vw, 3.2rem); line-height: 1.04; }
+/* "from where they stand." runs through the four roles' colours */
+.roles-section h2 em {
+  font-style: normal; font-weight: 700; color: var(--blue-soft);
+  background: linear-gradient(90deg, #8ea5fc, var(--green) 40%, var(--yellow) 70%, var(--coral));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+/* Each role is a card like a team in Hoylu's app: a coloured chip with the
+   short name, the role, a line on what they do. The whole card links to the
+   role's page on hoylu.com; on hover it lifts, its border takes the role's
+   colour (--c) and the chip tilts. */
+.roles-list { display: grid; gap: 14px; margin: 8px 0 0; }
+@media (min-width: 700px) { .roles-list { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1100px) { .roles-list { grid-template-columns: repeat(4, 1fr); gap: 18px; } }
+.roles-list > div {
+  position: relative; display: flex; flex-direction: column; gap: 6px;
+  padding: 20px 20px 22px; border-radius: 12px;
+  background: #2c3450; border: 1px solid #3d4870;
+  transition: transform .35s var(--ease), border-color .35s var(--ease), background .35s var(--ease), box-shadow .35s var(--ease);
+}
+.role-chip {
+  display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 8px; border-radius: 8px;
+  background: var(--c); color: #141a2b; font-size: 13px; font-weight: 700; letter-spacing: .04em;
+  transition: transform .45s cubic-bezier(.2, 1.4, .4, 1);
+}
+.roles-list dt { color: #fff; font-size: 18px; font-weight: 700; }
+.roles-list dt a { color: inherit; text-decoration: none; }
+.roles-list dt a::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }   /* the whole card is the link */
+.roles-list dt a span { display: inline-block; color: var(--blue-soft); font-size: .8em; transition: transform .35s var(--ease); }
+.roles-list dd { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.5; }
+.roles-list > div:is(:hover, :focus-within) { transform: translateY(-6px); border-color: var(--c); background: #323b5b; box-shadow: 0 20px 36px -20px rgba(0, 0, 0, .8); }
+.roles-list > div:is(:hover, :focus-within) .role-chip { transform: rotate(-8deg) scale(1.08); }
+.roles-list > div:is(:hover, :focus-within) dt a span { transform: translate(2px, -2px); }
+.roles-list dt a:focus-visible { outline: none; }
+.roles-list > div:focus-within { outline: 2px solid #fff; outline-offset: 3px; }
+
+
+/* Headings below the story break into even lines (no single word left alone) */
+:is(.proof-section, .integrations-section, .roles-section, .closing-hoylu) h2, .ev-num, .int-list h3 { text-wrap: balance; }
+
+/* --- Works with your tools (section#integrations) ---------------------------
+   One tile per integration: a coloured chip with a short mark, the name, one
+   line on what it does. Tiles lift on hover, like the role cards. */
+.integrations-section h2 { max-width: 26ch; margin: 10px 0 30px; font-size: clamp(2rem, 3.2vw, 3.2rem); line-height: 1.04; }
+.integrations-section h2 em { font-style: normal; font-weight: 700; color: var(--blue-soft); }
+.int-list { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 700px) { .int-list { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1100px) { .int-list { grid-template-columns: repeat(3, 1fr); gap: 18px; } }
+.int-list li {
+  display: grid; grid-template-columns: 44px 1fr; grid-template-rows: auto auto 1fr; column-gap: 16px; align-items: start;
+  padding: 20px; border-radius: 12px; background: #2c3450; border: 1px solid #3d4870;
+  transition: transform .35s var(--ease), border-color .35s var(--ease), background .35s var(--ease);
+}
+.int-list li:hover { transform: translateY(-4px); border-color: var(--c); background: #323b5b; }
+.int-chip {
+  grid-row: span 3; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 9px;
+  background: var(--c); color: #141a2b; font-size: 12px; font-weight: 700; letter-spacing: .03em;
+  transition: transform .45s cubic-bezier(.2, 1.4, .4, 1);
+}
+.int-list li:hover .int-chip { transform: rotate(-8deg) scale(1.06); }
+.int-list h3 { margin: 0 0 4px; color: #fff; font-size: 17px; font-weight: 700; }
+.int-list p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.int-more { margin-top: 24px; }
+.int-more:hover span { transform: translate(2px, -2px); }
+
+
+.int-tag { justify-self: start; margin-bottom: 6px; padding: 2px 8px; border-radius: 999px; background: #1e2540; color: #b8c6fb; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }   /* what kind of connection, above the name */
+
+/* =============================================================================
+   §14  CLOSING (section#contact) AND FOOTER
+   The Hoylu mark builds itself above the call to action as it scrolls into
+   view: the two bars grow up, then the three dots pop in (script.js adds .is-in).
+   ============================================================================= */
+.closing-hoylu { padding: clamp(72px, 12vh, 140px) 0; text-align: center; }
+.closing-hoylu .wrap { display: grid; justify-items: center; }
+.close-mark { width: clamp(80px, 8vw, 112px); height: auto; margin-bottom: 28px; overflow: visible; }
+.close-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 22px; }
+.cm-bar { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); transition: transform .8s cubic-bezier(.2, 1, .3, 1) calc(.1s + var(--i, 0) * .15s); }
+.cm-dot { transform-box: fill-box; transform-origin: center; transform: scale(0); transition: transform .5s cubic-bezier(.2, 1.4, .4, 1) calc(.6s + var(--i, 0) * .15s); }
+.closing-hoylu.is-in :is(.cm-bar, .cm-dot) { transform: none; }
+.closing-hoylu h2 { max-width: 32ch; margin: 0 0 30px; font-size: clamp(2rem, 3.2vw, 3.2rem); line-height: 1.08; }
+.closing-hoylu h2 em { font-style: normal; font-weight: 700; color: var(--blue-soft); }
+.concept-footnote { max-width: 46ch; margin: 26px 0 0; color: var(--muted); font-size: 12px; }
+
+.site-footer { padding: 26px 0 34px; border-top: 1px solid var(--line); background: var(--bg-deep); color: var(--muted); font-size: 11px; letter-spacing: .04em; text-align: center; }
+
+
+/* =============================================================================
+   §15  REDUCED MOTION
+   For people who turn on "reduce motion": nothing moves, floats or animates;
+   chapters still change, instantly, and everything is simply in place.
+   ============================================================================= */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+  .js .j-step > *, .js .hero-copy > * { opacity: 1 !important; transform: none !important; }
+  .site .dep { stroke-dashoffset: 0; }                    /* dependency lines fully drawn */
+  .cm-bar, .cm-dot { transform: none; }                   /* the closing mark already built */
+}
+@media (max-width: 960px) and (prefers-reduced-motion: reduce) {
+  .js .j-step.is-past > .j-card { opacity: 0 !important; }   /* passed phone cards still hide */
+}
+
+
+/* =============================================================================
+   §16  V2 · THE PROJECT LIFECYCLE
+   The same site, before and after construction (scripts/hoyluv2-site.py draws
+   the #v2-* layers). Chapters 1, 2 and 6 are long and have three beats:
+   script.js writes data-sub="0|1|2" on the stage as they scroll.
+     1 · Visualize where work happens   0 pre-design: sketches on the plot
+                                        1 floor plans align   2 rooms and tasks (V1)
+     2 · Every way you plan             0 whiteboard + kanban, massing, tender
+                                        1 + pull plan + phase plan, design model, GC bid
+                                        2 + look-ahead + weekly work plan
+     6 · Clear reporting                0 reports (V1)
+                                        1 finished building, inspection issues
+                                        2 issues done, owner and GC walkthrough
+   ============================================================================= */
+
+/* --- Long chapters: their words stay put while the beats play ------------- */
+/* No snapping: V1's gentle snap (§8) pulls a slow, notch-by-notch scroll back
+   to the nearest chapter, which made long chapters feel stuck. Scrolling is
+   free; beats change with a small dead zone instead (script.js beatFor). */
+html { scroll-snap-type: none !important; }
+.beat-snap { display: none; }
+@media (min-width: 961px) {
+  .j-step.is-long { min-height: calc(var(--beats, 3) * 58vh); justify-content: flex-start; padding: 0; }
+  .j-step.is-long .j-card { position: sticky; top: calc(var(--header-h) + 22vh); padding: 6vh 0; }
+}
+@media (max-width: 960px) {
+  .j-step.is-long:not(.j-hero) { min-height: calc(var(--story-vh) * (var(--beats, 3) * .62 + .2)); }
+}
+
+/* --- The new layers: hidden until a chapter shows them --------------------- */
+.site :where(#v2-hero-sheet, #v2-concept, #v2-people, #v2-mass, #v2-mep, #v2-views, #v2-tender, #v2-plaza, #v2-finish, #v2-kanban) {
+  opacity: 0; transition: opacity .7s var(--ease);
+}
+.site [id^="v2-"] { pointer-events: none; }
+.site .mep { transition: transform .8s var(--ease-in-out), opacity .5s var(--ease); }
+.site :is(.v2-view, .tn-package, .tn-bidders, .tn-proposal, .iss-link, #v2-walk) { transition: opacity .6s var(--ease), transform .7s var(--ease-in-out); }
+.site .iss { transition: transform .9s var(--ease-in-out); }
+.site .iss-st, .site .pin-dot, .site .pin-halo { transition: fill .5s var(--ease); }
+.site .pin-dot { fill: var(--coral); }
+.site .pin-halo { fill: var(--coral); opacity: .22; }
+.site :is(.pin-b, .pin-c) .pin-dot, .site :is(.pin-b, .pin-c) .pin-halo { fill: var(--yellow); }
+.site .tn-line { stroke-dashoffset: 0; animation: v2-flow 1.6s linear infinite; animation-play-state: paused; }
+@keyframes v2-flow { to { stroke-dashoffset: -12; } }
+
+/* --- Chapter 0 (hero): every stage of the one project ---------------------
+   The blueprint and its massing model on the plot, the live site, and the
+   finished glass beginning on the upper floors. */
+[data-step="0"] .site #v2-hero-sheet { opacity: 1; }
+[data-step="0"] .site :is(.glazing-late, .glazing-final) { opacity: .4; }
+
+/* --- Chapter 1: from the first sketch to rooms ---------------------------- */
+/* beat 0 · pre-design: nothing built; the plot, its boundary, sketches, notes and the people shaping it */
+[data-step="1"][data-sub="0"] .site :is(#building, #cards, .room-pins) { opacity: 0; }
+[data-step="1"][data-sub="0"] .site :is(#v2-concept, #v2-people) { opacity: 1; }
+/* beat 1 · schematic: the sketches fade as the floor plans align, drawn as plans (no rooms filled, no tasks yet) */
+[data-step="1"][data-sub="1"] .site #v2-concept { opacity: .22; }
+[data-step="1"][data-sub="1"] .site :is(#cards, .room-pins) { opacity: 0; }
+[data-step="1"][data-sub="1"] .site .zone { fill: transparent; stroke-dasharray: 3 2; }
+[data-step="1"][data-sub="1"] .site .level .slab { fill-opacity: .55; }
+/* beat 2 · V1: the rooms are zones, and the tasks sit on them */
+
+/* --- Chapter 2: the design develops; the same tasks in every view ---------- */
+[data-step="2"] .site #sheet { opacity: 0; }
+[data-step="2"] .site :is(#v2-views, #v2-tender) { opacity: 1; }
+[data-step="2"] .site #ground { opacity: .45; }
+[data-step="2"] .site .tn-line { animation-play-state: running; }
+.site .v2-view { opacity: .16; }
+[data-step="2"] .site :is(.v0, .v1) { opacity: 1; }
+[data-step="2"]:is([data-sub="1"], [data-sub="2"]) .site :is(.v2, .v3) { opacity: 1; }
+[data-step="2"][data-sub="2"] .site :is(.v4, .v5) { opacity: 1; }
+.site .live { opacity: 0; transition: opacity .5s var(--ease) .4s; }
+[data-step="2"] .site .live { opacity: .9; }                 /* the same live task, outlined in every view */
+/* tender (beat 0) and the GC's bid (beat 1) branch off the design work */
+.site .tn-proposal { opacity: 0; transform: translateX(-14px); }
+[data-step="2"][data-sub="0"] .site .tn-proposal { opacity: 0; }
+[data-step="2"][data-sub="1"] .site .tn-proposal { opacity: 1; transform: none; }
+[data-step="2"]:is([data-sub="1"], [data-sub="2"]) .site :is(.tn-package, .tn-bidders) { opacity: .35; }
+[data-step="2"][data-sub="2"] .site .tn-proposal { opacity: .35; transform: none; }
+/* beat 0 · schematic massing; beats 1-2 · the detailed model, exploded, with its structure and services */
+[data-step="2"][data-sub="0"] .site #v2-mass { opacity: 1; }
+[data-step="2"]:is([data-sub="1"], [data-sub="2"]) .site :is(#building, #v2-mep) { opacity: 1; }
+[data-step="2"]:is([data-sub="1"], [data-sub="2"]) .site :is(.glazing, #progress) { opacity: 0; }
+[data-step="2"]:is([data-sub="1"], [data-sub="2"]) .site :is(.level.lv1, .mep.lv1) { transform: translateY(-52px); }
+[data-step="2"]:is([data-sub="1"], [data-sub="2"]) .site :is(.level.lv2, .mep.lv2) { transform: translateY(-112px); }
+[data-step="2"]:is([data-sub="1"], [data-sub="2"]) .site :is(.level.lv3, .mep.lv3) { transform: translateY(-172px); }
+[data-step="2"]:is([data-sub="1"], [data-sub="2"]) .site :is(.level.lv4, .mep.lv4) { transform: translateY(-232px); }
+@media (min-width: 961px) {                                   /* a wider oval: the workspace and the model both stay clear of the fade */
+  [data-step="2"] .stage-art {
+    -webkit-mask-image: radial-gradient(farthest-side, #000 82%, transparent 100%);
+    mask-image: radial-gradient(farthest-side, #000 82%, transparent 100%);
+  }
+}
+
+/* --- Chapters 3-5: the building rises as the story goes -------------------- */
+[data-step="3"] .site :is(.level.lv4, .rebar) { opacity: 0; }
+[data-step="4"] .site .rebar { opacity: 0; }
+
+/* --- Chapter 6: reporting, then handover ---------------------------------- */
+[data-step="6"]:is([data-sub="1"], [data-sub="2"]) .site :is(#crane-a, #crane-b, #loader, #excavator, #pickup, #mixer, #pour, #pour-stop, #trailer, #trailer-board, #people, #phone-ui, #signal, #cards, #sheet, .rebar, .zone-flag) { opacity: 0; }
+[data-step="6"]:is([data-sub="1"], [data-sub="2"]) .site :is(.glazing-late, .glazing-final, #v2-plaza, #v2-finish, #v2-kanban) { opacity: 1; }
+.site #v2-walk { opacity: 0; transform: translateX(-20px); }
+[data-step="6"][data-sub="2"] .site #v2-walk { opacity: 1; transform: none; }
+[data-step="6"][data-sub="2"] .site .iss { transform: translate(var(--dx), var(--dy)); }
+[data-step="6"][data-sub="2"] .site .iss-st { fill: #9af371; }
+[data-step="6"][data-sub="2"] .site :is(.pin-dot, .pin-halo) { fill: var(--green); }
+[data-step="6"][data-sub="2"] .site .iss-link { opacity: 0; }
+@media (min-width: 961px) {
+  [data-step="6"]:is([data-sub="1"], [data-sub="2"]) .stage-art {
+    -webkit-mask-image: radial-gradient(farthest-side, #000 82%, transparent 100%);
+    mask-image: radial-gradient(farthest-side, #000 82%, transparent 100%);
+  }
+}
+
+/* --- The lifecycle rail ----------------------------------------------------
+   Pre-design → Schematic → Detailed → Construction → Client handover, with
+   tender and GC bid branching above the design stages. Quiet: small caps in
+   muted blue; the current stage lights up. script.js sets data-phase and
+   data-branch. */
+.lc-rail {
+  position: absolute; z-index: 4; top: 14px; right: 4%;
+  left: calc(var(--edge, 0px) + var(--content, 100vw) * .38);
+  display: grid; justify-items: center; gap: 4px;
+  font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: #6f7ca8; pointer-events: none;
+}
+.lc-rail::before {                                           /* a soft patch of page colour, so the site's cranes don't run through the words */
+  content: ""; position: absolute; z-index: -1; inset: -16px -6% -12px;
+  background: radial-gradient(closest-side, rgba(37, 45, 67, .94) 55%, rgba(37, 45, 67, 0));
+}
+.lc-rail ol { display: flex; margin: 0; padding: 0; list-style: none; }
+.lc-rail li { position: relative; padding: 14px 12px 0; white-space: nowrap; transition: color .4s var(--ease); }
+.lc-rail li::before {                                        /* the dot */
+  content: ""; position: absolute; top: 0; left: 50%; width: 9px; height: 9px; margin-left: -4.5px;
+  border-radius: 50%; border: 1.5px solid currentColor; background: var(--bg);
+  transition: background .4s var(--ease), border-color .4s var(--ease), transform .4s var(--ease);
+}
+.lc-rail li::after {                                         /* the line to the next dot */
+  content: ""; position: absolute; top: 4px; left: calc(50% + 7px); right: calc(-50% + 7px); height: 1.5px; background: #4a557e;
+}
+.lc-rail li:last-child::after { display: none; }
+.lc-branch { display: flex; gap: 10px; transform: translateX(-18%); }
+.lc-branch span {
+  padding: 2px 8px; border: 1px dashed #4a557e; border-radius: 999px; font-size: 9.5px;
+  transition: color .4s var(--ease), border-color .4s var(--ease), background .4s var(--ease);
+}
+.lc-rail[data-phase="all"] li { color: #9aa6cf; }
+.lc-rail[data-phase="all"] li::before { background: currentColor; }
+.lc-rail[data-phase="pre"] li[data-p="pre"], .lc-rail[data-phase="schem"] li[data-p="schem"],
+.lc-rail[data-phase="detail"] li[data-p="detail"], .lc-rail[data-phase="build"] li[data-p="build"],
+.lc-rail[data-phase="hand"] li[data-p="hand"] { color: #fff; }
+.lc-rail[data-phase="pre"] li[data-p="pre"]::before, .lc-rail[data-phase="schem"] li[data-p="schem"]::before,
+.lc-rail[data-phase="detail"] li[data-p="detail"]::before, .lc-rail[data-phase="build"] li[data-p="build"]::before,
+.lc-rail[data-phase="hand"] li[data-p="hand"]::before { background: var(--green); border-color: var(--green); transform: scale(1.25); }
+.lc-rail[data-branch="tender"] [data-b="tender"], .lc-rail[data-branch="bid"] [data-b="bid"] { color: #fff; border-color: var(--yellow); background: rgba(255, 208, 0, .12); }
+.lc-rail[data-branch="bid"] [data-b="bid"] { border-color: var(--green); background: rgba(62, 224, 122, .12); }
+.journey-stage.is-offscreen .lc-rail, .journey-stage.is-done .lc-rail { opacity: 0; }
+@media (max-width: 1200px) and (min-width: 961px) { .lc-rail { font-size: 9.5px; } .lc-rail li { padding-inline: 8px; } }
+@media (max-width: 960px) {
+  /* Phones: the dots, with only the current stage named (the hero names the
+     first and last), and the drawing starts below the rail. */
+  .lc-rail { left: 0; right: 0; top: 4px; font-size: 0; letter-spacing: .05em; }
+  .lc-rail li { padding: 12px 16px 0; font-size: 0; }
+  .lc-rail li::after { left: calc(50% + 6px); right: calc(-50% + 6px); }
+  .lc-rail[data-phase="pre"] li[data-p="pre"], .lc-rail[data-phase="schem"] li[data-p="schem"],
+  .lc-rail[data-phase="detail"] li[data-p="detail"], .lc-rail[data-phase="build"] li[data-p="build"],
+  .lc-rail[data-phase="hand"] li[data-p="hand"],
+  .lc-rail[data-phase="all"] li:is(:first-child, :last-child) { font-size: 9px; }
+  .lc-branch { transform: none; }
+  .lc-branch span { font-size: 7.5px; padding: 1px 6px; }
+  .journey-stage .stage-art { top: 40px; height: calc(var(--art-h) - 44px); }
+}
+
+/* --- Closing: the finished building ---------------------------------------- */
+.close-site { display: block; width: min(480px, 88%); height: auto; margin: 0 auto 6px; overflow: visible;
+  opacity: 0; transform: translateY(24px); transition: opacity 1s var(--ease), transform 1.2s var(--ease); }
+.closing-hoylu.is-in .close-site { opacity: 1; transform: none; }
+.close-site :is(.rebar, .zone-flag, .zone-conflict, .dims) { display: none; }
+.close-site .pin { display: none; }                              /* every issue closed */
+
+/* --- Reduced motion -------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .site .tn-line { animation: none; }
+  .close-site { opacity: 1; transform: none; transition: none; }
+  .site :is(.mep, .v2-view, .tn-package, .tn-bidders, .tn-proposal, .iss, #v2-walk) { transition: none; }
+}
+
+
+/* =============================================================================
+   DRAFT NOTICE — the bar above the header: which version this is, and a
+   dropdown to every other version of the Hoylu concept.
+   ============================================================================= */
+.draft-bar { position: relative; z-index: 21; background: #1b2133; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+.draft-bar p { margin: 0 auto; padding: 8px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; text-align: center; }
+.draft-bar label { color: #fff; font-weight: 600; }
+.draft-bar select {
+  min-height: 32px; padding: 4px 30px 4px 10px; border: 1px solid #4a557e; border-radius: 6px;
+  background: #252d43 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23b8c6fb' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center;
+  color: #fff; font: inherit; font-weight: 600; -webkit-appearance: none; appearance: none; cursor: pointer;
+}
+.draft-bar select:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+
+/* =============================================================================
+   §17  MORE CHAPTERS — the story grid for up to 13 chapters (0 = hero), and
+   each chapter's colour from data-tone (blue, yellow, green, coral) rather
+   than its number, so chapters can be added or reordered freely.
+   ============================================================================= */
+@media (min-width: 961px) {
+  .j-step[data-step="0"] { grid-row: 1; }
+  .j-step[data-step="1"] { grid-row: 2; }
+  .j-step[data-step="2"] { grid-row: 3; }
+  .j-step[data-step="3"] { grid-row: 4; }
+  .j-step[data-step="4"] { grid-row: 5; }
+  .j-step[data-step="5"] { grid-row: 6; }
+  .j-step[data-step="6"] { grid-row: 7; }
+  .j-step[data-step="7"] { grid-row: 8; }
+  .j-step[data-step="8"] { grid-row: 9; }
+  .j-step[data-step="9"] { grid-row: 10; }
+  .j-step[data-step="10"] { grid-row: 11; }
+  .j-step[data-step="11"] { grid-row: 12; }
+  .j-step[data-step="12"] { grid-row: 13; }
+  .journey-stage { grid-row: 1 / span 13; }
+}
+.j-step[data-tone="blue"] { --accent: var(--blue-soft); }
+.j-step[data-tone="yellow"] { --accent: var(--yellow); }
+.j-step[data-tone="green"] { --accent: var(--green); }
+.j-step[data-tone="coral"] { --accent: var(--coral); }
+.j-meta { max-width: 44ch; margin: 16px 0 0; color: #8f9cc9; font-size: 14px; font-weight: 600; letter-spacing: .02em; line-height: 1.5; }
+.js .j-step:not(.j-hero):not(.is-active) .j-meta { color: var(--text-dim); }
+
+
+/* =============================================================================
+   §18  V3 · THE HOMEPAGE SECTIONS
+   Hero extras, product showcase, customer results, teams, integrations,
+   questions and the closing. Same language as the story: navy, line art,
+   large type, few boxes.
+   ============================================================================= */
+.lede-2 { margin-top: -6px; font-size: clamp(16px, 1.25vw, 18px); color: #9aa6c8; }
+.skip-journey { display: inline-block; margin-top: 18px; color: #8f9cc9; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.skip-journey:hover { color: #fff; }
+.v3 .section { padding: clamp(72px, 11vh, 128px) 0; position: relative; z-index: 5; }
+.v3 .section h2 { margin: 10px 0 34px; font-size: clamp(2.1rem, 3.4vw, 3.4rem); line-height: 1.04; letter-spacing: -.025em; font-weight: 400; max-width: 22ch; text-wrap: balance; }
+.v3 .section h2 em { font-style: normal; font-weight: 700; color: var(--blue-soft); }
+.fine { margin: 26px 0 0; color: #8f9cc9; font-size: 13px; line-height: 1.6; }
+.fine .text-link { margin-left: 6px; }
+
+/* --- Product showcase ------------------------------------------------------ */
+.showcase-grid { display: grid; grid-template-columns: minmax(220px, .3fr) 1fr; gap: clamp(20px, 3vw, 48px); align-items: start; }
+.show-tabs { display: grid; gap: 4px; border-left: 1px solid var(--line); }
+.show-tabs [role="tab"] {
+  display: flex; gap: 14px; align-items: baseline; padding: 16px 18px; margin-left: -1px;
+  border: 0; border-left: 2px solid transparent; background: none; color: #8f9cc9;
+  font: inherit; font-size: 18px; font-weight: 600; text-align: left; cursor: pointer;
+  transition: color .3s var(--ease), border-color .3s var(--ease), background .3s var(--ease);
+}
+.show-tabs [role="tab"]:hover { color: #fff; }
+.show-tabs [role="tab"][aria-selected="true"] { color: #fff; border-left-color: var(--green); background: linear-gradient(90deg, rgba(62, 224, 122, .08), transparent); }
+.show-tabs [role="tab"]:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+.tab-num { font-size: 12px; letter-spacing: .14em; color: var(--blue-soft); }
+.show-panel { grid-column: 2; grid-row: 1; display: grid; gap: 22px; }
+.show-copy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 6px clamp(20px, 3vw, 40px); align-items: start; }
+.show-copy h3 { grid-row: span 2; }
+.show-copy p { margin-bottom: 4px !important; }
+.show-panel[hidden] { display: none; }
+.show-copy h3 { margin: 0 0 12px; font-size: clamp(1.5rem, 2vw, 2rem); line-height: 1.12; }
+.show-copy p { margin: 0 0 18px; color: var(--muted); font-size: 17px; line-height: 1.55; }
+.shot-placeholder { margin: 0; border-radius: 10px; overflow: hidden; border: 1px dashed #56619a; background:
+  linear-gradient(#2a3350 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, #2a3350 1px, transparent 1px) 0 0 / 24px 24px, #222a40; }
+.shot-chrome { display: flex; gap: 6px; padding: 10px 12px; background: #1b2133; }
+.shot-chrome i { width: 9px; height: 9px; border-radius: 50%; background: #3d476b; }
+.shot-body { aspect-ratio: 16 / 10; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 24px; text-align: center; }
+.shot-body img { opacity: .5; }
+.shot-title { margin: 0; color: #fff; font-weight: 700; font-size: 17px; }
+.shot-note { margin: 0; max-width: 40ch; color: #9aa6c8; font-size: 14px; line-height: 1.5; }
+@media (max-width: 960px) {
+  .showcase-grid { grid-template-columns: 1fr; }
+  .show-tabs { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; border-left: 0; border-bottom: 1px solid var(--line); scrollbar-width: none; }
+  .show-tabs [role="tab"] { padding: 12px 14px; margin: 0 0 -1px; border-left: 0; border-bottom: 2px solid transparent; font-size: 15px; white-space: nowrap; }
+  .show-tabs [role="tab"][aria-selected="true"] { border-bottom-color: var(--green); background: none; }
+  .show-panel { grid-column: 1; grid-row: auto; }
+  .show-copy { grid-template-columns: 1fr; }
+  .show-copy h3 { grid-row: auto; }
+}
+
+/* --- Customer results ------------------------------------------------------ */
+.results { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(20px, 3vw, 48px); margin: 0; padding: 0; list-style: none; }
+.results li { display: flex; flex-direction: column; gap: 10px; padding-top: 22px; border-top: 2px solid var(--green); }
+.res-big { font-size: clamp(2rem, 3.2vw, 3.1rem); font-weight: 700; line-height: 1.02; letter-spacing: -.02em; color: #fff; }
+.results p { margin: 0; color: var(--muted); font-size: 17px; line-height: 1.55; }
+.res-who { color: #fff; font-weight: 600; font-size: 14px; }
+.results .text-link { margin-top: auto; }
+@media (max-width: 960px) { .results { grid-template-columns: 1fr; } }
+
+/* --- Teams --------------------------------------------------------------- */
+.team-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px clamp(24px, 4vw, 64px); margin: 0; padding: 0; list-style: none; }
+.team-list li { display: grid; grid-template-columns: clamp(140px, 14vw, 190px) 1fr; gap: 20px; align-items: center; padding: 18px 0; border-top: 1px solid var(--line); }
+.team-list .vg { width: 100%; height: auto; overflow: visible; }
+.team-list h3 { margin: 0 0 8px; font-size: 20px; }
+.team-list p { margin: 0 0 12px; color: var(--muted); font-size: 16px; line-height: 1.55; }
+@media (max-width: 960px) { .team-list { grid-template-columns: 1fr; } .team-list li { grid-template-columns: 120px 1fr; gap: 16px; } }
+
+/* --- Integrations ---------------------------------------------------------- */
+.int-lede { max-width: 60ch; margin: -14px 0 34px; color: var(--muted); font-size: 18px; line-height: 1.55; }
+.int-groups { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(20px, 3vw, 40px); }
+.int-groups h3 { margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); color: var(--blue-soft); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
+.int-groups ul { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.int-groups li { color: var(--muted); font-size: 15px; line-height: 1.5; }
+.int-groups strong { display: block; color: #fff; font-size: 17px; margin-bottom: 2px; }
+@media (max-width: 1100px) { .int-groups { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .int-groups { grid-template-columns: 1fr; } }
+
+/* --- Questions --------------------------------------------------------------- */
+.faq-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); gap: clamp(24px, 5vw, 80px); align-items: start; }
+.resources { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.faq-list details { border-bottom: 1px solid var(--line); }
+.faq-list details:first-child { border-top: 1px solid var(--line); }
+.faq-list summary { display: flex; justify-content: space-between; gap: 16px; padding: 20px 4px; cursor: pointer; list-style: none; color: #fff; font-size: 18px; font-weight: 600; }
+.faq-list summary::-webkit-details-marker { display: none; }
+.faq-list summary::after { content: "+"; color: var(--blue-soft); font-size: 22px; line-height: 1; transition: transform .3s var(--ease); }
+.faq-list details[open] summary::after { transform: rotate(45deg); }
+.faq-list summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.faq-list details p { margin: 0 4px 20px; max-width: 60ch; color: var(--muted); font-size: 16px; line-height: 1.6; }
+@media (max-width: 960px) { .faq-grid { grid-template-columns: 1fr; } }
+
+/* --- Closing ------------------------------------------------------------------ */
+.close-lede { max-width: 46ch; margin: -14px auto 28px; color: var(--muted); font-size: 18px; line-height: 1.55; }
+.v3-close .close-site { width: min(520px, 90%); }

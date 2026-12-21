@@ -1047,13 +1047,17 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    ============================================================================= */
 
 /* --- Long chapters: their words stay put while the beats play ------------- */
-html { scroll-snap-type: none !important; }              /* beats need free scrolling: no snapping */
+/* No snapping: V1's gentle snap (§8) pulls a slow, notch-by-notch scroll back
+   to the nearest chapter, which made long chapters feel stuck. Scrolling is
+   free; beats change with a small dead zone instead (script.js beatFor). */
+html { scroll-snap-type: none !important; }
+.beat-snap { display: none; }
 @media (min-width: 961px) {
-  .j-step.is-long { min-height: 230vh; justify-content: flex-start; padding: 0; }
+  .j-step.is-long { min-height: calc(var(--beats, 3) * 58vh); justify-content: flex-start; padding: 0; }
   .j-step.is-long .j-card { position: sticky; top: calc(var(--header-h) + 22vh); padding: 6vh 0; }
 }
 @media (max-width: 960px) {
-  .j-step.is-long:not(.j-hero) { min-height: calc(var(--story-vh) * 2.6); }
+  .j-step.is-long:not(.j-hero) { min-height: calc(var(--story-vh) * (var(--beats, 3) * .62 + .2)); }
 }
 
 /* --- The new layers: hidden until a chapter shows them --------------------- */
@@ -1218,7 +1222,7 @@ html { scroll-snap-type: none !important; }              /* beats need free scro
    DRAFT NOTICE — the bar above the header: which version this is, and a
    dropdown to every other version of the Hoylu concept.
    ============================================================================= */
-.draft-bar { scroll-snap-align: start; position: relative; z-index: 21; background: #1b2133; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+.draft-bar { position: relative; z-index: 21; background: #1b2133; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 .draft-bar p { margin: 0 auto; padding: 8px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; text-align: center; }
 .draft-bar label { color: #fff; font-weight: 600; }
 .draft-bar select {
@@ -1227,3 +1231,32 @@ html { scroll-snap-type: none !important; }              /* beats need free scro
   color: #fff; font: inherit; font-weight: 600; -webkit-appearance: none; appearance: none; cursor: pointer;
 }
 .draft-bar select:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+
+/* =============================================================================
+   §17  MORE CHAPTERS — the story grid for up to 13 chapters (0 = hero), and
+   each chapter's colour from data-tone (blue, yellow, green, coral) rather
+   than its number, so chapters can be added or reordered freely.
+   ============================================================================= */
+@media (min-width: 961px) {
+  .j-step[data-step="0"] { grid-row: 1; }
+  .j-step[data-step="1"] { grid-row: 2; }
+  .j-step[data-step="2"] { grid-row: 3; }
+  .j-step[data-step="3"] { grid-row: 4; }
+  .j-step[data-step="4"] { grid-row: 5; }
+  .j-step[data-step="5"] { grid-row: 6; }
+  .j-step[data-step="6"] { grid-row: 7; }
+  .j-step[data-step="7"] { grid-row: 8; }
+  .j-step[data-step="8"] { grid-row: 9; }
+  .j-step[data-step="9"] { grid-row: 10; }
+  .j-step[data-step="10"] { grid-row: 11; }
+  .j-step[data-step="11"] { grid-row: 12; }
+  .j-step[data-step="12"] { grid-row: 13; }
+  .journey-stage { grid-row: 1 / span 13; }
+}
+.j-step[data-tone="blue"] { --accent: var(--blue-soft); }
+.j-step[data-tone="yellow"] { --accent: var(--yellow); }
+.j-step[data-tone="green"] { --accent: var(--green); }
+.j-step[data-tone="coral"] { --accent: var(--coral); }
+.j-meta { max-width: 44ch; margin: 16px 0 0; color: #8f9cc9; font-size: 14px; font-weight: 600; letter-spacing: .02em; line-height: 1.5; }
+.js .j-step:not(.j-hero):not(.is-active) .j-meta { color: var(--text-dim); }

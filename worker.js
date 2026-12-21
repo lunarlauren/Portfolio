@@ -23,7 +23,7 @@ export default {
       url.pathname = '/hoyluv2/' + path.slice('/hoylu2'.length).replace(/^\//, '');
       return Response.redirect(url.href, 301);
     }
-    if (path === '/ux' || path === '/characterart' || path === '/hoylu' || path === '/hoyluv2') {
+    if (path === '/ux' || path === '/characterart' || /^\/hoylu(v\d+)?$/.test(path)) {
       url.pathname += '/';
       return Response.redirect(url.href, 301);
     }
@@ -32,7 +32,8 @@ export default {
       return env.ASSETS.fetch(new Request(url, request));
     }
     let response=await env.ASSETS.fetch(request);
-    if (path.startsWith('/hoylu/') || path.startsWith('/hoyluv2/')) {
+    const hoyluConcept = /^\/hoylu(v\d+)?\//.test(path);   // every version of the Hoylu concept: /hoylu/, /hoyluv2/, /hoyluv3/ …
+    if (hoyluConcept) {
       // Concept work: keep every /hoylu file out of search results.
       response=new Response(response.body,response);
       response.headers.set('X-Robots-Tag','noindex, nofollow, noarchive');
@@ -40,7 +41,7 @@ export default {
       // styles.css and script.js, and the font) are kept for a year without
       // re-checking; images for a day; the page itself is always re-checked.
       if(response.ok){
-        if(url.searchParams.has('v')||path.startsWith('/hoylu/fonts/')||path.startsWith('/hoyluv2/fonts/')) response.headers.set('Cache-Control','public, max-age=31536000, immutable');
+        if(url.searchParams.has('v')||/^\/hoylu(v\d+)?\/fonts\//.test(path)) response.headers.set('Cache-Control','public, max-age=31536000, immutable');
         else if(/\.(svg|webp|jpg|png)$/.test(path)) response.headers.set('Cache-Control','public, max-age=86400, stale-while-revalidate=604800');
       }
     }

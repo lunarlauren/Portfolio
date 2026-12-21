@@ -1033,7 +1033,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    DRAFT NOTICE — the bar above the header: which version this is, and a
    dropdown to every other version of the Hoylu concept.
    ============================================================================= */
-.draft-bar { scroll-snap-align: start; position: relative; z-index: 21; background: #1b2133; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+.draft-bar { position: relative; z-index: 21; background: #1b2133; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 .draft-bar p { margin: 0 auto; padding: 8px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; text-align: center; }
 .draft-bar label { color: #fff; font-weight: 600; }
 .draft-bar select {

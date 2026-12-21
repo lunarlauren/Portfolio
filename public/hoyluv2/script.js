@@ -2,11 +2,15 @@
    HOYLU WEBSITE CONCEPT V2 — script.js
    laur3n.net/hoyluv2 · an unofficial concept by Laur3n (not the official Hoylu site)
 
-   V2 is V1's script plus BEATS: chapters 1, 2 and 6 are taller and move
-   through three beats of the project lifecycle as they scroll (data-sub on
-   the stage, read by styles.css §16). A chapter's "beats" entry can set its
-   own camera; labels can name the beat they belong to (5th item); and the
-   lifecycle rail (.lc-rail) follows PHASES. Scrolling back reverses it all.
+   V2 tells V1's story across the whole project lifecycle, in twelve chapters
+   (index.html .j-step[data-step="0…11"]).
+   The drawing and its states are V2's: CHAPTERS below describes V2's SCENE
+   states (0-6, with beats 0-2 on data-sub), and SCENES maps each chapter
+   to the scene state(s) it shows. A chapter with two scenes plays them one
+   after the other (PART_MS apart) when you scroll into it from above, and
+   shows its last scene when you come back to it from below. Every chapter is
+   one scroll: no chapter holds its words still while the drawing changes.
+   The lifecycle rail (.lc-rail) follows PHASES, per chapter.
 
    What this file does
      1. The gradient scrollbar on the right edge (fill + click/drag)
@@ -130,14 +134,29 @@ const DEPENDENCIES = [["c1", "c3"], ["c1", "c5"], ["c3", "c5"], ["c4", "c5"], ["
 /* V2 · Which chapters have three beats, and where each beat sits on the
    lifecycle rail: [phase, branch]. Phases: pre, schem, detail, build, hand
    ("all" lights the whole rail); branches: tender, bid. */
-const BEATS = { 1: 3, 2: 3, 6: 3 };
-const PHASES = {
-  0: [["all", ""]],
-  1: [["pre", ""], ["schem", ""], ["schem", ""]],
-  2: [["schem", "tender"], ["detail", "bid"], ["detail", ""]],
-  3: [["build", ""]], 4: [["build", ""]], 5: [["build", ""]],
-  6: [["build", ""], ["hand", ""], ["hand", ""]],
+/* V2 · Each chapter's scene state(s) in the drawing: [scene, beat]. */
+const SCENES = {
+  0: [[0, 0]],              // hero: the whole project at once
+  1: [[1, 0]],              // pre-design: sketches on the plot
+  2: [[1, 1]],              // schematic design: floor plans align
+  3: [[2, 0]],              // tender: massing, the planning board, the package going out
+  4: [[2, 1]],              // detailed design and the GC bid: the exploded model, services, the proposal
+  5: [[1, 2]],              // visualize where work happens (V1)
+  6: [[2, 2]],              // one set of tasks, every way you plan (V1)
+  7: [[3, 0]],              // mark it done (V1)
+  8: [[4, 0]],              // rain stops the pour (V1)
+  9: [[5, 0]],              // every trade, one floor (V1)
+  10: [[6, 0]],             // daily planning becomes clear reporting (V1)
+  11: [[6, 1], [6, 2]],     // client handover: issues close, then the walkthrough
 };
+/* Where each chapter sits on the lifecycle rail: [phase, branch]. */
+const PHASES = {
+  0: [["all", ""]], 1: [["pre", ""]], 2: [["schem", ""]], 3: [["schem", "tender"]], 4: [["detail", "bid"]],
+  5: [["detail", ""]], 6: [["build", ""]], 7: [["build", ""]], 8: [["build", ""]], 9: [["build", ""]], 10: [["build", ""]],
+  11: [["hand", ""], ["hand", ""]],
+};
+const BEATS = {};          // no scroll beats: multi-scene chapters play in time (PART_MS)
+const PART_MS = 2400;
 
 
 /* =============================================================================
@@ -230,6 +249,11 @@ if (toggle && nav) {
    ============================================================================= */
 const stage = document.querySelector("[data-stage]");                 // figure.journey-stage
 const chapters = [...document.querySelectorAll(".j-step[data-step]")]; // the chapter texts, in order
+// Long chapters: as tall as their beats need (styles.css §16 reads --beats).
+chapters.forEach(chapter => {
+  const n = BEATS[chapter.dataset.step];
+  if (n) chapter.style.setProperty("--beats", n);
+});
 const site = stage && stage.querySelector("svg.site");                 // the drawing
 const labelLayer = stage && stage.querySelector(".art-tags");          // where labels and the note live
 const blueprint = site ? JSON.parse(site.dataset.blueprint) : null;    // named points and card layouts from the drawing
@@ -270,7 +294,9 @@ if (stage && site && chapters.length) {
   let camTimer = 0;
   let camWritten = "";    // the transform last written, so an identical move is never restarted
   let artW = 0, artH = 0; // the drawing box's size, cached (measureLayout below)
-  let beat = "0";        // V2: the beat of the chapter on screen
+  let beat = "0";        // the scene's beat (data-sub)
+  let part = "0";        // which of a chapter's scenes is showing
+  let sceneStep = null;  // the scene state on screen
   const frameFor = (n, b = beat) => {
     const c = CHAPTERS[n], frame = (c.beats && c.beats[b]) || c.camera;
     return frame[isPhone.matches ? "phone" : "desktop"];
@@ -490,41 +516,69 @@ if (stage && site && chapters.length) {
      (0, 1, 2); the stage gets data-sub, the camera, labels and rail follow.
      --------------------------------------------------------------------------- */
   const rail = stage.querySelector(".lc-rail");
-  const beatFor = n => {
+  const beatFor = n => {                              // which part of chapter n is being read
     if (!BEATS[n]) return "0";
     const st = L.steps.find(s => s.step === String(n));
     if (!st) return "0";
     const y = window.scrollY, top = st.top - y, h = Math.max(1, st.bottom - st.top);
     const at = isPhone.matches ? L.vh - top - L.vh * .25 : L.vh * .5 - top;   // phones: the pinned card's position in the track
     const f = Math.min(.999, Math.max(0, at / (isPhone.matches ? h - L.vh * .5 : h)));
-    return String(Math.floor(f * BEATS[n]));
+    // A small dead zone at each boundary, so a beat never flickers back and
+    // forth when the reader stops right on the line between two beats.
+    const now = Number(part), next = Math.floor(f * BEATS[n]);
+    if (next !== now && String(n) === String(shown)) {
+      const edge = (next > now ? next : now) / BEATS[n];
+      if (Math.abs(f - edge) < .035) return String(now);
+    }
+    return String(next);
   };
   const applyBeat = (n, instant = false) => {
     stage.dataset.sub = beat;
     moveCamera(frameFor(n), instant);
     labels.forEach(label => label.classList.toggle("is-on",
       label.dataset.chapter === String(n) && (label.dataset.sub === "" || label.dataset.sub === beat)));
-    if (rail) {
-      const [phase, branch] = (PHASES[n][Number(beat)] || PHASES[n][0]);
-      rail.dataset.phase = phase; rail.dataset.branch = branch;
-    }
+  };
+  const setRail = (n, p) => {
+    if (!rail) return;
+    const [phase, branch] = (PHASES[n][Number(p)] || PHASES[n][0]);
+    rail.dataset.phase = phase; rail.dataset.branch = branch;
   };
 
   /* ---------------------------------------------------------------------------
      Show chapter n in the drawing.
      --------------------------------------------------------------------------- */
-  const showChapter = n => {
-    const chapter = CHAPTERS[n];
+  /* V3: show part p of chapter n. Only the beat changes when the scene
+     state stays the same; a new scene state replays V2's chapter set-up. */
+  const showPart = (n, p, force = false) => {
+    const [sc, b] = (SCENES[n] || SCENES[0])[Number(p)] || SCENES[n][0];
+    part = String(p);
+    setRail(n, p);
+    beat = String(b);
+    if (sc === sceneStep && !force) { applyBeat(sc); return; }
+    sceneStep = sc;
+    const chapter = CHAPTERS[sc];
     cancelLater();
-    stage.dataset.step = String(n);                  // styles.css §11 does the rest
+    stage.dataset.step = String(sc);                 // styles.css §11 and §16 do the rest
     stage.classList.remove("seq-done");
     arrangeCards(chapter.cards, chapter.status);
-    drawLinks(chapter.links, n === 5);               // chapter 5 starts with the clash in coral
-    beat = beatFor(n);
-    applyBeat(n);
+    drawLinks(chapter.links, sc === 5);              // scene 5 starts with the clash in coral
+    applyBeat(sc);
     stage.classList.toggle("pulse-on", Boolean(chapter.pulse));
     glideRun++;                                       // stop any collaborators still dragging
-    SEQUENCES[n]?.(chapter.status);
+    SEQUENCES[sc]?.(chapter.status);
+  };
+  // A chapter with several scenes plays them in turn; coming back to it from
+  // a later chapter shows its last scene, so scrolling back reverses the story.
+  let partTimers = [], lastChapter = null;
+  const showChapter = n => {
+    partTimers.forEach(clearTimeout); partTimers = [];
+    const parts = SCENES[n] || SCENES[0];
+    const back = lastChapter !== null && n < lastChapter;
+    lastChapter = n;
+    if (parts.length === 1) return showPart(n, 0, true);
+    if (back || reduceMotion.matches) return showPart(n, parts.length - 1, true);
+    showPart(n, 0, true);
+    for (let k = 1; k < parts.length; k++) partTimers.push(setTimeout(() => showPart(n, k), k * PART_MS));
   };
 
 
@@ -630,9 +684,9 @@ if (stage && site && chapters.length) {
     ticking = false;
     const y = window.scrollY;                         // the only read
     setChapter(nearest(y));
-    if (shown !== null && BEATS[shown]) {              // V2: a long chapter moves to its next beat
-      const b = beatFor(Number(shown));
-      if (b !== beat) { beat = b; applyBeat(Number(shown)); }
+    if (shown !== null && BEATS[shown]) {              // a long chapter moves to its next scene
+      const p = beatFor(Number(shown));
+      if (p !== part) showPart(Number(shown), p);
     }
 
     if (isPhone.matches) {
@@ -677,14 +731,14 @@ if (stage && site && chapters.length) {
     const w = artW, h = artH;
     measureLayout();
     measureLabels();
-    if (artW !== w || artH !== h) moveCamera(frameFor(shownChapter()), true);
+    if (artW !== w || artH !== h) moveCamera(frameFor(sceneStep ?? 0), true);
     else placeLabels();
     requestScroll();
   };
   const relayoutSoon = () => { clearTimeout(relayoutTimer); relayoutTimer = setTimeout(relayout, 150); };
   window.addEventListener("resize", () => { L.vh = window.innerHeight; requestScroll(); relayoutSoon(); });
   new ResizeObserver(relayoutSoon).observe(document.querySelector(".journey-grid") || document.body);
-  isPhone.addEventListener("change", () => { camWritten = ""; S.done = null; measureLayout(); moveCamera(frameFor(shownChapter()), true); requestScroll(); });
+  isPhone.addEventListener("change", () => { camWritten = ""; S.done = null; measureLayout(); moveCamera(frameFor(sceneStep ?? 0), true); requestScroll(); });
   if (document.fonts) document.fonts.ready.then(relayout);   // text heights and label widths change once the web font loads
   heroLines.forEach(line => line.addEventListener("animationend", () => { line.classList.add("is-entered"); relayoutSoon(); }, { once: true }));
 
@@ -808,9 +862,9 @@ if (stage && site && chapters.length) {
   // leaves the screen or the tab is hidden, and pick up again on return.
   const halt = () => { glideRun++; cancelLater(); };
   const resume = () => {
-    const n = Number(shown);
+    const n = sceneStep;
     if (shown === null || !SEQUENCES[n] || reduceMotion.matches) return;
-    if (!stage.classList.contains("seq-done")) showChapter(n);  // interrupted mid-way: replay it
+    if (!stage.classList.contains("seq-done")) showPart(Number(shown), part, true);  // interrupted mid-way: replay it
     else if (n === 5 && !isPhone.matches) collaborate();        // desktop: the collaborators carry on
   };
   document.addEventListener("visibilitychange", () => (document.hidden ? halt() : resume()));
