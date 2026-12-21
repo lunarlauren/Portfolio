@@ -18,7 +18,7 @@ export default {
       url.pathname = '/characterart/' + path.slice('/art'.length).replace(/^\//, '');
       return Response.redirect(url.href, 301);
     }
-    if (path === '/ux' || path === '/characterart' || path === '/hoylu') {
+    if (path === '/ux' || path === '/characterart' || path === '/hoylu' || path === '/hoyluv2') {
       url.pathname += '/';
       return Response.redirect(url.href, 301);
     }
@@ -27,7 +27,7 @@ export default {
       return env.ASSETS.fetch(new Request(url, request));
     }
     let response=await env.ASSETS.fetch(request);
-    if (path.startsWith('/hoylu/')) {
+    if (path.startsWith('/hoylu/') || path.startsWith('/hoyluv2/')) {
       // Concept work: keep every /hoylu file out of search results.
       response=new Response(response.body,response);
       response.headers.set('X-Robots-Tag','noindex, nofollow, noarchive');
