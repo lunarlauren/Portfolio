@@ -12,6 +12,32 @@ Ground rules (kept by every run):
   placeholders until Hoylu supplies approved ones.
 - Render and inspect desktop and phone, scroll both ways, before deploying.
 
+## 2026-12-21 · A hero headline that says what Hoylu is and who it's for
+Sources: Pravin Kumar, "What makes a SaaS homepage headline specific enough to
+work?" (Sep 30 2026): "If any competitor could paste your headline onto their
+homepage unchanged, it is not a headline" and "Name the customer when your
+category is crowded"; Justin Jackson, "The vague headline": "Don't waste your
+opportunity trying to sound clever." hoylu.com, "How general contractors use
+Hoylu" ("Get the big room experience with an easy-to-use digital tool") and
+go.hoylu.com/construction-planning-simplified (Hoylu as construction planning
+combined with a collaborative digital whiteboard).
+- "Complex projects. Simplified together." fails the competitor test: any
+  construction or whiteboard tool could use it, and it isn't a line Hoylu
+  publishes (searched). Construction planning software is a crowded category,
+  so the headline now names the job and who it's for: "One visual plan for
+  everyone who builds it." The lede answers the question it raises: "General
+  contractors, trade partners, owners and designers plan the work together on
+  one shared board, from the first sketch to final handover."
+- The eyebrow ("Collaborative construction planning") still names the
+  category; og:title updated to match. No new claims: the roles and the
+  sketch-to-handover span are already on the page and on hoylu.com.
+- Checked at 1440×900, 1280×720, 390×844 (with and without reduced motion)
+  and 375×667: the demo button stays in the first screen at every size, and
+  the Chandos proof line stays in the first screen at 1440×900, 1280×720 and
+  390×844. Wheel-scrolled the whole page forward and back: no console errors,
+  no horizontal overflow. check-content passes. Only a CSS comment changed,
+  so no ?v= bump.
+
 ## 2026-12-21 · Each team card carries its own customer voice
 Sources: Genesys Growth, "Best practices for designing persona-based landing
 pages" (Feb 2026): "CTOs need to see technical credibility signals. CFOs need
