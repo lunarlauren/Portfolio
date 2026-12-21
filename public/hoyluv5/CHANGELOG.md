@@ -12,6 +12,26 @@ Ground rules (kept by every run):
   placeholders until Hoylu supplies approved ones.
 - Render and inspect desktop and phone, scroll both ways, before deploying.
 
+## 2026-12-21 · The design-team card gets its own customer voice
+Sources: hoylu.com, "AFRY improves design phase planning accuracy and schedule
+visualization with Hoylu" (Aleksander Svien, Design manager, AFRY: "It's one
+of my go-to tools to get a realistic overview and then make a realistic plan
+for the project."); hoylu.com, "Hoylu for design and design build firms"
+(its interview's heading and attribution disagree, DPR vs SSOE, so it wasn't
+used); Genesys Growth, "Best practices for designing persona-based landing
+pages" (Feb 2026), already cited when the other cards got theirs.
+- After the earlier run, three of the four team cards carried proof from
+  someone in that role; "Architects and design-build teams" was the only one
+  with just a generic sentence, so the one audience whose chip in the hero
+  promised them a place still landed on no evidence.
+- It now quotes AFRY's design manager, verbatim, with "Read the story" to the
+  AFRY case study, using the same figure style as the DAVIS and W. M. Jordan
+  quotes. The story publishes no numbers, so none are added.
+- Checked at 1440×900 and 390×844 (with and without reduced motion):
+  wheel-scrolled the whole page forward and back, no console errors, no
+  horizontal overflow, the quote wraps cleanly and the link sits in full view.
+  check-content passes. HTML only, so no ?v= bump.
+
 ## 2026-12-21 · Named quotes carry their context and a source link
 Sources: hoylu.com, "Swinerton's healthcare division sees schedule gains and
 improved variance management with Hoylu" (Brian Brodsky, Senior project
