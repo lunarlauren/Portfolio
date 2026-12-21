@@ -12,6 +12,25 @@ Ground rules (kept by every run):
   placeholders until Hoylu supplies approved ones.
 - Render and inspect desktop and phone, scroll both ways, before deploying.
 
+## 2026-12-21 · A demo ask where the story ends
+Sources: Framer, "Scrollytelling guide" (Jun 2026): "every scrollytelling page
+needs a destination … a focused, unmissable CTA", and "burying the conversion"
+as a pitfall; Unbounce, "Where's the best place to put your CTA?": "use
+multiple CTAs on a long page to chunk it up", all with the same purpose;
+SaaSHero, "B2B SaaS landing page CTA practices" (Dec 2026): mid-page CTAs on
+long pages, outcome-led wording.
+- The ten-chapter journey ended at handover with no ask; the next page CTA was
+  three sections later. The handover chapter now closes with "That's one
+  project, first sketch to handover. See how it would run on yours.", the same
+  "Request a demo" button as the hero (hoylu.com/meet) and "See the platform ↓"
+  for visitors not ready yet. One primary action, same purpose as every other
+  demo button; no new claims.
+- Phones: the ask sits inside the pinned handover card; on short phones
+  (≤700px tall) that chapter's "In Hoylu:" line hides to make room.
+- Checked at 1440×900, 390×844 (with and without reduced motion) and 375×667:
+  no console errors, no horizontal overflow, button and link fully on screen.
+- styles.css ?v=v5-4.
+
 ## 2026-12-21 · Closing CTA answers "what happens next?"
 Sources: Unbounce, "Why your SaaS demo landing page isn't converting (7 mistakes
 to fix)" (Nov 2026): mistake 4, not telling buyers what happens next, and
