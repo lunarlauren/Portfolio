@@ -1575,3 +1575,11 @@ html { scroll-snap-type: none !important; }
 .team-list .team-proof figcaption, .team-list p.team-proof-note { color: var(--muted); font-size: 13px; line-height: 1.5; }
 .team-list .team-proof a { display: block; width: fit-content; margin-top: 2px; color: var(--blue-soft); font-weight: 600; white-space: nowrap; }
 @media (max-width: 960px) { .team-list li { align-items: start; } }
+
+/* --- Named quotes carry their context and a source link -------------------------
+   Each quote's big claim ("20 to 40 percent", "$2.5 billion") can be checked in
+   one click on hoylu.com, with the projects it refers to named. */
+.quotes figcaption { line-height: 1.5; }
+.quotes .q-context { display: block; margin-top: 4px; }
+.quotes .q-source { display: block; width: fit-content; margin-top: 6px; color: var(--blue-soft); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.quotes .q-source:hover, .quotes .q-source:focus-visible { color: #fff; }

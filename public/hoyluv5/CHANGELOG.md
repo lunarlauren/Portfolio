@@ -12,6 +12,30 @@ Ground rules (kept by every run):
   placeholders until Hoylu supplies approved ones.
 - Render and inspect desktop and phone, scroll both ways, before deploying.
 
+## 2026-12-21 · Named quotes carry their context and a source link
+Sources: hoylu.com, "Swinerton's healthcare division sees schedule gains and
+improved variance management with Hoylu" (Brian Brodsky, Senior project
+manager: "High level, every one of those projects has improved our schedule by
+20 to 40 percent", across "six to eight" hospital MEP retrofit projects);
+hoylu.com homepage (Scott Carrico, Scheduling Executive at Gilbane Building
+Company, quote verbatim, unlinked there); Inkbot Design, "Social proof website
+design" (May 4 2026, updated Sep 21 2026): "start using full names, LinkedIn
+profiles, and hard numbers" and give each a "direct link to the full case
+study".
+- The two named quotes hold the page's biggest claims ("20 to 40 percent",
+  "$2.5 billion") but were the only customer proof with no source link, which
+  also broke the ground rule that published claims link to hoylu.com. A
+  sceptical GC or owner had no way to check them.
+- Swinerton: a context line names what the figure covers ("Across six to eight
+  hospital MEP retrofit projects planned in Hoylu") and "Read the Swinerton
+  story" links to the case study. Gilbane: "As quoted on hoylu.com" links to
+  the homepage, where the quote appears (no Gilbane story was found).
+  Titles in sentence case. No wording changed inside either quote.
+- Checked at 1440×900, 390×844 (with and without reduced motion) and 375×667:
+  wheel-scrolled the whole page forward and back, no console errors, no
+  horizontal overflow, the new lines wrap cleanly and nothing is clipped.
+  check-content passes. styles.css ?v=v5-9.
+
 ## 2026-12-21 · A hero headline that says what Hoylu is and who it's for
 Sources: Pravin Kumar, "What makes a SaaS homepage headline specific enough to
 work?" (Sep 30 2026): "If any competitor could paste your headline onto their
