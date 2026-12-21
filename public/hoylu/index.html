@@ -48,10 +48,16 @@
        from this site (fonts/, declared in styles.css §1) and preloaded so the
        first paint already uses it: no trip to Google Fonts. -->
   <link rel="preload" href="/hoylu/fonts/montserrat-400-700.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/hoylu/styles.css?v=131-card">
+  <link rel="stylesheet" href="/hoylu/styles.css?v=133-draft">
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
+  <!-- Draft notice: which version of the Hoylu concept this is, with a
+       dropdown to jump to another (same markup on every version). -->
+  <div class="draft-bar" role="region" aria-label="Draft versions">
+    <p>You are viewing an old draft. <label for="draft-version">Go to version</label>
+      <select id="draft-version" onchange="if(this.value)location.href=this.value"><option value="/hoylu/" selected>V1 · Visual construction collaboration</option><option value="/hoyluv2/">V2 · Project lifecycle</option></select></p>
+  </div>
   <!-- Page furniture: floating background hexagons (styles.css §6), the
        keyboard skip link, and the gradient scrollbar (§3; script.js part 1). -->
   <div class="bg-hexes" aria-hidden="true"><span></span><span></span></div>
@@ -367,6 +373,6 @@
 
   <!-- ===================== FOOTER ===================== -->
   <footer class="site-footer"><div class="wrap">Hoylu website concept · Laur3n · Not an official Hoylu property</div></footer>
-  <script src="/hoylu/script.js?v=131-card" defer></script>
+  <script src="/hoylu/script.js?v=132-draft" defer></script>
 </body>
 </html>

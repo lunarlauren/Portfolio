@@ -1027,3 +1027,18 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 @media (max-width: 960px) and (prefers-reduced-motion: reduce) {
   .js .j-step.is-past > .j-card { opacity: 0 !important; }   /* passed phone cards still hide */
 }
+
+
+/* =============================================================================
+   DRAFT NOTICE — the bar above the header: which version this is, and a
+   dropdown to every other version of the Hoylu concept.
+   ============================================================================= */
+.draft-bar { scroll-snap-align: start; position: relative; z-index: 21; background: #1b2133; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+.draft-bar p { margin: 0 auto; padding: 8px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; text-align: center; }
+.draft-bar label { color: #fff; font-weight: 600; }
+.draft-bar select {
+  min-height: 32px; padding: 4px 30px 4px 10px; border: 1px solid #4a557e; border-radius: 6px;
+  background: #252d43 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23b8c6fb' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center;
+  color: #fff; font: inherit; font-weight: 600; -webkit-appearance: none; appearance: none; cursor: pointer;
+}
+.draft-bar select:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }

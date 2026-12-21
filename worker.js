@@ -18,6 +18,11 @@ export default {
       url.pathname = '/characterart/' + path.slice('/art'.length).replace(/^\//, '');
       return Response.redirect(url.href, 301);
     }
+    // /hoylu2 is another address for the second Hoylu concept (V2), which lives at /hoyluv2/.
+    if (path === '/hoylu2' || path.startsWith('/hoylu2/')) {
+      url.pathname = '/hoyluv2/' + path.slice('/hoylu2'.length).replace(/^\//, '');
+      return Response.redirect(url.href, 301);
+    }
     if (path === '/ux' || path === '/characterart' || path === '/hoylu' || path === '/hoyluv2') {
       url.pathname += '/';
       return Response.redirect(url.href, 301);
@@ -35,7 +40,7 @@ export default {
       // styles.css and script.js, and the font) are kept for a year without
       // re-checking; images for a day; the page itself is always re-checked.
       if(response.ok){
-        if(url.searchParams.has('v')||path.startsWith('/hoylu/fonts/')) response.headers.set('Cache-Control','public, max-age=31536000, immutable');
+        if(url.searchParams.has('v')||path.startsWith('/hoylu/fonts/')||path.startsWith('/hoyluv2/fonts/')) response.headers.set('Cache-Control','public, max-age=31536000, immutable');
         else if(/\.(svg|webp|jpg|png)$/.test(path)) response.headers.set('Cache-Control','public, max-age=86400, stale-while-revalidate=604800');
       }
     }
