@@ -12,6 +12,28 @@ Ground rules (kept by every run):
   placeholders until Hoylu supplies approved ones.
 - Render and inspect desktop and phone, scroll both ways, before deploying.
 
+## 2026-12-21 · A demo ask straight after the customer proof
+Sources: SaaS Hero, "Landing Page CTA Placement: The 7-Position Framework"
+(updated Dec 17 2026): position 3, the trust-boost CTA, "Placing CTAs near
+testimonials or social proof often increases conversions", e.g. "A CTA placed
+immediately after … a named customer testimonial"; and "The most damaging
+legacy tactic is the single above-the-fold CTA on a long-form page with no
+repetition."
+- Measured before the change: after the journey's handover ask, the next
+  in-page demo button was the closing section, about 6,500px later at
+  1440×900 and 6,600px later at 390×844 (7-8 screens), so the customer
+  results and the named Swinerton and Gilbane quotes, the page's strongest
+  trust moment, ended on a "read more stories" link that leaves the page.
+- The customer section now closes with a quiet band: "Planning a project like
+  these? See how your team would plan it in Hoylu." and the same "Request a
+  demo" button (hoylu.com/meet). One primary action, no new claims; the
+  "All customer stories" link stays below it.
+- hoylu.com pages could not be fetched this run (no new Hoylu facts needed).
+- Checked at 1440×900, 390×844 (with and without reduced motion) and 375×667:
+  scrolled the whole page forward and back, no console errors, no horizontal
+  overflow, band text wraps cleanly and the button sits in full view.
+  check-content passes. styles.css ?v=v5-7.
+
 ## 2026-12-21 · Hero proof moved up beside the demo button
 Sources: KrishaWeb, "What a High-Converting SaaS Homepage Needs in 2026"
 (Apr 28 2026): "Social proof works when it is specific, near the decision,

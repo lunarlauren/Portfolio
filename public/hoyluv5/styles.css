@@ -1555,3 +1555,16 @@ html { scroll-snap-type: none !important; }
   .hero-copy .hero-trust .hero-proof { font-size: 14px; }
   .hero-copy .hero-trust .hero-scale { font-size: 13px; }
 }
+
+/* --- Customers: a demo ask straight after the proof -----------------------------
+   The named results and quotes are the page's strongest trust moment, and the
+   next in-page demo button was about seven screens later (closing section).
+   One primary button, same destination as every other demo ask. */
+.proof-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px;
+  margin-top: 40px; padding: 22px 26px; border: 1px solid var(--line); border-radius: 10px; background: rgba(96, 130, 250, .08); }
+.proof-cta p { margin: 0; max-width: 52ch; color: #fff; font-size: clamp(16px, 1.3vw, 19px); font-weight: 600; line-height: 1.45; }
+.proof-cta p span { display: block; color: var(--muted); font-weight: 500; }
+@media (max-width: 760px) {
+  .proof-cta { margin-top: 32px; padding: 18px; }
+  .proof-cta p { font-size: 16px; }
+}
