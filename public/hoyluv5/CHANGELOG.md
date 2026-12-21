@@ -12,6 +12,23 @@ Ground rules (kept by every run):
   placeholders until Hoylu supplies approved ones.
 - Render and inspect desktop and phone, scroll both ways, before deploying.
 
+## 2026-12-21 · Closing CTA answers "what happens next?"
+Sources: Unbounce, "Why your SaaS demo landing page isn't converting (7 mistakes
+to fix)" (Nov 2026): mistake 4, not telling buyers what happens next, and
+mistake 6, hiding pricing. hoylu.com homepage pairs its closing "Request Demo"
+with a pricing link; hoylu.com, /contact/ and go.hoylu.com publish nothing on
+demo length or format (checked Dec 21 2026).
+- Under the closing demo button, "Get more from your demo": three things to
+  bring (a live project, your master schedule from P6 or Microsoft Project, who
+  plans with you, since a Project plan covers trade partners with unlimited
+  users). It answers the hesitation before the click without inventing a
+  demo length or process.
+- The secondary link there is now "Compare plans and pricing" (hoylu.com/pricing)
+  instead of "Visit hoylu.com", so visitors not ready for a call can self-qualify.
+- A review note (behind the footer switch) flags that demo length, format and
+  follow-up should be confirmed with Hoylu before being added.
+- styles.css ?v=v5-3.
+
 ## 2026-12-21 · Audit and benchmark fixes, highest-ranked first
 Sources: "Hoylu V5 audit" and "Hoylu homepage benchmark" (Lauren's artifacts),
 hoylu.com homepage and pricing page (checked Dec 21 2026).

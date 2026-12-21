@@ -1495,3 +1495,13 @@ html { scroll-snap-type: none !important; }
 }
 /* Product stand-ins: readable, never taller than the panel needs */
 .ui-shot { max-height: min(440px, 60vh); }
+
+/* --- Closing: what to bring to the demo (answers "what happens next?") ---------- */
+.demo-prep { width: min(980px, 100%); margin: 40px auto 0; padding-top: 28px; border-top: 1px solid var(--line); text-align: left; }
+.demo-prep h3 { margin: 0 0 16px; color: #fff; font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; text-align: center; }
+.demo-prep ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; counter-reset: prep; }
+.demo-prep li { position: relative; padding-left: 40px; color: var(--muted); font-size: 15px; line-height: 1.55; counter-increment: prep; }
+.demo-prep li::before { content: counter(prep); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 28px; height: 28px; border: 1.5px solid var(--blue-soft); border-radius: 50%; color: var(--blue-soft); font-size: 13px; font-weight: 700; }
+.demo-prep strong { display: block; margin-bottom: 2px; color: #fff; font-weight: 700; }
+.demo-prep .review-note { margin: 18px 0 0; color: #8f9cc9; text-align: center; font-size: 13px; }
+@media (max-width: 760px) { .demo-prep ol { grid-template-columns: 1fr; gap: 18px; } }
