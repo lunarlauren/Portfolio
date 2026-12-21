@@ -583,7 +583,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   -webkit-mask-image: radial-gradient(closest-side, #000 74%, transparent 100%);   /* fully faded before the box edge */
   mask-image: radial-gradient(closest-side, #000 74%, transparent 100%);
 }
-/* Chapters 5 and 6 centre on the look-ahead board: a wider oval, so the
+/* Chapters 5 and 6 centre on the lookahead board: a wider oval, so the
    board's corners (the master schedule line, the first tasks) aren't faded. */
 @media (min-width: 961px) {
   :is([data-step="5"], [data-step="6"]) .stage-art {
@@ -768,7 +768,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 .site .zone { transition: fill .6s var(--ease); }
 .site .zone-flag { fill: var(--yellow); fill-opacity: .4; stroke: var(--yellow); stroke-width: .6; transition: opacity .6s var(--ease), fill .6s var(--ease), stroke .6s var(--ease); }
 
-/* The look-ahead board (#sheet) and its task cards (#cards) only appear in
+/* The lookahead board (#sheet) and its task cards (#cards) only appear in
    the chapters about planning (1 shows the cards on the floors, 2 the four
    boards, 5 the clash, 6 the reports). */
 :is([data-step="0"], [data-step="1"], [data-step="3"], [data-step="4"]) .site #sheet { opacity: 0; }
@@ -862,7 +862,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 .site .room-pins { opacity: 0; transition: opacity .4s var(--ease); }
 [data-step="1"] .site .room-pins { opacity: 1; transition: opacity .6s var(--ease) .7s; }   /* after the floors lift */
 [data-step="2"] .site .formats .fmt { opacity: 1; transform: none; transition-delay: calc(.3s + var(--i) * .18s); }
-/* The board's heading: "Look-ahead" with week columns, except in chapter 2,
+/* The board's heading: "Lookahead" with week columns, except in chapter 2,
    where it holds four different boards and says so instead. */
 .site :is(.head-lookahead, .head-formats) { transition: opacity .4s var(--ease); }
 .site .head-formats, [data-step="2"] .site .head-lookahead { opacity: 0; }
@@ -1193,10 +1193,10 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
              foreman's phone to the plan board on the trailer. -->
         <div class="j-step j-hero hero-copy is-active" data-step="0">
           <p class="eyebrow">Visual construction planning software</p>
-          <h1 id="hero-title">Complex projects.<br><em>One connected plan.</em></h1>
-          <p class="lede">From the first sketch to the final walkthrough, Hoylu brings teams, visual planning and project progress together. Collaborate on designs, coordinate construction and deliver with one connected plan.</p>
+          <h1 id="hero-title">Plan every phase.<br><em>Build as one.</em></h1>
+          <p class="lede">From the first sketch to the final walkthrough, Hoylu helps construction teams plan together, coordinate handoffs and see what’s happening across the project.</p>
           <div class="hero-actions">
-            <a class="btn" href="https://www.hoylu.com/meet/" target="_blank" rel="noopener noreferrer">Request a demo <span aria-hidden="true">↗</span></a>
+            <a class="btn" href="https://www.hoylu.com/meet/" target="_blank" rel="noopener noreferrer">Request a demo</a>
             <a class="text-link" href="https://www.hoylu.com/videos/?wchannelid=v6x0n6nzic&amp;wmediaid=0ky14rnazt" target="_blank" rel="noopener noreferrer">Watch the video <span aria-hidden="true">↗</span></a>
           </div>
           <p class="v2-caption">Unofficial concept by Laur3n · Illustrative project scenario</p><p class="hero-proof"><a href="https://www.hoylu.com/chandos-taps-hoylu-to-get-canmore-project-back-on-track/" target="_blank" rel="noopener noreferrer"><strong>2 months</strong> won back in three weeks of pull planning · Chandos Construction <span aria-hidden="true">↗</span></a></p>
@@ -1210,18 +1210,18 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
           <div class="j-card">
             <p class="step-label">01 · Pre-design</p>
             <h2 id="step-1">Start with an idea.<br><em>Make it a project.</em></h2>
-            <p class="step-detail">Develop the concept together. Sketch ideas, explore feasibility, capture meeting notes and organize early decisions in a shared visual workspace.</p><div class="journey-context"><span>Typically 3 months</span><p class="journey-meta">Owner · Architects · Engineers</p></div>
-            <a class="text-link step-more" href="https://www.hoylu.com/modules-and-workspaces/" target="_blank" rel="noopener noreferrer">Explore Hoylu <span aria-hidden="true">↗</span></a>
+            <p class="step-detail">Sketch concepts, explore feasibility and capture early decisions on the same visual workspace. Give owners, architects and engineers a shared starting point.</p><div class="journey-context"><span>Typically 3 months</span><p class="journey-meta">Owner · Architects · Engineers</p></div>
+            <a class="text-link step-more" href="https://www.hoylu.com/modules-and-workspaces/" target="_blank" rel="noopener noreferrer">Explore visual workspaces <span aria-hidden="true">↗</span></a>
           </div>
         </article>
 
-        <!-- Chapter 2. Drawing: the site steps aside; the same tasks on four boards (pull plan, look-ahead, daily huddle, takt plan). -->
+        <!-- Chapter 2. Drawing: the site steps aside; the same tasks on four boards (pull plan, lookahead, daily huddle, takt plan). -->
         <article class="j-step" data-step="2" id="chapter-2" aria-labelledby="step-2">
           <div class="j-card">
             <p class="step-label">02 · Schematic design</p>
-            <h2 id="step-2">Shape the concept.<br><em>Align the team.</em></h2>
-            <p class="step-detail">Refine the footprint and design intent. Coordinate permitting, engineering inputs and early schedules with shared whiteboards, Kanban and collaborative design planning.</p><div class="journey-context"><span>Typically 3–6 months</span><p class="journey-meta">Owner · Design team · Consultants</p></div>
-            <a class="text-link step-more" href="https://www.hoylu.com/modules-and-workspaces/" target="_blank" rel="noopener noreferrer">Explore Hoylu <span aria-hidden="true">↗</span></a>
+            <h2 id="step-2">Lock the footprint.<br><em>Plan what comes next.</em></h2>
+            <p class="step-detail">Bring design, engineering and permitting into one conversation. Refine the footprint, agree on deliverables and build a design schedule together.</p><div class="journey-context"><span>Typically 3–6 months</span><p class="journey-meta">Owner · Design team · Consultants</p></div>
+            <a class="text-link step-more" href="https://www.hoylu.com/modules-and-workspaces/" target="_blank" rel="noopener noreferrer">Explore design planning <span aria-hidden="true">↗</span></a>
           </div>
         </article>
 
@@ -1229,9 +1229,9 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
         <article class="j-step" data-step="3" id="field" aria-labelledby="step-3">
           <div class="j-card">
             <p class="step-label">03 · Tender & bid</p>
-            <h2 id="step-3">Share the vision.<br><em>Build the right team.</em></h2>
+            <h2 id="step-3">Show the plan.<br><em>Bring bidders on board.</em></h2>
             <p class="step-detail">Share tender drawings, requirements and draft schedules with approved bidders. Contractors can present interactive design and production plans so the owner understands how the proposal fits together.</p><div class="journey-context"><span>Tender &amp; bid can overlap design</span><p class="journey-meta">Owner · Prospective general contractors</p></div>
-            <a class="text-link step-more" href="https://www.hoylu.com/hoylu-for-owners/" target="_blank" rel="noopener noreferrer">Explore Hoylu <span aria-hidden="true">↗</span></a>
+            <a class="text-link step-more" href="https://www.hoylu.com/hoylu-for-owners/" target="_blank" rel="noopener noreferrer">See Hoylu for owners <span aria-hidden="true">↗</span></a>
           </div>
         </article>
 
@@ -1239,9 +1239,9 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
         <article class="j-step" data-step="4" id="chapter-4" aria-labelledby="step-4">
           <div class="j-card">
             <p class="step-label">04 · Detailed design</p>
-            <h2 id="step-4">Make the design<br><em>buildable.</em></h2>
-            <p class="step-detail">Coordinate design disciplines, track decisions and resolve constraints. Use collaborative pull planning to sequence design deliverables, construction drawings and preparations for production.</p><div class="journey-context"><span>Typically 6–12 months</span><p class="journey-meta">Design manager · Architects · Engineers · GC</p></div>
-            <a class="text-link step-more" href="https://www.hoylu.com/hoylu-for-design-and-design-build-firms/" target="_blank" rel="noopener noreferrer">Explore Hoylu <span aria-hidden="true">↗</span></a>
+            <h2 id="step-4">Coordinate the details.<br><em>Make it buildable.</em></h2>
+            <p class="step-detail">Sequence design deliverables, coordinate technical disciplines and resolve constraints before work begins. Use pull planning to turn design decisions into a plan for production.</p><div class="journey-context"><span>Typically 6–12 months</span><p class="journey-meta">Design manager · Architects · Engineers · GC</p></div>
+            <a class="text-link step-more" href="https://www.hoylu.com/hoylu-for-design-and-design-build-firms/" target="_blank" rel="noopener noreferrer">Explore design-build workflows <span aria-hidden="true">↗</span></a>
           </div>
         </article>
 
@@ -1249,9 +1249,9 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
         <article class="j-step" data-step="5" id="chapter-5" aria-labelledby="step-5">
           <div class="j-card">
             <p class="step-label">05 · Construction</p>
-            <h2 id="step-5">Plan the work.<br><em>Build together.</em></h2>
-            <p class="step-detail">Bring trades into collaborative pull plans, from phase planning to weekly commitments. Track dependencies and variance reasons, and use live Project Insights to review progress before the next coordination meeting.</p><div class="journey-context"><span>Typically 1–2 years or longer</span><p class="journey-meta">General contractor · Trade partners · Site teams</p></div>
-            <a class="text-link step-more" href="https://www.hoylu.com/hoylu-for-general-contractors/" target="_blank" rel="noopener noreferrer">Explore Hoylu <span aria-hidden="true">↗</span></a>
+            <h2 id="step-5">Make the commitment.<br><em>Keep work moving.</em></h2>
+            <p class="step-detail">Plan with the trades, from phase milestones to weekly commitments. When rain stops a pour, record why, review dependencies and coordinate the next move. Track planning reliability in live Project Insights.</p><div class="journey-context"><span>Typically 1–2 years or longer</span><p class="journey-meta">General contractor · Trade partners · Site teams</p></div>
+            <a class="text-link step-more" href="https://www.hoylu.com/hoylu-for-general-contractors/" target="_blank" rel="noopener noreferrer">See construction planning <span aria-hidden="true">↗</span></a>
           </div>
         </article>
 
@@ -1259,9 +1259,9 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
         <article class="j-step" data-step="6" id="reports" aria-labelledby="step-6">
           <div class="j-card">
             <p class="step-label">06 · Client handover</p>
-            <h2 id="step-6">Finish the details.<br><em>Deliver with confidence.</em></h2>
-            <p class="step-detail">Coordinate final inspections, commissioning and walkthroughs. Log and follow up inspection issues in Kanban, sequence handover activities, and keep the owner and contractor working from the same plan.</p><div class="journey-context"><span>Typically 3 months</span><p class="journey-meta">Owner · General contractor · Technical teams</p></div>
-            <a class="text-link step-more" href="https://www.hoylu.com/hoylu-for-owners/" target="_blank" rel="noopener noreferrer">Explore Hoylu <span aria-hidden="true">↗</span></a>
+            <h2 id="step-6">Close the last issue.<br><em>Hand over together.</em></h2>
+            <p class="step-detail">Plan final inspections and commissioning with the owner. Track open issues in Kanban, coordinate sign-offs and work from the same handover schedule.</p><div class="journey-context"><span>Typically 3 months</span><p class="journey-meta">Owner · General contractor · Technical teams</p></div>
+            <a class="text-link step-more" href="https://www.hoylu.com/hoylu-for-owners/" target="_blank" rel="noopener noreferrer">See owner coordination <span aria-hidden="true">↗</span></a>
           </div>
         </article>
       </div>
@@ -1270,7 +1270,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
     <!-- ===================== CUSTOMER STORIES =====================
          Only outcomes Hoylu has published, each linked to its source.
          Don't add numbers or claims that aren't in a published story. -->
-    <section class="section v2-foundation" id="foundation" aria-labelledby="foundation-title"><div class="wrap"><p class="step-label">The Hoylu platform</p><h2 id="foundation-title">Every plan connected.<br><em>Every team aligned.</em></h2><p class="v2-intro">Hoylu connects visual planning and project management in one collaborative workspace environment. Tasks, milestones, constraints and dependencies belong to the project, so every team can work in the view it needs while staying connected to the same information.</p><div class="v2-architecture" role="img" aria-label="Phase plan, lookahead and weekly work plan connect to shared project data, supporting live Project Insights."><div class="v2-plans" aria-hidden="true"><div><span>01 / Plan</span><strong>Phase plan</strong><i></i><i></i><i></i></div><div><span>02 / Coordinate</span><strong>Lookahead</strong><i></i><i></i><i></i></div><div><span>03 / Execute</span><strong>Weekly work plan</strong><i></i><i></i><i></i></div></div><div class="v2-connectors" aria-hidden="true"><span></span><span></span><span></span></div><div class="v2-data" aria-hidden="true"><small>ONE PROJECT</small><strong>Shared project data</strong><span>Tasks · Milestones · Constraints · Dependencies</span></div><div class="v2-insight" aria-hidden="true">↓ <strong>Project Insights</strong> · Progress · PPC · Milestones · Variance</div></div><p class="v2-caption">Illustration of connected planning views and shared project information.</p><div class="v2-benefits"><article><span>01 / Visual planning</span><h3>A workspace that works your way.</h3><p>Combine drawings, planning boards, timelines and tasks. Collaborate visually on pull plans, lookaheads and weekly work plans.</p></article><article><span>02 / Shared project data</span><h3>One task. Every relevant view.</h3><p>Create tasks once and display them across multiple plans and workspaces. Status and date changes are reflected wherever the live task appears.</p></article><article><span>03 / Coordination</span><h3>Make dependencies visible.</h3><p>Connect activities, identify schedule warnings and understand the relationships between trades, milestones and commitments.</p></article><article><span>04 / Project controls</span><h3>Keep project information consistent.</h3><p>Manage teams, labels, variance reasons and calendars centrally. Organize access so the right people can contribute to the project.</p></article><article><span>05 / Calendars</span><h3>Plan around real working days.</h3><p>Assign different working calendars to teams and tasks, including exceptions and holidays, within the same project.</p></article><article><span>06 / Insights & integrations</span><h3>Turn planning data into decisions.</h3><p>Monitor live PPC and variance trends, review weekly work plans and connect external tools to project data through the API.</p></article></div></div></section>
+    <section class="section v2-foundation" id="foundation" aria-labelledby="foundation-title"><div class="wrap"><p class="step-label">The Hoylu platform</p><h2 id="foundation-title">Every plan connected.<br><em>Every team aligned.</em></h2><p class="v2-intro">Hoylu connects visual planning and project management in one collaborative workspace environment. Tasks, milestones, constraints and dependencies belong to the project, so every team can work in the view it needs while staying connected to the same information.</p><div class="v2-architecture" role="img" aria-label="Phase plan, lookahead and weekly work plan connect to shared project data, supporting live Project Insights."><div class="v2-plans" aria-hidden="true"><div><span>01 / Plan</span><strong>Phase plan</strong><i></i><i></i><i></i></div><div><span>02 / Coordinate</span><strong>Lookahead</strong><i></i><i></i><i></i></div><div><span>03 / Execute</span><strong>Weekly work plan</strong><i></i><i></i><i></i></div></div><div class="v2-connectors" aria-hidden="true"><span></span><span></span><span></span></div><div class="v2-data" aria-hidden="true"><small>ONE PROJECT</small><strong>Shared project data</strong><span>Tasks · Milestones · Constraints · Dependencies</span></div><div class="v2-insight" aria-hidden="true">↓ <strong>Project Insights</strong> · Progress · PPC · Milestones · Variance</div></div><p class="v2-caption">Illustration of connected planning views and shared project information.</p><div class="v2-benefits"><article><span>01 / Visual planning</span><h3>A workspace that works your way.</h3><p>Combine drawings, planning boards, timelines and tasks. Collaborate visually on pull plans, lookaheads and weekly work plans.</p></article><article><span>02 / Shared project data</span><h3>One task. Every relevant view.</h3><p>Create a task once and display it across multiple plans and workspaces. Update its status or dates and see the changes wherever the live task appears.</p></article><article><span>03 / Coordination</span><h3>Make dependencies visible.</h3><p>Connect activities, identify schedule warnings and understand the relationships between trades, milestones and commitments.</p></article><article><span>04 / Project controls</span><h3>Keep project information consistent.</h3><p>Manage teams, labels, variance reasons and calendars centrally. Organize access so the right people can contribute to the project.</p></article><article><span>05 / Calendars</span><h3>Plan around real working days.</h3><p>Assign different working calendars to teams and tasks, including exceptions and holidays, within the same project.</p></article><article><span>06 / Insights & integrations</span><h3>Turn planning data into decisions.</h3><p>Monitor live PPC and variance trends, review weekly work plans and connect external tools to project data through the API.</p></article></div></div></section>
 <section class="section proof-section" id="proof" aria-labelledby="proof-title">
       <div class="wrap">
         <p class="step-label">Proven on real projects</p>
@@ -1278,7 +1278,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
         <ol class="evidence">
           <li><span class="ev-num">2 months back on schedule</span> Three weeks of pull planning with the trades won back two months on a project that had slipped. <span class="ev-who">Chandos Construction · Canmore, Alberta</span> <a class="text-link" href="https://www.hoylu.com/chandos-taps-hoylu-to-get-canmore-project-back-on-track/" target="_blank" rel="noopener">Read the story <span aria-hidden="true">↗</span></a></li>
           <li><span class="ev-num">No more sticky-note walls</span> A $1.2B hospital build moved its pull planning off sticky notes and whiteboards into one digital plan, while the hospital stayed open. <span class="ev-who">EllisDon · Royal Columbian Hospital, BC</span> <a class="text-link" href="https://www.hoylu.com/how-hoylu-digitized-construction-planning-for-ellisdon/" target="_blank" rel="noopener">Read the story <span aria-hidden="true">↗</span></a></li>
-          <li><span class="ev-num">Owner and trades in sync</span> The #1 U.S. automotive plant builder kept Scout Motors and its trade contractors coordinated all the way to production. <span class="ev-who">Walbridge · Scout Motors plant</span> <a class="text-link" href="https://www.hoylu.com/walbridge-sets-scout-motors-up-for-successful-production-using-hoylu/" target="_blank" rel="noopener">Read the story <span aria-hidden="true">↗</span></a></li>
+          <li><span class="ev-num">Owner and trades in sync</span> Walbridge kept Scout Motors and its trade contractors coordinated all the way to production. <span class="ev-who">Walbridge · Scout Motors plant</span> <a class="text-link" href="https://www.hoylu.com/walbridge-sets-scout-motors-up-for-successful-production-using-hoylu/" target="_blank" rel="noopener">Read the story <span aria-hidden="true">↗</span></a></li>
         </ol>
       </div>
     </section>
@@ -1318,7 +1318,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
       </div>
     </section>
 
-<section class="section v2-faq" id="faq" aria-labelledby="v2-faq-title"><div class="wrap"><p class="step-label">Frequently asked questions</p><h2 id="v2-faq-title">Get to know <em>Hoylu.</em></h2><details><summary>What is Hoylu?</summary><p>Hoylu is a collaborative visual construction planning platform for general contractors, trade partners, owners and design-build teams. It brings planning, coordination, progress tracking and live reporting into a connected project.</p></details><details><summary>What planning methods does Hoylu support?</summary><p>Teams can organize pull planning, phase planning, lookaheads, takt planning and weekly work planning in flexible visual workspaces.</p></details><details><summary>Can different teams use different planning views?</summary><p>Yes. Live project tasks can appear in multiple plans and workspaces, reflecting the same underlying task information without creating copies.</p></details><details><summary>Does Hoylu replace our master schedule?</summary><p>Hoylu complements master scheduling by helping project teams coordinate detailed work, commitments and progress. Talk to Hoylu about your scheduling tools and alignment needs.</p></details><details><summary>How does Hoylu measure planning reliability?</summary><p>Project Insights provides live project reporting, including percent plan complete (PPC), variance reasons and weekly work plans.</p></details><details><summary>Can Hoylu connect to other systems?</summary><p>The project API supports reading and writing project task data for integrations with external systems. Contact Hoylu about the specific tools your team uses.</p></details><a class="text-link" href="https://www.hoylu.com/meet/" target="_blank" rel="noopener noreferrer">Talk to our team ↗</a></div></section>
+<section class="section v2-faq" id="faq" aria-labelledby="v2-faq-title"><div class="wrap"><p class="step-label">Frequently asked questions</p><h2 id="v2-faq-title">Get to know <em>Hoylu.</em></h2><details><summary>What is Hoylu?</summary><p>Hoylu is a collaborative visual construction planning platform for general contractors, trade partners, owners and design-build teams. It brings planning, coordination, progress tracking and live reporting into a connected project.</p></details><details><summary>What planning methods does Hoylu support?</summary><p>Teams can organize pull planning, phase planning, lookaheads, takt planning and weekly work planning in flexible visual workspaces.</p></details><details><summary>Can different teams use different planning views?</summary><p>Yes. Live project tasks can appear in multiple plans and workspaces, reflecting the same underlying task information without creating copies.</p></details><details><summary>Does Hoylu replace our master schedule?</summary><p>Hoylu complements master scheduling by helping project teams coordinate detailed work, commitments and progress. Talk to Hoylu about your scheduling tools and alignment needs.</p></details><details><summary>How does Hoylu measure planning reliability?</summary><p>Project Insights provides live project reporting, including percent plan complete (PPC), variance reasons and weekly work plans.</p></details><details><summary>Can Hoylu connect to other systems?</summary><p>The project API supports reading and writing project task data for integrations with external systems. Contact Hoylu about the specific tools your team uses.</p></details><a class="text-link" href="https://www.hoylu.com/meet/" target="_blank" rel="noopener noreferrer">Talk to our team</a></div></section>
     <!-- ===================== CLOSING =====================
          The Hoylu mark (bars, then dots) builds itself as this scrolls into view. -->
     <section class="closing-hoylu" id="contact" aria-labelledby="close-title">
@@ -1330,12 +1330,12 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
           <circle class="cm-dot" cx="50.5" cy="50" r="12.78" fill="#fa607b" style="--i:1"/>
           <circle class="cm-dot" cx="50.5" cy="86.72" r="12.78" fill="#fff" style="--i:2"/>
         </svg>
-        <h2 id="close-title">Plan together.<br><em>Build with confidence.</em></h2>
+        <h2 id="close-title">The master schedule tells you where you’re going.<br><em>Hoylu helps everyone get there.</em></h2>
         <div class="close-actions">
-          <a class="btn" href="https://www.hoylu.com/meet/" target="_blank" rel="noopener noreferrer">Request a demo <span aria-hidden="true">↗</span></a>
+          <a class="btn" href="https://www.hoylu.com/meet/" target="_blank" rel="noopener noreferrer">Request a demo</a>
           <a class="text-link" href="https://www.hoylu.com/videos/?wchannelid=v6x0n6nzic&amp;wmediaid=0ky14rnazt" target="_blank" rel="noopener noreferrer">Watch the video <span aria-hidden="true">↗</span></a>
         </div>
-        <p class="concept-footnote">Concept website by Laur3n · Claims, customer proof, and product visuals should be reviewed by Hoylu before production.</p>
+        <p class="concept-footnote">Concept website by Laur3n · Not approved for production. Customer names, results, product claims and visuals require Hoylu review and sign-off before launch.</p>
       </div>
     </section>
   </main>
