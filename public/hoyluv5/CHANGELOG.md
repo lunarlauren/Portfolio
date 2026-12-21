@@ -12,6 +12,27 @@ Ground rules (kept by every run):
   placeholders until Hoylu supplies approved ones.
 - Render and inspect desktop and phone, scroll both ways, before deploying.
 
+## 2026-12-21 · FAQ answers "will our team actually use it?"
+Sources: hoylu.com, "How Hoylu digitized construction planning for EllisDon"
+("The team started small by creating a pull plan for the interior concrete
+structure", now "over 20 … managed by multiple superintendents"); hoylu.com,
+"Hoylu for trade contractors" FAQ ("Get started quickly with an invitation to
+the platform, and learn by doing with our Knowledgebase, in-app user guidance,
+and tutorial videos"); hoylu.com/pricing (Enterprise onboarding, training and
+Customer Success Manager, already cited in the pricing answer). Adoption by
+field teams and trades is the classic objection to construction planning
+software, and the FAQ covered price, tools and the master schedule but not it.
+- New FAQ item, fourth, straight after the master-schedule question: "Will our
+  superintendents and trade partners actually use it?" Answer: start small,
+  join by invitation, learn by doing; EllisDon's one-plan-to-20+ rollout;
+  Enterprise onboarding and training. Links to the EllisDon story and the
+  trade-contractor page. Added to the FAQ structured data too.
+- Nothing invented: no time-to-value, training length or adoption rate, since
+  hoylu.com publishes none (onboarding is only called "fast and easy").
+- Checked at 1440×900 and 390×844 (with and without reduced motion): whole
+  page scrolled forward and back, item opened, no console errors, no
+  horizontal overflow, links wrap cleanly. No CSS/JS change, so no ?v= bump.
+
 ## 2026-12-21 · A demo ask where the story ends
 Sources: Framer, "Scrollytelling guide" (Jun 2026): "every scrollytelling page
 needs a destination … a focused, unmissable CTA", and "burying the conversion"
