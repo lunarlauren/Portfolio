@@ -240,6 +240,18 @@ if (toggle && nav) {
       toggle.setAttribute("aria-expanded", "false");
     }
   });
+  // A tap or click mustn't move focus to the button: it sits in the sticky
+  // header, and focusing it made some browsers scroll the page to it.
+  toggle.addEventListener("pointerdown", event => event.preventDefault());
+  // Escape or a tap outside closes it too, and focus goes back to the button.
+  const closeMenu = (refocus = false) => {
+    if (!nav.classList.contains("open")) return;
+    nav.classList.remove("open");
+    toggle.setAttribute("aria-expanded", "false");
+    if (refocus) toggle.focus();
+  };
+  document.addEventListener("keydown", event => { if (event.key === "Escape") closeMenu(true); });
+  document.addEventListener("click", event => { if (!nav.contains(event.target) && !toggle.contains(event.target)) closeMenu(); });
 }
 
 
@@ -541,6 +553,8 @@ if (stage && site && chapters.length) {
     if (!rail) return;
     const [phase, branch] = (PHASES[n][Number(p)] || PHASES[n][0]);
     rail.dataset.phase = phase; rail.dataset.branch = branch;
+    const el = chapters.find(c => c.dataset.step === String(n));
+    rail.dataset.tone = (el && el.dataset.tone) || "";   // the current stage takes the chapter's colour
   };
 
   /* ---------------------------------------------------------------------------
@@ -917,5 +931,21 @@ if (closing && "IntersectionObserver" in window) {
       if (e.key === "Home") { e.preventDefault(); select(tabs[0]); }
       if (e.key === "End") { e.preventDefault(); select(tabs[tabs.length - 1]); }
     });
+  });
+})();
+
+
+/* =============================================================================
+   V5 · REVIEW NOTES — internal notes (approvals, placeholders) stay hidden
+   unless the footer switch is on; the choice is remembered on this device.
+   ============================================================================= */
+(() => {
+  const box = document.getElementById("show-review");
+  if (!box) return;
+  const set = on => { document.body.classList.toggle("show-review", on); box.checked = on; };
+  try { set(localStorage.getItem("hoylu-review-notes") === "1"); } catch (e) {}
+  box.addEventListener("change", () => {
+    set(box.checked);
+    try { localStorage.setItem("hoylu-review-notes", box.checked ? "1" : "0"); } catch (e) {}
   });
 })();

@@ -1358,3 +1358,140 @@ html { scroll-snap-type: none !important; }
 /* --- Closing ------------------------------------------------------------------ */
 .close-lede { max-width: 46ch; margin: -14px auto 28px; color: var(--muted); font-size: 18px; line-height: 1.55; }
 .v3-close .close-site { width: min(520px, 90%); }
+
+
+/* =============================================================================
+   §19  V5 · AUDIT AND BENCHMARK FIXES (Dec 21 2026)
+   The demo button never folds away; logos, badges and integration marks are
+   clearly labelled placeholder tiles (never real artwork); product stand-ins
+   are labelled illustrations; review notes hide behind a footer switch.
+   ============================================================================= */
+
+/* --- Header: page-order nav, Pricing, Log in, and a demo button at every width */
+.header-inner { gap: 14px; }
+.site-nav { margin-left: auto; }
+.header-demo { flex: none; }
+.header-demo .hd-short { display: none; }
+@media (max-width: 1180px) and (min-width: 1041px) { .site-nav { gap: 16px; } .site-nav a:not(.btn) { letter-spacing: .14em; } }
+@media (max-width: 1040px) {
+  .header-inner { justify-content: flex-start; }
+  .wordmark { margin-right: auto; }
+  .header-demo { order: 2; }
+  .nav-toggle { order: 3; }
+}
+@media (max-width: 600px) {
+  .header-demo .hd-long { display: none; }
+  .header-demo .hd-short { display: inline; }
+  .header-demo { padding-inline: 14px; }
+}
+
+/* --- Hero: methods named, trust right under the buttons, role chips ---------- */
+.hero-methods { margin: 2px 0 22px; color: var(--blue-soft); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; line-height: 1.7; }
+.hero-trust { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); }
+.hero-trust .hero-proof { margin: 0 0 6px; padding: 0; border: 0; }
+.hero-scale { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+.hero-scale strong { color: #fff; }
+.logo-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ph-tile {
+  display: grid; place-items: center; min-height: 40px; padding: 6px 8px;
+  border: 1px dashed #56619a; border-radius: 6px; color: #8f9cc9;
+  font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; text-align: center;
+}
+.ph-badge { border-style: dotted; }
+.role-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; font-size: 13px; }
+.role-chips span { color: #8f9cc9; font-weight: 600; margin-right: 2px; }
+.role-chips a {
+  display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border: 1px solid #4a557e; border-radius: 999px;
+  color: #fff; font-weight: 600; text-decoration: none; transition: border-color .25s var(--ease), background .25s var(--ease);
+}
+.role-chips a:hover { border-color: var(--blue-soft); background: rgba(142, 165, 252, .1); }
+.role-chips a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.team-list li:target { outline: 2px solid var(--blue-soft); outline-offset: 6px; border-radius: 4px; }
+/* Phones: a shorter drawing above the hero, so its words and the demo button land in the first screen */
+@media (max-width: 960px) {
+  .journey-grid { --art-h: clamp(200px, 34svh, 360px); }
+  .hero-methods { margin-bottom: 18px; font-size: 12px; }
+  .logo-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* --- Journey: balanced headlines; the rail's current stage takes the chapter's colour */
+.j-step h2 { max-width: 15ch; text-wrap: balance; }
+.lc-rail[data-tone="yellow"] li::before { --now: var(--yellow); }
+.lc-rail[data-tone="blue"] li::before { --now: var(--blue-soft); }
+.lc-rail[data-tone="coral"] li::before { --now: var(--coral); }
+.lc-rail[data-phase="pre"] li[data-p="pre"]::before, .lc-rail[data-phase="schem"] li[data-p="schem"]::before,
+.lc-rail[data-phase="detail"] li[data-p="detail"]::before, .lc-rail[data-phase="build"] li[data-p="build"]::before,
+.lc-rail[data-phase="hand"] li[data-p="hand"]::before { background: var(--now, var(--green)); border-color: var(--now, var(--green)); }
+
+/* --- Product stand-ins ---------------------------------------------------------- */
+.shot-frame { margin: 0; border-radius: 10px; overflow: hidden; border: 1px solid #3d476b; background: #1b2133; }
+.shot-frame .shot-chrome { display: flex; align-items: center; gap: 6px; padding: 9px 12px; background: #161b2a; }
+.shot-frame .shot-chrome span { margin-left: auto; color: #8f9cc9; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.ui-shot { display: block; width: 100%; height: auto; background: #1f2638; }
+.ui-shot .card-status { fill: #b4caf6; }
+.ui-shot .card[data-st="committed"] .card-status { fill: #fcf037; }
+.ui-shot .card[data-st="complete"] .card-status { fill: #9af371; }
+.ui-shot .card[data-st="incomplete"] .card-status { fill: #ee825e; }
+.ui-shot .card .ico { display: none; }
+.ui-shot .card:is([data-st="plan"], [data-st="clash"]) .ico-plan, .ui-shot .card[data-st="committed"] .ico-lock,
+.ui-shot .card[data-st="complete"] .ico-tick, .ui-shot .card[data-st="incomplete"] .ico-cross { display: inline; }
+.ui-shot .card-bg { stroke: rgba(27, 34, 54, .35); stroke-width: .5; }
+.ui-shot .card[data-st="clash"] .card-bg { stroke: var(--coral); stroke-width: 1.4; }
+.ui-shot .head-formats, .ui-shot .live { opacity: 1; }
+.ui-shot .v2-view { opacity: 1; }
+.ui-shot .donut-seg { stroke-dashoffset: 0; }
+@media (max-width: 700px) {
+  .show-tabs { grid-template-columns: 1fr 1fr; grid-auto-flow: row; grid-auto-columns: auto; overflow: visible; border-bottom: 0; gap: 6px; }
+  .show-tabs [role="tab"] { white-space: normal; border: 1px solid var(--line); border-radius: 8px; margin: 0; padding: 10px 12px; font-size: 14px; }
+  .show-tabs [role="tab"][aria-selected="true"] { border-color: var(--green); }
+}
+
+/* --- Customers: logo and badge placeholders, named quotes ----------------------- */
+.logo-row-wide { grid-template-columns: repeat(8, minmax(0, 1fr)); margin: -8px 0 34px; }
+@media (max-width: 960px) { .logo-row-wide { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.quotes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 3vw, 48px); margin-top: 40px; }
+.quotes figure { margin: 0; padding-left: 20px; border-left: 3px solid var(--blue-soft); }
+.quotes blockquote { margin: 0 0 12px; color: #fff; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.4; font-weight: 500; }
+.quotes figcaption { color: var(--muted); font-size: 14px; }
+.quotes figcaption strong { color: #fff; }
+@media (max-width: 960px) { .quotes { grid-template-columns: 1fr; } }
+
+/* --- Integrations: a logo placeholder beside each name -------------------------- */
+.int-groups li { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px; }
+.int-groups li strong { grid-column: 2; }
+.int-groups li .ph-mini { grid-row: span 2; min-height: 44px; padding: 2px; font-size: 9px; }
+
+/* --- FAQ: the "+" is decoration only ---------------------------------------------- */
+.faq-list summary::after { content: "+" / ""; }
+
+/* --- Review notes: hidden unless switched on in the footer ----------------------- */
+.review-note { display: none; }
+.show-review .review-note { display: inline; }
+.show-review p.review-note { display: block; }
+
+/* --- Footer ------------------------------------------------------------------------- */
+.v5-footer { padding: 52px 0 28px; }
+.foot-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
+.foot-grid h2 { margin: 0 0 12px; color: #fff; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
+.foot-grid ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.foot-grid a { display: inline-flex; min-height: 36px; align-items: center; color: var(--muted); text-decoration: none; font-size: 15px; }
+.foot-grid a:hover { color: #fff; }
+.foot-end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--line); color: #8f9cc9; font-size: 13px; }
+.foot-end p { margin: 0; }
+.review-switch { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; }
+@media (max-width: 700px) { .foot-grid { grid-template-columns: 1fr 1fr; } }
+
+/* --- Below the story: let the browser skip painting what's off screen ----------- */
+.v3 :is(#customers, #solutions, #integrations, #faq) { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+
+/* Hero order: the demo button right after the first line of copy */
+.hero-copy .hero-actions { margin: 4px 0 26px; }
+.hero-copy .lede-2 { margin-top: 0; }
+/* Phones: the version bar on one line */
+@media (max-width: 600px) {
+  .draft-bar p { flex-wrap: nowrap; gap: 8px; padding: 6px 12px; font-size: 12px; text-align: left; justify-content: space-between; }
+  .draft-bar label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .draft-bar select { min-height: 32px; max-width: 54vw; font-size: 12px; text-overflow: ellipsis; }
+}
+/* Product stand-ins: readable, never taller than the panel needs */
+.ui-shot { max-height: min(440px, 60vh); }
