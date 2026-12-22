@@ -89,9 +89,12 @@ Principles for every pass:
   status; trade tabs, detail lines and counts gone; handover shows three
   issues, not five. The workspace views were already wordless blocks
   and stay.)
-- [ ] 8 · Calmer camera. Neighbouring chapters share a frame where they
+- [x] 8 · Calmer camera. Neighbouring chapters share a frame where they
   can; fewer, shorter moves. Check: count camera moves through the
   journey before and after.
+  (Done: chapters 4-6 share one site frame on both sizes, 7-8 share the
+  board frame on desktop. Moves through the journey one way: desktop 8
+  to 5, phone 9 to 7. Move length unchanged, .8s desktop, .4s phones.)
 - [ ] 9 · Clean-up. Delete what the passes left unused (cursor drag code,
   tips, beats, unused SVG groups and CSS), and measure bytes, LCP and
   scroll smoothness before and after.

@@ -15,6 +15,37 @@ Ground rules (kept by every run):
 Current focus (from Lauren, 2026-12-22): simplify the journey illustration,
 pass by pass, following TRAJECTORY.md. Take the next unticked pass there.
 
+## 2026-12-22 · Trajectory pass 8: calmer camera
+Pass 8 of TRAJECTORY.md. Principles 2 (one idea per chapter in the
+picture) and 3 (motion only answers a scroll). No outside source; no copy,
+drawing, CSS or claim changed.
+- Before: the camera zoomed or panned on 8 of the 9 chapter changes on
+  desktop and all 9 on phones, so even the three construction chapters
+  (keep every trade moving, mark it done, rain stops the pour) each
+  re-framed the same building.
+- Now neighbouring chapters that tell one part of the story hold one
+  frame (script.js SHARED_FRAMES / FRAME_OF_CHAPTER, keyed by chapter):
+  chapters 4-6 share one site frame (trailer board, building, foreman)
+  on desktop and phones, and chapters 7-8 share the look-ahead board
+  frame on desktop, so the board turns into the reports without the
+  camera moving. Phones keep their own 7 and 8 frames from pass 6 (six
+  cards, then Insights alone). Only the drawing's one change moves.
+  script.js ?v=v5-11.
+- Measured, camera moves scrolling the whole journey down then back up:
+  desktop 16 to 10, phone 18 to 14 (one way: 8 to 5, 9 to 7). Move
+  speed unchanged (.8s desktop, .4s phones); shortening it further
+  would make the remaining moves feel abrupt.
+- Trade-off: on phones, mark it done is framed wider (the site frame
+  rather than the close-up), but Level 2's green band and the tablet
+  stay clearly the subject; at 1440×900 the Insights board in reporting
+  is a little smaller and still readable (state names and "Why work
+  slipped" at full size).
+- Checked: before/after contact sheets of all ten chapters at 1440×900,
+  390×844 and 390×844 with reduced motion; full-size reporting (desktop)
+  and mark it done (phone). Stepped every chapter forward and back at
+  each size: no console errors, no horizontal overflow. check-content
+  passes.
+
 ## 2026-12-22 · Trajectory pass 7: one board style
 Pass 7 of TRAJECTORY.md. Principles 1 (remove before you add) and 4
 (phones first). No outside source; chapter copy unchanged, only words

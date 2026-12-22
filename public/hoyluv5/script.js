@@ -107,6 +107,17 @@ const CHAPTERS = [
 
 
 
+/* Pass 8 · Calmer camera (TRAJECTORY.md). Neighbouring chapters that tell
+   one part of the story hold one frame, so the camera stays still between
+   them and only the drawing's one change moves. Keyed by chapter number (not
+   scene); a device left out keeps each chapter's own frame. Phones keep
+   their own frames for 7-8, because pass 6 framed each on its one subject. */
+const SHARED_FRAMES = {
+  site:  { desktop: [190, 40, 690, 620], phone: [230, 60, 640, 700] },   // 4-6: the trailer board, the building, the foreman
+  board: { desktop: [-115, -45, 750, 614] },                              // 7-8: the look-ahead board becomes the reports
+};
+const FRAME_OF_CHAPTER = { 4: "site", 5: "site", 6: "site", 7: "board", 8: "board" };
+
 /* Which task depends on which (drawn as lines from the first card's right
    edge to the second card's left edge when a chapter has links: true). */
 const DEPENDENCIES = [["c1", "c3"], ["c1", "c5"], ["c3", "c5"], ["c4", "c5"], ["c2", "c6"], ["c5", "c6"]];
@@ -286,9 +297,13 @@ if (stage && site && chapters.length) {
   let beat = "0";        // the scene's beat (data-sub)
   let part = "0";        // V3: which of a chapter's scenes is showing
   let sceneStep = null;  // V3: the scene state on screen
+  let chapterNow = null;  // the chapter being read (pass 8: some share a frame)
   const frameFor = (n, b = beat) => {
+    const device = isPhone.matches ? "phone" : "desktop";
+    const shared = SHARED_FRAMES[FRAME_OF_CHAPTER[chapterNow]];
+    if (shared && shared[device]) return shared[device];
     const c = CHAPTERS[n], frame = (c.beats && c.beats[b]) || c.camera;
-    return frame[isPhone.matches ? "phone" : "desktop"];
+    return frame[device];
   };
   const camMs = () => (isPhone.matches ? 400 : 800);  // styles.css §11: .site transition (.4s on phones)
 
@@ -536,6 +551,7 @@ if (stage && site && chapters.length) {
   const showPart = (n, p, force = false) => {
     const [sc, b] = (SCENES[n] || SCENES[0])[Number(p)] || SCENES[n][0];
     part = String(p);
+    chapterNow = n;
     setRail(n, p);
     beat = String(b);
     if (sc === sceneStep && !force) { applyBeat(sc); return; }
