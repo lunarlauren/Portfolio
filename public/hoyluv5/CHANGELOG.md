@@ -15,6 +15,40 @@ Ground rules (kept by every run):
 Current focus (from Lauren, 2026-12-22): simplify the journey illustration,
 pass by pass, following TRAJECTORY.md. Take the next unticked pass there.
 
+## 2026-12-22 · Trajectory pass 7: one board style
+Pass 7 of TRAJECTORY.md. Principles 1 (remove before you add) and 4
+(phones first). No outside source; chapter copy unchanged, only words
+inside the illustrations.
+- Before: the boards used three card looks and many micro-labels. Task
+  cards (every trade, reporting, and the platform stand-ins) had a trade
+  tab ("Fram", 7 units), a bold title (9) and a detail line ("3 days · 6
+  crew", 6.5). Insights repeated its 78% in the header ("Tasks 24 PPC
+  78%") and put counts beside the legend. The handover board had five
+  white issue cards with a left stripe, an 8-unit title and a grey
+  placeholder bar; "Elevator inspection" ran past its card.
+- Now every card is one style: a tinted block, one bold title, status
+  along the bottom. Task cards keep only the title, at 10.5 (was 9), and
+  their status notch. Insights keeps the donut, the four state names (9,
+  was 8) and why work slipped. The handover board shows three issues
+  (Fire alarm test, Commissioning, Lift inspection) on taller cards with
+  a 10-unit title and a bottom status stripe that turns green in Done.
+  scripts/hoyluv5-site.py does this (simplify_cards, simplify_insights, a
+  V5 layer_kanban); V1/V2 scripts untouched. No CSS or JS change.
+- Measured: page 275,775 to 268,034 bytes. In the browser every card
+  title fits its card (widest: Commissioning 81.4 of 94 units). At
+  390×844 the every-trade card titles now render about 10.8px (were
+  9.7px) and the Insights state names show (were hidden as too small).
+  The workspace board (chapters 2-3) is unchanged: its views already
+  hold blocks without words, and the view names carry "same tasks,
+  every view".
+- Checked: before/after contact sheets of all ten chapters at 1440×900
+  and 390×844; full-size reporting, handover and every trade at both
+  sizes; the three platform stand-ins (plan, coordinate, insight).
+  Stepped every chapter forward and back at 1440×900 and 390×844, and
+  wheel-scrolled the whole page down and up at 1440×900 and at 390×844
+  with reduced motion: no console errors, no horizontal overflow.
+  check-content passes.
+
 ## 2026-12-22 · Trajectory pass 6: phone framing
 Pass 6 of TRAJECTORY.md. Principle 4 (phones first: if a detail can't be
 read at 390×844, cut it or zoom in). No outside source; no copy changed,

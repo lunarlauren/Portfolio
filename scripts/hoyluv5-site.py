@@ -187,12 +187,79 @@ def drop_id(svg, id_):
 QUIET = ("crane-b", "loader", "excavator", "pickup", "pm", "lead")
 
 
+# TRAJECTORY.md pass 7, one board style. Every board in the journey uses one
+# card: a tinted block, one bold title, a status stripe along the bottom. No
+# trade tabs, no "3 days · 6 crew" detail lines, no placeholder text bars, no
+# counts beside the legend: those were 4-7px words that only made the boards
+# busier (and, since pass 6, vanished on phones anyway).
+CARD_TITLE = ('<text x="30" y="10.5" font-size="9" font-weight="700"', '<text x="8" y="16.5" font-size="10.5" font-weight="700"')
+
+
+def simplify_cards(svg):
+    """V1's task cards with only their title (bigger) and status notch."""
+    svg, n = re.subn(r'<path d="M0 4 a4 4 0 0 1 4 -4 H26 V9\.5 a3 3 0 0 1 -3 3 H0 Z" fill="[^"]+"/>'
+                     r'<text x="13" y="9" text-anchor="middle" font-size="7"[^>]*>[^<]*</text>', "", svg)
+    assert n >= 6, "card tabs not found"
+    svg, n = re.subn(r'<text x="30" y="20" font-size="6\.5"[^>]*>[^<]*</text>', "", svg)
+    assert n >= 6, "card detail lines not found"
+    assert CARD_TITLE[0] in svg
+    return svg.replace(*CARD_TITLE)
+
+
+def simplify_insights(svg):
+    """Insights keeps its donut (78% PPC), the four state names and why work
+    slipped; the header's task count and the legend's counts go."""
+    svg, n = re.subn(r'<text x="[^"]+" y="[^"]+" text-anchor="end" fill="#a3a2b3" font-size="8\.5" font-weight="600">Tasks <tspan.*?</text>', "", svg)
+    assert n >= 1, "Insights header counts not found"
+    svg, n = re.subn(r'(font-size=")8(" font-weight="600">(?:Complete|Committed|Planned|Incomplete)) <tspan fill="#a3a2b3">\d+</tspan>', r"\g<1>9\2", svg)
+    assert n >= 4, "Insights legend not found"
+    return svg
+
+
+# The handover board: three issues instead of five, each a card in the same
+# style as the task cards (title, status stripe along the bottom).
+ISSUES = [("Fire alarm test", 0), ("Commissioning", 1), ("Lift inspection", 2)]
+
+
+def layer_kanban():
+    SX, SY, SW, SH = v1.SX, v1.SY, v1.SW, v1.SH
+    text, UI_COL, UI_BG, UI_LINE, UI_PANEL = v2.text, v1.UI_COL, v1.UI_BG, v1.UI_LINE, v1.UI_PANEL
+    UI_CORAL, COMMITTED, UI_GREEN = v1.UI_CORAL, v1.COMMITTED, v1.UI_GREEN
+    x0, y0 = SX, SY
+    p = [f'<rect x="{x0}" y="{y0}" width="{SW}" height="{SH}" rx="6" fill="{UI_COL}" stroke="{UI_LINE}" stroke-width="1.2"/>',
+         f'<path d="M{x0} {y0 + 30} V{y0 + 6} a6 6 0 0 1 6 -6 H{x0 + SW - 6} a6 6 0 0 1 6 6 V{y0 + 30} Z" fill="{UI_BG}"/>',
+         text(x0 + 14, y0 + 20, "Handover · inspections and issues", 12)]
+    cw = 102
+    for c, (name, col) in enumerate([("Open", UI_CORAL), ("In progress", COMMITTED), ("Done", UI_GREEN)]):
+        cx = x0 + 10 + c * (cw + 6)
+        p.append(f'<rect x="{cx}" y="{y0 + 40}" width="{cw}" height="{SH - 50}" rx="4" fill="{UI_PANEL}"/>')
+        p.append(f'<circle cx="{cx + 10}" cy="{y0 + 53}" r="3.2" fill="{col}"/>' + text(cx + 18, y0 + 56.5, name, 9))
+    slot = {0: 0, 1: 0, 2: 0}
+    h, gap = 36, 44
+    for i, (name, c) in enumerate(ISSUES):
+        k = slot[c]; slot[c] += 1
+        x, y = x0 + 14 + c * (cw + 6), y0 + 66 + k * gap
+        done_x, done_y = x0 + 14 + 2 * (cw + 6), y0 + 66 + i * gap
+        st = (UI_CORAL, COMMITTED, UI_GREEN)[c]
+        p.append(f'<g class="iss iss-{i}" style="--dx:{done_x - x}px;--dy:{done_y - y}px">'
+                 f'<clipPath id="v5-iss-{i}"><rect x="{x}" y="{y}" width="{cw - 8}" height="{h}" rx="4"/></clipPath>'
+                 f'<rect x="{x}" y="{y}" width="{cw - 8}" height="{h}" rx="4" fill="#f1f3fa"/>'
+                 f'<rect class="iss-st" x="{x}" y="{y + h - 4}" width="{cw - 8}" height="4" fill="{st}" clip-path="url(#v5-iss-{i})"/>'
+                 + text(x + 6, y + 19.5, name, 10, "#1b2134", 700) + '</g>')
+    a = v1.iso(*v2.PINS[0][1])
+    p.append(f'<path class="iss-link" d="M{x0 + 14 + cw - 8} {y0 + 84} C{x0 + 200} {y0 + 160} {a[0] - 80} {a[1] - 60} {a[0]} {a[1]}" fill="none" stroke="{v1.CORAL}" stroke-width="1.1" stroke-dasharray="3 3"/>')
+    return v1.g("".join(p), id_="v2-kanban")
+
+
+v2.layer_kanban = layer_kanban     # V5's board, used by v2.build_site() below
+
+
 def build_site():
     svg = v2.build_site()
     for id_ in QUIET:
         svg = drop_id(svg, id_)
     assert "machines.svg" not in svg
-    return svg
+    return simplify_insights(simplify_cards(svg))
 
 
 def shot(key, body, view, label):
@@ -200,6 +267,10 @@ def shot(key, body, view, label):
     defs = f'<defs><clipPath id="{pre}-clip"><rect width="{v1.CARD_W}" height="{v1.CARD_H}" rx="4"/></clipPath></defs>'
     inner = re.sub(r'\bid="[^"]+"', "", body).replace("url(#card-clip)", f"url(#{pre}-clip)")
     x, y, w, h = view
+    if "card-bg" in inner:
+        inner = simplify_cards(inner)
+    if "Insights" in inner:
+        inner = simplify_insights(inner)
     return v2.tidy(f'<svg class="ui-shot ui-{key}" viewBox="{x} {y} {w} {h}" xmlns="http://www.w3.org/2000/svg" role="img" '
                    f'aria-label="{label}" font-family="Montserrat, system-ui, sans-serif">{defs}{inner}</svg>')
 

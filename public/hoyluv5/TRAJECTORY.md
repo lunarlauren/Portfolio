@@ -81,10 +81,14 @@ Principles for every pass:
   chapter. (Done: before, 3.3-7.4px in every chapter with words; after,
   nothing shown under 9.7px at 390×844. Words are hidden by measured
   size, so a shorter phone hides more rather than shrinking them.)
-- [ ] 7 · One board style. The workspace, look-ahead, Insights and
+- [x] 7 · One board style. The workspace, look-ahead, Insights and
   handover boards share one simple card style: fewer rows, bigger blocks,
   no micro-labels. Placeholder rules unchanged (these are illustrations,
   not screenshots).
+  (Done: task, Insights and handover cards are one style, title plus
+  status; trade tabs, detail lines and counts gone; handover shows three
+  issues, not five. The workspace views were already wordless blocks
+  and stay.)
 - [ ] 8 · Calmer camera. Neighbouring chapters share a frame where they
   can; fewer, shorter moves. Check: count camera moves through the
   journey before and after.
