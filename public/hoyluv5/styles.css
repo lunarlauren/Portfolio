@@ -35,7 +35,7 @@
      §13 Roles
      §14 Closing and footer
      §15 Reduced motion
-     §16 V2 · the project lifecycle (beats, rail, closing building)
+     §16 V2 · the project lifecycle (scenes, rail, closing building)
 
    Common edits
      • Change a brand colour ............ §1 (every rule uses these variables)
@@ -291,10 +291,6 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 .text-link span { display: inline-block; transition: transform .35s var(--ease); }
 .text-link:hover { color: var(--text); }
 .text-link:hover span { transform: translateY(3px); }
-/* "Learn more ↗" under each chapter's paragraph (opens hoylu.com in a new tab) */
-.step-more { align-self: flex-start; margin-top: 18px; }
-.step-more:hover span { transform: translate(2px, -2px); }
-@media (max-width: 960px) { .step-more { min-height: 32px; margin-top: 8px; font-size: 12px; } }
 
 
 /* =============================================================================
@@ -710,7 +706,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
      #trailer #trailer-board #mixer #people #phone-ui #weather
      #sheet #signal #cards #cursors
    (#building holds the five floors, .level.lv0…lv4; #sheet is the flat plan
-   board with .formats and .reports; #cards holds the six task cards.)
+   board with .reports; #cards holds the six task cards.)
 
    How chapters change it: script.js writes data-step="N" on the stage, and
    the rules below, grouped by chapter, show, hide, recolour or move groups.
@@ -752,10 +748,9 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 :is([data-step="0"], [data-step="1"], [data-step="3"], [data-step="4"]) .site #sheet { opacity: 0; }
 :is([data-step="0"], [data-step="2"], [data-step="3"], [data-step="4"]) .site #cards { opacity: 0; }
 /* Hidden layers mustn't catch the pointer: opacity 0 still does. */
-:is([data-step="0"], [data-step="2"], [data-step="3"], [data-step="4"]) .site #cards :is(*, .hoverable),
-:is([data-step="0"], [data-step="1"], [data-step="3"], [data-step="4"]) .site #sheet :is(*, .hoverable),
-:not([data-step="6"]) > .stage-art .site .reports :is(*, .hoverable), :not([data-step="6"]) > .stage-art .site .reports,
-:not([data-step="2"]) > .stage-art .site .formats :is(*, .hoverable), :not([data-step="2"]) > .stage-art .site .formats { pointer-events: none !important; }
+:is([data-step="0"], [data-step="2"], [data-step="3"], [data-step="4"]) .site #cards *,
+:is([data-step="0"], [data-step="1"], [data-step="3"], [data-step="4"]) .site #sheet *,
+:not([data-step="6"]) > .stage-art .site .reports *, :not([data-step="6"]) > .stage-art .site .reports { pointer-events: none !important; }
 
 /* Looping motion (rain, the pulse) pauses while the drawing is off screen. */
 .is-offscreen .site * { animation-play-state: paused !important; }
@@ -826,7 +821,6 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    The site steps out; the board shows the same six tasks as a pull plan, a
    weekly plan, a daily huddle and a retro, appearing one after another. */
 [data-step="2"] .site > :is(#ground, #shadows, #pour, #pour-stop, #crane-a, #building, #progress, #trailer, #trailer-board, #mixer, #people, #weather, #signal) { opacity: 0; }
-.site .formats .fmt { opacity: 0; transform: translateY(10px); transition: opacity .5s var(--ease), transform .6s var(--ease); }
 /* Focus: in each chapter, parts that aren't part of its story step back so
    the eye goes to what changes (the foreman and Level 2, the rain and the
    pour, the board). */
@@ -835,15 +829,9 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 [data-step="5"] .site :is(#crane-a, #mixer, #pour) { opacity: .3; }
 [data-step="6"] .site :is(#mixer, #pour) { opacity: .3; }
 
-/* Chapter 1: a pin on each task's room, with a line to its card (layer_room_pins) */
-.site .room-pins { opacity: 0; transition: opacity .4s var(--ease); }
-[data-step="1"] .site .room-pins { opacity: 1; transition: opacity .6s var(--ease) .7s; }   /* after the floors lift */
-[data-step="2"] .site .formats .fmt { opacity: 1; transform: none; transition-delay: calc(.3s + var(--i) * .18s); }
-/* The board's heading: "Look-ahead" with week columns, except in chapter 2,
-   where it holds four different boards and says so instead. */
-.site :is(.head-lookahead, .head-formats) { transition: opacity .4s var(--ease); }
-.site .head-formats, [data-step="2"] .site .head-lookahead { opacity: 0; }
-[data-step="2"] .site .head-formats { opacity: 1; }
+/* The board's heading: "Look-ahead" with week columns, hidden with the board in chapter 2. */
+.site .head-lookahead { transition: opacity .4s var(--ease); }
+[data-step="2"] .site .head-lookahead { opacity: 0; }
 
 /* --- Chapter 3: mark it done, the next crew moves in.
    The foreman's phone shows his task list; Level 2's status band
@@ -891,109 +879,19 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    Three white cards. Only outcomes from Hoylu's published customer stories,
    each linked to its source — don't add claims that aren't published.
    ============================================================================= */
-.roles-section, .closing-hoylu { position: relative; z-index: 5; }
+.closing-hoylu { position: relative; z-index: 5; }
 
 .proof-section .step-label { color: var(--green); }
 .proof-section h2 { margin: 0 0 28px; font-size: clamp(2rem, 3.2vw, 3.2rem); line-height: 1.04; letter-spacing: -.025em; font-weight: 400; }
 .proof-section h2 em { font-style: normal; font-weight: 700; color: var(--green); }
 
-.evidence { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 0; padding: 0; list-style: none; }
-@media (max-width: 960px) { .evidence { grid-template-columns: 1fr; gap: 14px; } }
-.evidence li {
-  position: relative; display: flex; flex-direction: column;
-  padding: 24px 24px 18px;
-  border-radius: 12px;
-  background: #fff; color: #4a5368;
-  font-size: 16px; line-height: 1.5;
-  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .6);
-}
-.ev-num { display: block; color: var(--ink); font-size: clamp(1.4rem, 2vw, 1.75rem); font-weight: 700; line-height: 1.15; letter-spacing: -.015em; }   /* the outcome, in a few words: "2 months back on schedule" */
-.ev-num::after { content: ""; display: block; width: 32px; height: 4px; margin: 8px 0 6px; border-radius: 2px; background: var(--green); }
-.ev-who { display: block; margin-top: 4px; color: var(--ink); font-weight: 600; font-size: 14px; }   /* company · project */
-.evidence .text-link { min-height: 36px; margin-top: auto; padding-top: 10px; color: #3f5fd8; }   /* "Read the story", pinned to the card's bottom */
-/* Hover: the whole card is the link (the "Read the story" link stretches over
-   it), lifts, and its green bar grows. */
-.evidence li { transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
-.evidence .text-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-.evidence li:is(:hover, :focus-within) { transform: translateY(-6px); box-shadow: 0 22px 40px -18px rgba(0, 0, 0, .75); }
-.ev-num::after { transition: width .4s var(--ease); }
-.evidence li:is(:hover, :focus-within) .ev-num::after { width: 72px; }
-.evidence li:is(:hover, :focus-within) .text-link span { transform: translate(2px, -2px); }
-.evidence li:focus-within { outline: 2px solid var(--blue); outline-offset: 3px; }
-.evidence .text-link:focus-visible { outline: none; }
 
 
-/* =============================================================================
-   §13  ROLES (section#teams) — who Hoylu is for
-   Each role has a coloured square; the colour is set inline (--c) in index.html.
-   ============================================================================= */
-.roles-section h2 { max-width: 24ch; margin: 10px 0 30px; font-size: clamp(2rem, 3.2vw, 3.2rem); line-height: 1.04; }
-/* "from where they stand." runs through the four roles' colours */
-.roles-section h2 em {
-  font-style: normal; font-weight: 700; color: var(--blue-soft);
-  background: linear-gradient(90deg, #8ea5fc, var(--green) 40%, var(--yellow) 70%, var(--coral));
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-/* Each role is a card like a team in Hoylu's app: a coloured chip with the
-   short name, the role, a line on what they do. The whole card links to the
-   role's page on hoylu.com; on hover it lifts, its border takes the role's
-   colour (--c) and the chip tilts. */
-.roles-list { display: grid; gap: 14px; margin: 8px 0 0; }
-@media (min-width: 700px) { .roles-list { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1100px) { .roles-list { grid-template-columns: repeat(4, 1fr); gap: 18px; } }
-.roles-list > div {
-  position: relative; display: flex; flex-direction: column; gap: 6px;
-  padding: 20px 20px 22px; border-radius: 12px;
-  background: #2c3450; border: 1px solid #3d4870;
-  transition: transform .35s var(--ease), border-color .35s var(--ease), background .35s var(--ease), box-shadow .35s var(--ease);
-}
-.role-chip {
-  display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 8px; border-radius: 8px;
-  background: var(--c); color: #141a2b; font-size: 13px; font-weight: 700; letter-spacing: .04em;
-  transition: transform .45s cubic-bezier(.2, 1.4, .4, 1);
-}
-.roles-list dt { color: #fff; font-size: 18px; font-weight: 700; }
-.roles-list dt a { color: inherit; text-decoration: none; }
-.roles-list dt a::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }   /* the whole card is the link */
-.roles-list dt a span { display: inline-block; color: var(--blue-soft); font-size: .8em; transition: transform .35s var(--ease); }
-.roles-list dd { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.5; }
-.roles-list > div:is(:hover, :focus-within) { transform: translateY(-6px); border-color: var(--c); background: #323b5b; box-shadow: 0 20px 36px -20px rgba(0, 0, 0, .8); }
-.roles-list > div:is(:hover, :focus-within) .role-chip { transform: rotate(-8deg) scale(1.08); }
-.roles-list > div:is(:hover, :focus-within) dt a span { transform: translate(2px, -2px); }
-.roles-list dt a:focus-visible { outline: none; }
-.roles-list > div:focus-within { outline: 2px solid #fff; outline-offset: 3px; }
 
 
 /* Headings below the story break into even lines (no single word left alone) */
-:is(.proof-section, .integrations-section, .roles-section, .closing-hoylu) h2, .ev-num, .int-list h3 { text-wrap: balance; }
+:is(.proof-section, .closing-hoylu) h2 { text-wrap: balance; }
 
-/* --- Works with your tools (section#integrations) ---------------------------
-   One tile per integration: a coloured chip with a short mark, the name, one
-   line on what it does. Tiles lift on hover, like the role cards. */
-.integrations-section h2 { max-width: 26ch; margin: 10px 0 30px; font-size: clamp(2rem, 3.2vw, 3.2rem); line-height: 1.04; }
-.integrations-section h2 em { font-style: normal; font-weight: 700; color: var(--blue-soft); }
-.int-list { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
-@media (min-width: 700px) { .int-list { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1100px) { .int-list { grid-template-columns: repeat(3, 1fr); gap: 18px; } }
-.int-list li {
-  display: grid; grid-template-columns: 44px 1fr; grid-template-rows: auto auto 1fr; column-gap: 16px; align-items: start;
-  padding: 20px; border-radius: 12px; background: #2c3450; border: 1px solid #3d4870;
-  transition: transform .35s var(--ease), border-color .35s var(--ease), background .35s var(--ease);
-}
-.int-list li:hover { transform: translateY(-4px); border-color: var(--c); background: #323b5b; }
-.int-chip {
-  grid-row: span 3; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 9px;
-  background: var(--c); color: #141a2b; font-size: 12px; font-weight: 700; letter-spacing: .03em;
-  transition: transform .45s cubic-bezier(.2, 1.4, .4, 1);
-}
-.int-list li:hover .int-chip { transform: rotate(-8deg) scale(1.06); }
-.int-list h3 { margin: 0 0 4px; color: #fff; font-size: 17px; font-weight: 700; }
-.int-list p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
-.int-more { margin-top: 24px; }
-.int-more:hover span { transform: translate(2px, -2px); }
-
-
-.int-tag { justify-self: start; margin-bottom: 6px; padding: 2px 8px; border-radius: 999px; background: #1e2540; color: #b8c6fb; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }   /* what kind of connection, above the name */
 
 /* =============================================================================
    §14  CLOSING (section#contact) AND FOOTER
@@ -1035,31 +933,18 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 /* =============================================================================
    §16  V2 · THE PROJECT LIFECYCLE
    The same site, before and after construction (scripts/hoyluv2-site.py draws
-   the #v2-* layers). Chapters 1, 2 and 6 are long and have three beats:
-   script.js writes data-sub="0|1|2" on the stage as they scroll.
-     1 · Visualize where work happens   0 pre-design: sketches on the plot
-                                        1 floor plans align   2 rooms and tasks (V1)
-     2 · Every way you plan             0 whiteboard + kanban, massing, tender
-                                        1 + pull plan + phase plan, design model, GC bid
-                                        2 + look-ahead + weekly work plan
-     6 · Clear reporting                0 reports (V1)
-                                        1 finished building, inspection issues
-                                        2 issues done, owner and GC walkthrough
+   the #v2-* layers). Each chapter shows one scene (script.js SCENES); two
+   scenes have a second look, which script.js writes as data-sub="2":
+     scene 1 · pre-design                0 sketches on the plot
+     scene 2 · design                    0 whiteboard + kanban, massing, tender
+                                         2 every view, the detailed model, GC bid
+     scene 6 · reporting and handover    0 reports (V1)
+                                         2 issues done, owner and GC walkthrough
    ============================================================================= */
 
-/* --- Long chapters: their words stay put while the beats play ------------- */
-/* No snapping: V1's gentle snap (§8) pulls a slow, notch-by-notch scroll back
-   to the nearest chapter, which made long chapters feel stuck. Scrolling is
-   free; beats change with a small dead zone instead (script.js beatFor). */
+/* No snapping: V1's gentle snap (§8) pulled a slow, notch-by-notch scroll
+   back to the nearest chapter. Scrolling is free. */
 html { scroll-snap-type: none !important; }
-.beat-snap { display: none; }
-@media (min-width: 961px) {
-  .j-step.is-long { min-height: calc(var(--beats, 3) * 58vh); justify-content: flex-start; padding: 0; }
-  .j-step.is-long .j-card { position: sticky; top: calc(var(--header-h) + 22vh); padding: 6vh 0; }
-}
-@media (max-width: 960px) {
-  .j-step.is-long:not(.j-hero) { min-height: calc(var(--story-vh) * (var(--beats, 3) * .62 + .2)); }
-}
 
 /* --- The new layers: hidden until a chapter shows them --------------------- */
 .site :where(#v2-hero-sheet, #v2-concept, #v2-people, #v2-mass, #v2-mep, #v2-views, #v2-tender, #v2-plaza, #v2-finish, #v2-kanban) {
@@ -1084,14 +969,8 @@ html { scroll-snap-type: none !important; }
 
 /* --- Chapter 1: from the first sketch to rooms ---------------------------- */
 /* beat 0 · pre-design: nothing built; the plot, its boundary, sketches, notes and the people shaping it */
-[data-step="1"][data-sub="0"] .site :is(#building, #cards, .room-pins) { opacity: 0; }
+[data-step="1"][data-sub="0"] .site :is(#building, #cards) { opacity: 0; }
 [data-step="1"][data-sub="0"] .site :is(#v2-concept, #v2-people) { opacity: 1; }
-/* beat 1 · schematic: the sketches fade as the floor plans align, drawn as plans (no rooms filled, no tasks yet) */
-[data-step="1"][data-sub="1"] .site #v2-concept { opacity: .22; }
-[data-step="1"][data-sub="1"] .site :is(#cards, .room-pins) { opacity: 0; }
-[data-step="1"][data-sub="1"] .site .zone { fill: transparent; stroke-dasharray: 3 2; }
-[data-step="1"][data-sub="1"] .site .level .slab { fill-opacity: .55; }
-/* beat 2 · V1: the rooms are zones, and the tasks sit on them */
 
 /* --- Chapter 2: the design develops; the same tasks in every view ---------- */
 [data-step="2"] .site #sheet { opacity: 0; }
@@ -1100,24 +979,23 @@ html { scroll-snap-type: none !important; }
 [data-step="2"] .site .tn-line { animation-play-state: running; }
 .site .v2-view { opacity: .16; }
 [data-step="2"] .site :is(.v0, .v1) { opacity: 1; }
-[data-step="2"]:is([data-sub="1"], [data-sub="2"]) .site :is(.v2, .v3) { opacity: 1; }
+[data-step="2"][data-sub="2"] .site :is(.v2, .v3) { opacity: 1; }
 [data-step="2"][data-sub="2"] .site :is(.v4, .v5) { opacity: 1; }
 .site .live { opacity: 0; transition: opacity .5s var(--ease) .4s; }
 [data-step="2"] .site .live { opacity: .9; }                 /* the same live task, outlined in every view */
-/* tender (beat 0) and the GC's bid (beat 1) branch off the design work */
+/* tender (beat 0) and, faded, the GC's bid (beat 2) branch off the design work */
 .site .tn-proposal { opacity: 0; transform: translateX(-14px); }
 [data-step="2"][data-sub="0"] .site .tn-proposal { opacity: 0; }
-[data-step="2"][data-sub="1"] .site .tn-proposal { opacity: 1; transform: none; }
-[data-step="2"]:is([data-sub="1"], [data-sub="2"]) .site :is(.tn-package, .tn-bidders) { opacity: .35; }
+[data-step="2"][data-sub="2"] .site :is(.tn-package, .tn-bidders) { opacity: .35; }
 [data-step="2"][data-sub="2"] .site .tn-proposal { opacity: .35; transform: none; }
 /* beat 0 · schematic massing; beats 1-2 · the detailed model, exploded, with its structure and services */
 [data-step="2"][data-sub="0"] .site #v2-mass { opacity: 1; }
-[data-step="2"]:is([data-sub="1"], [data-sub="2"]) .site :is(#building, #v2-mep) { opacity: 1; }
-[data-step="2"]:is([data-sub="1"], [data-sub="2"]) .site :is(.glazing, #progress) { opacity: 0; }
-[data-step="2"]:is([data-sub="1"], [data-sub="2"]) .site :is(.level.lv1, .mep.lv1) { transform: translateY(-52px); }
-[data-step="2"]:is([data-sub="1"], [data-sub="2"]) .site :is(.level.lv2, .mep.lv2) { transform: translateY(-112px); }
-[data-step="2"]:is([data-sub="1"], [data-sub="2"]) .site :is(.level.lv3, .mep.lv3) { transform: translateY(-172px); }
-[data-step="2"]:is([data-sub="1"], [data-sub="2"]) .site :is(.level.lv4, .mep.lv4) { transform: translateY(-232px); }
+[data-step="2"][data-sub="2"] .site :is(#building, #v2-mep) { opacity: 1; }
+[data-step="2"][data-sub="2"] .site :is(.glazing, #progress) { opacity: 0; }
+[data-step="2"][data-sub="2"] .site :is(.level.lv1, .mep.lv1) { transform: translateY(-52px); }
+[data-step="2"][data-sub="2"] .site :is(.level.lv2, .mep.lv2) { transform: translateY(-112px); }
+[data-step="2"][data-sub="2"] .site :is(.level.lv3, .mep.lv3) { transform: translateY(-172px); }
+[data-step="2"][data-sub="2"] .site :is(.level.lv4, .mep.lv4) { transform: translateY(-232px); }
 @media (min-width: 961px) {                                   /* a wider oval: the workspace and the model both stay clear of the fade */
   [data-step="2"] .stage-art {
     -webkit-mask-image: radial-gradient(farthest-side, #000 82%, transparent 100%);
@@ -1130,8 +1008,8 @@ html { scroll-snap-type: none !important; }
 [data-step="4"] .site .rebar { opacity: 0; }
 
 /* --- Chapter 6: reporting, then handover ---------------------------------- */
-[data-step="6"]:is([data-sub="1"], [data-sub="2"]) .site :is(#crane-a, #mixer, #pour, #pour-stop, #trailer, #trailer-board, #people, #phone-ui, #signal, #cards, #sheet, .rebar, .zone-flag) { opacity: 0; }
-[data-step="6"]:is([data-sub="1"], [data-sub="2"]) .site :is(.glazing-late, .glazing-final, #v2-plaza, #v2-finish, #v2-kanban) { opacity: 1; }
+[data-step="6"][data-sub="2"] .site :is(#crane-a, #mixer, #pour, #pour-stop, #trailer, #trailer-board, #people, #phone-ui, #signal, #cards, #sheet, .rebar, .zone-flag) { opacity: 0; }
+[data-step="6"][data-sub="2"] .site :is(.glazing-late, .glazing-final, #v2-plaza, #v2-finish, #v2-kanban) { opacity: 1; }
 .site #v2-walk { opacity: 0; transform: translateX(-20px); }
 [data-step="6"][data-sub="2"] .site #v2-walk { opacity: 1; transform: none; }
 [data-step="6"][data-sub="2"] .site .iss { transform: translate(var(--dx), var(--dy)); }
@@ -1139,7 +1017,7 @@ html { scroll-snap-type: none !important; }
 [data-step="6"][data-sub="2"] .site :is(.pin-dot, .pin-halo) { fill: var(--green); }
 [data-step="6"][data-sub="2"] .site .iss-link { opacity: 0; }
 @media (min-width: 961px) {
-  [data-step="6"]:is([data-sub="1"], [data-sub="2"]) .stage-art {
+  [data-step="6"][data-sub="2"] .stage-art {
     -webkit-mask-image: radial-gradient(farthest-side, #000 82%, transparent 100%);
     mask-image: radial-gradient(farthest-side, #000 82%, transparent 100%);
   }
@@ -1260,7 +1138,6 @@ html { scroll-snap-type: none !important; }
    questions and the closing. Same language as the story: navy, line art,
    large type, few boxes.
    ============================================================================= */
-.lede-2 { margin-top: -6px; font-size: clamp(16px, 1.25vw, 18px); color: #9aa6c8; }
 .skip-journey { display: inline-block; margin-top: 18px; color: #8f9cc9; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .skip-journey:hover { color: #fff; }
 .v3 .section { padding: clamp(72px, 11vh, 128px) 0; position: relative; z-index: 5; }
@@ -1289,14 +1166,8 @@ html { scroll-snap-type: none !important; }
 .show-panel[hidden] { display: none; }
 .show-copy h3 { margin: 0 0 12px; font-size: clamp(1.5rem, 2vw, 2rem); line-height: 1.12; }
 .show-copy p { margin: 0 0 18px; color: var(--muted); font-size: 17px; line-height: 1.55; }
-.shot-placeholder { margin: 0; border-radius: 10px; overflow: hidden; border: 1px dashed #56619a; background:
-  linear-gradient(#2a3350 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, #2a3350 1px, transparent 1px) 0 0 / 24px 24px, #222a40; }
 .shot-chrome { display: flex; gap: 6px; padding: 10px 12px; background: #1b2133; }
 .shot-chrome i { width: 9px; height: 9px; border-radius: 50%; background: #3d476b; }
-.shot-body { aspect-ratio: 16 / 10; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 24px; text-align: center; }
-.shot-body img { opacity: .5; }
-.shot-title { margin: 0; color: #fff; font-weight: 700; font-size: 17px; }
-.shot-note { margin: 0; max-width: 40ch; color: #9aa6c8; font-size: 14px; line-height: 1.5; }
 @media (max-width: 960px) {
   .showcase-grid { grid-template-columns: 1fr; }
   .show-tabs { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; border-left: 0; border-bottom: 1px solid var(--line); scrollbar-width: none; }
@@ -1437,7 +1308,7 @@ html { scroll-snap-type: none !important; }
 .ui-shot .card[data-st="complete"] .ico-tick, .ui-shot .card[data-st="incomplete"] .ico-cross { display: inline; }
 .ui-shot .card-bg { stroke: rgba(27, 34, 54, .35); stroke-width: .5; }
 .ui-shot .card[data-st="clash"] .card-bg { stroke: var(--coral); stroke-width: 1.4; }
-.ui-shot .head-formats, .ui-shot .live { opacity: 1; }
+.ui-shot .live { opacity: 1; }
 .ui-shot .v2-view { opacity: 1; }
 .ui-shot .donut-seg { stroke-dashoffset: 0; }
 @media (max-width: 700px) {
@@ -1486,7 +1357,6 @@ html { scroll-snap-type: none !important; }
 
 /* Hero order: the demo button right after the first line of copy */
 .hero-copy .hero-actions { margin: 4px 0 26px; }
-.hero-copy .lede-2 { margin-top: 0; }
 /* Phones: the version bar on one line */
 @media (max-width: 600px) {
   .draft-bar p { flex-wrap: nowrap; gap: 8px; padding: 6px 12px; font-size: 12px; text-align: left; justify-content: space-between; }

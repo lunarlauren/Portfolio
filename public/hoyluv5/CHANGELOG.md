@@ -13,7 +13,49 @@ Ground rules (kept by every run):
 - Render and inspect desktop and phone, scroll both ways, before deploying.
 
 Current focus (from Lauren, 2026-12-22): simplify the journey illustration,
-pass by pass, following TRAJECTORY.md. Take the next unticked pass there.
+pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
+2026-12-22); until Lauren sets a new focus, runs go back to picking one
+researched conversion or clarity improvement.
+
+## 2026-12-22 · Trajectory pass 9: clean-up
+Pass 9 of TRAJECTORY.md, the last one. Principle 1 (remove before you add).
+No outside source; nothing a visitor sees was meant to change, and the
+checks below show it didn't.
+- Drawing (scripts/hoyluv5-site.py UNSHOWN): three groups no chapter shows
+  since pass 2 (one scene per chapter) are no longer drawn: the room pins
+  (chapter 1's old rooms-and-tasks beat) and the four-formats board and its
+  "Same tasks, any view" header (chapter 2's old pull-plan beat; the plan
+  board is hidden in that chapter). Found by rendering all ten chapters at
+  both sizes and listing parts that were never visible.
+- script.js: the beat machinery is gone (BEATS, beatFor, showPart and its
+  part counter, the --beats chapter heights); SCENES is one [scene, beat]
+  per chapter and PHASES one phase per chapter; the unused beat-1 camera
+  and stale comments (rain loops, scroll snapping, "lifts apart into its
+  floors") are fixed. The cursor drag in every trade stays: pass 1 kept its
+  one move, so it is not dead code. script.js ?v=v5-12.
+- styles.css: rules for the never-shown beat 1 (data-sub="1"), the long-
+  chapter sticky layout, the room pins and formats board, and four page
+  sections earlier runs replaced (evidence cards, roles list, integrations
+  tiles, screenshot placeholder, step "Learn more" links, .lede-2) are
+  removed: none of their classes is in the page or the script any more.
+  styles.css ?v=v5-26.
+- Measured: page + CSS + JS 419,987 to 398,258 bytes (-5.2%), gzipped
+  91,761 to 87,371 (-4.8%): index.html 268,034 to 258,879, styles.css
+  102,551 to 92,269, script.js 49,402 to 47,110. LCP and scroll smoothness
+  (2x CPU throttle, median of 3, journey scrolled at a steady pace): after
+  252ms / 184ms LCP desktop / phone, 1.2% / 0.9% frames over 50ms; two
+  before runs gave 228-292ms / 184-228ms and 1.3-1.6% / 0.9-1.4%. So no
+  measurable change in speed: within run-to-run noise. The win is a page
+  that's smaller and easier to edit.
+- Checked: stepped all ten chapters forward then back at 1440×900,
+  390×844 and 390×844 with reduced motion, old and new versions side by
+  side. Stage state and labels identical at every step; screenshots
+  pixel-identical apart from anti-aliasing, except the rain and every-
+  trade frames on desktop, where the difference is animation timing (drops
+  mid-fall, the dragged card a few px from its stop), compared by eye.
+  Reduced-motion frames identical. No console errors, no horizontal
+  overflow. Contact sheets of all ten chapters at both sizes look as
+  before. check-content passes.
 
 ## 2026-12-22 · Trajectory pass 8: calmer camera
 Pass 8 of TRAJECTORY.md. Principles 2 (one idea per chapter in the

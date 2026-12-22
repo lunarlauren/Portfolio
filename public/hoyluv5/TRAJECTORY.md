@@ -95,6 +95,9 @@ Principles for every pass:
   (Done: chapters 4-6 share one site frame on both sizes, 7-8 share the
   board frame on desktop. Moves through the journey one way: desktop 8
   to 5, phone 9 to 7. Move length unchanged, .8s desktop, .4s phones.)
-- [ ] 9 · Clean-up. Delete what the passes left unused (cursor drag code,
+- [x] 9 · Clean-up. Delete what the passes left unused (cursor drag code,
   tips, beats, unused SVG groups and CSS), and measure bytes, LCP and
   scroll smoothness before and after.
+  (Done: beats, unshown drawing groups and dead CSS gone; page, CSS and
+  JS 5.2% smaller, 4.8% gzipped. The cursor drag stays, since pass 1 kept
+  its one move. LCP and scroll smoothness unchanged within noise.)

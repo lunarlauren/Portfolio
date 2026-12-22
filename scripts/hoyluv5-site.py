@@ -254,10 +254,21 @@ def layer_kanban():
 v2.layer_kanban = layer_kanban     # V5's board, used by v2.build_site() below
 
 
+# TRAJECTORY.md pass 9, clean-up: parts no chapter shows any more. The room
+# pins belonged to chapter 1's old third beat (rooms and tasks) and the
+# formats board and its header to chapter 2's old pull-plan beat; since pass 2
+# each chapter shows one scene, and none of those scenes shows them.
+UNSHOWN = ("room-pins", "formats", "head-formats")
+
+
 def build_site():
     svg = v2.build_site()
     for id_ in QUIET:
         svg = drop_id(svg, id_)
+    for cls in UNSHOWN:
+        before = len(svg)
+        svg = drop_group(svg, cls)
+        assert len(svg) < before, f'no <g class="{cls}"> in the drawing'
     assert "machines.svg" not in svg
     return simplify_insights(simplify_cards(svg))
 

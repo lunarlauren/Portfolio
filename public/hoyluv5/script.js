@@ -2,12 +2,12 @@
    HOYLU WEBSITE CONCEPT V3 — script.js
    laur3n.net/hoyluv5 · an unofficial concept by Laur3n (not the official Hoylu site)
 
-   V3 tells the journey in ten chapters (index.html .j-step[data-step="0…9"]).
-   The drawing and its states are V2's: CHAPTERS below describes V2's SCENE
-   states (0-6, with beats 0-2 on data-sub), and SCENES maps each V3 chapter
-   to the one scene state it shows: the picture changes only when you scroll
-   to another chapter, never while you read (TRAJECTORY.md, pass 2).
-   The lifecycle rail (.lc-rail) follows PHASES, per chapter.
+   V5 tells the journey in ten chapters (index.html .j-step[data-step="0…9"]).
+   The drawing and its states are V2's: CHAPTERS below describes V2's scene
+   states (0-6; scenes 2 and 6 have a second look, beat 2, on data-sub), and
+   SCENES maps each chapter to the one scene it shows: the picture changes
+   only when you scroll to another chapter, never while you read
+   (TRAJECTORY.md, pass 2). The lifecycle rail (.lc-rail) follows PHASES.
 
    What this file does
      1. The gradient scrollbar on the right edge (fill + click/drag)
@@ -17,8 +17,9 @@
             hide and move parts of the drawing
           • moves the camera (zooms and pans the drawing)
           • arranges the six task cards and draws the lines between them
-          • shows the labels that name things in the drawing (desktop)
-          • plays the short sequences in chapters 3 and 5
+          • shows the one label that names what changed (desktop)
+          • plays the one short move in scenes 3 and 5 (mark it done,
+            every trade), then holds still
      4. The closing: builds the Hoylu mark when it scrolls into view
 
    Most edits only touch the CHAPTERS list below. Everything there is plain
@@ -51,6 +52,7 @@
               (a planned task in a conflict, coral outline). Cards not listed
               are "plan" (blue).
      links    true draws the dependency lines between cards.
+     beats    Scenes 2 and 6 only: the camera for their second look (beat 2).
      labels   Desktop labels: [named point, text, colour, [dx, dy] offset, beat].
               At most one per chapter, naming the one thing that changed
               (TRAJECTORY.md, pass 4).
@@ -63,18 +65,17 @@ const CHAPTERS = [
     labels: [["board", "The plan, in the site trailer", "blue", [0, -18]]],
     pulse: true,
   },
-  { // 1 · Visualize where work happens — the building lifts apart into its floors
-    camera: { desktop: [300, -60, 640, 600], phone: [438, 150, 384, 400] },
-    beats: { 0: { desktop: [250, 150, 620, 500], phone: [330, 230, 440, 420] } },   // pre-design: close on the plot
-    cards: "zones", status: { c1: "committed", c2: "committed" }, links: false,   // pins on the rooms instead of links
-    labels: [["sketch", "Concept sketches", "yellow", [-150, -60], 0]],
+  { // 1 · Visualize where work happens — pre-design: sketches on the empty plot
+    camera: { desktop: [250, 150, 620, 500], phone: [330, 230, 440, 420] },   // pre-design: close on the plot
+    cards: "zones", status: { c1: "committed", c2: "committed" }, links: false,
+    labels: [["sketch", "Concept sketches", "yellow", [-150, -60]]],
   },
   { // 2 · One set of tasks, every way you plan — four boards, same six tasks
     camera: { desktop: [-50, -70, 790, 590], phone: [22, 280, 330, 140] },         // phones: the tender package and its bidders (pass 6)
     beats: { 2: { desktop: [-50, -70, 790, 590], phone: [10, 26, 360, 290] } },
     cards: "pull", status: { c1: "committed", c2: "committed" }, links: false,
     labels: [
-      ["tender", "Tender: one package, every bidder", "blue", [40, -18], 0],   // schematic design
+      ["tender", "Tender: one package, every bidder", "blue", [40, -18], 0],   // schematic design (beat 0)
       ["mep", "Detailed design model", "blue", [110, 0], 2],                  // detailed design
     ],
   },
@@ -96,10 +97,7 @@ const CHAPTERS = [
   },
   { // 6 · Daily planning becomes clear reporting — the board becomes reports
     camera: { desktop: [-60, -40, 640, 500], phone: [182, 76, 196, 230] },   // close on the board so the reports are readable; phones: Insights only (pass 6)
-    beats: {                                                               // handover: the finished building and the issue board
-      1: { desktop: [-150, -70, 1000, 800], phone: [0, 0, 720, 600] },
-      2: { desktop: [-150, -70, 1000, 800], phone: [0, 0, 720, 600] },
-    },
+    beats: { 2: { desktop: [-150, -70, 1000, 800], phone: [0, 0, 720, 600] } },   // handover: the finished building and the issue board
     cards: "reports", status: { c1: "complete", c2: "complete", c3: "complete", c4: "complete", c5: "committed", c6: "incomplete" }, links: false,
     labels: [["handover", "One handover plan", "green", [0, -16], 2]],     // handover
   },
@@ -122,29 +120,22 @@ const FRAME_OF_CHAPTER = { 4: "site", 5: "site", 6: "site", 7: "board", 8: "boar
    edge to the second card's left edge when a chapter has links: true). */
 const DEPENDENCIES = [["c1", "c3"], ["c1", "c5"], ["c3", "c5"], ["c4", "c5"], ["c2", "c6"], ["c5", "c6"]];
 
-/* V3 · Each chapter's scene state(s) in the drawing: [scene, beat]. */
+/* Each chapter's scene in the drawing: [scene, beat]. */
 const SCENES = {
-  0: [[0, 0]],              // hero: the whole project at once
-  1: [[1, 0]],              // pre-design: sketches on the plot
-  2: [[2, 0]],              // schematic: the massing model, the planning board and the tender package
-  3: [[2, 2]],              // detailed design: the design model beside the full planning board
-  4: [[0, 0]],              // construction: the live site
-  5: [[3, 0]],              // mark it done
-  6: [[4, 0]],              // rain stops the pour
-  7: [[5, 0]],              // every trade, one floor
-  8: [[6, 0]],              // daily planning becomes reporting
-  9: [[6, 2]],              // handover: issues done, the owner and GC walk it through
+  0: [0, 0],                // hero: the whole project at once
+  1: [1, 0],                // pre-design: sketches on the plot
+  2: [2, 0],                // schematic: the massing model, the planning board and the tender package
+  3: [2, 2],                // detailed design: the design model beside the full planning board
+  4: [0, 0],                // construction: the live site
+  5: [3, 0],                // mark it done
+  6: [4, 0],                // rain stops the pour
+  7: [5, 0],                // every trade, one floor
+  8: [6, 0],                // daily planning becomes reporting
+  9: [6, 2],                // handover: issues done, the owner and GC walk it through
 };
-const BEATS = {};          // no scroll beats: one scene per chapter
-/* Where each chapter sits on the lifecycle rail: [phase, ""]. Phases: pre,
-   schem, detail, build, hand ("all" lights the whole rail). */
-const PHASES = {
-  0: [["all", ""]], 1: [["pre", ""]],
-  2: [["schem", ""]],
-  3: [["detail", ""]],
-  4: [["build", ""]], 5: [["build", ""]], 6: [["build", ""]], 7: [["build", ""]], 8: [["build", ""]],
-  9: [["hand", ""]],
-};
+/* Where each chapter sits on the lifecycle rail. Phases: pre, schem, detail,
+   build, hand ("all" lights the whole rail). */
+const PHASES = { 0: "all", 1: "pre", 2: "schem", 3: "detail", 4: "build", 5: "build", 6: "build", 7: "build", 8: "build", 9: "hand" };
 
 
 /* =============================================================================
@@ -249,11 +240,6 @@ if (toggle && nav) {
    ============================================================================= */
 const stage = document.querySelector("[data-stage]");                 // figure.journey-stage
 const chapters = [...document.querySelectorAll(".j-step[data-step]")]; // the chapter texts, in order
-// Long chapters: as tall as their beats need (styles.css §16 reads --beats).
-chapters.forEach(chapter => {
-  const n = BEATS[chapter.dataset.step];
-  if (n) chapter.style.setProperty("--beats", n);
-});
 const site = stage && stage.querySelector("svg.site");                 // the drawing
 const labelLayer = stage && stage.querySelector(".art-tags");          // where labels and the note live
 const blueprint = site ? JSON.parse(site.dataset.blueprint) : null;    // named points and card layouts from the drawing
@@ -295,8 +281,7 @@ if (stage && site && chapters.length) {
   let camWritten = "";    // the transform last written, so an identical move is never restarted
   let artW = 0, artH = 0; // the drawing box's size, cached (measureLayout below)
   let beat = "0";        // the scene's beat (data-sub)
-  let part = "0";        // V3: which of a chapter's scenes is showing
-  let sceneStep = null;  // V3: the scene state on screen
+  let sceneStep = null;  // the scene on screen
   let chapterNow = null;  // the chapter being read (pass 8: some share a frame)
   const frameFor = (n, b = beat) => {
     const device = isPhone.matches ? "phone" : "desktop";
@@ -509,36 +494,19 @@ if (stage && site && chapters.length) {
 
 
   /* ---------------------------------------------------------------------------
-     V2 · Beats. How far the reader is through a long chapter picks its beat
-     (0, 1, 2); the stage gets data-sub, the camera, labels and rail follow.
+     The scene's beat (data-sub) picks its camera and label; the rail follows
+     the chapter.
      --------------------------------------------------------------------------- */
   const rail = stage.querySelector(".lc-rail");
-  const beatFor = n => {                              // V3: which part of chapter n is being read
-    if (!BEATS[n]) return "0";
-    const st = L.steps.find(s => s.step === String(n));
-    if (!st) return "0";
-    const y = window.scrollY, top = st.top - y, h = Math.max(1, st.bottom - st.top);
-    const at = isPhone.matches ? L.vh - top - L.vh * .25 : L.vh * .5 - top;   // phones: the pinned card's position in the track
-    const f = Math.min(.999, Math.max(0, at / (isPhone.matches ? h - L.vh * .5 : h)));
-    // A small dead zone at each boundary, so a beat never flickers back and
-    // forth when the reader stops right on the line between two beats.
-    const now = Number(part), next = Math.floor(f * BEATS[n]);
-    if (next !== now && String(n) === String(shown)) {
-      const edge = (next > now ? next : now) / BEATS[n];
-      if (Math.abs(f - edge) < .035) return String(now);
-    }
-    return String(next);
-  };
   const applyBeat = (n, instant = false) => {
     stage.dataset.sub = beat;
     moveCamera(frameFor(n), instant);
     labels.forEach(label => label.classList.toggle("is-on",
       label.dataset.chapter === String(n) && (label.dataset.sub === "" || label.dataset.sub === beat)));
   };
-  const setRail = (n, p) => {
+  const setRail = n => {
     if (!rail) return;
-    const [phase] = (PHASES[n][Number(p)] || PHASES[n][0]);
-    rail.dataset.phase = phase;
+    rail.dataset.phase = PHASES[n] || "all";
     const el = chapters.find(c => c.dataset.step === String(n));
     rail.dataset.tone = (el && el.dataset.tone) || "";   // the current stage takes the chapter's colour
   };
@@ -546,15 +514,13 @@ if (stage && site && chapters.length) {
   /* ---------------------------------------------------------------------------
      Show chapter n in the drawing.
      --------------------------------------------------------------------------- */
-  /* V3: show part p of chapter n. Only the beat changes when the scene
-     state stays the same; a new scene state replays V2's chapter set-up. */
-  const showPart = (n, p, force = false) => {
-    const [sc, b] = (SCENES[n] || SCENES[0])[Number(p)] || SCENES[n][0];
-    part = String(p);
+  /* Each chapter shows one scene, the same whichever way you scroll into it.
+     Arriving replays the scene's set-up (cards, lines, its one short move). */
+  const showChapter = n => {
+    const [sc, b] = SCENES[n] || SCENES[0];
     chapterNow = n;
-    setRail(n, p);
+    setRail(n);
     beat = String(b);
-    if (sc === sceneStep && !force) { applyBeat(sc); return; }
     sceneStep = sc;
     const chapter = CHAPTERS[sc];
     cancelLater();
@@ -567,8 +533,6 @@ if (stage && site && chapters.length) {
     glideRun++;                                       // stop any collaborators still dragging
     SEQUENCES[sc]?.(chapter.status);
   };
-  // Each chapter shows one scene, the same whichever way you scroll into it.
-  const showChapter = n => showPart(n, 0, true);
 
 
   /* ---------------------------------------------------------------------------
@@ -703,10 +667,6 @@ if (stage && site && chapters.length) {
     const y = window.scrollY;                         // the only read
     if (isPhone.matches) fadeCards(y);
     setChapter(nearest(y));
-    if (shown !== null && BEATS[shown]) {              // V3: a long chapter moves to its next scene
-      const p = beatFor(Number(shown));
-      if (p !== part) showPart(Number(shown), p);
-    }
 
     if (isPhone.matches) {
       // Hero lines fade gradually as they slide up under the drawing: fully
@@ -761,7 +721,6 @@ if (stage && site && chapters.length) {
   // bar sliding in and out changes the window's height, but not the drawing
   // box (it is sized in svh), so it never triggers a re-frame. Resizes are
   // debounced; the cheap height update for the chapter check happens at once.
-  const shownChapter = () => Number(shown ?? reading) || 0;
   let relayoutTimer = 0;
   const relayout = () => {
     const w = artW, h = artH;
@@ -785,8 +744,7 @@ if (stage && site && chapters.length) {
   onScroll();
 
   // The scroll position that centres a chapter below the header (used by the
-  // chapter picker). Resting near a chapter eases it to the centre: that's CSS
-  // scroll snapping (styles.css §8 "Gentle snap"), not script, so visitors keep
+  // chapter picker). Scroll snapping is off (styles.css §16), so visitors keep
   // full control of their pace.
   const header = document.querySelector(".site-header");
   const centredAt = el => {
@@ -804,14 +762,13 @@ if (stage && site && chapters.length) {
     history.replaceState(null, "", link.hash);
   }));
 
-  // Pause looping motion while nobody can see it: CSS loops (rain, the pulse)
-  // pause on .is-offscreen; a sequence interrupted mid-way (the drawing left
-  // the screen or the tab was hidden) replays on return.
+  // A short move interrupted mid-way (the drawing left the screen or the tab
+  // was hidden) stops, and replays on return; CSS motion pauses on .is-offscreen.
   const halt = () => { glideRun++; cancelLater(); };
   const resume = () => {
     const n = sceneStep;
     if (shown === null || !SEQUENCES[n] || reduceMotion.matches) return;
-    if (!stage.classList.contains("seq-done")) showPart(Number(shown), part, true);  // interrupted mid-way: replay it
+    if (!stage.classList.contains("seq-done")) showChapter(Number(shown));  // interrupted mid-way: replay it
   };
   document.addEventListener("visibilitychange", () => (document.hidden ? halt() : resume()));
   if ("IntersectionObserver" in window) {
