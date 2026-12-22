@@ -1156,10 +1156,10 @@ html { scroll-snap-type: none !important; }
 }
 
 /* --- The lifecycle rail ----------------------------------------------------
-   Pre-design → Schematic → Detailed → Construction → Client handover, with
-   tender and GC bid branching above the design stages. Quiet: small caps in
-   muted blue; the current stage lights up. script.js sets data-phase and
-   data-branch. */
+   Pre-design → Schematic → Detailed → Construction → Client handover. Quiet:
+   small caps in muted blue; the current stage lights up. script.js sets
+   data-phase. (The Tender / GC bid branch chips went in trajectory pass 3:
+   one position cue, five stages.) */
 .lc-rail {
   position: absolute; z-index: 4; top: 14px; right: 4%;
   left: calc(var(--edge, 0px) + var(--content, 100vw) * .38);
@@ -1182,11 +1182,6 @@ html { scroll-snap-type: none !important; }
   content: ""; position: absolute; top: 4px; left: calc(50% + 7px); right: calc(-50% + 7px); height: 1.5px; background: #4a557e;
 }
 .lc-rail li:last-child::after { display: none; }
-.lc-branch { display: flex; gap: 10px; transform: translateX(-18%); }
-.lc-branch span {
-  padding: 2px 8px; border: 1px dashed #4a557e; border-radius: 999px; font-size: 9.5px;
-  transition: color .4s var(--ease), border-color .4s var(--ease), background .4s var(--ease);
-}
 .lc-rail[data-phase="all"] li { color: #9aa6cf; }
 .lc-rail[data-phase="all"] li::before { background: currentColor; }
 .lc-rail[data-phase="pre"] li[data-p="pre"], .lc-rail[data-phase="schem"] li[data-p="schem"],
@@ -1195,8 +1190,6 @@ html { scroll-snap-type: none !important; }
 .lc-rail[data-phase="pre"] li[data-p="pre"]::before, .lc-rail[data-phase="schem"] li[data-p="schem"]::before,
 .lc-rail[data-phase="detail"] li[data-p="detail"]::before, .lc-rail[data-phase="build"] li[data-p="build"]::before,
 .lc-rail[data-phase="hand"] li[data-p="hand"]::before { background: var(--green); border-color: var(--green); transform: scale(1.25); }
-.lc-rail[data-branch="tender"] [data-b="tender"], .lc-rail[data-branch="bid"] [data-b="bid"] { color: #fff; border-color: var(--yellow); background: rgba(255, 208, 0, .12); }
-.lc-rail[data-branch="bid"] [data-b="bid"] { border-color: var(--green); background: rgba(62, 224, 122, .12); }
 .journey-stage.is-offscreen .lc-rail, .journey-stage.is-done .lc-rail { opacity: 0; }
 @media (max-width: 1200px) and (min-width: 961px) { .lc-rail { font-size: 9.5px; } .lc-rail li { padding-inline: 8px; } }
 @media (max-width: 960px) {
@@ -1209,9 +1202,7 @@ html { scroll-snap-type: none !important; }
   .lc-rail[data-phase="detail"] li[data-p="detail"], .lc-rail[data-phase="build"] li[data-p="build"],
   .lc-rail[data-phase="hand"] li[data-p="hand"],
   .lc-rail[data-phase="all"] li:is(:first-child, :last-child) { font-size: 9px; }
-  .lc-branch { transform: none; }
-  .lc-branch span { font-size: 7.5px; padding: 1px 6px; }
-  .journey-stage .stage-art { top: 40px; height: calc(var(--art-h) - 44px); }
+  .journey-stage .stage-art { top: 34px; height: calc(var(--art-h) - 38px); }   /* the rail is one row now (pass 3): 6px more drawing */
 }
 
 /* --- Closing: the finished building ---------------------------------------- */

@@ -59,11 +59,11 @@ Principles for every pass:
   picture never changes while you read. Remove PART_MS and its timers.
   Check: the stage's data-step and data-sub don't change while the scroll
   is still.
-- [ ] 3 · One position cue. Keep the chapter's step label and one visual
-  cue (the lifecycle rail, without the Tender / GC bid branch chips), and
-  drop the duplicate dots on desktop, or the other way round, whichever
-  tests clearer. Check: one cue visible at a time, keyboard chapter
-  navigation still works.
+- [x] 3 · One position cue. The lifecycle rail is the one story cue:
+  five stages, no Tender / GC bid branch chips. The desktop chapter dots
+  stay, because they are the journey's keyboard and click navigation, not
+  just a cue (the rail is decorative, aria-hidden). Phones gain 6px of
+  drawing from the shorter rail.
 - [ ] 4 · One label per chapter, no hover tips. At most one desktop label,
   in the chapter's tone, naming the one thing that changed; remove the
   tooltip layer. Check: label count per chapter ≤ 1; nothing appears on

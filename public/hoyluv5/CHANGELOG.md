@@ -15,6 +15,29 @@ Ground rules (kept by every run):
 Current focus (from Lauren, 2026-12-22): simplify the journey illustration,
 pass by pass, following TRAJECTORY.md. Take the next unticked pass there.
 
+## 2026-12-22 · Trajectory pass 3: one row of stages above the drawing
+Pass 3 of TRAJECTORY.md (one position cue). Same principle as passes 1-2:
+remove what doesn't carry the chapter. No outside source; no copy changed.
+- Before: above the drawing, a row of two dashed chips (Tender, GC bid)
+  sat over the five-stage lifecycle rail. After pass 2 only "Tender" ever
+  lit (schematic design), and the GC bid step it pointed at is no longer
+  shown; at 390px the chips were 7.5px text.
+- The chip row is gone (index.html, its CSS, and the branch half of
+  PHASES in script.js). The rail is now one row: Pre-design, Schematic
+  design, Detailed design, Construction, Client handover. On phones the
+  drawing starts 6px higher and is 6px taller (top 34px; was 40px). The
+  desktop chapter dots stay: they are the journey's navigation (links
+  with names), while the rail is decorative. styles.css ?v=v5-22,
+  script.js ?v=v5-8.
+- Checked: rail and drawing boxes measured at 1440×900, 390×844 and
+  375×667 (rail 14-44px on desktop, 4-30px on phones, drawing from 34px on
+  phones, no overlap); screenshots of the rail in the hero and schematic
+  design at all three sizes. Wheel-scrolled the whole page forward and
+  back at 1440×900, 390×844 (with and without reduced motion) and
+  375×667: no console errors, no horizontal overflow, axe reports no
+  violations; the stage still holds still in every chapter (pass 2
+  check). check-content passes.
+
 ## 2026-12-22 · Trajectory pass 2: one picture per chapter
 Pass 2 of TRAJECTORY.md. Source: the same WCAG 2.2.2 reasoning as pass 1
 (the picture changed by itself 2.4s after you arrived, while you were

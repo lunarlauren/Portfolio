@@ -128,9 +128,6 @@ const CHAPTERS = [
    edge to the second card's left edge when a chapter has links: true). */
 const DEPENDENCIES = [["c1", "c3"], ["c1", "c5"], ["c3", "c5"], ["c4", "c5"], ["c2", "c6"], ["c5", "c6"]];
 
-/* V2 · Which chapters have three beats, and where each beat sits on the
-   lifecycle rail: [phase, branch]. Phases: pre, schem, detail, build, hand
-   ("all" lights the whole rail); branches: tender, bid. */
 /* V3 · Each chapter's scene state(s) in the drawing: [scene, beat]. */
 const SCENES = {
   0: [[0, 0]],              // hero: the whole project at once
@@ -145,10 +142,11 @@ const SCENES = {
   9: [[6, 2]],              // handover: issues done, the owner and GC walk it through
 };
 const BEATS = {};          // no scroll beats: one scene per chapter
-/* Where each chapter (and part) sits on the lifecycle rail: [phase, branch]. */
+/* Where each chapter sits on the lifecycle rail: [phase, ""]. Phases: pre,
+   schem, detail, build, hand ("all" lights the whole rail). */
 const PHASES = {
   0: [["all", ""]], 1: [["pre", ""]],
-  2: [["schem", "tender"]],
+  2: [["schem", ""]],
   3: [["detail", ""]],
   4: [["build", ""]], 5: [["build", ""]], 6: [["build", ""]], 7: [["build", ""]], 8: [["build", ""]],
   9: [["hand", ""]],
@@ -518,8 +516,8 @@ if (stage && site && chapters.length) {
   };
   const setRail = (n, p) => {
     if (!rail) return;
-    const [phase, branch] = (PHASES[n][Number(p)] || PHASES[n][0]);
-    rail.dataset.phase = phase; rail.dataset.branch = branch;
+    const [phase] = (PHASES[n][Number(p)] || PHASES[n][0]);
+    rail.dataset.phase = phase;
     const el = chapters.find(c => c.dataset.step === String(n));
     rail.dataset.tone = (el && el.dataset.tone) || "";   // the current stage takes the chapter's colour
   };
