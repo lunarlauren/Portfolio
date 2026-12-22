@@ -12,6 +12,37 @@ Ground rules (kept by every run):
   placeholders until Hoylu supplies approved ones.
 - Render and inspect desktop and phone, scroll both ways, before deploying.
 
+Current focus (from Lauren, 2026-12-22): simplify the journey illustration,
+pass by pass, following TRAJECTORY.md. Take the next unticked pass there.
+
+## 2026-12-22 · Trajectory pass 1: the drawing holds still once a chapter settles
+Asked by Lauren: change and simplify the journey's animated illustration over
+several passes. The plan is TRAJECTORY.md (audit, end state, nine passes);
+this is pass 1. Source: W3C, WCAG 2.2 success criterion 2.2.2 "Pause, stop,
+hide": motion that starts automatically, lasts more than five seconds and
+sits beside other content needs a way to pause it, unless it is essential.
+None of this motion is essential, so it now stops by itself.
+- Measured before (document.getAnimations() and the cursors' transforms, 6s
+  after arriving at each chapter, 1440×900 and 390×844): the background
+  hexagons drifted on every chapter; the tender lines flowed in chapters
+  2-3; 120 rain drops (40 on phones) looped in chapter 6; and on desktop the
+  three trade cursors kept dragging cards in chapter 7 for as long as you
+  read.
+- Now: the hexagons sit still; the tender lines flow once; each rain drop
+  falls twice, then the slanted drops hold still under the clouds; the
+  project manager's one drag settles the order and the cursors stop (the
+  endless "collaborate" loop and its drag helper are gone); the pulse from
+  the foreman's tablet runs twice on every screen (was four times on
+  desktop). After: nothing but the scroll-linked progress bar is running 6s
+  after any chapter arrives, at both sizes. styles.css ?v=v5-21,
+  script.js ?v=v5-6.
+- Checked: contact sheets of all ten chapters at 1440×900 and 390×844
+  after settling (rain and settle-the-order chapters read as before, just
+  still); wheel-scrolled the whole page forward and back at 1440×900,
+  390×844 (with and without reduced motion) and 375×667: no console
+  errors, no horizontal overflow, axe reports no violations, Shift+Tab
+  order as in the previous entry. check-content passes.
+
 ## 2026-12-22 · Phones keep the headline, chapters and demo button in reach
 Sources: W3C, WCAG 2.2 success criteria 1.3.1 "Info and relationships",
 2.1.1 "Keyboard" and 2.4.3 "Focus order", and 1.4.10 "Reflow" (content at

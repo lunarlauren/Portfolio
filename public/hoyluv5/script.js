@@ -456,33 +456,6 @@ if (stage && site && chapters.length) {
   const pause = ms => new Promise(done => later(ms, () => done(true)));
   const grip = id => [cardPos[id][0] + CARD_W - 22, cardPos[id][1] + 14];   // where a cursor holds a card (its right end, so the name tag hangs outside)
 
-  /** One collaborator picks up a card and drags it by (dx, dy), then lets go. */
-  const drag = async (cursor, id, dx, dy) => {
-    const run = glideRun;
-    if (!(await glide(cursor, grip(id), 900)) || run !== glideRun) return false;
-    await pause(250);
-    if (run !== glideRun) return false;
-    const [gx, gy] = grip(id);
-    return glide(cursor, [gx + dx, gy + dy], 1300, id);
-  };
-
-  /** Chapter 5 after the clash is settled: the three collaborators keep
-      fine-tuning the plan, in a slow loop, until the chapter changes. On
-      phones they make one round of moves and stop, to spare the battery. */
-  const collaborate = async () => {
-    const run = glideRun;
-    const moves = [
-      [cursorElec, "c3", 18, 0], [cursorDry, "c5", 16, 0], [cursorPM, "c6", -14, 0],
-      [cursorElec, "c3", -18, 0], [cursorDry, "c5", -16, 0], [cursorPM, "c6", 14, 0],
-    ];
-    const once = isPhone.matches;
-    for (let i = 0; run === glideRun; i = (i + 1) % moves.length) {
-      if (!(await drag(...moves[i]))) return;
-      if (once && i === 2) return;                     // phones: one round
-      await pause(900);
-    }
-  };
-
   const SEQUENCES = {
     // Chapter 3: once the pulse reaches the board, framing is done (green) and
     // drywall is ready (green outline); styles.css turns Level 2 green and walks
@@ -494,8 +467,7 @@ if (stage && site && chapters.length) {
     }),
     // Chapter 5: the project manager drags plumbing after electrical while the
     // electrical and drywall leads watch; the lines turn from coral to calm.
-    // Then all three keep
-    // fine-tuning the plan in a slow loop (collaborate) while you read.
+    // Then everything holds still while you read (TRAJECTORY.md, pass 1).
     5: async status => {
       const run = glideRun;
       const [ex, ey] = cardPos.c3, [dx, dy] = cardPos.c5;
@@ -516,8 +488,6 @@ if (stage && site && chapters.length) {
       if (!(await glide(cursorPM, [gx + target[0] - cardPos.c4[0], gy + target[1] - cardPos.c4[1]], 1500, "c4"))) return;
       cards.c3.dataset.st = "plan"; cards.c4.dataset.st = "plan";
       drawLinks(true, false); stage.classList.add("seq-done");
-      await pause(1600);
-      collaborate();
     },
   };
 
@@ -918,14 +888,13 @@ if (stage && site && chapters.length) {
   }));
 
   // Pause looping motion while nobody can see it: CSS loops (rain, the pulse)
-  // pause on .is-offscreen; the chapter 5 collaborators stop when the drawing
-  // leaves the screen or the tab is hidden, and pick up again on return.
+  // pause on .is-offscreen; a sequence interrupted mid-way (the drawing left
+  // the screen or the tab was hidden) replays on return.
   const halt = () => { glideRun++; cancelLater(); };
   const resume = () => {
     const n = sceneStep;
     if (shown === null || !SEQUENCES[n] || reduceMotion.matches) return;
     if (!stage.classList.contains("seq-done")) showPart(Number(shown), part, true);  // interrupted mid-way: replay it
-    else if (n === 5 && !isPhone.matches) collaborate();        // desktop: the collaborators carry on
   };
   document.addEventListener("visibilitychange", () => (document.hidden ? halt() : resume()));
   if ("IntersectionObserver" in window) {

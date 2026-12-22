@@ -299,8 +299,8 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 
 /* =============================================================================
    §6  BACKGROUND HEXAGONS
-   Two upright hexagons (Hoylu's brand shape) drift slowly up and down behind
-   the whole page, all the time. They are fixed to the screen, not to the
+   Two upright hexagons (Hoylu's brand shape) sit still behind the whole
+   page (they used to drift; nothing moves unless you scroll, TRAJECTORY.md). They are fixed to the screen, not to the
    drawing. The markup is <div class="bg-hexes"> right after <body>.
    ============================================================================= */
 .bg-hexes { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
@@ -308,20 +308,15 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   position: absolute;
   aspect-ratio: 1 / 1.1547;                                              /* a regular hexagon, point up */
   clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-  will-change: transform;
 }
 .bg-hexes span:first-child {                                             /* blue, left */
   height: 64vh; left: -9vw; top: -22vh;                                  /* floats high, its top running off the page */
   background: linear-gradient(180deg, rgba(110, 138, 250, .2), rgba(110, 138, 250, .06));
-  animation: hex-drift 19s ease-in-out infinite alternate;
 }
 .bg-hexes span:last-child {                                              /* coral, right */
   height: 44vh; right: -5vw; top: 46vh;
   background: linear-gradient(180deg, rgba(249, 102, 127, .11), rgba(249, 102, 127, .03));
-  animation: hex-drift 15s ease-in-out -6s infinite alternate-reverse;
 }
-@keyframes hex-drift { from { transform: translateY(-5vh); } to { transform: translateY(5vh); } }
-@media (max-width: 960px) { .bg-hexes span { animation: none; will-change: auto; } }   /* phones: still hexagons (decoration only) */
 @media (max-width: 960px) {
   .bg-hexes span:first-child { height: 46vh; left: -22vw; top: -16vh; }
   .bg-hexes span:last-child { height: 32vh; right: -16vw; top: 52vh; }
@@ -817,8 +812,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 [data-step="4"] .site .tb-new { opacity: 1; transform: translateX(30px); transition-delay: 1.6s, 2.3s; }
 .site .tb-next { transition: transform .9s var(--ease-in-out); }
 [data-step="4"] .site .tb-next { transform: translateX(20px); transition-delay: 2.5s; }
-.pulse-on .site .signal-path { opacity: 1; animation: signal 1.1s linear 4; }
-@media (max-width: 960px) { .pulse-on .site .signal-path { animation-iteration-count: 2; } }   /* phones: two runs of the pulse, not four */
+.pulse-on .site .signal-path { opacity: 1; animation: signal 1.1s linear 2; }   /* two runs, then still */
 @keyframes signal { to { stroke-dashoffset: -40; } }
 .site .signal-end { opacity: 0; transition: opacity .3s var(--ease) 1.2s; }
 .pulse-on .site .signal-end { opacity: 1; }
@@ -877,7 +871,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 [data-step="4"] .site #pour-stop { opacity: .55; }
 .site .storm { opacity: 0; transition: opacity .8s var(--ease); }
 [data-step="4"] .site .storm { opacity: .38; }
-.site .rain line { animation: rain .9s linear var(--d) infinite; animation-play-state: paused; }   /* each drop has its own delay (--d) */
+.site .rain line { animation: rain .9s linear var(--d) 2; animation-play-state: paused; }   /* each drop (own delay --d) falls twice, then the slanted drops hold still */
 [data-step="4"] .site .rain line { animation-play-state: running; }
 /* Phones: a third of the drops (each moving drop repaints the drawing). */
 @media (max-width: 960px) { .site .rain line:not(:nth-child(3n + 1)) { display: none; } }
@@ -1089,7 +1083,7 @@ html { scroll-snap-type: none !important; }
 .site .pin-dot { fill: var(--coral); }
 .site .pin-halo { fill: var(--coral); opacity: .22; }
 .site :is(.pin-b, .pin-c) .pin-dot, .site :is(.pin-b, .pin-c) .pin-halo { fill: var(--yellow); }
-.site .tn-line { stroke-dashoffset: 0; animation: v2-flow 1.6s linear infinite; animation-play-state: paused; }
+.site .tn-line { stroke-dashoffset: 0; animation: v2-flow 1.6s linear 1; animation-play-state: paused; }   /* flows once, then still */
 @keyframes v2-flow { to { stroke-dashoffset: -12; } }
 
 /* --- Chapter 0 (hero): every stage of the one project ---------------------
