@@ -927,6 +927,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 @media (max-width: 960px) and (prefers-reduced-motion: reduce) {
   .js .j-step.is-past > .j-card { opacity: 0 !important; }   /* passed phone cards still hide */
   .js .j-step.is-rising:not(.is-past) > .j-card { opacity: var(--card-fade, 1) !important; }   /* and leaving ones still fade: it's not motion */
+  .js .hero-copy > * { opacity: var(--line-fade, 1) !important; }   /* hero lines still fade under the drawing instead of scrolling over it */
 }
 
 

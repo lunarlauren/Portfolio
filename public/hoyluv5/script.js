@@ -678,6 +678,7 @@ if (stage && site && chapters.length) {
         if (o !== line.o) {
           line.o = o;
           line.el.style.opacity = String(o);
+          line.el.style.setProperty("--line-fade", String(o));   // reduced motion's !important opacity reads this (styles.css §15)
           line.el.style.pointerEvents = o < .02 ? "none" : "";   // not visibility: the h1 and demo button stay reachable
         }
       }
@@ -687,7 +688,7 @@ if (stage && site && chapters.length) {
     } else if (S.done !== false) {
       S.done = false;
       stage.classList.remove("is-done");
-      L.lines.forEach(line => { line.o = null; line.el.style.opacity = ""; line.el.style.pointerEvents = ""; });
+      L.lines.forEach(line => { line.o = null; line.el.style.opacity = ""; line.el.style.removeProperty("--line-fade"); line.el.style.pointerEvents = ""; });
       L.steps.forEach(st => { if (!st.card) return; st.o = null; st.card.style.removeProperty("--card-fade"); st.card.style.pointerEvents = ""; st.el.classList.remove("is-rising"); });
     }
     // The chapter picker leaves once the customer stories reach the middle of the screen.

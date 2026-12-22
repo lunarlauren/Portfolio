@@ -17,6 +17,31 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-22 · Reduced motion on phones: hero text no longer scrolls over the drawing
+Fixes the problem the previous run noted. Principle: WCAG 2.2 SC 2.3.3,
+Animation from Interactions (w3.org/WAI/WCAG22/Understanding/animation-from-interactions)
+asks that motion can be switched off, not that the layout falls apart when it
+is; and SC 1.4.3 (contrast) is about text staying readable over what's
+behind it. Same reasoning the phone chapter cards already use here: a fade
+is not motion.
+- Before: on a 390×844 phone with "reduce motion" on, the reduced-motion
+  rule forced every hero line to full opacity, so the headline, proof lines,
+  "Built for" chips and customer name tiles slid up over the pinned drawing
+  and the stage row (headline letters across the building, tiles across the
+  plot). Seen in screenshots at scroll 300 and 900.
+- Now the hero lines fade out under the drawing's edge exactly as they do
+  with motion on: script.js also writes each line's fade to a --line-fade
+  property, and §15's phone reduced-motion block reads it (the !important
+  opacity stays, so nothing animates; the value just follows scroll).
+  Desktop and motion-on phones are unchanged. styles.css ?v=v5-29,
+  script.js ?v=v5-13.
+- Checked at 1440×900 and 390×844, each with and without reduced motion:
+  scrolled the whole page forward and back, then back to the top. No console
+  errors, no horizontal overflow, all hero lines at opacity 1 at the top;
+  on the reduced-motion phone, screenshots at 300 and 600 now match the
+  motion-on phone (faded lines gone, drawing clear). Focusing the faded demo
+  button scrolls it back into full view. check-content passes.
+
 ## 2026-12-22 · The hero names its customers instead of six empty logo boxes
 Sources: SaaS Hero, "Landing page trust signals"
 (saashero.net/design/landing-page-design-trust-signals): "Position a
