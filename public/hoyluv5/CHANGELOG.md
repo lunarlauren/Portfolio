@@ -15,6 +15,36 @@ Ground rules (kept by every run):
 Current focus (from Lauren, 2026-12-22): simplify the journey illustration,
 pass by pass, following TRAJECTORY.md. Take the next unticked pass there.
 
+## 2026-12-22 · Trajectory pass 5: a quieter cast
+Pass 5 of TRAJECTORY.md. Principle 1 (remove before you add) and 2 (one
+idea per chapter in the picture). No outside source; no words changed.
+- Before: the site carried props no chapter's story uses. A second tower
+  crane, Hoylu's track loader and excavator, a flatbed truck and two
+  people standing by the trailer (project manager and superintendent).
+  Chapters 1-2 hid them, and chapters 3-5 faded them to 30% so they
+  wouldn't compete. In the hero and the construction chapter they shared
+  the frame with the plan board and the crews, and the loader and
+  excavator pulled in a 76 KB img/machines.svg of their own.
+- Now scripts/hoyluv5-site.py drops them (QUIET) from V2's drawing. What
+  stays has a job: one crane (the site), the building, the trailer and
+  its plan board (hero, construction), the foreman (mark it done, rain),
+  the next crew (mark it done), the mixer and the pour crew (rain stops
+  the pour). img/machines.svg is deleted and no longer generated; the CSS
+  rules that hid or faded the removed groups are trimmed.
+  styles.css ?v=v5-24.
+- Measured: inline drawing 143,969 to 135,362 bytes (2,001 to 1,886
+  elements); with machines.svg the drawing was 220,109 bytes, now
+  135,362 (38% smaller; 46.6 KB to 26.0 KB gzipped, 44%). The
+  trajectory's 30% target counts the whole drawing; the inline SVG alone
+  is 6% smaller, so pass 9 still has bytes to find.
+- Checked: before/after contact sheets of all ten chapters at 1440×900
+  and 390×844; hero, construction, mark it done, rain, every trade and
+  reporting compared side by side (same scenes, fewer props, nothing
+  else moved). Scrolled every chapter forward and back at 1440×900,
+  390×844 and 390×844 with reduced motion: no console errors, no
+  horizontal overflow, each chapter showed the same scene both ways, and
+  no request for machines.svg. check-content passes.
+
 ## 2026-12-22 · Trajectory pass 4: one label per chapter, no hover tips
 Pass 4 of TRAJECTORY.md. Same principle (one idea per chapter in the
 picture; the words carry the rest). No outside source; chapter text

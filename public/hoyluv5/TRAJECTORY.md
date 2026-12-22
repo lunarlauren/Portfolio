@@ -68,10 +68,13 @@ Principles for every pass:
   in the chapter's tone, naming the one thing that changed; remove the
   tooltip layer. Check: label count per chapter ≤ 1; nothing appears on
   hover.
-- [ ] 5 · A quieter cast. Take props that aren't in a chapter's story
+- [x] 5 · A quieter cast. Take props that aren't in a chapter's story
   out of the drawing (second crane, idle machines and trucks, extra
   workers), starting with the hero frame. Check: SVG at least 30% smaller;
-  contact sheet shows one clear subject per chapter.
+  contact sheet shows one clear subject per chapter. (Done: the inline
+  drawing is 6% smaller, but with the loader and excavator gone it no
+  longer loads img/machines.svg, so the drawing's bytes fell 38%, 44%
+  gzipped. The workers left all carry a chapter.)
 - [ ] 6 · Phone framing. One subject per chapter, framed so its smallest
   text or shape is at least ~10px on a 390px screen; hide what can't
   reach that. Check: measured smallest rendered text in the stage per

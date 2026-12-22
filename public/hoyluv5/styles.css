@@ -700,8 +700,8 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    §11  THE DRAWING (svg.site)
    One construction site in Hoylu's dark line style, drawn once by
    scripts/hoylu-site.py. Its top-level groups, back to front:
-     #ground #shadows #pour #pour-stop #crane-a #building #progress #crane-b
-     #trailer #trailer-board #loader #excavator #mixer #pickup #people #phone-ui #weather
+     #ground #shadows #pour #pour-stop #crane-a #building #progress
+     #trailer #trailer-board #mixer #people #phone-ui #weather
      #sheet #signal #cards #cursors
    (#building holds the five floors, .level.lv0…lv4; #sheet is the flat plan
    board with .formats and .reports; #cards holds the six task cards.)
@@ -806,7 +806,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 /* --- Chapter 1: plan where the work happens.
    Only the building: its floors lift apart into evenly spaced plates; Level 2
    and 3 carry the tasks, the rest fade back. Cranes, trucks and crews step out. */
-[data-step="1"] .site :is(#crane-a, #crane-b, #mixer, #pickup, #loader, #excavator, #trailer, #people, #pour, #shadows, #trailer-board) { opacity: 0; }
+[data-step="1"] .site :is(#crane-a, #mixer, #trailer, #people, #pour, #shadows, #trailer-board) { opacity: 0; }
 [data-step="1"] .site :is(.glazing, #progress, .cols) { opacity: 0; }
 [data-step="1"] .site .level.lv1 { transform: translateY(-52px); }
 [data-step="1"] .site .level.lv2 { transform: translateY(-112px); }
@@ -819,15 +819,15 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 /* --- Chapter 2: one set of tasks, every way you plan.
    The site steps out; the board shows the same six tasks as a pull plan, a
    weekly plan, a daily huddle and a retro, appearing one after another. */
-[data-step="2"] .site > :is(#ground, #shadows, #pour, #pour-stop, #crane-a, #building, #progress, #crane-b, #trailer, #trailer-board, #mixer, #pickup, #loader, #excavator, #people, #weather, #signal) { opacity: 0; }
+[data-step="2"] .site > :is(#ground, #shadows, #pour, #pour-stop, #crane-a, #building, #progress, #trailer, #trailer-board, #mixer, #people, #weather, #signal) { opacity: 0; }
 .site .formats .fmt { opacity: 0; transform: translateY(10px); transition: opacity .5s var(--ease), transform .6s var(--ease); }
 /* Focus: in each chapter, parts that aren't part of its story step back so
    the eye goes to what changes (the foreman and Level 2, the rain and the
    pour, the board). */
-[data-step="3"] .site :is(#crane-a, #crane-b, #loader, #excavator, #pickup, #mixer) { opacity: .3; }
-[data-step="4"] .site :is(#crane-a, #crane-b, #loader, #excavator, #pickup) { opacity: .3; }
-[data-step="5"] .site :is(#crane-a, #crane-b, #loader, #excavator, #pickup, #mixer, #pour) { opacity: .3; }
-[data-step="6"] .site :is(#loader, #excavator, #pickup, #mixer, #pour) { opacity: .3; }
+[data-step="3"] .site :is(#crane-a, #mixer) { opacity: .3; }
+[data-step="4"] .site #crane-a { opacity: .3; }
+[data-step="5"] .site :is(#crane-a, #mixer, #pour) { opacity: .3; }
+[data-step="6"] .site :is(#mixer, #pour) { opacity: .3; }
 
 /* Chapter 1: a pin on each task's room, with a line to its card (layer_room_pins) */
 .site .room-pins { opacity: 0; transition: opacity .4s var(--ease); }
@@ -1124,7 +1124,7 @@ html { scroll-snap-type: none !important; }
 [data-step="4"] .site .rebar { opacity: 0; }
 
 /* --- Chapter 6: reporting, then handover ---------------------------------- */
-[data-step="6"]:is([data-sub="1"], [data-sub="2"]) .site :is(#crane-a, #crane-b, #loader, #excavator, #pickup, #mixer, #pour, #pour-stop, #trailer, #trailer-board, #people, #phone-ui, #signal, #cards, #sheet, .rebar, .zone-flag) { opacity: 0; }
+[data-step="6"]:is([data-sub="1"], [data-sub="2"]) .site :is(#crane-a, #mixer, #pour, #pour-stop, #trailer, #trailer-board, #people, #phone-ui, #signal, #cards, #sheet, .rebar, .zone-flag) { opacity: 0; }
 [data-step="6"]:is([data-sub="1"], [data-sub="2"]) .site :is(.glazing-late, .glazing-final, #v2-plaza, #v2-finish, #v2-kanban) { opacity: 1; }
 .site #v2-walk { opacity: 0; transform: translateX(-20px); }
 [data-step="6"][data-sub="2"] .site #v2-walk { opacity: 1; transform: none; }
