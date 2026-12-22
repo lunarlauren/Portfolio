@@ -54,7 +54,7 @@ Principles for every pass:
   the tender lines draw in once, the background hexagons stay put, the
   pulse runs twice everywhere. Check: no running animation 6s after each
   chapter arrives (except the scroll-linked progress bar).
-- [ ] 2 · One picture per chapter. Drop the timed two-part chapters
+- [x] 2 · One picture per chapter. Drop the timed two-part chapters
   (2, 3, 9): each shows the one scene that matches its words, so the
   picture never changes while you read. Remove PART_MS and its timers.
   Check: the stage's data-step and data-sub don't change while the scroll

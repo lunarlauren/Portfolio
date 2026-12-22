@@ -15,6 +15,32 @@ Ground rules (kept by every run):
 Current focus (from Lauren, 2026-12-22): simplify the journey illustration,
 pass by pass, following TRAJECTORY.md. Take the next unticked pass there.
 
+## 2026-12-22 · Trajectory pass 2: one picture per chapter
+Pass 2 of TRAJECTORY.md. Source: the same WCAG 2.2.2 reasoning as pass 1
+(the picture changed by itself 2.4s after you arrived, while you were
+reading), and the trajectory's rule of one idea per chapter in the picture.
+- Measured before: schematic design, detailed design and client handover
+  each showed two scenes in turn (PART_MS, 2.4s apart) when you scrolled
+  in from above, and only the second when you came back from below, so the
+  same chapter looked different depending on direction. The stage's
+  data-sub and the lifecycle rail's branch changed with no scroll.
+- Each now shows the one scene that carries its words: schematic design,
+  the massing model with the planning board and the tender package
+  (dropped: floor plans lifting into place); detailed design, the design
+  model beside the full planning board (dropped: the GC bid step and its
+  "GC bid" rail chip lighting up); handover, issues done and the owner and
+  GC walking the building (dropped: inspections moving across the board).
+  PART_MS and its timers are gone; showChapter is one line. No words
+  changed. script.js ?v=v5-7.
+- Checked: at 1440×900 and 390×844 (with and without reduced motion) the
+  stage's data-step/data-sub and the rail held still for 3.5s in every
+  chapter, and each chapter showed the same scene scrolling forward and
+  back (fwd and back logs match). Contact sheets of chapters 1-4, 8 and 9
+  at both sizes. Wheel-scrolled the whole page forward and back at
+  1440×900, 390×844 (with and without reduced motion) and 375×667: no
+  console errors, no horizontal overflow, axe reports no violations.
+  check-content passes.
+
 ## 2026-12-22 · Trajectory pass 1: the drawing holds still once a chapter settles
 Asked by Lauren: change and simplify the journey's animated illustration over
 several passes. The plan is TRAJECTORY.md (audit, end state, nine passes);

@@ -5,10 +5,8 @@
    V3 tells the journey in ten chapters (index.html .j-step[data-step="0…9"]).
    The drawing and its states are V2's: CHAPTERS below describes V2's SCENE
    states (0-6, with beats 0-2 on data-sub), and SCENES maps each V3 chapter
-   to the scene state(s) it shows. A chapter with two scenes plays them one
-   after the other (PART_MS apart) when you scroll into it from above, and
-   shows its last scene when you come back to it from below. Every chapter is
-   one scroll: no chapter holds its words still while the drawing changes.
+   to the one scene state it shows: the picture changes only when you scroll
+   to another chapter, never while you read (TRAJECTORY.md, pass 2).
    The lifecycle rail (.lc-rail) follows PHASES, per chapter.
 
    What this file does
@@ -137,24 +135,23 @@ const DEPENDENCIES = [["c1", "c3"], ["c1", "c5"], ["c3", "c5"], ["c4", "c5"], ["
 const SCENES = {
   0: [[0, 0]],              // hero: the whole project at once
   1: [[1, 0]],              // pre-design: sketches on the plot
-  2: [[1, 1], [2, 0]],      // schematic: floor plans align, then massing, the planning board and tender
-  3: [[2, 1], [2, 2]],      // detailed design: the exploded model, services and the GC bid; then production views
+  2: [[2, 0]],              // schematic: the massing model, the planning board and the tender package
+  3: [[2, 2]],              // detailed design: the design model beside the full planning board
   4: [[0, 0]],              // construction: the live site
   5: [[3, 0]],              // mark it done
   6: [[4, 0]],              // rain stops the pour
   7: [[5, 0]],              // every trade, one floor
   8: [[6, 0]],              // daily planning becomes reporting
-  9: [[6, 1], [6, 2]],      // handover: inspections, then the walkthrough
+  9: [[6, 2]],              // handover: issues done, the owner and GC walk it through
 };
-const BEATS = {};          // no scroll beats: multi-scene chapters play in time (PART_MS)
-const PART_MS = 2400;
+const BEATS = {};          // no scroll beats: one scene per chapter
 /* Where each chapter (and part) sits on the lifecycle rail: [phase, branch]. */
 const PHASES = {
   0: [["all", ""]], 1: [["pre", ""]],
-  2: [["schem", ""], ["schem", "tender"]],
-  3: [["detail", "bid"], ["detail", ""]],
+  2: [["schem", "tender"]],
+  3: [["detail", ""]],
   4: [["build", ""]], 5: [["build", ""]], 6: [["build", ""]], 7: [["build", ""]], 8: [["build", ""]],
-  9: [["hand", ""], ["hand", ""]],
+  9: [["hand", ""]],
 };
 
 
@@ -550,19 +547,8 @@ if (stage && site && chapters.length) {
     glideRun++;                                       // stop any collaborators still dragging
     SEQUENCES[sc]?.(chapter.status);
   };
-  // A chapter with several scenes plays them in turn; coming back to it from
-  // a later chapter shows its last scene, so scrolling back reverses the story.
-  let partTimers = [], lastChapter = null;
-  const showChapter = n => {
-    partTimers.forEach(clearTimeout); partTimers = [];
-    const parts = SCENES[n] || SCENES[0];
-    const back = lastChapter !== null && n < lastChapter;
-    lastChapter = n;
-    if (parts.length === 1) return showPart(n, 0, true);
-    if (back || reduceMotion.matches) return showPart(n, parts.length - 1, true);
-    showPart(n, 0, true);
-    for (let k = 1; k < parts.length; k++) partTimers.push(setTimeout(() => showPart(n, k), k * PART_MS));
-  };
+  // Each chapter shows one scene, the same whichever way you scroll into it.
+  const showChapter = n => showPart(n, 0, true);
 
 
   /* ---------------------------------------------------------------------------
