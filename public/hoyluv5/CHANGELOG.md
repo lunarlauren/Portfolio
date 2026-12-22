@@ -17,6 +17,31 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-22 · Customer results lead; the logo row follows them
+Source: Genesys Growth, "Designing customer logo walls"
+(genesysgrowth.com/blog/designing-customer-logo-walls): "The most effective
+logo walls connect to deeper case studies" and "showing logos near content
+that relates to what those customers purchased or achieved". Same idea as
+the 2026-12-21 hero change: the first screen of a proof section should show
+specific signals, not empty boxes.
+- Before: the customers section opened with eight placeholder tiles (six
+  "Customer logo", two "Review badge") between the headline and the
+  results. On a 390×844 phone they took two rows (106px) and pushed the
+  Chandos "2 months" result about 130px down the section's first screen.
+- Now the results (Chandos, EllisDon, Walbridge) come straight after the
+  headline, and the tile row sits after the demo ask, directly above
+  "Results and quotes as published on hoylu.com · All customer stories",
+  so the logos, once real, sit beside the link to every story. Same tiles,
+  words and links; nothing new claimed. styles.css ?v=v5-27 (the row's
+  margin; index.html moves one list).
+- Checked at 1440×900, 390×844 and 390×844 with reduced motion: wheel-
+  scrolled the whole page (journey included) forward and back, then
+  looked at the section's first screen and the tile row. No console
+  errors, no horizontal overflow, no tile text overflowing, row visible
+  (opacity 1) with reduced motion. check-content passes.
+- Note: hoylu.com itself couldn't be fetched this run (the fetch needed an
+  approval nobody was there to give), so no new hoylu.com claims were used.
+
 ## 2026-12-22 · Trajectory pass 9: clean-up
 Pass 9 of TRAJECTORY.md, the last one. Principle 1 (remove before you add).
 No outside source; nothing a visitor sees was meant to change, and the

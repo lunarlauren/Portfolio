@@ -1318,7 +1318,9 @@ html { scroll-snap-type: none !important; }
 }
 
 /* --- Customers: logo and badge placeholders, named quotes ----------------------- */
-.logo-row-wide { grid-template-columns: repeat(8, minmax(0, 1fr)); margin: -8px 0 34px; }
+/* Customers: results lead; the logo and badge row sits after the demo ask,
+   beside the link to every story (it was above the results). */
+.logo-row-wide { grid-template-columns: repeat(8, minmax(0, 1fr)); margin: 40px 0 0; }
 @media (max-width: 960px) { .logo-row-wide { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .quotes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 3vw, 48px); margin-top: 40px; }
 .quotes figure { margin: 0; padding-left: 20px; border-left: 3px solid var(--blue-soft); }
