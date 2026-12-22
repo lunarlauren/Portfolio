@@ -1640,3 +1640,16 @@ html { scroll-snap-type: none !important; }
    full-size drawing; short ones keep a floor so it still reads. */
 .v3-close .close-site { width: min(520px, 90%, max(240px, calc(100svh - 570px))); }
 .closing-hoylu .close-mark { width: clamp(56px, min(8vw, 8svh), 112px); margin-bottom: clamp(16px, 2.5svh, 28px); }
+
+/* V5 · The closing demo button is back above the fold (Dec 22 2026).
+   Re-measured with the section scrolled in below the sticky header (where the
+   nav and in-page links land it): "Request a demo" ended at 869 of 844 on a
+   390×844 phone and 896 of 900 at 1440×900, because the drawing's budget
+   (100svh − 570px) left too little room for the 5-line phone headline and
+   the 12vh top padding. Tighter top padding and a budget that reserves the
+   real height of the words put building, headline and button on one screen. */
+.closing-hoylu { padding-top: clamp(40px, 7svh, 140px); }
+.v3-close .close-site { width: min(520px, 90%, max(180px, calc(100svh - 610px))); }
+/* Short phones (667px tall): the header already shows the logo, so the closing
+   mark steps aside to keep the button on screen. */
+@media (max-height: 700px) and (max-width: 960px) { .closing-hoylu .close-mark { display: none; } }

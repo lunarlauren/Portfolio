@@ -12,6 +12,33 @@ Ground rules (kept by every run):
   placeholders until Hoylu supplies approved ones.
 - Render and inspect desktop and phone, scroll both ways, before deploying.
 
+## 2026-12-22 · The closing demo button is back above the fold
+Source: Therese Fessenden, "Scrolling and attention" (Nielsen Norman Group,
+Apr 15 2018, nngroup.com/articles/scrolling-and-attention): a "sharp
+decrease in attention following the fold" and "Keep major CTAs above the
+fold" (the same source the Dec 21 closing-scene entry used). That entry's
+fit no longer holds, so this fixes a measurable regression rather than
+undoing it. hoylu.com could not be fetched this run (permission prompt
+unanswered), so no new Hoylu facts; no copy changed.
+- Measured before, with the closing section scrolled in below the sticky
+  header (where the nav and in-page links land it): "Request a demo" ended
+  at 869 of 844 on a 390×844 phone (cut off), 810 of 667 at 375×667, and 896
+  of 900 at 1440×900 (touching the fold). The drawing's budget
+  (100svh − 570px) didn't reserve enough for the 5-line phone headline and
+  the section's 12vh top padding.
+- Top padding is now clamp(40px, 7svh, 140px) (bottom unchanged); the
+  building's width is min(520px, 90%, max(180px, 100svh − 610px)); on
+  phones 700px tall or shorter the closing Hoylu mark is hidden (the header
+  already shows the logo). Button bottom after: 788 of 844 (390×844), 646
+  of 667 (375×667), 813 of 900 (1440×900), 657 of 720 (1280×720), 1036 of
+  1080 (1920×1080). styles.css ?v=v5-17.
+- Checked: wheel-scrolled the whole page forward and back at 1440×900,
+  1280×720, 1920×1080, 390×844 (with and without reduced motion) and
+  375×667, with screenshots of the closing section at 1440×900, 390×844 and
+  375×667 and of the FAQ-to-closing hand-over at 1440×900 and 390×844: no
+  console errors, no horizontal overflow, nothing clipped. axe-core reports
+  no violations at 1440×900 or 390×844. check-content passes.
+
 ## 2026-12-22 · Team cards use the full phone width
 Source: Edward Scott, "Readability: the optimal line length" (Baymard
 Institute, May 10 2022, baymard.com/blog/line-length-readability): "if a
