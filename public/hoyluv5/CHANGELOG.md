@@ -15,6 +15,35 @@ Ground rules (kept by every run):
 Current focus (from Lauren, 2026-12-22): simplify the journey illustration,
 pass by pass, following TRAJECTORY.md. Take the next unticked pass there.
 
+## 2026-12-22 · Trajectory pass 4: one label per chapter, no hover tips
+Pass 4 of TRAJECTORY.md. Same principle (one idea per chapter in the
+picture; the words carry the rest). No outside source; chapter text
+unchanged, only drawing labels removed.
+- Before: desktop labels per chapter after pass 2: pre-design 2, schematic
+  design 2, mark it done 3, rain 2, handover 2 (plus labels for beats no
+  chapter shows any more), and detailed design none. Hovering the drawing
+  with a mouse lit up 25 named parts (crane, mixer truck, loader…) with a
+  tooltip each, a second layer of explanation on top of the labels.
+- Now each chapter's drawing carries at most one label, naming what
+  changed: Concept sketches · Tender: one package, every bidder (now blue,
+  the chapter's tone; was yellow) · Detailed design model (moved to the
+  scene detailed design shows, so it is no longer unlabelled) · The plan,
+  in the site trailer (hero, construction) · Level 2 ready · Weather logged
+  · Trades collide here · none on reporting · One handover plan. Dropped:
+  Site boundary, Floor plans align, Level 2 floor plan, Schematic massing,
+  GC bid, Marked done, Next crew moves in, Pour stopped, Final inspections,
+  Issues move to Done, Owner and GC walk it through. The hover tips
+  (TIPS, their script and CSS) are gone. Phones never showed either.
+  styles.css ?v=v5-23, script.js ?v=v5-9.
+- Checked at 1440×900: labels shown per chapter, scrolled in order, are
+  exactly the list above; no tooltip element exists after hovering the
+  drawing; screenshots of chapters 1, 2, 3, 5, 6 and 9. Nothing is still
+  moving 6s after any chapter (pass 1 check) and the stage holds still
+  (pass 2 check), at 1440×900 and 390×844. Wheel-scrolled the whole page
+  forward and back at 1440×900, 390×844 (with and without reduced motion)
+  and 375×667: no console errors, no horizontal overflow, axe reports no
+  violations. check-content passes.
+
 ## 2026-12-22 · Trajectory pass 3: one row of stages above the drawing
 Pass 3 of TRAJECTORY.md (one position cue). Same principle as passes 1-2:
 remove what doesn't carry the chapter. No outside source; no copy changed.

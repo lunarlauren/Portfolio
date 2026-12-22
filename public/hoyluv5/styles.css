@@ -471,24 +471,8 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   .j-step { scroll-snap-align: center; }
 }
 
-/* --- Hovering the drawing (script.js TIPS) ---------------------------------
-   Desktop with a mouse: named parts take the pointer, light up, and a tip
-   follows the cursor. The stage itself ignores the pointer so text stays
-   clickable. */
-@media (hover: hover) and (pointer: fine) and (min-width: 961px) {
-  .site .hoverable { pointer-events: visiblePainted; cursor: help; }
-  .site .hoverable { transition: filter .25s var(--ease); }
-  .site .hoverable.is-hot { filter: brightness(1.15) drop-shadow(0 0 6px rgba(142, 165, 252, .55)); }   /* gentle, so light task tints don't wash out */
-}
-.art-tip {
-  position: fixed; left: 0; top: 0; z-index: 30; max-width: 260px;
-  padding: 9px 12px; border-radius: 8px; border: 1px solid #4a5683;
-  background: #1b2236; color: var(--muted); font-size: 13px; line-height: 1.4;
-  box-shadow: 0 12px 24px -12px rgba(0, 0, 0, .7);
-  opacity: 0; pointer-events: none; transition: opacity .2s var(--ease);
-}
-.art-tip.is-on { opacity: 1; }
-.art-tip strong { display: block; margin-bottom: 2px; color: #fff; font-size: 13px; }
+/* (Hover tips on the drawing were removed in trajectory pass 4: the chapter
+   text and one label per chapter carry the story.) */
 
 /* --- Chapter picker (nav.chapter-nav) --------------------------------------
    One circle per chapter on the right edge, joined by a line. script.js adds
@@ -761,7 +745,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    boards, 5 the clash, 6 the reports). */
 :is([data-step="0"], [data-step="1"], [data-step="3"], [data-step="4"]) .site #sheet { opacity: 0; }
 :is([data-step="0"], [data-step="2"], [data-step="3"], [data-step="4"]) .site #cards { opacity: 0; }
-/* Hidden layers mustn't catch the pointer (hover tips): opacity 0 still does. */
+/* Hidden layers mustn't catch the pointer: opacity 0 still does. */
 :is([data-step="0"], [data-step="2"], [data-step="3"], [data-step="4"]) .site #cards :is(*, .hoverable),
 :is([data-step="0"], [data-step="1"], [data-step="3"], [data-step="4"]) .site #sheet :is(*, .hoverable),
 :not([data-step="6"]) > .stage-art .site .reports :is(*, .hoverable), :not([data-step="6"]) > .stage-art .site .reports,

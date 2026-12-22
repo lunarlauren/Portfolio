@@ -51,7 +51,9 @@
               (a planned task in a conflict, coral outline). Cards not listed
               are "plan" (blue).
      links    true draws the dependency lines between cards.
-     labels   Desktop labels: [named point, text, colour, [dx, dy] offset].
+     labels   Desktop labels: [named point, text, colour, [dx, dy] offset, beat].
+              At most one per chapter, naming the one thing that changed
+              (TRAJECTORY.md, pass 4).
      pulse    true sends the dashed pulse from the foreman's phone to the board.
    ----------------------------------------------------------------------------- */
 const CHAPTERS = [
@@ -65,41 +67,27 @@ const CHAPTERS = [
     camera: { desktop: [300, -60, 640, 600], phone: [438, 150, 384, 400] },
     beats: { 0: { desktop: [250, 150, 620, 500], phone: [330, 230, 440, 420] } },   // pre-design: close on the plot
     cards: "zones", status: { c1: "committed", c2: "committed" }, links: false,   // pins on the rooms instead of links
-    labels: [
-      ["sketch", "Concept sketches", "yellow", [-150, -60], 0],
-      ["boundary", "Site boundary", "coral", [70, -20], 0],
-      ["plans", "Floor plans align", "blue", [90, -20], 1],
-      ["lv1", "Level 2 floor plan", "blue", [-150, -10], 2],
-    ],
+    labels: [["sketch", "Concept sketches", "yellow", [-150, -60], 0]],
   },
   { // 2 · One set of tasks, every way you plan — four boards, same six tasks
     camera: { desktop: [-50, -70, 790, 590], phone: [10, 10, 400, 420] },          // the workspace, tender and bid, and the design model
     beats: { 2: { desktop: [-50, -70, 790, 590], phone: [10, 26, 360, 290] } },
     cards: "pull", status: { c1: "committed", c2: "committed" }, links: false,
     labels: [
-      ["tender", "Tender: one package, every bidder", "yellow", [40, -18], 0],
-      ["mass", "Schematic massing", "blue", [80, -10], 0],
-      ["gcbid", "GC bid: the proposal comes back", "green", [0, -22], 1],
-      ["mep", "Detailed design model", "blue", [110, 0], 1],
+      ["tender", "Tender: one package, every bidder", "blue", [40, -18], 0],   // schematic design
+      ["mep", "Detailed design model", "blue", [110, 0], 2],                  // detailed design
     ],
   },
   { // 3 · Mark it done, the next crew moves in — see SEQUENCES[3]
     camera: { desktop: [190, 170, 620, 500], phone: [260, 250, 500, 470] },
     cards: "sched", status: { c1: "committed", c2: "committed" }, links: false,
-    labels: [
-      ["foreman", "Marked done", "green", [-72, -36]],                 // just left of the foreman
-      ["lv2face", "Level 2 ready", "green", [124, -10]],               // on Level 2's green band, right of the phone
-      ["crew", "Next crew moves in", "green", [2, -100]],           // left of the crew where they end up (styles.css walks them in)
-    ],
+    labels: [["lv2face", "Level 2 ready", "green", [124, -10]]],     // on Level 2's green band, right of the phone
     pulse: true,
   },
   { // 4 · Rain stops the pour — the reason goes on the task
     camera: { desktop: [190, 40, 690, 620], phone: [230, 60, 640, 700] },   // wide enough to keep the plan board in view
     cards: "shift", status: { c1: "complete", c2: "incomplete", c5: "committed" }, links: true,
-    labels: [
-      ["foreman", "Weather logged", "coral", [0, -64]],
-      ["pour", "Pour stopped", "coral", [10, 30]],
-    ],
+    labels: [["foreman", "Weather logged", "coral", [0, -64]]],
   },
   { // 5 · Every trade, one floor — they settle the order together; see SEQUENCES[5]
     camera: { desktop: [-115, -45, 750, 614], phone: [4, 0, 480, 410] },
@@ -113,12 +101,7 @@ const CHAPTERS = [
       2: { desktop: [-150, -70, 1000, 800], phone: [0, 0, 720, 600] },
     },
     cards: "reports", status: { c1: "complete", c2: "complete", c3: "complete", c4: "complete", c5: "committed", c6: "incomplete" }, links: false,
-    labels: [
-      ["pins", "Final inspections", "coral", [70, -10], 1],
-      ["handover", "Issues move to Done", "green", [0, -16], 1],
-      ["walk", "Owner and GC walk it through", "green", [0, -40], 2],
-      ["handover", "One handover plan", "green", [0, -16], 2],
-    ],
+    labels: [["handover", "One handover plan", "green", [0, -16], 2]],     // handover
   },
 ];
 
@@ -771,95 +754,6 @@ if (stage && site && chapters.length) {
     const box = el.getBoundingClientRect(), top = header ? header.offsetHeight : 68;
     return Math.round(box.top + scrollY + box.height / 2 - (top + (innerHeight - top) / 2));
   };
-
-  /* ---------------------------------------------------------------------------
-     Hover the drawing (desktop with a mouse or trackpad): parts of the site
-     light up and a small tip says what they are. Only parts that are showing
-     in the current chapter react. Edit the words in TIPS.
-     --------------------------------------------------------------------------- */
-  const TIPS = {
-    "#trailer-board": ["The plan", "One live plan the whole site works from."],
-    "#trailer": ["Site trailer", "Where the team meets to plan around the board."],
-    "#sheet": ["Hoylu workspace", "One workspace for Level 2 that holds every board and view of the work."],
-    "#sheet .fmt:nth-child(1)": ["Pull plan", "Trades work back from a milestone together and agree their hand-offs."],
-    "#sheet .fmt:nth-child(2)": ["Look-ahead", "The next few weeks, so crews can line up what they need."],
-    "#sheet .fmt:nth-child(3)": ["Daily huddle", "A quick check-in on today's tasks; ticks show what's done."],
-    "#sheet .fmt:nth-child(4)": ["Takt plan", "Trades move through the zones in a steady rhythm, one after another."],
-    "#sheet .reports": ["Insights", "PPC, task states and why work slipped, straight from the plan."],
-    "#sheet .head-lookahead": ["Master schedule", "Milestones from P6 that the look-ahead works toward."],
-    "#phone-ui": ["Hoylu on a phone", "The task list in the field: mark work done, log why it slipped."],
-    "#foreman": ["Foreman", "Updates tasks from the floor, on a phone or tablet."],
-    "#pm": ["Project manager", "Runs the plan and sorts out clashes between trades."],
-    "#lead": ["Trade lead", "Commits to the work their crew can get done."],
-    "#pour-1": ["Concrete crew", "Their pour is a task on the plan, linked to what depends on it."],
-    "#pour-2": ["Concrete crew", "Their pour is a task on the plan, linked to what depends on it."],
-    "#next-crew": ["Next crew", "Contractors checking their area is ready before they start."],
-    "#building": ["The building", "Each floor and room is a place tasks are mapped to."],
-    "#crane-a": ["Tower crane", "Lifts go on the plan like any other task."],
-    "#crane-b": ["Tower crane", "Lifts go on the plan like any other task."],
-    "#mixer": ["Concrete mixer truck", "Deliveries timed to the pour on the plan."],
-    "#pickup": ["Flatbed truck", "Materials arriving for the work that needs them next."],
-    "#loader": ["Track loader", "Site equipment, working to the same plan as the crews."],
-    "#excavator": ["Excavator", "Groundwork for the next phase, on the same plan."],
-    ".card": ["Task card", "Trade, task, days and crew."],
-  };
-  const canHover = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 961px)");
-  // Set up only on screens with a mouse or trackpad (and the first time one
-  // appears, e.g. a window widened past the phone breakpoint): phones skip it.
-  let hoverReady = false;
-  const initHover = () => {
-  if (hoverReady || !canHover.matches) return;
-  hoverReady = true;
-  const tip = document.createElement("div");
-  tip.className = "art-tip";
-  tip.setAttribute("aria-hidden", "true");             // decorative: the chapter text carries the story
-  tip.innerHTML = "<strong></strong><span></span>";
-  document.body.append(tip);
-  const parts = Object.entries(TIPS).flatMap(([selector, words]) =>
-    [...site.querySelectorAll(selector)].map(el => ({ el, words })));
-  const isShowing = el => {                            // hidden parts (opacity 0) still take the mouse, so check
-    for (let node = el; node && node !== site; node = node.parentElement) {
-      const style = getComputedStyle(node);
-      if (Number(style.opacity) < 0.2 || style.visibility === "hidden" || style.display === "none") return false;
-    }
-    return true;
-  };
-  // Parts can sit inside other parts (a board inside the look-ahead sheet), so
-  // keep a stack: the innermost part under the pointer is the one that shows.
-  const hotStack = [];
-  const showTop = () => {
-    parts.forEach(({ el }) => el.classList.remove("is-hot"));
-    const top = hotStack[hotStack.length - 1];
-    if (!top) { tip.classList.remove("is-on"); return; }
-    top.el.classList.add("is-hot");
-    tip.querySelector("strong").textContent = top.words[0];
-    tip.querySelector("span").textContent = top.words[1];
-    tip.classList.add("is-on");
-  };
-  const cool = () => { hotStack.length = 0; showTop(); };
-  parts.forEach(part => {
-    const { el } = part;
-    el.classList.add("hoverable");
-    el.addEventListener("pointerenter", () => {
-      if (!canHover.matches || !isShowing(el)) return;
-      if (!hotStack.includes(part)) hotStack.push(part);
-      hotStack.sort((a, b) => (a.el.contains(b.el) ? -1 : b.el.contains(a.el) ? 1 : 0));   // outer first, innermost last
-      showTop();
-    });
-    el.addEventListener("pointerleave", () => {
-      const i = hotStack.indexOf(part);
-      if (i >= 0) { hotStack.splice(i, 1); showTop(); }
-    });
-  });
-  site.addEventListener("pointermove", event => {
-    if (!tip.classList.contains("is-on")) return;
-    const x = Math.min(event.clientX + 16, innerWidth - tip.offsetWidth - 12);
-    tip.style.transform = `translate(${x}px, ${event.clientY + 18}px)`;
-  });
-  window.addEventListener("scroll", () => { if (hotStack.length) cool(); }, { passive: true });
-  };
-  initHover();
-  canHover.addEventListener("change", initHover);
 
   // Clicking a circle in the chapter picker glides to that chapter, centred.
   pickerLinks.forEach(link => link.addEventListener("click", event => {

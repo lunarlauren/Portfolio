@@ -64,7 +64,7 @@ Principles for every pass:
   stay, because they are the journey's keyboard and click navigation, not
   just a cue (the rail is decorative, aria-hidden). Phones gain 6px of
   drawing from the shorter rail.
-- [ ] 4 · One label per chapter, no hover tips. At most one desktop label,
+- [x] 4 · One label per chapter, no hover tips. At most one desktop label,
   in the chapter's tone, naming the one thing that changed; remove the
   tooltip layer. Check: label count per chapter ≤ 1; nothing appears on
   hover.
