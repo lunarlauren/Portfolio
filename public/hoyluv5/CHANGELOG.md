@@ -12,6 +12,30 @@ Ground rules (kept by every run):
   placeholders until Hoylu supplies approved ones.
 - Render and inspect desktop and phone, scroll both ways, before deploying.
 
+## 2026-12-21 · The closing scene and its demo button fit one screen
+Sources: Nielsen Norman Group, "Scrolling and attention" (Therese Fessenden,
+Apr 15 2018, nngroup.com/articles/scrolling-and-attention): a "sharp decrease
+in attention following the fold", and under Implications "Keep major CTAs
+above the fold". The same rule holds within a section once a visitor arrives
+at it. hoylu.com could not be fetched this run, so no new Hoylu facts.
+- Measured before: at 1440×900, with the closing section scrolled in under
+  the header, the finished building (508px tall) and the Hoylu mark (111px)
+  filled the screen; the headline met the fold and "Request a demo" sat about
+  160px below it. The page's last and strongest ask came a scroll after its
+  payoff image. Same at 1280×720 and 1366×768, by more.
+- The building and the mark now size to the viewport height (building
+  width min(520px, 90%, 100svh − 570px), floor 240px; mark 8svh, 56-112px).
+  With the section scrolled in, building, headline, lede and demo button are
+  now on screen together: button bottom at 796 of 900 (1440×900), 674 of 720
+  (1280×720), 751 of 844 (390×844). 1920×1080 keeps a near full-size drawing.
+  On a 375×667 phone the button still starts at the fold (666px), 50px higher
+  than before. CSS only; copy unchanged.
+- Checked: screenshots of the closing section at 1440×900 (with and without
+  reduced motion), 1280×720, 390×844 (reduced motion) and 375×667; wheel-
+  scrolled the whole page forward and back at each: no console errors, no
+  horizontal overflow, nothing clipped. check-content passes.
+  styles.css ?v=v5-13.
+
 ## 2026-12-21 · The hero's second link starts the story instead of skipping it
 Sources: Nielsen Norman Group, "'Learn more' links: you can do better"
 (nngroup.com/articles/learn-more-links) and "Better link labels: the 4 Ss for

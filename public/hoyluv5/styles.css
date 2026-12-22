@@ -1608,3 +1608,13 @@ html { scroll-snap-type: none !important; }
   .j-proof figcaption a::after, .team-list .team-proof a::after,
   .quotes .q-source::after, .skip-journey::after { content: ""; position: absolute; inset: -13px -8px; }
 }
+
+/* V5 · The closing scene and its demo button share one screen (Dec 21 2026).
+   At 1440×900 the finished building (508px) and the Hoylu mark filled the
+   whole first screen of the closing section; the headline arrived at the fold
+   and "Request a demo" 160px below it. The building and mark now size to the
+   viewport height, so with the section scrolled in, scene, headline and
+   button are visible together on a 900px-tall laptop. Tall screens keep the
+   full-size drawing; short ones keep a floor so it still reads. */
+.v3-close .close-site { width: min(520px, 90%, max(240px, calc(100svh - 570px))); }
+.closing-hoylu .close-mark { width: clamp(56px, min(8vw, 8svh), 112px); margin-bottom: clamp(16px, 2.5svh, 28px); }
