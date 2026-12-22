@@ -12,6 +12,32 @@ Ground rules (kept by every run):
   placeholders until Hoylu supplies approved ones.
 - Render and inspect desktop and phone, scroll both ways, before deploying.
 
+## 2026-12-22 · Every product moment in the journey names the feature behind it
+Source: Jakob Nielsen, "10 usability heuristics for user interface design"
+(Nielsen Norman Group, nngroup.com/articles/ten-usability-heuristics),
+heuristic 4, consistency and standards: people shouldn't have to wonder
+whether different situations mean the same thing. hoylu.com could not be
+fetched this run (permission prompt unanswered), so no new Hoylu facts: each
+new line only names features the page already describes.
+- Measured before: five of the nine journey chapters (1-4 and 9) end with an
+  "In Hoylu: …" line naming the features behind the scene. The four chapters
+  where the product does the most visible work (5 mark it done, 6 rain stops
+  the pour, 7 settle the order, 8 clear reporting) had none, so the story's
+  strongest moments didn't hand a visitor the words to ask for in a demo.
+- Added the line to those four, in the same style: 5 "status updates from
+  the field · linked tasks"; 6 "variance reasons · linked tasks"; 7 "linked
+  tasks · look-ahead · pull planning" (not "predecessor links", which the
+  Walbridge quote right below already says); 8 "Project Insights · percent
+  plan complete (PPC) · variance reasons".
+- On short phones (≤960px wide and ≤700px tall) chapter 7's line is hidden,
+  like chapter 4's, so the customer quote keeps its room. styles.css
+  ?v=v5-15.
+- Checked: wheel-scrolled the journey forward and back at 1440×900, 390×844
+  (with and without reduced motion) and 375×667, with screenshots of
+  chapters 4-8 at each: the active card fits on screen at every size (lowest
+  card bottom 840 of 844 at 390×844, ch7), no console errors, no horizontal
+  overflow, nothing clipped. check-content passes.
+
 ## 2026-12-22 · The FAQ leads with the buying questions
 Source: Susan Farrell, "FAQs still deliver great value" (Nielsen Norman
 Group, Dec 21 2014, nngroup.com/articles/faqs-deliver-value): "Questions
