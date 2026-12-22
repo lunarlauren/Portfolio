@@ -12,6 +12,35 @@ Ground rules (kept by every run):
   placeholders until Hoylu supplies approved ones.
 - Render and inspect desktop and phone, scroll both ways, before deploying.
 
+## 2026-12-21 · The hero's second link starts the story instead of skipping it
+Sources: Nielsen Norman Group, "'Learn more' links: you can do better"
+(nngroup.com/articles/learn-more-links) and "Better link labels: the 4 Ss for
+encouraging clicks" (nngroup.com/articles/better-link-labels): a link label
+should say specifically what the click gets you; W3C, WCAG 2.2 2.4.4 "Link
+purpose (in context)". hoylu.com could not be fetched this run, so this
+change adds no new Hoylu facts.
+- The hero's secondary link read "Explore Hoylu ↓" and jumped to #platform,
+  past the nine-chapter project journey directly below it: the page's main
+  story. With "Skip the project journey" also pointing at #platform, both hero
+  links led away from the journey and neither told a visitor it was there.
+- It now reads "Follow a project ↓" and goes to chapter 1 (#journey), the same
+  target as the chapter picker's first dot. It echoes the lede ("from the
+  first sketch to final handover") and the journey's closing line ("That's
+  one project, first sketch to handover"), and the skip link remains for
+  anyone who wants to go straight to the platform. Copy only; "Follow one
+  project" was tried first but wrapped under the demo button at 1440px and
+  pushed the hero proof down 62px, so the shorter label keeps the layout
+  exactly as it was.
+- Checked: hero screenshots at 1440×900 and 390×844 (link on the button's row
+  on desktop, below the full-width button on phones, as before; 177×44px
+  target). Clicking it lands chapter 1 with its drawing at 1440×900, 390×844
+  (with and without reduced motion) and 375×667; then wheel-scrolled the whole
+  journey forward and back at each: no console errors, no horizontal
+  overflow. check-content passes. No CSS or JS changed, so ?v= stays.
+- Not reproduced: last run's note about chapter 4's label over the look-ahead
+  board on a 375×667 phone. Sampled chapter 4 across its pinned track there
+  and the label sat clear of the drawing; leaving it for a closer look.
+
 ## 2026-12-21 · Phone chapters hand over cleanly instead of sliding over the drawing
 Sources: the previous run's "seen, not fixed" note (chapter 4's drawing showing
 through the "Keep every trade" headline on a 390px phone); W3C, WCAG 2.2
