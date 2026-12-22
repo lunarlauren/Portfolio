@@ -980,3 +980,38 @@ if (closing && "IntersectionObserver" in window) {
     try { localStorage.setItem("hoylu-review-notes", box.checked ? "1" : "0"); } catch (e) {}
   });
 })();
+
+
+/* =============================================================================
+   V5 · WHERE AM I — the header link for the section on screen is marked
+   (aria-current="location" plus a visible underline), so a visitor deep in a
+   15,000px page can see which part they're in and what the menu leads to.
+   Integrations, the journey and the closing scene have no header link, so
+   nothing is marked there.
+   ============================================================================= */
+(() => {
+  const links = [...document.querySelectorAll('#site-nav a[href^="#"]')];
+  const pairs = links.map(a => [a, document.querySelector(a.getAttribute("href"))]).filter(([, s]) => s);
+  if (!pairs.length) return;
+  const header = document.querySelector(".site-header");
+  let current = null, queued = false;
+  const update = () => {
+    queued = false;
+    // The section that holds a line a third of the way down the screen below the header.
+    const top = header ? header.getBoundingClientRect().bottom : 0;
+    const probe = top + (innerHeight - top) / 3;
+    let hit = null;
+    for (const [a, s] of pairs) {
+      const r = s.getBoundingClientRect();
+      if (r.top <= probe && r.bottom > probe) { hit = a; break; }
+    }
+    if (hit === current) return;
+    if (current) current.removeAttribute("aria-current");
+    if (hit) hit.setAttribute("aria-current", "location");
+    current = hit;
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  window.addEventListener("scroll", queue, { passive: true });
+  window.addEventListener("resize", queue);
+  update();
+})();

@@ -1662,3 +1662,13 @@ html { scroll-snap-type: none !important; }
 /* Short phones (667px tall): the header already shows the logo, so the closing
    mark steps aside to keep the button on screen. */
 @media (max-height: 700px) and (max-width: 960px) { .closing-hoylu .close-mark { display: none; } }
+
+/* V5 · The header shows where you are (Dec 22 2026).
+   script.js marks the link for the section on screen with
+   aria-current="location"; it keeps the hover underline drawn and turns
+   soft blue. In the phone menu (no underline) a left bar marks it instead. */
+.site-nav a[aria-current="location"]:not(.btn) { color: var(--blue-soft); }
+.site-nav a[aria-current="location"]:not(.btn)::after { transform: scaleX(1); }
+@media (max-width: 1040px) {
+  .site-nav a[aria-current="location"]:not(.btn) { box-shadow: inset 3px 0 0 var(--blue); }
+}

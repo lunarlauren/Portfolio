@@ -12,6 +12,34 @@ Ground rules (kept by every run):
   placeholders until Hoylu supplies approved ones.
 - Render and inspect desktop and phone, scroll both ways, before deploying.
 
+## 2026-12-22 · The header shows which section you're in
+Sources: W3C, WCAG 2.2 success criterion 2.4.8 "Location" (information about
+the user's location within a set of pages is available) and WAI-ARIA 1.2,
+aria-current="location" (marks the current item in a set of links). Both from
+the specs as published; this run could not fetch web pages (hoylu.com and
+nngroup.com permission prompts unanswered), so no new Hoylu facts and no
+copy changed.
+- Measured before: the page is 13,991px tall at 1440×900 and 15,820px at
+  390×844, and the sticky header's Platform · Customers · Solutions ·
+  Resources links looked identical wherever you were. Nothing told a visitor
+  which part of the page they were in, or that "Resources" means the FAQ.
+- script.js now marks the header link for the section holding a line a third
+  of the way down the screen (below the header) with aria-current="location".
+  On desktop the hover underline stays drawn and the label turns soft blue;
+  in the phone menu the label turns soft blue with a 3px blue bar on its
+  left. The journey, integrations and closing sections have no header link,
+  so nothing is marked there. Scroll-driven, once per frame, passive
+  listener. styles.css ?v=v5-19, script.js ?v=v5-4.
+- Checked: wheel-scrolled the whole page forward and back at 1440×900,
+  390×844 (with and without reduced motion) and 375×667, logging the marked
+  link: forward "none > Platform > Customers > Solutions > none (integrations)
+  > Resources", and the same in reverse; no console errors, no horizontal
+  overflow. Screenshots of the desktop header in the FAQ (Resources
+  underlined) and of the opened phone menu in Solutions and in the FAQ (with
+  and without reduced motion) show the right link marked and nothing
+  clipped. Nav clicks to Customers and Resources land with that link
+  marked at 390 and 1440. check-content passes.
+
 ## 2026-12-22 · Screen readers hear that hoylu.com links open a new tab
 Source: W3C, "G201: Giving users advanced warning when opening a new window"
 (WCAG 2.2 Techniques, w3.org/WAI/WCAG22/Techniques/general/G201, updated
