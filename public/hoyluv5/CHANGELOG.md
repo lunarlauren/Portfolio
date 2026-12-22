@@ -12,6 +12,35 @@ Ground rules (kept by every run):
   placeholders until Hoylu supplies approved ones.
 - Render and inspect desktop and phone, scroll both ways, before deploying.
 
+## 2026-12-22 · The FAQ leads with the buying questions
+Source: Susan Farrell, "FAQs still deliver great value" (Nielsen Norman
+Group, Dec 21 2014, nngroup.com/articles/faqs-deliver-value): "Questions
+should echo the real concerns people contact you about", people should "be
+able to rule out most of the topics quickly", and prospects ask "Can I
+dismiss all my concerns before spending money?" hoylu.com could not be
+fetched this run (permission prompt unanswered), so no new Hoylu facts:
+every question and answer is unchanged apart from one link.
+- Measured before (390×844, FAQ scrolled in under the header): the list
+  opened with "What is Hoylu?" and "Who is Hoylu designed for?", which the
+  hero, journey and Solutions section have already answered by this point.
+  The questions a buyer has just before asking for a demo came late: pricing
+  8th (bottom at y=1,039) and security 9th (y=1,109), both a scroll below
+  the fold; integrations 10th.
+- New order: replace our master schedule? · will our team use it? · pricing
+  · security · existing tools · planning methods · planning views · PPC ·
+  what is Hoylu? · who is it for? At 390×844 the first five (all the buying
+  objections) are now on the first screen: pricing at y=604, security 674,
+  tools 772. At 375×667 pricing and security still fit (584, 654). The
+  FAQPage structured data follows the same order.
+- The integrations answer said "See the integrations page for current
+  details" with no link. It now ends with an "All integrations ↗" link to
+  hoylu.com/integrations, the same style as the other answers' links.
+- Checked: FAQ screenshots at 1440×900, 390×844 (with and without reduced
+  motion) and 375×667, and the opened integrations answer with its link at
+  390×844; wheel-scrolled the whole page forward and back at each: no
+  console errors, no horizontal overflow, nothing clipped. check-content
+  passes. HTML only, so ?v= stays.
+
 ## 2026-12-22 · A demo ask right after the "keep your master schedule" answer
 Source: Oli Gardner, "Where's the best place to put your CTA? [Case study]"
 (Unbounce, Feb 3 2013, updated Jan 2023,
