@@ -12,6 +12,32 @@ Ground rules (kept by every run):
   placeholders until Hoylu supplies approved ones.
 - Render and inspect desktop and phone, scroll both ways, before deploying.
 
+## 2026-12-22 · A demo ask right after the "keep your master schedule" answer
+Source: Oli Gardner, "Where's the best place to put your CTA? [Case study]"
+(Unbounce, Feb 3 2013, updated Jan 2023,
+unbounce.com/conversion-rate-optimization/landing-page-cta-placement/): a
+call to action "completes the story at the point where your visitor has been
+convinced". hoylu.com could not be fetched this run (permission prompt
+unanswered), so no new Hoylu facts: the new copy repeats the closing
+section's own "Bring your schedule" demo-prep line.
+- Measured before (1440×900): the integrations section answers the biggest
+  general-contractor objection (we already run P6 or Microsoft Project),
+  then its only way on was the off-site "All integrations" link. The next
+  in-page demo button was in the closing section, about 2,300px (2.5
+  screens) past the end of the integrations list; the previous one was
+  above, after the customer proof.
+- Added one demo ask between the integration groups and the fine print,
+  reusing the customer-proof CTA panel (no new CSS): "Running Primavera P6
+  or Microsoft Project? Bring your schedule to a demo and see how the field
+  plan sits around it." with the same "Request a demo" button and
+  destination (hoylu.com/meet) as every other demo ask. The fine print and
+  "All integrations" link stay below it.
+- Checked: screenshots of the new panel at 1440×900 (text left, button
+  right), 390×844 with and without reduced motion and 375×667 (button
+  under the text, 224×48px target); wheel-scrolled the whole page forward
+  and back at each: no console errors, no horizontal overflow, nothing
+  clipped. check-content passes. HTML only, so ?v= stays.
+
 ## 2026-12-22 · Phones see the FAQ answers before the resource links
 Source: Jakob Nielsen, "Defer secondary content when writing for mobile
 users" (Nielsen Norman Group, Jul 31 2011,
