@@ -12,6 +12,35 @@ Ground rules (kept by every run):
   placeholders until Hoylu supplies approved ones.
 - Render and inspect desktop and phone, scroll both ways, before deploying.
 
+## 2026-12-21 · Phone chapters hand over cleanly instead of sliding over the drawing
+Sources: the previous run's "seen, not fixed" note (chapter 4's drawing showing
+through the "Keep every trade" headline on a 390px phone); W3C, WCAG 2.2
+1.4.3 "Contrast (minimum)" (text over a busy image has no reliable contrast);
+V5's own hero, whose lines already fade as they slide up under the drawing.
+- Measured at 390×844 with touch emulation: when a chapter's scroll track ends,
+  its pinned card scrolls up with full opacity and stays the "active" chapter
+  for about 300px of scrolling, so the headline, the Chandos and Walbridge
+  quotes and their "Read the story" links sat over the building and the
+  coloured plan board (no backdrop there), while the next chapter waited
+  below in grey. Every chapter did this; the ones with quotes were worst.
+- Now a leaving card fades out across 110px as its words rise past the
+  drawing's lower edge (the same rule as the hero lines), and once it is half
+  faded the next chapter takes over, so its words turn white and the drawing
+  changes scene as the old ones go. A fully faded card is hidden, so its
+  links can't be tapped invisibly. Pinned cards are never faded, even on
+  short phones where they reach higher; the last chapter's card still leaves
+  with the drawing. The fade also runs with reduced motion (it's opacity tied
+  to scroll, not movement). Desktop is unchanged.
+- Checked: screenshots of the chapter 4 → 5 hand-off at 390×844 and the
+  Walbridge hand-off at 375×667 (reduced motion); wheel-scrolled the whole
+  page forward and back at 1440×900, 390×844 and 375×667, with and without
+  reduced motion: no console errors, no horizontal overflow, and no
+  more-than-half-visible card headline over the drawing outside the 110px
+  fade itself. check-content passes. styles.css ?v=v5-12, script.js ?v=v5-3.
+- Seen, not fixed: on a 375×667 phone, the pinned chapter 4 card's small
+  label sits just over the look-ahead board's bottom row (the card is taller
+  than the space below the drawing).
+
 ## 2026-12-21 · Proof links get a full-size tap target on phones
 Sources: W3C, WCAG 2.2 success criteria 2.5.8 "Target size (minimum)" (24px)
 and 2.5.5 "Target size (enhanced)" (44 by 44 CSS px); Apple Human Interface

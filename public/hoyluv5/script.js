@@ -658,7 +658,8 @@ if (stage && site && chapters.length) {
     artW = art.clientWidth; artH = art.clientHeight;
     L.steps = chapters.map(chapter => {
       const top = pageTop(chapter), card = chapter.querySelector(".j-card");
-      return { el: chapter, step: chapter.dataset.step, top, bottom: top + chapter.offsetHeight, cardH: card ? card.offsetHeight : 0 };
+      return { el: chapter, card, step: chapter.dataset.step, top, bottom: top + chapter.offsetHeight, cardH: card ? card.offsetHeight : 0,
+               pad: card ? parseFloat(getComputedStyle(card).paddingTop) || 0 : 0, o: null };
     });
     // Hero lines are measured without their entrance animation's offset.
     L.lines = heroLines.map(line => {
@@ -673,6 +674,7 @@ if (stage && site && chapters.length) {
     L.stories = stories ? pageTop(stories) : Infinity;
   };
 
+  const CARD_FADE = 110;   // px of scroll over which a leaving phone card fades out
   // Reading state, so each write happens only when its value changes.
   const S = { done: null, pickerOn: null };
   const nearest = y => {
@@ -690,12 +692,40 @@ if (stage && site && chapters.length) {
       } else distance = top <= mid && bottom >= mid ? 0 : Math.min(Math.abs(top - mid), Math.abs(bottom - mid));
       if (distance < bestDistance) { best = st; bestDistance = distance; }
     }
+    // Phones: once a card is half faded on its way up (fadeCards), the next
+    // chapter takes over, so its words turn white as the old ones go.
+    const i = L.steps.indexOf(best);
+    if (phone && best && best.o !== null && best.o < .5 && L.steps[i + 1]) best = L.steps[i + 1];
     return best ? best.step : "0";
+  };
+
+  // Phones: chapter cards fade like the hero lines once their chapter's track
+  // has passed: the card stops being pinned and scrolls up, and instead of
+  // its words sliding over the drawing (a quote over the board, the headline
+  // over the building) they fade out across CARD_FADE px. A card that is
+  // still pinned is never faded, even on a short phone where it reaches higher.
+  const fadeCards = y => {
+    for (const st of L.steps) {
+      if (!st.cardH || st === L.steps[L.steps.length - 1]) continue;   // the hero's lines fade in onScroll; the last card leaves with the drawing
+      const top = st.top - y, bottom = st.bottom - y;
+      if (top > L.vh && st.o === 1) continue;                    // not on screen yet
+      const cardBottom = Math.min(Math.max(L.vh, top + st.cardH), bottom);
+      const textTop = cardBottom - st.cardH + st.pad;
+      const edge = Math.min(L.artEdge, L.vh - st.cardH + st.pad);
+      const o = Math.round(Math.min(1, Math.max(0, (textTop - edge + CARD_FADE) / CARD_FADE)) * 50) / 50;
+      if (o !== st.o) {
+        st.o = o;
+        st.card.style.setProperty("--card-fade", String(o));
+        st.card.style.visibility = o < .02 ? "hidden" : "";     // invisible links can't be tapped
+        st.el.classList.toggle("is-rising", o < 1);
+      }
+    }
   };
 
   const onScroll = () => {
     ticking = false;
     const y = window.scrollY;                         // the only read
+    if (isPhone.matches) fadeCards(y);
     setChapter(nearest(y));
     if (shown !== null && BEATS[shown]) {              // V3: a long chapter moves to its next scene
       const p = beatFor(Number(shown));
@@ -722,6 +752,7 @@ if (stage && site && chapters.length) {
       S.done = false;
       stage.classList.remove("is-done");
       L.lines.forEach(line => { line.o = null; line.el.style.opacity = ""; line.el.style.visibility = ""; });
+      L.steps.forEach(st => { if (!st.card) return; st.o = null; st.card.style.removeProperty("--card-fade"); st.card.style.visibility = ""; st.el.classList.remove("is-rising"); });
     }
     // The chapter picker leaves once the customer stories reach the middle of the screen.
     if (picker) {
