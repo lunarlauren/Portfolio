@@ -1590,3 +1590,15 @@ html { scroll-snap-type: none !important; }
    planning methods and the placeholder logo row. */
 .hero-copy .role-chips { margin: 0 0 22px; }
 @media (max-width: 960px) { .hero-copy .role-chips { margin-bottom: 18px; } }
+
+/* V5 · Proof links get a full-size tap target on touch screens (Dec 21 2026).
+   The "Read the story" links under the journey and team quotes, the two quote
+   source links and "Skip the project journey" were 18-21px tall on a 390px
+   phone, under the 44px minimum in Apple's HIG and WCAG 2.5.5. An invisible
+   ::after grows each hit area to 44px or more without moving anything, so the
+   pinned journey cards keep their layout on short phones. */
+@media (pointer: coarse) {
+  .j-proof figcaption a, .team-list .team-proof a, .quotes .q-source, .skip-journey { position: relative; }
+  .j-proof figcaption a::after, .team-list .team-proof a::after,
+  .quotes .q-source::after, .skip-journey::after { content: ""; position: absolute; inset: -13px -8px; }
+}

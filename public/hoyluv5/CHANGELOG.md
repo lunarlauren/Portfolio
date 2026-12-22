@@ -12,6 +12,32 @@ Ground rules (kept by every run):
   placeholders until Hoylu supplies approved ones.
 - Render and inspect desktop and phone, scroll both ways, before deploying.
 
+## 2026-12-21 · Proof links get a full-size tap target on phones
+Sources: W3C, WCAG 2.2 success criteria 2.5.8 "Target size (minimum)" (24px)
+and 2.5.5 "Target size (enhanced)" (44 by 44 CSS px); Apple Human Interface
+Guidelines, a 44×44pt minimum hit target. hoylu.com could not be fetched this
+run, so this is a change that needs no new Hoylu facts.
+- Measured with touch emulation on a 390×844 phone: the nine links that carry
+  the page's proof were 18-21px tall: "Read the story" under the Chandos and
+  Walbridge journey quotes and the four team quotes, "Read the Swinerton
+  story", "As quoted on hoylu.com" and "Skip the project journey". axe passed
+  them (inline-link spacing exemption), but they're the links a sceptical
+  buyer taps to check a claim, and the journey ones sit in a moving card.
+- On touch screens (pointer: coarse) each link gets an invisible ::after hit
+  area 13px above and below and 8px to each side, so every one is now 44-47px
+  tall. Nothing moves: the pinned journey cards keep their exact layout on
+  short phones. Desktop with a mouse is unchanged.
+- Checked: no extended area overlaps another link or button (closest gaps:
+  3px to "Hoylu for design teams", 123px to the customer-section demo
+  button); a tap 10px above and below each link lands on it at 390×844 and
+  375×667. Wheel-scrolled the whole page forward and back at 1440×900 and
+  390×844 (with and without reduced motion): no console errors, no horizontal
+  overflow, layout identical. axe: 0 violations. check-content passes.
+  styles.css ?v=v5-11.
+- Seen, not fixed: on a 390px phone, chapter 4's small drawing tag can sit
+  over the "Keep every trade" headline while the scene is mid-change. Worth
+  a look in a later run.
+
 ## 2026-12-21 · One hero subhead, and "Built for" in the first screen
 Sources: Exit Five, "Why your homepage is so hard to get right in B2B"
 (updated Nov 12 2026): "Good homepage content is often about what you
