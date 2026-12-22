@@ -17,6 +17,34 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-22 · The hero names its customers instead of six empty logo boxes
+Sources: SaaS Hero, "Landing page trust signals"
+(saashero.net/design/landing-page-design-trust-signals): "Position a
+horizontal bar of several recognizable named customer logos" near the hero
+CTA; Genesys Growth, "Component for B2B SaaS homepages"
+(genesysgrowth.com/blog/component-for-b2b-saas-homepages): "Logo bars above
+the fold showing recognizable customers". Same principle as the earlier
+customers-section change: a proof slot should say something, not show
+"Customer logo".
+- Before: the hero's trust area ended in six dashed "Customer logo" tiles.
+  They told a general contractor nothing and read as unfinished.
+- Now the row reads "Read how they plan with Hoylu" over six named
+  customers, each a link to its published story on hoylu.com: Chandos
+  Construction, EllisDon, Walbridge, Swinerton, DAVIS Construction, AFRY
+  (GC, trade and design voices). All six already appear on this page with
+  those same story links; nothing new is claimed and no logos are drawn.
+  Names stay as text until approved logo files exist; the customers
+  section's tile row and its approval note are unchanged. styles.css
+  ?v=v5-28 (new .name-tile rule; tiles 44px tall for touch).
+- Checked at 1440×900, 390×844 and 390×844 with reduced motion: wheel-
+  scrolled the whole page (journey included) forward and back, then looked
+  at the row. No console errors, no horizontal overflow, no tile text
+  overflowing (two-word names wrap to two lines inside the tile), row
+  opacity 1 with reduced motion. check-content passes.
+- Noticed, not changed: with reduced motion on a phone, the hero's lower
+  text scrolls over the faded drawing (same before this change). A
+  candidate for a later run.
+
 ## 2026-12-22 · Customer results lead; the logo row follows them
 Source: Genesys Growth, "Designing customer logo walls"
 (genesysgrowth.com/blog/designing-customer-logo-walls): "The most effective

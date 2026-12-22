@@ -1521,3 +1521,14 @@ html { scroll-snap-type: none !important; }
 @media (max-width: 1040px) {
   .site-nav a[aria-current="location"]:not(.btn) { box-shadow: inset 3px 0 0 var(--blue); }
 }
+
+/* --- Hero: named customers (text until approved logos exist), each linking to its hoylu.com story */
+.hero-logos-label { margin: 0 0 8px; color: #8f9cc9; font-size: 13px; font-weight: 600; }
+.name-tile {
+  display: grid; place-items: center; min-height: 44px; padding: 6px 8px; border: 1px solid #3d4770; border-radius: 6px;
+  color: #dfe5ff; font-size: 13px; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none;
+  transition: border-color .25s var(--ease), background .25s var(--ease);
+}
+.name-tile:hover { border-color: var(--blue-soft); background: rgba(142, 165, 252, .1); }
+.name-tile:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+@media (max-width: 960px) { .name-tile { font-size: 12px; } }
