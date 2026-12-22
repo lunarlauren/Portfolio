@@ -12,6 +12,31 @@ Ground rules (kept by every run):
   placeholders until Hoylu supplies approved ones.
 - Render and inspect desktop and phone, scroll both ways, before deploying.
 
+## 2026-12-21 · One hero subhead, and "Built for" in the first screen
+Sources: Exit Five, "Why your homepage is so hard to get right in B2B"
+(updated Nov 12 2026): "Good homepage content is often about what you
+remove", the common issue being "value props stacked on top of each other";
+its routing advice: "Help each persona self-select". Aeroleads, "B2B
+homepage: structure, copy and a section-by-section template": a subhead of
+"one or two sentences", and "Help visitors self-select" with roles that each
+link to their own page.
+- After the headline rewrite, the hero carried two subheads: the lede, then a
+  second paragraph ("Hoylu brings collaborative planning, construction
+  coordination and real-time project insights together in one visual
+  platform") restating it below the proof. It pushed the "Built for" role
+  chips, which now lead to four cards with customer proof, below the first
+  screen: top at y≈1081 at 1440×900 and y≈1199 on a 390×844 phone.
+- The second paragraph is gone (the platform section and the planning-methods
+  line already say it), and the chips sit straight under the Chandos result
+  and user count: now y≈793-873 at 1440×900, fully in the first screen, and
+  y≈896 on a 390×844 phone (about 300px higher). Methods, placeholder logos
+  and "Skip the project journey" follow unchanged. No new claims.
+- Checked at 1440×900 and 390×844 (with and without reduced motion):
+  wheel-scrolled the whole page forward and back, no console errors, no
+  horizontal overflow; the demo button and Chandos line stay in place; a tap
+  on "Trade partners" lands its card fully in view at both sizes.
+  check-content passes. styles.css ?v=v5-10.
+
 ## 2026-12-21 · The design-team card gets its own customer voice
 Sources: hoylu.com, "AFRY improves design phase planning accuracy and schedule
 visualization with Hoylu" (Aleksander Svien, Design manager, AFRY: "It's one

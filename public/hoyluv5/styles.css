@@ -1583,3 +1583,10 @@ html { scroll-snap-type: none !important; }
 .quotes .q-context { display: block; margin-top: 4px; }
 .quotes .q-source { display: block; width: fit-content; margin-top: 6px; color: var(--blue-soft); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .quotes .q-source:hover, .quotes .q-source:focus-visible { color: #fff; }
+
+/* --- Hero: one subhead, then "Built for" in the first screen ---------------------
+   The second hero paragraph restated the lede, so it went; the role chips now sit
+   straight under the proof, where each audience can find its card before the
+   planning methods and the placeholder logo row. */
+.hero-copy .role-chips { margin: 0 0 22px; }
+@media (max-width: 960px) { .hero-copy .role-chips { margin-bottom: 18px; } }
