@@ -12,6 +12,29 @@ Ground rules (kept by every run):
   placeholders until Hoylu supplies approved ones.
 - Render and inspect desktop and phone, scroll both ways, before deploying.
 
+## 2026-12-22 · Team cards use the full phone width
+Source: Edward Scott, "Readability: the optimal line length" (Baymard
+Institute, May 10 2022, baymard.com/blog/line-length-readability): "if a
+line is too short the eye will have to travel back too often, breaking the
+reader's rhythm"; the optimal body line is 50-75 characters. No Hoylu copy
+changed, so no new Hoylu facts.
+- Measured before (Solutions section): at 390×844 and 375×667 each team card
+  kept its drawing in a 120px left column for the whole card, so the
+  description, customer quote and links ran in a 206px (191px at 375) column
+  of about 23 characters a line. The four cards were 1,711px tall at 390.
+- On phones (≤480px) the drawing now sits beside the team name only, and the
+  description, quote and links span the card: 342px wide, about 39
+  characters a line, and the list is 1,555px tall (156px less scrolling).
+  The text wrapper becomes display: contents so its children join the card
+  grid; markup and reading order are unchanged. Tablets (600px, already ~47
+  characters) and desktop are unchanged (measured the same before and
+  after). styles.css ?v=v5-16.
+- Checked: wheel-scrolled the whole page forward and back at 1440×900,
+  600×900, 390×844 (with and without reduced motion) and 375×667, with
+  screenshots of the Solutions cards at each phone size: no console errors,
+  no horizontal overflow, nothing clipped or overlapping. check-content
+  passes.
+
 ## 2026-12-22 · Every product moment in the journey names the feature behind it
 Source: Jakob Nielsen, "10 usability heuristics for user interface design"
 (Nielsen Norman Group, nngroup.com/articles/ten-usability-heuristics),

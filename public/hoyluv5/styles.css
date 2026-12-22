@@ -1589,6 +1589,20 @@ html { scroll-snap-type: none !important; }
 .team-list .team-proof figcaption, .team-list p.team-proof-note { color: var(--muted); font-size: 13px; line-height: 1.5; }
 .team-list .team-proof a { display: block; width: fit-content; margin-top: 2px; color: var(--blue-soft); font-weight: 600; white-space: nowrap; }
 @media (max-width: 960px) { .team-list li { align-items: start; } }
+/* Phones: the drawing sits beside the team name only; the description, quote
+   and links run the full card width instead of a ~23-character column
+   (Baymard, "Readability: the optimal line length": too-short lines break
+   the reader's rhythm). The text wrapper becomes display: contents so its
+   children join the card grid; it has no semantics of its own. */
+@media (max-width: 480px) {
+  .team-list li { grid-template-columns: 84px 1fr; column-gap: 16px; row-gap: 0; align-items: center; }
+  .team-list li > div { display: contents; }
+  .team-list li > .vg { grid-column: 1; grid-row: 1; }
+  .team-list li > div > h3 { grid-column: 2; grid-row: 1; margin: 0; }
+  .team-list li > div > :not(h3) { grid-column: 1 / -1; }
+  .team-list li > div > p:first-of-type { margin-top: 12px; }
+  .team-list .team-proof { max-width: none; }
+}
 
 /* --- Named quotes carry their context and a source link -------------------------
    Each quote's big claim ("20 to 40 percent", "$2.5 billion") can be checked in
