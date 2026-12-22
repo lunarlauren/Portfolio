@@ -1359,7 +1359,15 @@ html { scroll-snap-type: none !important; }
 .faq-list details[open] summary::after { transform: rotate(45deg); }
 .faq-list summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .faq-list details p { margin: 0 4px 20px; max-width: 60ch; color: var(--muted); font-size: 16px; line-height: 1.6; }
-@media (max-width: 960px) { .faq-grid { grid-template-columns: 1fr; } }
+/* V5: the resource links follow the questions in the source, so phones show
+   the answers first (secondary links last); on wide screens they sit back in
+   the left column under the heading. */
+@media (min-width: 961px) {
+  .faq-grid { grid-template-rows: auto 1fr; row-gap: 0; }
+  .faq-list { grid-column: 2; grid-row: 1 / span 2; }
+  .faq-grid > .resources { grid-column: 1; grid-row: 2; align-self: start; }
+}
+@media (max-width: 960px) { .faq-grid { grid-template-columns: 1fr; } .faq-grid > .resources { margin-top: 8px; } }
 
 /* --- Closing ------------------------------------------------------------------ */
 .close-lede { max-width: 46ch; margin: -14px auto 28px; color: var(--muted); font-size: 18px; line-height: 1.55; }

@@ -12,6 +12,33 @@ Ground rules (kept by every run):
   placeholders until Hoylu supplies approved ones.
 - Render and inspect desktop and phone, scroll both ways, before deploying.
 
+## 2026-12-22 · Phones see the FAQ answers before the resource links
+Source: Jakob Nielsen, "Defer secondary content when writing for mobile
+users" (Nielsen Norman Group, Jul 31 2011,
+nngroup.com/articles/defer-secondary-content-for-mobile): "The first screen
+users see should be ruthlessly focused on the minimum information needed to
+communicate your top point", deferring secondary information. hoylu.com was
+not needed for this change; no new Hoylu facts.
+- Measured before: at 390×844, with the FAQ scrolled in under the header
+  (as the "Resources" nav link lands it), the four off-site links (Help
+  center, Customer stories, Videos, Blog) filled the first screen and the
+  first question started at y≈540, with only three-and-a-half questions
+  visible. The section's job there is objection handling before the closing
+  demo ask, and the first thing offered was four ways to leave the page.
+- The resource list now follows the questions in the HTML, so on phones and
+  narrow tablets (≤960px) the first question sits right under the heading
+  (y=313 at 390×844, 293 at 375×667) and the links come after the last
+  answer. Above 960px a grid placement puts the links back in the left
+  column under the heading: the desktop layout is unchanged (links at the
+  same 168,378 position at 1440×900). Moved in the source, not with CSS
+  `order`, so reading and focus order match what is shown (WCAG 2.2 1.3.2,
+  2.4.3). The list gets aria-label "More resources". Copy unchanged.
+- Checked: FAQ screenshots at 1440×900, 1024×768, 960×800, 390×844 (with and
+  without reduced motion) and 375×667; wheel-scrolled the whole page forward
+  and back at each: no console errors, no horizontal overflow, nothing
+  clipped. axe-core at 1440 and 390, before and after the change,
+  reported no violations. check-content passes. styles.css ?v=v5-14.
+
 ## 2026-12-21 · The closing scene and its demo button fit one screen
 Sources: Nielsen Norman Group, "Scrolling and attention" (Therese Fessenden,
 Apr 15 2018, nngroup.com/articles/scrolling-and-attention): a "sharp decrease
