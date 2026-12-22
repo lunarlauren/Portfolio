@@ -17,6 +17,36 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-22 · Empty logo and badge slots move behind the review switch
+Principle: Stanford Web Credibility Project guidelines
+(credibility.stanford.edu/guidelines): "Design your site so it looks
+professional (or is appropriate for your purpose)", and the same idea the two
+earlier proof changes here used (a proof slot should say something, not
+"Customer logo"). The page already has a footer "Show review notes" switch
+for internal placeholders and approvals; these slots are exactly that kind
+of note. (hoylu.com could not be fetched this run, so nothing new is claimed
+from it; this change adds no content at all.)
+- Before: visitors saw eight dashed tiles ("Customer logo" ×6, "Review
+  badge" ×2) straight under the customers section's demo ask, and a dashed
+  "Logo" box beside each of the eight tools in "Works with your tools". On a
+  390px phone that is two rows of empty boxes at a conversion point and a
+  column of placeholders through the key objection section. The badge tiles
+  also hint at review-site ratings this page can't source.
+- Now those slots carry .review-slot and are hidden unless "Show review
+  notes" is on, like the other review notes. Visitors see the named results,
+  quotes and tool names; reviewers switching the notes on still see every
+  slot where approved logos would go, with the approval notes beside them.
+  Without the boxes, each tool entry is name plus one line at full width.
+  No markup removed. styles.css ?v=v5-30.
+- Checked at 1440×900 and 390×844, with review notes off and on: 0 visible
+  slots off, all 9 groups/boxes back on, layouts intact (screenshots of the
+  customers ask and the integrations grid in both states). Full-page wheel
+  scroll forward and back at both sizes, with and without reduced motion: no
+  console errors, no horizontal overflow. axe-core (WCAG 2.2 AA + best
+  practice) reports no violations at either size. check-content passes.
+- Noticed, not changed: public/hoyluv5/s/focus-hero-390.png (157 KB) is a
+  screenshot left by an earlier run and isn't referenced by the page.
+
 ## 2026-12-22 · Reduced motion on phones: hero text no longer scrolls over the drawing
 Fixes the problem the previous run noted. Principle: WCAG 2.2 SC 2.3.3,
 Animation from Interactions (w3.org/WAI/WCAG22/Understanding/animation-from-interactions)

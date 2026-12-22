@@ -1342,6 +1342,11 @@ html { scroll-snap-type: none !important; }
 .review-note { display: none; }
 .show-review .review-note { display: inline; }
 .show-review p.review-note { display: block; }
+/* Placeholder slots (customer logo and review badge tiles, integration logo
+   boxes) are review notes too: visitors see the named proof and tool names,
+   reviewers switch the slots on to see where approved logos would go. */
+body:not(.show-review) .review-slot { display: none; }
+body:not(.show-review) .int-groups li { display: block; }
 
 /* --- Footer ------------------------------------------------------------------------- */
 .v5-footer { padding: 52px 0 28px; }
