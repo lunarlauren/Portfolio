@@ -15,6 +15,35 @@ Ground rules (kept by every run):
 Current focus (from Lauren, 2026-12-22): simplify the journey illustration,
 pass by pass, following TRAJECTORY.md. Take the next unticked pass there.
 
+## 2026-12-22 · Trajectory pass 6: phone framing
+Pass 6 of TRAJECTORY.md. Principle 4 (phones first: if a detail can't be
+read at 390×844, cut it or zoom in). No outside source; no copy changed,
+desktop unchanged.
+- Measured before, 390×844 (the drawing box is 390×249px): the smallest
+  word shown in the drawing was 3.5px (hero, construction, rain: "The
+  plan" on the trailer board), 4.5px (schematic: bidder names), 6px
+  (detailed design: weekday letters), 3.9px (every trade: 29 words, all
+  under 10px), 5.2px (reporting: 37 of 38 under 10px) and 3.3px
+  (handover: the issue board).
+- Now script.js measures each drawing word's size once, and whenever the
+  camera moves on a phone hides any word that would land under 9.5px
+  (.too-small; a cursor's name pill goes with its name). The boards read
+  as shapes instead of grey specks. Three phone frames close in on the
+  chapter's one subject: schematic design on the tender package and its
+  bidders, every trade on the six cards (titles 9.7px), reporting on
+  Insights alone (78%, "Why work slipped"; the task cards are hidden
+  there on phones). Desktop hides nothing. styles.css ?v=v5-25,
+  script.js ?v=v5-10.
+- After, 390×844: smallest word shown per chapter is none (hero, pre-
+  design, construction, mark it done, rain, handover), 10.2px (tender
+  package), 10.3px (workspace title), 9.7px (card titles), 9.7px (Why work
+  slipped). At 375×667 the box is shorter, so the card titles drop out too.
+- Checked: contact sheets of all ten chapters at 1440×900, 390×844 and
+  390×844 with reduced motion, and the three reframed chapters at full
+  size. Scrolled every chapter forward and back at 390×844 (same words
+  hidden both ways), plus 375×667 and 1440×900 (no words hidden): no
+  console errors, no horizontal overflow. check-content passes.
+
 ## 2026-12-22 · Trajectory pass 5: a quieter cast
 Pass 5 of TRAJECTORY.md. Principle 1 (remove before you add) and 2 (one
 idea per chapter in the picture). No outside source; no words changed.

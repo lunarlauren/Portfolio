@@ -75,10 +75,12 @@ Principles for every pass:
   drawing is 6% smaller, but with the loader and excavator gone it no
   longer loads img/machines.svg, so the drawing's bytes fell 38%, 44%
   gzipped. The workers left all carry a chapter.)
-- [ ] 6 · Phone framing. One subject per chapter, framed so its smallest
+- [x] 6 · Phone framing. One subject per chapter, framed so its smallest
   text or shape is at least ~10px on a 390px screen; hide what can't
   reach that. Check: measured smallest rendered text in the stage per
-  chapter.
+  chapter. (Done: before, 3.3-7.4px in every chapter with words; after,
+  nothing shown under 9.7px at 390×844. Words are hidden by measured
+  size, so a shorter phone hides more rather than shrinking them.)
 - [ ] 7 · One board style. The workspace, look-ahead, Insights and
   handover boards share one simple card style: fewer rows, bigger blocks,
   no micro-labels. Placeholder rules unchanged (these are illustrations,

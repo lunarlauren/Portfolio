@@ -558,6 +558,12 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
     mask-image: radial-gradient(farthest-side, #000 82%, transparent 100%);
   }
 }
+/* Phones: words the camera would show below ~10px are hidden (script.js,
+   sizeWords; TRAJECTORY.md pass 6); the boards read as shapes instead. */
+.site text.too-small, .site .cursor:has(text.too-small) rect { visibility: hidden; }   /* a cursor's name pill goes with its name */
+@media (max-width: 960px) {                                   /* reporting on phones: Insights alone, no strip of cut-off cards */
+  [data-step="6"][data-sub="0"] .site #cards { opacity: 0; }
+}
 @media (max-width: 960px) {
   /* Phones: a plain clip plus a page-coloured overlay for the soft edges,
      instead of a CSS mask. A mask makes the browser re-composite the whole

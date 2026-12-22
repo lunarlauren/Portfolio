@@ -70,7 +70,7 @@ const CHAPTERS = [
     labels: [["sketch", "Concept sketches", "yellow", [-150, -60], 0]],
   },
   { // 2 · One set of tasks, every way you plan — four boards, same six tasks
-    camera: { desktop: [-50, -70, 790, 590], phone: [10, 10, 400, 420] },          // the workspace, tender and bid, and the design model
+    camera: { desktop: [-50, -70, 790, 590], phone: [22, 280, 330, 140] },         // phones: the tender package and its bidders (pass 6)
     beats: { 2: { desktop: [-50, -70, 790, 590], phone: [10, 26, 360, 290] } },
     cards: "pull", status: { c1: "committed", c2: "committed" }, links: false,
     labels: [
@@ -90,12 +90,12 @@ const CHAPTERS = [
     labels: [["foreman", "Weather logged", "coral", [0, -64]]],
   },
   { // 5 · Every trade, one floor — they settle the order together; see SEQUENCES[5]
-    camera: { desktop: [-115, -45, 750, 614], phone: [4, 0, 480, 410] },
+    camera: { desktop: [-115, -45, 750, 614], phone: [26, 80, 348, 230] },         // phones: the six cards, titles at 10px (pass 6)
     cards: "conflict", status: { c1: "complete", c2: "complete", c3: "clash", c4: "clash", c5: "committed" }, links: true,
     labels: [["conflict", "Trades collide here", "coral", [60, -10]]],
   },
   { // 6 · Daily planning becomes clear reporting — the board becomes reports
-    camera: { desktop: [-60, -40, 640, 500], phone: [4, 0, 380, 312] },   // close on the board so the reports are readable
+    camera: { desktop: [-60, -40, 640, 500], phone: [182, 76, 196, 230] },   // close on the board so the reports are readable; phones: Insights only (pass 6)
     beats: {                                                               // handover: the finished building and the issue board
       1: { desktop: [-150, -70, 1000, 800], phone: [0, 0, 720, 600] },
       2: { desktop: [-150, -70, 1000, 800], phone: [0, 0, 720, 600] },
@@ -292,6 +292,28 @@ if (stage && site && chapters.length) {
   };
   const camMs = () => (isPhone.matches ? 400 : 800);  // styles.css §11: .site transition (.4s on phones)
 
+  /* Phones: words in the drawing that the frame would show below MIN_TEXT_PX
+     are hidden (.too-small), so a chapter shows its boards as shapes rather
+     than as unreadable 3-7px text (TRAJECTORY.md, pass 6). Each word's size in
+     drawing units is measured once; the camera's scale says how big it lands. */
+  const MIN_TEXT_PX = 9.5;
+  let wordUnits = null, wordScale = -1;
+  const sizeWords = scale => {
+    const limit = isPhone.matches ? MIN_TEXT_PX / scale : 0;   // desktop: show every word
+    if (limit === wordScale) return;
+    wordScale = limit;
+    if (!wordUnits) {
+      const root = site.getScreenCTM();
+      if (!root) return;
+      const inv = root.inverse();
+      wordUnits = [...site.querySelectorAll("text")].map(t => {
+        const own = t.getScreenCTM(), m = own ? inv.multiply(own) : { a: 1, b: 0 };   // no matrix: count it unscaled
+        return [t, parseFloat(getComputedStyle(t).fontSize) * Math.hypot(m.a, m.b)];
+      });
+    }
+    wordUnits.forEach(([t, u]) => t.classList.toggle("too-small", u < limit));
+  };
+
   const moveCamera = (frame, instant = false) => {
     const boxW = artW, boxH = artH;
     if (!boxW || !boxH) return;
@@ -306,6 +328,7 @@ if (stage && site && chapters.length) {
 
     const transform = `translate(${moveX.toFixed(1)}px, ${moveY.toFixed(1)}px) scale(${zoom.toFixed(4)})`;
     cam = { x: moveX + zoom * fitX, y: moveY + zoom * fitY, s: scale, w: boxW, h: boxH };
+    sizeWords(scale);
     if (transform === camWritten) return;            // already there (or on its way): don't restart the move
     camWritten = transform;
     // A new move simply retargets the one in progress (CSS transitions start
