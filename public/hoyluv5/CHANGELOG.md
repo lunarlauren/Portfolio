@@ -12,6 +12,36 @@ Ground rules (kept by every run):
   placeholders until Hoylu supplies approved ones.
 - Render and inspect desktop and phone, scroll both ways, before deploying.
 
+## 2026-12-22 · The headline and demo button are there from the first frame
+Source: Philip Walton and Barry Pollard, "Largest Contentful Paint (LCP)"
+and "Optimize Largest Contentful Paint" (web.dev): a good LCP is 2.5s or
+less, and time spent between the resource being ready and the element
+rendering ("element render delay") is part of it; elements at opacity 0
+aren't counted until they show. Cited from the articles as published; this
+run could not fetch web pages (hoylu.com/meet and /pricing permission
+prompts unanswered), so no new Hoylu facts and no copy changed.
+- Measured before (local server, three loads each): every line of the hero
+  faded in on load, so the headline, subhead and "Request a demo" sat at
+  opacity 0 for the first ~0.9-1.1s. First paint came at 110-210ms, but the
+  headline (the page's largest paint) only registered at 1.11-1.21s, and
+  the demo button was fully visible at 1.0-1.1s (1.15-1.27s for the
+  headline at 4× CPU throttling on a 390×844 phone). On a real network that
+  second is added on top of the page's download time.
+- The eyebrow, headline, subhead and demo-button row now paint immediately;
+  only the supporting lines below them (Chandos proof, "Built for", methods,
+  logo placeholders, skip link) keep the staggered rise-in. After: largest
+  paint equals first paint, 130-190ms at 1440×900 and 390×844, 200-225ms at
+  4× throttling; the demo button is visible in the first frame. The phone
+  hero lines still fade as they slide under the drawing (their scroll
+  opacity no longer waits for an animation to end). styles.css ?v=v5-20.
+- Checked: screenshots 150ms after load and once settled at 1440×900,
+  390×844 (with and without reduced motion) and 375×667 show the full
+  headline, subhead and demo button, nothing clipped; wheel-scrolled the
+  whole page forward and back at each size: no console errors, no
+  horizontal overflow, and all hero lines back at full opacity at the top.
+  The headline fades out at 400px of scroll on phones as before, and stays
+  put with reduced motion. check-content passes.
+
 ## 2026-12-22 · The header shows which section you're in
 Sources: W3C, WCAG 2.2 success criterion 2.4.8 "Location" (information about
 the user's location within a set of pages is available) and WAI-ARIA 1.2,

@@ -381,13 +381,15 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 .hero-proof a:hover { color: #fff; }
 .hero-proof a:hover span { transform: translate(2px, -2px); }
 
-/* Entrance: the hero lines rise in one after another when the page loads. */
+/* Entrance. The eyebrow, headline, subhead and demo button (children 1-4)
+   are there from the first paint: fading them in held the headline, the
+   page's largest paint, about a second behind first paint, and the demo
+   button with it. Only the supporting lines below them (proof, "Built for",
+   methods, logos, skip link) rise in, one after another. */
 @keyframes rise-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-.js .hero-copy > * { animation: rise-in .9s var(--ease) both; }
-.js .hero-copy > :nth-child(2) { animation-delay: .08s; }
-.js .hero-copy > :nth-child(3) { animation-delay: .16s; }
-.js .hero-copy > :nth-child(4) { animation-delay: .24s; }
-.js .hero-copy > :nth-child(5) { animation-delay: .32s; }
+.js .hero-copy > :nth-child(n+5) { animation: rise-in .9s var(--ease) both; }
+.js .hero-copy > :nth-child(6) { animation-delay: .08s; }
+.js .hero-copy > :nth-child(n+7) { animation-delay: .16s; }
 .js .j-hero.is-active > :nth-child(2) { transition-delay: .06s; }
 .js .j-hero.is-active > :nth-child(3) { transition-delay: .12s; }
 
