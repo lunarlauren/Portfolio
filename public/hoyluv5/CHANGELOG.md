@@ -12,6 +12,43 @@ Ground rules (kept by every run):
   placeholders until Hoylu supplies approved ones.
 - Render and inspect desktop and phone, scroll both ways, before deploying.
 
+## 2026-12-22 · Phones keep the headline, chapters and demo button in reach
+Sources: W3C, WCAG 2.2 success criteria 1.3.1 "Info and relationships",
+2.1.1 "Keyboard" and 2.4.3 "Focus order", and 1.4.10 "Reflow" (content at
+320 CSS px, which is the phone layout this page also serves to zoomed
+desktop browsers); Deque axe-core 4 rule "page-has-heading-one". From the
+specs and rule as published; this run could not fetch web pages (hoylu.com
+/meet and /getting-started permission prompts unanswered), so no new Hoylu
+facts and no copy changed.
+- Measured before (axe-core 4 after scrolling the page, Playwright ARIA
+  snapshot and Shift+Tab from the chapter 7 quote link): at 390×844 and
+  375×667, with or without reduced motion, the phone scroll fade set
+  visibility: hidden on every hero line and chapter card it had faded. That
+  removed the h1, the hero "Request a demo", the Chandos proof and the
+  chapter 1-7 headings and quote links from screen readers and the Tab
+  order once a visitor had scrolled past them: axe flagged "page must have
+  a level-one heading", the snapshot listed 17 headings instead of 26, the
+  chapter 7 "Read the story" link couldn't take focus at all, and Shift+Tab
+  went straight from the footer area back to the header, never reaching the
+  journey or the hero demo button. Desktop (1440×900) was unaffected.
+- The fade now sets pointer-events: none instead (the only reason given
+  for hiding was "invisible links can't be tapped"), so faded words still
+  can't be tapped over the drawing but stay in the reading and Tab order.
+  When keyboard or switch focus lands in a faded hero line or chapter card,
+  script.js scrolls to where it is fully shown: the hero line just below
+  the drawing, a chapter card at the start of its chapter. Looks the same
+  as before. script.js ?v=v5-5.
+- Checked: wheel-scrolled the whole page forward and back at 1440×900,
+  390×844 (with and without reduced motion) and 375×667: no console errors,
+  no horizontal overflow; axe reports no violations at any size; 26
+  headings with the h1 present on phones; Shift+Tab from chapter 7 reaches
+  chapter 4's quote link, the hero chips, proof, "Follow a project" and
+  "Request a demo", every stop on screen at full or near-full (≥0.96)
+  opacity. No faded (opacity < 0.02) element takes taps (hit-tested a grid
+  over chapter 8). Screenshots of the phone journey forward and back,
+  reduced motion, the focused hero demo button at 390×844 and desktop
+  chapter 5 show no visual change. check-content passes.
+
 ## 2026-12-22 · The headline and demo button are there from the first frame
 Source: Philip Walton and Barry Pollard, "Largest Contentful Paint (LCP)"
 and "Optimize Largest Contentful Paint" (web.dev): a good LCP is 2.5s or

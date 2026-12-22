@@ -716,7 +716,7 @@ if (stage && site && chapters.length) {
       if (o !== st.o) {
         st.o = o;
         st.card.style.setProperty("--card-fade", String(o));
-        st.card.style.visibility = o < .02 ? "hidden" : "";     // invisible links can't be tapped
+        st.card.style.pointerEvents = o < .02 ? "none" : "";    // invisible links can't be tapped, but stay in the reading and Tab order
         st.el.classList.toggle("is-rising", o < 1);
       }
     }
@@ -742,7 +742,7 @@ if (stage && site && chapters.length) {
         if (o !== line.o) {
           line.o = o;
           line.el.style.opacity = String(o);
-          line.el.style.visibility = o < .02 ? "hidden" : "";
+          line.el.style.pointerEvents = o < .02 ? "none" : "";   // not visibility: the h1 and demo button stay reachable
         }
       }
       // …and the drawing bows out as the customer stories arrive.
@@ -751,8 +751,8 @@ if (stage && site && chapters.length) {
     } else if (S.done !== false) {
       S.done = false;
       stage.classList.remove("is-done");
-      L.lines.forEach(line => { line.o = null; line.el.style.opacity = ""; line.el.style.visibility = ""; });
-      L.steps.forEach(st => { if (!st.card) return; st.o = null; st.card.style.removeProperty("--card-fade"); st.card.style.visibility = ""; st.el.classList.remove("is-rising"); });
+      L.lines.forEach(line => { line.o = null; line.el.style.opacity = ""; line.el.style.pointerEvents = ""; });
+      L.steps.forEach(st => { if (!st.card) return; st.o = null; st.card.style.removeProperty("--card-fade"); st.card.style.pointerEvents = ""; st.el.classList.remove("is-rising"); });
     }
     // The chapter picker leaves once the customer stories reach the middle of the screen.
     if (picker) {
@@ -760,6 +760,22 @@ if (stage && site && chapters.length) {
       if (on !== S.pickerOn) { S.pickerOn = on; picker.classList.toggle("is-on", on); }
     }
   };
+  // Phones: faded hero lines and chapter cards stay in the reading and Tab
+  // order (they're only untappable), so when keyboard or switch focus lands
+  // in one, scroll back to where it is fully shown: just below the drawing
+  // for a hero line, the start of its chapter for a card.
+  document.addEventListener("focusin", event => {
+    if (!isPhone.matches) return;
+    const t = event.target;
+    let top = null;
+    const line = L.lines.find(l => l.o !== null && l.o < 1 && l.el.contains(t));
+    if (line) top = Math.max(0, line.top - L.artEdge);          // the line sits just below the drawing, fully shown
+    else {
+      const st = L.steps.find(s => s.card && s.o !== null && s.o < 1 && s.card.contains(t));
+      if (st) top = st.top;
+    }
+    if (top !== null) window.scrollTo({ top, behavior: "instant" });
+  });
   let ticking = false;    // at most one check per frame
   const requestScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };
   window.addEventListener("scroll", requestScroll, { passive: true });
