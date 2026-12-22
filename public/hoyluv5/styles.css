@@ -148,6 +148,15 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -.015em; font-weight: 400; }
 }
 .skip-link:focus { transform: none; }
 
+/* Spoken-only text, e.g. " (opens in a new tab)" after the ↗ on every link to
+   hoylu.com: the ↗ is the visual warning, this is the spoken one (W3C G201).
+   !important so the link-arrow rules (.btn span, .text-link span) can't undo it. */
+.sr-only {
+  position: absolute !important; width: 1px !important; height: 1px !important;
+  margin: -1px !important; padding: 0 !important; border: 0 !important;
+  overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important;
+}
+
 
 /* =============================================================================
    §3  SCROLLBAR

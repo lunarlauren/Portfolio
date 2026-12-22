@@ -12,6 +12,32 @@ Ground rules (kept by every run):
   placeholders until Hoylu supplies approved ones.
 - Render and inspect desktop and phone, scroll both ways, before deploying.
 
+## 2026-12-22 · Screen readers hear that hoylu.com links open a new tab
+Source: W3C, "G201: Giving users advanced warning when opening a new window"
+(WCAG 2.2 Techniques, w3.org/WAI/WCAG22/Techniques/general/G201, updated
+May 18 2026): opening a new tab "can be disorienting for people who have
+difficulty perceiving visual content" if they aren't warned, and the test
+asks for both "a warning spoken in assistive technology" and "a visual
+warning/indication". No Hoylu copy changed, so no new Hoylu facts.
+- Measured before: all 55 links on the page open hoylu.com (or its login,
+  help center and status pages) in a new tab, including all seven "Request a
+  demo" buttons. Each shows a ↗ (the visual warning), but the ↗ is
+  aria-hidden, so a screen reader announced "Request a demo, link" and gave
+  no warning before the visitor left the concept and lost the back button.
+- Each of those links now ends with visually hidden text, " (opens in a new
+  tab)", after the ↗ (new .sr-only class in styles.css). The accessible
+  names read e.g. "Request a demo (opens in a new tab)"; the visible label
+  still starts the name, so voice control by the visible words still works.
+  styles.css ?v=v5-18.
+- Checked: wheel-scrolled the whole page forward and back at 1440×900,
+  390×844 (with and without reduced motion) and 375×667 against the previous
+  version: no console errors, no horizontal overflow, and all 55 links have
+  the same size as before (nothing visible moved). Playwright's ARIA snapshot
+  lists 46 links with the warning at 1440×900 (the other 9 are in closed FAQ
+  answers or hidden platform tabs, so not in the tree until opened).
+  Screenshots of the hero (1440×900), customers (390×844) and closing scene
+  (390×844, reduced motion) show no stray text. check-content passes.
+
 ## 2026-12-22 · The closing demo button is back above the fold
 Source: Therese Fessenden, "Scrolling and attention" (Nielsen Norman Group,
 Apr 15 2018, nngroup.com/articles/scrolling-and-attention): a "sharp
