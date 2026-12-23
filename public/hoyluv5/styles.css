@@ -1133,7 +1133,11 @@ html { scroll-snap-type: none !important; }
 .j-step[data-tone="yellow"] { --accent: var(--yellow); }
 .j-step[data-tone="green"] { --accent: var(--green); }
 .j-step[data-tone="coral"] { --accent: var(--coral); }
-.j-meta { max-width: 44ch; margin: 16px 0 0; color: #8f9cc9; font-size: 14px; font-weight: 600; letter-spacing: .02em; line-height: 1.5; }
+/* Plain description, not link-coloured: the "In Hoylu" feature lines sit right
+   above "Read the story" links, so blue bold text read as one more link (NN/g:
+   static items should not share the link colour). Same quiet grey as the hero's
+   methods line. */
+.j-meta { max-width: 44ch; margin: 16px 0 0; color: var(--muted); font-size: 14px; font-weight: 500; letter-spacing: 0; line-height: 1.5; }
 .js .j-step:not(.j-hero):not(.is-active) .j-meta { color: var(--text-dim); }
 
 

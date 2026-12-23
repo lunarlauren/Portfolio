@@ -17,6 +17,30 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-23 · The journey's "In Hoylu" lines no longer look like links
+Principle: as in the previous entry, text that can't be clicked shouldn't
+wear the link colour. NN/g, "Beyond Blue Links: Making Clickable Elements
+Recognizable" (nngroup.com/articles/clickable-elements/): "Static items
+should not have the same color as hyperlinks". The hero fix left the same
+problem in all nine journey chapters. No words or claims changed (hoylu.com
+could not be fetched this run, and wasn't needed).
+- Before: each chapter's feature line ("In Hoylu: pull planning · phase
+  planning · look-ahead …") was bold (600) periwinkle #8f9cc9, sitting
+  directly above the quote's underlined "Read the story" link (#8ea5fc) in
+  chapters 3-7 and above the demo ask in chapter 9. On phones especially, the
+  two blues read as two links; tapping the feature line did nothing.
+- Now: the same quiet grey and weight as the hero's methods line (--muted
+  #b8c0d6, 8.9:1 on navy, weight 500, no letter-spacing); chapters you're not
+  reading keep the dimmer --text-dim. The only blue left in a chapter is the
+  real link, so "Read the story" and the demo button stand out.
+- styles.css ?v=v5-45; index.html words and script.js unchanged.
+- Checked: wheel scroll through the whole page forward and back at 1440×900
+  and 390×844, with and without reduced motion: no console errors, no
+  horizontal overflow, every drawing scene (0-6) activates, back at the top
+  with the hero active. Screenshots: 1440×900 chapter 4 and 390×844 chapter
+  7, feature line grey under the body copy, quote link the only blue text,
+  nothing clipped. check-content passes.
+
 ## 2026-12-23 · The hero's methods line no longer looks like a link
 Principle: text that can't be clicked shouldn't wear the link style. NN/g,
 "Beyond Blue Links: Making Clickable Elements Recognizable" (nngroup.com/
