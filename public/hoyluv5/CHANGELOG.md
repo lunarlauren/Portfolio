@@ -17,6 +17,32 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-23 · Platform links show the capability, not an unrelated team page
+Principle: information scent. A link should say where it goes and match the
+content around it. NN/g, "Information Scent: How Users Decide Where to Go
+Next" (nngroup.com/articles/information-scent/), paraphrased: this run had no
+web access (hoylu.com fetches were not approved), so no claims were added or
+changed.
+- Before: in the platform section, capability 02 "Plan together" linked to
+  "Hoylu for general contractors", 03 "Coordinate execution" to "Hoylu for
+  trade partners" and 04 "Understand performance" (PPC) to "Hoylu for
+  owners". The link labels had nothing to do with the capability above them,
+  and the same three team pages are linked again in Solutions directly below
+  and in the footer.
+- Now: each link shows that capability in the journey above, the way the FAQ's
+  PPC answer already does: 02 "See the trades plan it together ↑" (chapter 4),
+  03 "See linked tasks settle the order ↑" (chapter 7), 04 "See PPC calculated
+  from the plan ↑" (chapter 8). Distinct link text, so screen-reader link
+  lists stay unambiguous. 01 keeps its hoylu.com workspaces link. Team pages
+  stay linked from the Solutions cards and footer.
+- index.html only; styles.css and script.js unchanged (no ?v bump).
+- Checked: wheel scroll through the whole page forward and back at 1440×900
+  and 390×844, with and without reduced motion: steps 0-9 all activate, back
+  at the top with the hero active, no console errors, no horizontal overflow.
+  Clicking each new link (desktop: after selecting its tab) at both sizes and
+  both motion settings lands with the target chapter active and its heading,
+  copy and quote on screen (screenshots inspected). check-content passes.
+
 ## 2026-12-23 · The reporting chapter carries a superintendent's word on PPC
 Principle: put proof where the doubt is (as in the 2026-12-21 "customer proof
 inside the journey" entry). Chapter 8 makes the page's biggest product claim,
