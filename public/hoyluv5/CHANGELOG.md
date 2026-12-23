@@ -17,6 +17,27 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-23 · The reporting chapter carries a superintendent's word on PPC
+Principle: put proof where the doubt is (as in the 2026-12-21 "customer proof
+inside the journey" entry). Chapter 8 makes the page's biggest product claim,
+that PPC and variance reasons are calculated from the plan, and was the only
+construction chapter with no customer voice beside it. Source: DAVIS
+Construction's story on hoylu.com (hoylu.com/james-g-davis-davis-construction-
+corporation/), fetched this run; the quote is verbatim from Shawn Mongold,
+Senior superintendent, the same speaker and story already cited on the GC
+team card. No result, statistic or logo added.
+- Now: under chapter 8's "In Hoylu" line, "Hoylu tracks your percent plan
+  complete (PPC) perfectly, which is a metric that we track." with the
+  speaker and a "Read the story" link, in the same j-proof style as chapters
+  4 and 7. The "Figures shown are example data" note stays.
+- styles.css comment only, ?v=v5-46; script.js unchanged.
+- Checked: wheel scroll through the whole page forward and back at 1440×900
+  and 390×844, with and without reduced motion: steps 0-9 all activate, back
+  at the top with the hero active, no console errors, no horizontal overflow.
+  Screenshots of chapter 8 at 1440×900, 390×844 and 844×390 (phone sideways):
+  the quote, name and link are fully on screen and readable, nothing clipped.
+  check-content passes.
+
 ## 2026-12-23 · The FAQ drops the questions the page already answers
 Principle: an FAQ earns its place by answering what buyers still wonder after
 the page, not by repeating it. NN/g's FAQ guidance ("FAQs: Still Useful After
