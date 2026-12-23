@@ -17,6 +17,32 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-23 · Desktop platform tabs preview what's inside each one
+Principle: content behind an unselected tab is easy to miss, so a tab label
+should tell the reader what they'd find there (Nielsen Norman Group's tabs
+guidance, "Tabs, Used Right"; the article and hoylu.com could not be fetched
+this run, permission prompts unanswered, so nothing new is claimed). Phones
+already stack all four capabilities (Dec 22); desktop and tablet visitors
+still saw only "Plan together", "Coordinate execution" and "Understand
+performance" as bare verbs, with pull plans, linked tasks and PPC hidden
+until clicked.
+- Now each vertical tab (wider than 960px) carries one short line drawn
+  from its own panel copy: "Drawings, notes and decisions in one
+  workspace", "Pull plans, look-aheads and weekly work plans", "Linked
+  tasks, progress and constraints", "Automatic PPC and Project Insights".
+  The line is aria-hidden so tab names stay short for screen readers (the
+  visible label still starts the accessible name), and it's hidden at 960px
+  and below, where the tabs run in a row.
+- styles.css ?v=v5-37; script.js unchanged.
+- Checked: platform section at 1440×900, 1280×720, 1024×768 (tab column
+  fits beside the panel, no overflow), 900×800 (row tabs, preview hidden)
+  and 390×844 (stacked panels unchanged); arrow-key tab switching still
+  works. Keyboard walk at 1440×900: every focused control visible with an
+  outline, none under the sticky header. Wheel scroll through the whole page
+  forward and back at 1440×900 and 390×844, with and without reduced motion:
+  no console errors, no horizontal overflow, back at the top with the hero
+  intact. check-content passes.
+
 ## 2026-12-23 · FAQ answers "can the field team use it on a tablet or phone?"
 Principle: objection handling at the point of decision (the Dec 21 FAQ
 entries on adoption and security). The journey shows a framing lead marking

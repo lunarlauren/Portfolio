@@ -1160,6 +1160,11 @@ html { scroll-snap-type: none !important; }
 .show-tabs [role="tab"][aria-selected="true"] { color: #fff; border-left-color: var(--green); background: linear-gradient(90deg, rgba(62, 224, 122, .08), transparent); }
 .show-tabs [role="tab"]:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
 .tab-num { font-size: 12px; letter-spacing: .14em; color: var(--blue-soft); }
+/* V5: each desktop tab previews what's inside, so the three unselected
+   capabilities are readable without a click (hidden ≤960px, where tabs run in a row) */
+.tab-text { display: grid; gap: 4px; }
+.tab-sum { color: #8f9cc9; font-size: 14px; font-weight: 500; line-height: 1.4; }
+.show-tabs [role="tab"]:hover .tab-sum, .show-tabs [role="tab"][aria-selected="true"] .tab-sum { color: #b9c3e6; }
 .show-panel { grid-column: 2; grid-row: 1; display: grid; gap: 22px; }
 .show-copy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 6px clamp(20px, 3vw, 40px); align-items: start; }
 .show-copy h3 { grid-row: span 2; }
@@ -1179,6 +1184,7 @@ html { scroll-snap-type: none !important; }
   .show-tabs { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; border-left: 0; border-bottom: 1px solid var(--line); scrollbar-width: none; }
   .show-tabs [role="tab"] { padding: 12px 14px; margin: 0 0 -1px; border-left: 0; border-bottom: 2px solid transparent; font-size: 15px; white-space: nowrap; }
   .show-tabs [role="tab"][aria-selected="true"] { border-bottom-color: var(--green); background: none; }
+  .tab-sum { display: none; }
   .show-panel { grid-column: 1; grid-row: auto; }
   .show-copy { grid-template-columns: 1fr; }
   .show-copy h3 { grid-row: auto; }
