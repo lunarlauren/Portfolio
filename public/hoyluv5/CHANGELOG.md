@@ -17,6 +17,40 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-23 · Pricing and integration answers end with a demo ask
+Principle: a FAQ answer is where a buyer's objection gets settled, so the
+answers to the buying questions should point to the next step, not just to
+more reading. Source: DataDab, "B2B FAQ Do's and Don'ts" (datadab.com/blog/
+the-process-of-writing-faqs-for-b2b-businesses/): "After common pricing
+questions, link to a demo sign-up or trial registration" and "For
+integration questions, mention contacting sales for a custom demo", with
+"relevant, unobtrusive placement following natural question/answer flow";
+Genesys Growth, "Designing B2B FAQ pages" (genesysgrowth.com/blog/
+designing-faq-pages): "Include relevant calls-to-action within answers".
+hoylu.com and hoylu.com/meet could not be fetched this run (permission
+prompts unanswered), so no Hoylu claims changed.
+- Before: "How is Hoylu priced?" ended with "See plans on hoylu.com" and
+  "Can Hoylu connect to our existing tools?" with "All integrations"; neither
+  offered a conversation, though they are the two questions a buyer asks
+  just before booking one.
+- Now: each answer keeps its hoylu.com link and adds a second, in the same
+  " · " style the security and adoption answers use: "Ask about your project
+  in a demo" and "Ask about your tools in a demo", both to hoylu.com/meet
+  (new tab, announced to screen readers). Plain text links, not buttons, so
+  the FAQ stays calm and the closing button stays the main ask. The other
+  answers are unchanged; the FAQ structured data is unchanged.
+- styles.css and script.js unchanged (no ?v= bump).
+- Checked: axe-core (WCAG 2.0-2.2 A/AA and best practice) reports no
+  violations at 1440×900 and 390×844 before and after. Wheel scroll through
+  the whole page forward and back at 1440×900 and 390×844, with and without
+  reduced motion: no console errors, no horizontal overflow, all ten journey
+  states activate, back at the top. Screenshots of both answers opened at
+  1440×900 and 390×844: the new links wrap cleanly and are readable.
+  check-content passes.
+- Also noted (not changed): a keyboard Tab through the journey at 1440×900
+  briefly leaves the focused link below the fold while the smooth scroll
+  runs (~1s); after it settles every focused link was on screen.
+
 ## 2026-12-23 · Big screens keep the headline at three lines, not four
 Principle: a headline is read as a phrase, and the first screen should
 show the offer, the demo button, the proof and "Built for" together (the
