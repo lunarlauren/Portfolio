@@ -17,6 +17,32 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-23 · The hero's methods line no longer looks like a link
+Principle: text that can't be clicked shouldn't wear the link style. NN/g,
+"Beyond Blue Links: Making Clickable Elements Recognizable" (nngroup.com/
+articles/clickable-elements/): "Static items should not have the same color
+as hyperlinks" and "Don't use blue text (or underline text) for nonclickable
+items"; also "Never show text in your chosen link colors unless it's a link"
+(nngroup.com/articles/guidelines-for-visualizing-links). No words or claims
+changed, so hoylu.com was not needed.
+- Before: "Pull planning · Look-ahead · Weekly work plans · Takt · Project
+  Insights" sat in the hero in the exact link style ("Follow a project ↓",
+  the story links): blue #8ea5fc, bold, spaced capitals. It sits between the
+  role chips and the customer name tiles, all real links, so a visitor could
+  tap it and get nothing. Measured: computed color, weight and caps matched
+  the hero's text link.
+- Now: plain body text in the muted grey the lede family uses (#b8c0d6,
+  8.9:1 on navy), weight 500, sentence case, 14px (13px on phones, was 12px
+  caps), dots in the "Built for" label grey. It still names the methods, but
+  reads as description, so the eye goes to the chips and the demo button.
+- styles.css ?v=v5-44; script.js and index.html words unchanged.
+- Checked: wheel scroll through the whole page forward and back at 1440×900
+  and 390×844, with and without reduced motion: no console errors, no
+  horizontal overflow, every drawing scene (0-6) activates, back at the top
+  with the hero active. Screenshots: 1440×900 first screen (methods line on
+  two quiet lines under the chips, nothing clipped) and 390×844 scrolled to
+  the line (above the customer name tiles, readable). check-content passes.
+
 ## 2026-12-23 · On phones, Tab shows the focused story link at full strength
 Principle: WCAG 2.2 success criterion 2.4.11, Focus Not Obscured (minimum)
 (w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum), and 1.4.3
