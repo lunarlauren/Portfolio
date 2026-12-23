@@ -1307,6 +1307,14 @@ html { scroll-snap-type: none !important; }
   .hero-methods { margin-bottom: 18px; font-size: 12px; }
   .logo-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+/* Portrait tablets (iPad mini to iPad Air, 600-960px wide and 880px+ tall)
+   get the phone layout, but the phone's 34svh drawing left a band of empty
+   screen under every chapter's words (≈316px at 768×1024). A taller drawing
+   fills it; the hero's headline, demo button and proof still fit the first
+   screen. Landscape phones and short windows keep the phone value. */
+@media (max-width: 960px) and (min-width: 600px) and (min-height: 880px) {
+  .journey-grid { --art-h: clamp(300px, 44svh, 560px); }
+}
 
 /* --- Journey: balanced headlines; the rail's current stage takes the chapter's colour */
 .j-step h2 { max-width: 15ch; text-wrap: balance; }

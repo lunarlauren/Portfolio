@@ -17,6 +17,40 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-23 · Portrait tablets get a drawing that fills the screen
+Principle: the field audience this page courts (superintendents, foremen,
+trade leads) carries iPads, per the Dec 23 tablet FAQ entry (Hoylu runs in
+the browser on iOS and Android tablets). A design that wastes a third of
+their screen reads as unfinished. Every earlier run checked 1440×900 and
+390×844 (one checked 1024×768, which uses the desktop layout), but none
+checked portrait tablets. hoylu.com could not be fetched this run
+(permission prompts unanswered), so no copy or claims changed.
+- Measured before: 600-960px wide screens get the phone layout, including
+  the phone's short drawing (--art-h 34svh, kept short so the hero fits a
+  phone's first screen). At 768×1024 the pinned drawing was 310px tall and
+  each settled chapter's words ended at 708-811px, leaving ≈316px of empty
+  navy under every chapter (820×1180: the same, larger).
+- Now: on screens 600-960px wide and at least 880px tall, the drawing is
+  clamp(300px, 44svh, 560px), 413px at 768×1024 and 481px at 820×1180.
+  The building and boards are visibly larger and the empty band shrinks to
+  ≈75-215px. Phones, landscape phones, short windows, desktop and iPad
+  landscape/Pro (wider than 960px) are unchanged.
+- The first screen still holds the headline, demo button and Chandos proof:
+  at 768×1024 the button ends at 874px and the proof at 943px (744×1133:
+  922 and 991).
+- styles.css ?v=v5-40; script.js unchanged.
+- Checked: chapters 1-9 settled at 768×1024 and 820×1180, with and without
+  reduced motion. Every card is fully on screen (lowest: chapter 7's
+  Walbridge link at 949px of 1024), and the chapter 3, 4, 7 and 9
+  screenshots are readable. Wheel scroll through the whole page forward and
+  back at 1440×900, 390×844, 768×1024 and 744×1133, with and without
+  reduced motion: no console errors, no horizontal overflow, back at the
+  top with the hero intact. check-content passes.
+- Also audited this run, nothing to fix: axe-core 0 violations at 1440 and
+  390; keyboard Tab through the page brings every focused link on screen
+  (the journey links arrive after the smooth scroll); load CLS 0, LCP is the
+  h1 (≈0.2s locally); journey scroll at 4× CPU throttle p50 16.7ms frames.
+
 ## 2026-12-23 · The detailed-design chapter carries AFRY's result
 Principle: proof placed where the doubt arises (the Dec 21 entry "Customer
 proof inside the journey, where the doubt is"; SaaS Hero, "Landing page
