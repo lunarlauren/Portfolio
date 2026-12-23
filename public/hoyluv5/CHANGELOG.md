@@ -17,6 +17,37 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-23 · The closing lede says what Hoylu does, not "move forward with confidence"
+Principle: Nielsen Norman Group, "Concise, SCANNABLE, and Objective: How to
+Write for the Web" (nngroup.com/articles/concise-scannable-and-objective-how-to-write-for-the-web):
+readers trust and act on plain, objective statements over promotional
+language. hoylu.com could not be fetched this run (permission prompt
+unanswered), so the new line only restates what this page already says
+(look-ahead and weekly work plans, one board, the master schedule stays).
+- Before: the sentence under the page's last headline, right above its last
+  demo button, was "Bring your teams together, coordinate the work and move
+  your project forward with confidence.", which could describe any software
+  and didn't follow on from the headline about the master schedule.
+- Now: "Your trades plan the look-ahead and weekly commitments on one board,
+  around your schedule." It answers the headline (the schedule says where
+  you're going; this is how the field gets there) in the buyer's terms.
+  Copy only; styles.css and script.js unchanged.
+- Kept the button above the fold (the Dec 21 and Dec 22 closing entries):
+  measured with the closing section under the header, the lede stays 2
+  lines on desktop and 3 on phones; demo button bottom 847 of 900
+  (1440×900), 687 of 720 (1280×720), 788 of 844 (390×844), 646 of 667
+  (375×667), the same as before on phones. A longer first draft (naming P6,
+  Microsoft Project and PPC) pushed the button below the fold on a 390×844
+  phone, so it was cut.
+- Housekeeping: removed six verification screenshots (d/m/t-chip2.png,
+  d/m/t-hover.png, ~1.2 MB) that the previous run committed into
+  public/hoyluv5/ by mistake; nothing linked to them.
+- Checked: closing section screenshots at 1440×900 and 390×844 (also
+  1280×720 and 375×667 measured); full-page wheel scroll forward and back at
+  1440×900 and 390×844, with and without reduced motion: no console errors,
+  no horizontal overflow, back at the top with the hero intact.
+  check-content passes.
+
 ## 2026-12-22 · Each team card ends with its own demo ask
 Principle: HubSpot's analysis of 330,000+ calls to action (HubSpot blog,
 "Personalized calls to action perform 202% better than basic CTAs"): a
