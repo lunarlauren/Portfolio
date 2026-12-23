@@ -1268,6 +1268,12 @@ html { scroll-snap-type: none !important; }
 .hero-trust .hero-proof { margin: 0 0 6px; padding: 0; border: 0; }
 .hero-scale { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
 .hero-scale strong { color: #fff; }
+/* The user count links to where hoylu.com states it (about-us), like the
+   Chandos result above it, so both hero proof points can be checked. */
+.hero-scale a { color: inherit; text-decoration: none; transition: color .25s var(--ease); }
+.hero-scale a span[aria-hidden] { display: inline-block; color: var(--blue-soft); transition: transform .3s var(--ease); }
+.hero-scale a:hover { color: #fff; }
+.hero-scale a:hover span[aria-hidden] { transform: translate(2px, -2px); }
 .logo-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .ph-tile {
   display: grid; place-items: center; min-height: 40px; padding: 6px 8px;

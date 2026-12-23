@@ -17,6 +17,27 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-22 · The hero's user count links to where hoylu.com states it
+Principle: Stanford Web Credibility Project guideline 1
+(credibility.stanford.edu/guidelines), "Make it easy to verify the accuracy
+of the information on your site", and this page's own rule that every claim
+is linked to its hoylu.com source. Source checked this run:
+hoylu.com/about-us ("We are proud to enable our 130,000+ users to achieve
+more."); hoylu.com/hoylu-for-construction uses the same figure ("Hear from
+our 130,000+ users").
+- Before: the hero's second proof point, "130,000+ users plan with Hoylu",
+  was the only claim in the first screen with no source link; the Chandos
+  result directly above it already linked to its story.
+- Now it links to hoylu.com/about-us (new tab, announced to screen readers),
+  styled like the Chandos line: muted text, white figure, blue ↗, white on
+  hover. Wording unchanged apart from the arrow. styles.css ?v=v5-33.
+- Checked at 1440×900 and 390×844, with and without reduced motion: hero
+  screenshots (link sits in the first screen on desktop at y≈725, two lines,
+  arrow at the end), hover turns it white. Full-page wheel scroll forward
+  and back at all four combinations: no console errors, no horizontal
+  overflow, back at the top with the hero intact; page end inspected.
+  check-content passes.
+
 ## 2026-12-22 · FAQ questions show a caret, not a "+" that turns into an "x"
 Principle: Nielsen Norman Group, "Accordion Icons: Which Signifiers Work
 Best?" (nngroup.com/articles/accordion-icons, 136-person first-click study):
