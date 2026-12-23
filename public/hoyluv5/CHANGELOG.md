@@ -17,6 +17,34 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-23 · The FAQ drops the questions the page already answers
+Principle: an FAQ earns its place by answering what buyers still wonder after
+the page, not by repeating it. NN/g's FAQ guidance ("FAQs: Still Useful After
+All These Years", nngroup.com/articles/faqs-still-useful/) advises real
+questions and no duplicated content; paraphrased, as this run had no web
+access (hoylu.com and nngroup.com fetches were not approved). No claims added:
+every remaining sentence was already on the page.
+- Before: 11 questions. The last two, "What is Hoylu?" and "Who is Hoylu
+  designed for?", restate the hero lede and the Solutions cards that sit
+  directly above, and "Can different teams use different planning views?"
+  half-repeated "What planning methods does Hoylu support?". They pushed the
+  closing demo ask further down: the FAQ section was 967px tall at 1440×900
+  and 1,554px at 390×844.
+- Now: 8 questions, buying questions first as before. The methods answer
+  carries the views sentence ("the same work can appear in each of these
+  views…"); the PPC answer links back to chapter 8 ("See it in the project
+  journey ↑") so the definition meets the picture. The FAQ is 757px desktop
+  (−210px) and 1,316px phone (−238px); the closing scene starts that much
+  sooner.
+- index.html only; styles.css and script.js unchanged (no ?v bump).
+- Checked: wheel scroll through the whole page forward and back at 1440×900
+  and 390×844, with and without reduced motion: steps 0-9 all activate, back
+  at the top with the hero active, no console errors, no horizontal overflow.
+  Clicking the new link at both sizes, both motion settings, lands with
+  chapter 8 active and its card fully visible (screenshots inspected). The
+  opened methods and PPC answers read cleanly on both screens. axe-core
+  reports no violations at either size. check-content passes.
+
 ## 2026-12-23 · The journey's "In Hoylu" lines no longer look like links
 Principle: as in the previous entry, text that can't be clicked shouldn't
 wear the link colour. NN/g, "Beyond Blue Links: Making Clickable Elements
