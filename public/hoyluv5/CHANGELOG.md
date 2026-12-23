@@ -17,6 +17,35 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-23 · Secondary links and team-card demo buttons are easier to read
+Principle: all-caps text needs a readable size and only modest extra
+spacing. Butterick's Practical Typography: "Use 5–12% extra space with caps"
+(practicaltypography.com/letterspacing.html, found by search this run).
+A font-size audit at 390×844 and 1440×900 found the page's 21 uppercase
+text links ("Read the Chandos story", "How the import works", "Compare plans
+and pricing", "Hoylu for general contractors"…) at 12px with 16% tracking,
+and the four team-card "Request a demo" buttons at 11px, the header's
+compact size, smaller than every other demo button (13px). hoylu.com
+(/meet, /pricing, homepage) could not be fetched this run (permission
+prompts unanswered), so no copy or claims changed.
+- Text links: 13px, tracking .12em (was 12px, .16em), so they're bigger but
+  barely wider. Still uppercase and tracked, as on hoylu.com.
+- Team-card demo buttons: 13px, .12em, matching the other demo buttons.
+  The header button keeps 11px.
+- Team-card text links wrap as text: "Hoylu for general contractors" is
+  ~8px wider than its card column at 1440px and 1024px. It already wrapped
+  at 1024px before, with the arrow stuck far right. Now the arrow follows
+  the last word and the two lines are balanced. A one-line link keeps its
+  44px tap target.
+- styles.css ?v=v5-38; script.js unchanged.
+- Checked: every visible text link at 360, 390, 1024 and 1440px wide: no
+  overflow; only that one team-card link takes two lines (at 1024/1440).
+  Team cards, the integrations demo ask, customer results and the closing
+  buttons at 1440×900 and 390×844 look right. Wheel scroll through the
+  whole page forward and back at both sizes, with and without reduced
+  motion: no console errors, no horizontal overflow, back at the top with
+  the hero intact. check-content passes.
+
 ## 2026-12-23 · The master-schedule answer matches Hoylu's P6 / Microsoft Project page
 Principle: answer the biggest objection accurately, where it's raised. "Do
 we have to give up P6?" is the question this page answers in the

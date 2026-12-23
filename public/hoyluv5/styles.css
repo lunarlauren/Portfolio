@@ -285,9 +285,9 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 /* Text links ("See how it works ↓", "Read the story ↗") */
 .text-link {
   display: inline-flex; min-height: 44px; align-items: center; gap: 8px;
-  color: var(--blue-soft); font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; text-decoration: none;
+  color: var(--blue-soft); font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; text-decoration: none;
   transition: color .25s var(--ease);
-}
+}   /* 13px with .12em tracking: caps read best with 5-12% extra space (practicaltypography.com/letterspacing.html) */
 .text-link span { display: inline-block; transition: transform .35s var(--ease); }
 .text-link:hover { color: var(--text); }
 .text-link:hover span { transform: translateY(3px); }
@@ -1571,6 +1571,8 @@ body:not(.show-review) .int-groups li { display: block; }
 
 /* Solutions: each team card ends with its own demo ask, next to the off-site team page (2026-12-22) */
 .team-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.team-actions .btn-small { font-size: 13px; letter-spacing: .12em; }
+.team-actions .text-link { display: inline-block; padding-block: 14px; line-height: 1.25; text-wrap: balance; }   /* if "Hoylu for general contractors" needs two lines, the arrow follows the last word; one line stays a 44px tap target */   /* team-card demo asks match the other demo buttons; 11px stays for the header only */
 .btn-ghost { background: transparent; color: var(--blue-soft); border-color: var(--blue-soft); }
 .btn-ghost:hover { background: var(--blue-soft); color: #000; }
 .team-list li { scroll-margin-top: 24px; }  /* room for the :target outline below the header */
