@@ -17,6 +17,42 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-23 · The master-schedule answer matches Hoylu's P6 / Microsoft Project page
+Principle: answer the biggest objection accurately, where it's raised. "Do
+we have to give up P6?" is the question this page answers in the
+integrations section, the first FAQ item and the demo-prep list, but its
+wording came from the general integrations overview ("view it in Hoylu
+through an alignment"; Microsoft Project only by way of Excel or CSV).
+Source, read this run: hoylu.com/p6-integration ("Align your P6 / Microsoft
+Project master schedule with real-time field execution"): import once,
+selective import of the activities the field needs, automatic plan
+creation, "updates from the field won't overwrite their contractual
+roadmap", FAQ "Do superintendents need P6 licenses? No". Cross-checked
+against hoylu.com/integrations, which still calls P6 a view.
+- Integrations: P6 now reads "Import the master schedule once, choosing the
+  activities the field needs. They become tasks the trades plan around."
+  Microsoft Project: "Import it the same way. The schedule stays your source
+  of truth: field updates don't overwrite its logic or baselines."
+- The P6 demo ask gains a second link, "How the import works ↗", to the
+  P6 page (kept short so it fits one line on a 390px phone).
+- FAQ "Does Hoylu replace our master schedule?" now says the schedule stays
+  the contractual source of truth, schedulers import it once choosing the
+  activities the field needs, field updates don't overwrite its logic or
+  baselines, and superintendents don't need P6 licenses, with a link to the
+  P6 page. FAQPage structured data and the "existing tools" answer updated
+  to match.
+- Not claimed: two-way sync. The P6 page says field updates "sync back",
+  the integrations overview says view only, so the visible fine print drops
+  the old "not two-way schedule syncs" line and a review note asks Hoylu to
+  confirm sync scope. The P6 page's "30%+" and "2x" figures are footnoted
+  as estimates, not customer results, so they're left out.
+- Copy only; styles.css and script.js unchanged (no ?v= bump).
+- Checked: integrations section, its demo ask and the opened FAQ answer at
+  1440×900 and 390×844 (readable, links fit, no clipping); wheel scroll
+  through the whole page forward and back at both sizes, with and without
+  reduced motion: no console errors, no horizontal overflow, back at the top
+  with the hero intact. check-content passes.
+
 ## 2026-12-23 · Desktop platform tabs preview what's inside each one
 Principle: content behind an unselected tab is easy to miss, so a tab label
 should tell the reader what they'd find there (Nielsen Norman Group's tabs
