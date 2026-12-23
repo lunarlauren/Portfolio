@@ -17,6 +17,31 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-23 · The "rain stops the pour" chapter carries Swinerton's result
+Principle: proof placed where the doubt arises (the Dec 21 entry "Customer
+proof inside the journey, where the doubt is", which put quotes in chapters
+4 and 7). Chapter 6, where the plan breaks and the buyer wonders whether
+Hoylu helps when things go wrong, had none. Source: the published headline of
+hoylu.com's Swinerton story, "Swinerton's healthcare division sees schedule
+gains and improved variance management with Hoylu", which V1, V2 and V4
+already linked from this same chapter. hoylu.com could not be fetched this run
+(permission prompt unanswered), so the line restates that headline and adds
+nothing else.
+- Now: under chapter 6's text, a note with the same left rule as the other
+  journey proof: "Swinerton's healthcare division sees schedule gains and
+  improved variance management with Hoylu." and "Read the story ↗" (opens
+  the story in a new tab). It's styled as a note, not a quote, because it's
+  Hoylu's headline, not a customer's words.
+- On short phones (≤700px tall) chapter 6 hides its "In Hoylu:" line, as
+  chapters 4 and 7 already do, so the card keeps its room. On touch screens
+  the link gets the same 44px invisible hit area as the other proof links.
+  styles.css ?v=v5-36; script.js unchanged.
+- Checked: chapter 6 settled at 1440×900, 390×844 and 375×667 (card bottoms
+  728/900, 823/844, 651/667; nothing clipped, note readable); stepped scroll
+  through the whole page forward and back at 1440×900 and 390×844 with and
+  without reduced motion, and at 375×667: no console errors, no horizontal
+  overflow, hero intact on the way back. check-content passes.
+
 ## 2026-12-23 · The closing lede says what Hoylu does, not "move forward with confidence"
 Principle: Nielsen Norman Group, "Concise, SCANNABLE, and Objective: How to
 Write for the Web" (nngroup.com/articles/concise-scannable-and-objective-how-to-write-for-the-web):
