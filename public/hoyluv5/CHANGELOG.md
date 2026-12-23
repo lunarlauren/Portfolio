@@ -17,6 +17,31 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-23 · The field chapter answers "do our crews need an app?"
+Principle: answer the objection where it arises (the Dec 21 entry "Customer
+proof inside the journey, where the doubt is"). Chapter 5 ("Mark it done")
+is the one moment the story puts Hoylu in a crew's hands, "on a tablet", yet
+the answer to "what do they have to install?" sat only in the FAQ, eight
+sections further down. Source: the tablet FAQ entry added on Dec 23, from
+Hoylu's support Feature FAQ (Chrome, Edge and Safari; iOS and Android phones
+and tablets; nothing to install to get started). hoylu.com and its support
+site could not be fetched this run (permission prompts unanswered), so the
+note restates that sourced FAQ answer and adds nothing new.
+- Now: under chapter 5, a note in the chapter 3/6 style: "Nothing to install
+  to get started: crews open the same plan in Chrome, Edge or Safari on the
+  iOS and Android tablets and phones they already carry." with "Supported
+  browsers ↗" (new tab, same support link as the FAQ).
+- On short phones (≤700px tall) chapter 5 hides its "In Hoylu:" line, as
+  chapters 3, 4, 6 and 7 do, so the note fits the pinned card.
+- styles.css ?v=v5-41; script.js unchanged.
+- Checked: chapter 5 settled at 1440×900 (card 237-732px), 390×844 (card
+  336-844px, link ends 768px), 375×667 (link ends 633px) and 768×1024 (link
+  ends 898px), with and without reduced motion: note and link fully on screen
+  and readable in screenshots. Wheel scroll through the whole page forward
+  and back at all four sizes, both motion settings: no console errors, no
+  horizontal overflow, back at the top with the hero active. check-content
+  passes.
+
 ## 2026-12-23 · Portrait tablets get a drawing that fills the screen
 Principle: the field audience this page courts (superintendents, foremen,
 trade leads) carries iPads, per the Dec 23 tablet FAQ entry (Hoylu runs in
