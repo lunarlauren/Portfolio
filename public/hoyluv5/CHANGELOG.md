@@ -17,6 +17,32 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-22 · Each team card ends with its own demo ask
+Principle: HubSpot's analysis of 330,000+ calls to action (HubSpot blog,
+"Personalized calls to action perform 202% better than basic CTAs"): a
+CTA matched to who the visitor is outperforms a generic one. The hero's
+"Built for" chips send each role straight to its team card, so that card is
+where a self-identified visitor decides. (hoylu.com could not be fetched
+this run; this change adds no claims, only links to hoylu.com/meet, the
+page every other demo button here uses.)
+- Before: Solutions was the only main section with no demo ask. A visitor
+  who tapped "Owners" in the hero landed on the owners card, whose only next
+  step was "Hoylu for owners ↗", which leaves this page. The chip jump also
+  parked the card's top edge under the sticky header, hiding the top of its
+  highlight outline (desktop: card top at y=68, header bottom at 68).
+- Now each of the four cards ends with an outlined "Request a demo ↗"
+  button (screen readers hear "Request a demo for general contractors",
+  "…for trade partners", etc.) beside or above its team-page link; outlined
+  rather than filled so the four don't compete with the filled section
+  CTAs. Team cards get a 24px scroll margin, so a chip lands with the whole
+  highlighted card below the header (desktop card top y=92, phone y=108).
+  styles.css ?v=v5-35; script.js unchanged.
+- Checked: chip jump to General contractors at 1440×900, 800×900 and
+  390×844 (outline fully visible, buttons readable, hover fills the button);
+  full-page wheel scroll forward and back at 1440×900 and 390×844, with and
+  without reduced motion: no console errors, no horizontal overflow, back
+  at the top with the hero intact; page end inspected. check-content passes.
+
 ## 2026-12-22 · Phones see all four platform capabilities, not just the first
 Fixes a problem seen this run. Principle: Nielsen Norman Group, "Tabs, Used
 Right" (nngroup.com/articles/tabs-used-right): tabs suit content people
