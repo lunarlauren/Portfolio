@@ -17,6 +17,33 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-22 · Phones see all four platform capabilities, not just the first
+Fixes a problem seen this run. Principle: Nielsen Norman Group, "Tabs, Used
+Right" (nngroup.com/articles/tabs-used-right): tabs suit content people
+don't need to see together; content in an unselected tab is easy to miss.
+On a phone the tabs also scroll out of view before the first panel ends.
+(hoylu.com could not be fetched this run; this change adds no content.)
+- Before: at 390px "One visual platform" showed four tab buttons in a 2×2
+  grid, then panel 1 (copy plus a ~320px illustration), then Customers.
+  When a phone reader finished panel 1 the tabs were a screen above, so
+  "Plan together", "Coordinate execution" and "Understand performance" (3 of
+  the 4 product value statements) were never seen unless the reader scrolled
+  back up and tapped.
+- Now, at 700px and narrower, script.js stacks all four panels and hides
+  the tab list. Each panel opens with its number and name (new .show-kicker,
+  e.g. "02 Plan together") and a divider. In the stack the panels drop their
+  tabpanel role, so screen readers get plain headings; above 700px the tabs
+  come back, showing the panel last chosen. Desktop and tablet look the
+  same as before. The section is ~2,100px longer on a phone (1,089 → 3,176px).
+  styles.css ?v=v5-34, script.js ?v=v5-14.
+- Checked: platform section screenshots at 390×844 (all four panels, labels
+  and illustration captions readable), 800×900 and 1440×900 (tabs
+  unchanged); resized 1440 → 390 → 1440 with tab 3 chosen: stack, then tab 3
+  back with its role; arrow keys still move between tabs. Full-page wheel
+  scroll forward and back at 1440×900 and 390×844, with and without reduced
+  motion: no console errors, no horizontal overflow, back at the top with
+  the hero intact; page end inspected. check-content passes.
+
 ## 2026-12-22 · The hero's user count links to where hoylu.com states it
 Principle: Stanford Web Credibility Project guideline 1
 (credibility.stanford.edu/guidelines), "Make it easy to verify the accuracy

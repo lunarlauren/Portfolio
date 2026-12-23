@@ -801,19 +801,49 @@ if (closing && "IntersectionObserver" in window) {
    V3 · PRODUCT SHOWCASE TABS (section#platform)
    Four capabilities; one panel shows at a time. Arrow keys, Home and End move
    between tabs, as WAI-ARIA tabs do.
+   V5 · On phones (700px and narrower) the tabs give way to all four panels in
+   a stack: once panel 1 is read the tabs have scrolled off-screen, so the
+   other three capabilities went unseen. Stacked, each panel shows its number
+   and name (.show-kicker) and drops its tabpanel role; wider screens get the
+   tabs back on the panel last chosen.
    ============================================================================= */
 (() => {
   const tabs = [...document.querySelectorAll('.show-tabs [role="tab"]')];
   if (!tabs.length) return;
+  const grid = tabs[0].closest(".showcase-grid");
+  const list = tabs[0].parentElement;
+  const panelOf = t => document.getElementById(t.getAttribute("aria-controls"));
+  const narrow = window.matchMedia("(max-width: 700px)");
+  let current = tabs.find(t => t.getAttribute("aria-selected") === "true") || tabs[0];
   const select = (tab, focus = true) => {
+    current = tab;
     tabs.forEach(t => {
       const on = t === tab;
       t.setAttribute("aria-selected", String(on));
       t.tabIndex = on ? 0 : -1;
-      document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+      if (!narrow.matches) panelOf(t).hidden = !on;
     });
     if (focus) tab.focus();
   };
+  const layout = () => {
+    const stack = narrow.matches;
+    grid.classList.toggle("is-stacked", stack);
+    list.hidden = stack;
+    tabs.forEach(t => {
+      const panel = panelOf(t);
+      if (stack) {
+        panel.removeAttribute("role");
+        panel.removeAttribute("aria-labelledby");
+        panel.hidden = false;
+      } else {
+        panel.setAttribute("role", "tabpanel");
+        panel.setAttribute("aria-labelledby", t.id);
+      }
+    });
+    if (!stack) select(current, false);
+  };
+  layout();
+  narrow.addEventListener("change", layout);
   tabs.forEach((tab, i) => {
     tab.addEventListener("click", () => select(tab, false));
     tab.addEventListener("keydown", e => {

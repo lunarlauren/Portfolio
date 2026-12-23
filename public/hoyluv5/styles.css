@@ -1167,6 +1167,11 @@ html { scroll-snap-type: none !important; }
 .show-panel[hidden] { display: none; }
 .show-copy h3 { margin: 0 0 12px; font-size: clamp(1.5rem, 2vw, 2rem); line-height: 1.12; }
 .show-copy p { margin: 0 0 18px; color: var(--muted); font-size: 17px; line-height: 1.55; }
+.show-kicker { display: none; }
+/* V5: phones stack all four panels instead of tabs (script.js adds .is-stacked) */
+.showcase-grid.is-stacked .show-tabs { display: none; }
+.showcase-grid.is-stacked .show-panel + .show-panel { margin-top: 28px; padding-top: 40px; border-top: 1px solid var(--line); }
+.showcase-grid.is-stacked .show-kicker { display: flex; gap: 10px; align-items: baseline; margin: 0 0 10px !important; color: #fff; font-size: 15px; font-weight: 600; }
 .shot-chrome { display: flex; gap: 6px; padding: 10px 12px; background: #1b2133; }
 .shot-chrome i { width: 9px; height: 9px; border-radius: 50%; background: #3d476b; }
 @media (max-width: 960px) {
