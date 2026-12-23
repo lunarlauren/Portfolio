@@ -17,6 +17,41 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-23 · Phones held sideways can read every chapter
+Principle: nothing clipped or unreadable, on the screens the field audience
+actually uses. Every earlier run checked portrait phones, portrait tablets
+and desktop; none checked a phone turned sideways, which is how a foreman
+shows a plan to the person next to them. hoylu.com could not be fetched this
+run (permission prompts unanswered), so no words or claims changed.
+- Measured before: at 844×390 (iPhone, landscape) the page used the portrait
+  phone layout, a 200px drawing on top and each chapter's words pinned in
+  the ~120px left below it. Every chapter's card ran past the bottom of the
+  screen (chapter 7: card 83-493px on a 390px screen, the Walbridge quote and
+  its link never visible), and the first screen showed the drawing with the
+  headline cut in half and the demo button off screen (h1 at 310px).
+- Now: screens up to 960px wide and no more than 500px tall get the
+  side-by-side journey the desktop uses: the words scroll on the left, the
+  drawing stays pinned on the right. The phone journey and hero rules ask for
+  min-height: 501px, the matching desktop rules also match landscape phones,
+  and script.js isPhone uses the same query. A new block at the end of
+  styles.css scales it down (headline clamp(1.75rem, 4.4vw, 2.4rem), 15px body,
+  drawing as tall as the screen under the header) and hides the side dots and
+  the drawing's labels (a label near the top ran into the stage rail). The
+  sections after the journey keep their phone layout.
+- Portrait phones, tablets and desktop are unchanged: screenshots at 390×844,
+  375×667, 768×1024 and 1440×900 (reduced motion, 8 scroll positions each)
+  match the previous version pixel for pixel, apart from a 1×3px
+  anti-aliasing difference in one 375×667 frame.
+- styles.css ?v=v5-42, script.js ?v=v5-15.
+- Checked: 844×390, 932×430, 667×375 and 740×360, wheel scroll through the
+  journey forward and back, with and without reduced motion (740×360 reduced
+  only): every chapter's top and bottom come on screen while it is the active
+  chapter, all ten states activate in order, no console errors, no
+  horizontal overflow, back at the top with the hero active. Screenshots of
+  the hero and chapters 3, 4, 7, 8 and 9 are readable; the sections after the
+  journey at 667×375 match their phone layout. Same walk at 1440×900 and
+  390×844 (both motion settings): unchanged. check-content passes.
+
 ## 2026-12-23 · The field chapter answers "do our crews need an app?"
 Principle: answer the objection where it arises (the Dec 21 entry "Customer
 proof inside the journey, where the doubt is"). Chapter 5 ("Mark it done")

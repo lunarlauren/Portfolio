@@ -119,7 +119,7 @@ body {
   font: 16px/1.6 var(--font);
   -webkit-font-smoothing: antialiased;
 }
-@media (max-width: 960px) {
+@media (max-width: 960px) and (min-height: 501px) {
   html { scroll-behavior: auto; }     /* phones: instant jumps, no fighting the pinned drawing */
 }
 
@@ -329,10 +329,10 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   overflow: visible; overflow-x: clip;   /* the drawing may reach the screen edge, but never scrolls the page sideways */
   padding: 0;
 }
-@media (max-width: 960px) { .hero { overflow: visible; } }
+@media (max-width: 960px) and (min-height: 501px) { .hero { overflow: visible; } }
 
 .hero-copy { max-width: 580px; }
-@media (max-width: 960px) { .hero-copy { max-width: 640px; } }
+@media (max-width: 960px) and (min-height: 501px) { .hero-copy { max-width: 640px; } }
 
 /* "One visual plan for everyone who builds it." — the second line in a blue-to-coral gradient */
 .hero-copy { container-type: inline-size; }   /* lets the headline size itself to this column (cqi below) */
@@ -345,17 +345,17 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   background: linear-gradient(90deg, #8ea5fc, var(--blue) 45%, var(--coral));
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
-@media (max-width: 960px) {
+@media (max-width: 960px) and (min-height: 501px) {
   .hero h1 { margin-bottom: 14px; font-size: clamp(2.2rem, 9.4vw, 3rem); line-height: 1.04; }   /* the whole headline fits under the drawing */
 }
 
 /* "Construction planning software": plain small caps, like the chapter labels */
 .eyebrow { margin: 0 0 16px; color: var(--blue-soft); font-size: 13px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; }
-@media (max-width: 960px) { .hero .eyebrow { margin-bottom: 10px; font-size: 11px; letter-spacing: .16em; } }
+@media (max-width: 960px) and (min-height: 501px) { .hero .eyebrow { margin-bottom: 10px; font-size: 11px; letter-spacing: .16em; } }
 
 /* Intro paragraph */
 .lede { max-width: 520px; margin: 0 0 30px; color: var(--muted); font-size: clamp(18px, 1.5vw, 21px); line-height: 1.55; }
-@media (max-width: 960px) { .lede { margin-bottom: 22px; font-size: 17px; line-height: 1.5; } }
+@media (max-width: 960px) and (min-height: 501px) { .lede { margin-bottom: 22px; font-size: 17px; line-height: 1.5; } }
 
 .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; }
 @media (max-width: 700px) { .hero-actions .btn { flex: 1 1 100%; } }   /* full-width demo button on small phones */
@@ -411,7 +411,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
   column-gap: clamp(24px, 4vw, 56px);
 }
-@media (max-width: 960px) {
+@media (max-width: 960px) and (min-height: 501px) {
   .journey-grid {
     display: flex; flex-direction: column;
     --story-header: 69px;                                      /* header height incl. its border */
@@ -430,7 +430,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   padding: 48px 0;
 }
 .j-hero { min-height: calc(100vh - var(--header-h)); padding: 40px 0; }   /* the words centre on the screen below the header, level with the drawing */
-@media (min-width: 961px) {
+@media (min-width: 961px), (max-width: 960px) and (max-height: 500px) {
   .j-step { position: relative; z-index: 2; }
   /* The stage spans both columns, so each chapter gets its own row beside it. */
   .j-step[data-step="0"] { grid-row: 1; }
@@ -441,7 +441,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   .j-step[data-step="5"] { grid-row: 6; }
   .j-step[data-step="6"] { grid-row: 7; }
 }
-@media (max-width: 960px) {
+@media (max-width: 960px) and (min-height: 501px) {
   /* The hero text starts over the drawing's faded bottom edge, and stays in
      front of the drawing (z-index above the stage's 3) as it scrolls up. */
   .j-hero { position: relative; z-index: 4; min-height: 0; padding: calc(var(--art-h) - 36px) 0 28px; }
@@ -462,7 +462,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    words to the centre of the screen. "proximity" only acts when you stop close
    to one, so fast scrolling, the scrollbar and the keyboard are never blocked.
    Off on phones and for reduced motion. */
-@media (min-width: 961px) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 961px) and (prefers-reduced-motion: no-preference), (max-width: 960px) and (max-height: 500px) and (prefers-reduced-motion: no-preference) {
   html { scroll-snap-type: y proximity; scroll-padding-top: var(--header-h); }
   .j-step { scroll-snap-align: center; }
 }
@@ -475,7 +475,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    .is-on while the story is on screen and aria-current="step" to the chapter
    being read; read chapters get .is-read. Each circle's colour is --c. */
 .chapter-nav { display: none; }
-@media (min-width: 961px) {
+@media (min-width: 961px), (max-width: 960px) and (max-height: 500px) {
   .chapter-nav {
     display: block; position: fixed; z-index: 15; top: 50%; right: 30px;
     transform: translateY(-50%);
@@ -512,7 +512,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   isolation: isolate;
   pointer-events: none;                             /* clicks pass through to the text */
 }
-@media (min-width: 961px) {
+@media (min-width: 961px), (max-width: 960px) and (max-height: 500px) {
   .journey-stage {
     grid-column: 1 / -1;
     margin: 0 calc(50% - 50vw);                     /* full screen width */
@@ -520,7 +520,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
     --edge: calc((100vw - var(--content)) / 2);     /* …and the space beside it */
   }
 }
-@media (max-width: 960px) {
+@media (max-width: 960px) and (min-height: 501px) {
   .journey-grid > .journey-stage { order: -1; align-self: stretch; flex: none; }   /* first in the column: the site is the first thing you see */
   .journey-stage {
     top: var(--story-header);
@@ -548,7 +548,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 }
 /* Chapters 5 and 6 centre on the look-ahead board: a wider oval, so the
    board's corners (the master schedule line, the first tasks) aren't faded. */
-@media (min-width: 961px) {
+@media (min-width: 961px), (max-width: 960px) and (max-height: 500px) {
   :is([data-step="5"], [data-step="6"]) .stage-art {
     -webkit-mask-image: radial-gradient(farthest-side, #000 82%, transparent 100%);
     mask-image: radial-gradient(farthest-side, #000 82%, transparent 100%);
@@ -557,10 +557,10 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 /* Phones: words the camera would show below ~10px are hidden (script.js,
    sizeWords; TRAJECTORY.md pass 6); the boards read as shapes instead. */
 .site text.too-small, .site .cursor:has(text.too-small) rect { visibility: hidden; }   /* a cursor's name pill goes with its name */
-@media (max-width: 960px) {                                   /* reporting on phones: Insights alone, no strip of cut-off cards */
+@media (max-width: 960px) and (min-height: 501px) {                                   /* reporting on phones: Insights alone, no strip of cut-off cards */
   [data-step="6"][data-sub="0"] .site #cards { opacity: 0; }
 }
-@media (max-width: 960px) {
+@media (max-width: 960px) and (min-height: 501px) {
   /* Phones: a plain clip plus a page-coloured overlay for the soft edges,
      instead of a CSS mask. A mask makes the browser re-composite the whole
      zoomed drawing through it on every camera frame; the overlay is a static
@@ -620,7 +620,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    over the drawing's lower edge (a soft navy gradient keeps the text
    readable). It stays put while you read; the next card slides up to
    replace it, and cards you've passed fade out (.is-past, from script.js). */
-@media (max-width: 960px) {
+@media (max-width: 960px) and (min-height: 501px) {
   .js .j-step:not(.j-hero) > * { transform: translateY(22px); }
   .j-card {
     position: sticky; bottom: 0;
@@ -657,12 +657,12 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   .js .j-step.is-rising > .j-card { transition: transform .6s cubic-bezier(.16, 1, .3, 1); }
 }
 /* Short phones (e.g. iPhone SE): slightly smaller text so the card fits. */
-@media (max-width: 960px) and (max-height: 700px) {
+@media (max-width: 960px) and (min-height: 501px) and (max-height: 700px) {
   .j-card h2 { font-size: clamp(1.6rem, 7.2vw, 2.1rem); }
   .j-card .step-detail { font-size: 15px; }
 }
 /* Touch phones: room under the text for Safari's floating toolbar. */
-@media (max-width: 960px) and (hover: none) and (pointer: coarse) {
+@media (max-width: 960px) and (min-height: 501px) and (hover: none) and (pointer: coarse) {
   .j-card { padding-bottom: max(64px, calc(30px + env(safe-area-inset-bottom, 0px))); }
 }
 
@@ -675,7 +675,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 /* The pills sit over the drawing's box but outside it in the markup, so the
    drawing's soft faded edge never fades or clips them; they always read. */
 .art-tags { position: absolute; z-index: 3; inset: 1% 0 3% calc(var(--edge, 0px) + var(--content, 100vw) * .38); pointer-events: none; }
-@media (max-width: 960px) { .art-tags { display: none; } }   /* phones: the pinned text explains each chapter */
+@media (max-width: 960px) and (min-height: 501px) { .art-tags { display: none; } }   /* phones: the pinned text explains each chapter */
 
 /* Labels ("Weather logged", "Trades collide here"): a pill with a coloured
    dot; the colour comes from script.js (--tag). They pop up after the camera
@@ -721,7 +721,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   transition: transform .8s var(--ease-in-out);
 }
 .site.cam-moving { will-change: transform; }
-@media (max-width: 960px) { .site { transition-duration: .4s; } }   /* phones: a quicker camera (script.js waits the same .4s) */
+@media (max-width: 960px) and (min-height: 501px) { .site { transition-duration: .4s; } }   /* phones: a quicker camera (script.js waits the same .4s) */
 .site { -webkit-user-select: none; user-select: none; }   /* the drawing's words are pictures, not text to select */   /* only while moving, so the drawing re-renders sharp when it lands */
 
 /* Every layer fades in and out with the chapters. */
@@ -852,7 +852,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 .site .rain line { animation: rain .9s linear var(--d) 2; animation-play-state: paused; }   /* each drop (own delay --d) falls twice, then the slanted drops hold still */
 [data-step="4"] .site .rain line { animation-play-state: running; }
 /* Phones: a third of the drops (each moving drop repaints the drawing). */
-@media (max-width: 960px) { .site .rain line:not(:nth-child(3n + 1)) { display: none; } }
+@media (max-width: 960px) and (min-height: 501px) { .site .rain line:not(:nth-child(3n + 1)) { display: none; } }
 @keyframes rain { from { transform: translate(0, -20px); opacity: 0; } 30% { opacity: 1; } to { transform: translate(-12px, 26px); opacity: 0; } }
 
 /* --- Chapter 5: every trade wants Level 2.
@@ -924,7 +924,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   .site .dep { stroke-dashoffset: 0; }                    /* dependency lines fully drawn */
   .cm-bar, .cm-dot { transform: none; }                   /* the closing mark already built */
 }
-@media (max-width: 960px) and (prefers-reduced-motion: reduce) {
+@media (max-width: 960px) and (min-height: 501px) and (prefers-reduced-motion: reduce) {
   .js .j-step.is-past > .j-card { opacity: 0 !important; }   /* passed phone cards still hide */
   .js .j-step.is-rising:not(.is-past) > .j-card { opacity: var(--card-fade, 1) !important; }   /* and leaving ones still fade: it's not motion */
   .js .hero-copy > * { opacity: var(--line-fade, 1) !important; }   /* hero lines still fade under the drawing instead of scrolling over it */
@@ -997,7 +997,7 @@ html { scroll-snap-type: none !important; }
 [data-step="2"][data-sub="2"] .site :is(.level.lv2, .mep.lv2) { transform: translateY(-112px); }
 [data-step="2"][data-sub="2"] .site :is(.level.lv3, .mep.lv3) { transform: translateY(-172px); }
 [data-step="2"][data-sub="2"] .site :is(.level.lv4, .mep.lv4) { transform: translateY(-232px); }
-@media (min-width: 961px) {                                   /* a wider oval: the workspace and the model both stay clear of the fade */
+@media (min-width: 961px), (max-width: 960px) and (max-height: 500px) {                                   /* a wider oval: the workspace and the model both stay clear of the fade */
   [data-step="2"] .stage-art {
     -webkit-mask-image: radial-gradient(farthest-side, #000 82%, transparent 100%);
     mask-image: radial-gradient(farthest-side, #000 82%, transparent 100%);
@@ -1017,7 +1017,7 @@ html { scroll-snap-type: none !important; }
 [data-step="6"][data-sub="2"] .site .iss-st { fill: #9af371; }
 [data-step="6"][data-sub="2"] .site :is(.pin-dot, .pin-halo) { fill: var(--green); }
 [data-step="6"][data-sub="2"] .site .iss-link { opacity: 0; }
-@media (min-width: 961px) {
+@media (min-width: 961px), (max-width: 960px) and (max-height: 500px) {
   [data-step="6"][data-sub="2"] .stage-art {
     -webkit-mask-image: radial-gradient(farthest-side, #000 82%, transparent 100%);
     mask-image: radial-gradient(farthest-side, #000 82%, transparent 100%);
@@ -1060,8 +1060,8 @@ html { scroll-snap-type: none !important; }
 .lc-rail[data-phase="detail"] li[data-p="detail"]::before, .lc-rail[data-phase="build"] li[data-p="build"]::before,
 .lc-rail[data-phase="hand"] li[data-p="hand"]::before { background: var(--green); border-color: var(--green); transform: scale(1.25); }
 .journey-stage.is-offscreen .lc-rail, .journey-stage.is-done .lc-rail { opacity: 0; }
-@media (max-width: 1200px) and (min-width: 961px) { .lc-rail { font-size: 9.5px; } .lc-rail li { padding-inline: 8px; } }
-@media (max-width: 960px) {
+@media (max-width: 1200px) and (min-width: 961px), (max-width: 1200px) and (max-width: 960px) and (max-height: 500px) { .lc-rail { font-size: 9.5px; } .lc-rail li { padding-inline: 8px; } }
+@media (max-width: 960px) and (min-height: 501px) {
   /* Phones: the dots, with only the current stage named (the hero names the
      first and last), and the drawing starts below the rail. */
   .lc-rail { left: 0; right: 0; top: 4px; font-size: 0; letter-spacing: .05em; }
@@ -1109,7 +1109,7 @@ html { scroll-snap-type: none !important; }
    each chapter's colour from data-tone (blue, yellow, green, coral) rather
    than its number, so chapters can be added or reordered freely.
    ============================================================================= */
-@media (min-width: 961px) {
+@media (min-width: 961px), (max-width: 960px) and (max-height: 500px) {
   .j-step[data-step="0"] { grid-row: 1; }
   .j-step[data-step="1"] { grid-row: 2; }
   .j-step[data-step="2"] { grid-row: 3; }
@@ -1302,7 +1302,7 @@ html { scroll-snap-type: none !important; }
 .role-chips a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .team-list li:target { outline: 2px solid var(--blue-soft); outline-offset: 6px; border-radius: 4px; }
 /* Phones: a shorter drawing above the hero, so its words and the demo button land in the first screen */
-@media (max-width: 960px) {
+@media (max-width: 960px) and (min-height: 501px) {
   .journey-grid { --art-h: clamp(200px, 34svh, 360px); }
   .hero-methods { margin-bottom: 18px; font-size: 12px; }
   .logo-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1312,7 +1312,7 @@ html { scroll-snap-type: none !important; }
    screen under every chapter's words (≈316px at 768×1024). A taller drawing
    fills it; the hero's headline, demo button and proof still fit the first
    screen. Landscape phones and short windows keep the phone value. */
-@media (max-width: 960px) and (min-width: 600px) and (min-height: 880px) {
+@media (max-width: 960px) and (min-height: 501px) and (min-width: 600px) and (min-height: 880px) {
   .journey-grid { --art-h: clamp(300px, 44svh, 560px); }
 }
 
@@ -1423,12 +1423,12 @@ body:not(.show-review) .int-groups li { display: block; }
 .j-cta p { margin: 0 0 14px; color: #fff; font-size: clamp(16px, 1.3vw, 19px); font-weight: 600; line-height: 1.45; }
 .j-cta-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
 .js .j-step:not(.j-hero):not(.is-active) .j-cta p { color: var(--text-dim); }
-@media (max-width: 960px) {
+@media (max-width: 960px) and (min-height: 501px) {
   .j-cta { margin-top: 14px; padding-top: 14px; }
   .j-cta p { margin-bottom: 10px; font-size: 15px; }
   .j-cta-actions { gap: 4px 18px; }
 }
-@media (max-width: 960px) and (max-height: 700px) {
+@media (max-width: 960px) and (min-height: 501px) and (max-height: 700px) {
   .j-step[data-step="9"] .j-meta { display: none; }   /* short phones: room for the ask */
 }
 
@@ -1448,14 +1448,14 @@ body:not(.show-review) .int-groups li { display: block; }
 .j-proof-note a { display: block; width: fit-content; margin-top: 4px; color: var(--blue-soft); font-size: 13px; font-weight: 600; white-space: nowrap; }
 .js .j-step:not(.j-hero):not(.is-active) .j-proof :is(blockquote, figcaption),
 .js .j-step:not(.j-hero):not(.is-active) .j-proof-note { color: var(--text-dim); }
-@media (max-width: 960px) {
+@media (max-width: 960px) and (min-height: 501px) {
   .j-proof { margin-top: 12px; padding-left: 12px; }
   .j-proof blockquote { margin-bottom: 4px; font-size: 15px; line-height: 1.4; }
   .j-proof figcaption { font-size: 12px; }
   .j-proof-note { font-size: 14px; line-height: 1.4; }
   .j-proof-note a { margin-top: 2px; font-size: 12px; }
 }
-@media (max-width: 960px) and (max-height: 700px) {
+@media (max-width: 960px) and (min-height: 501px) and (max-height: 700px) {
   .j-step:is([data-step="3"], [data-step="4"], [data-step="5"], [data-step="6"], [data-step="7"]) .j-meta { display: none; }   /* short phones: room for the quote */
 }
 
@@ -1467,7 +1467,7 @@ body:not(.show-review) .int-groups li { display: block; }
 .hero-copy .hero-trust { margin: 0 0 26px; padding-top: 14px; }
 .hero-copy .hero-trust .hero-scale { margin: 0; }
 .hero-logos { margin: 0; }
-@media (max-width: 960px) {
+@media (max-width: 960px) and (min-height: 501px) {
   .hero-copy .hero-actions { gap: 10px 18px; margin-bottom: 14px; }
   .hero-copy .hero-trust { margin-bottom: 22px; padding-top: 12px; }
   .hero-copy .hero-trust .hero-proof { font-size: 14px; }
@@ -1521,7 +1521,7 @@ body:not(.show-review) .int-groups li { display: block; }
    straight under the proof, where each audience can find its card before the
    planning methods and the placeholder logo row. */
 .hero-copy .role-chips { margin: 0 0 22px; }
-@media (max-width: 960px) { .hero-copy .role-chips { margin-bottom: 18px; } }
+@media (max-width: 960px) and (min-height: 501px) { .hero-copy .role-chips { margin-bottom: 18px; } }
 
 /* V5 · Proof links get a full-size tap target on touch screens (Dec 21 2026).
    The "Read the story" links under the journey and team quotes, the two quote
@@ -1586,3 +1586,33 @@ body:not(.show-review) .int-groups li { display: block; }
 .btn-ghost { background: transparent; color: var(--blue-soft); border-color: var(--blue-soft); }
 .btn-ghost:hover { background: var(--blue-soft); color: #000; }
 .team-list li { scroll-margin-top: 24px; }  /* room for the :target outline below the header */
+
+/* V5 · Phones held sideways (Dec 23 2026). Screens up to 960px wide and no
+   more than 500px tall (an iPhone at 844×390, an iPhone SE at 667×375) used
+   the portrait phone layout: a 200px drawing on top and each chapter's words
+   pinned below it in the ~120px left, so most chapters were cut off (the
+   Walbridge quote and link in chapter 7 ended ~100px below the screen). They
+   now get the side-by-side journey (the hero and journey rules for
+   "(min-width: 961px)" above also match them, and the matching phone rules
+   ask for min-height: 501px; script.js isPhone uses the same query): words
+   scroll on the left, the drawing stays pinned on the right. The sections
+   after the journey keep their phone layout. This block scales the journey
+   to fit. */
+@media (max-width: 960px) and (max-height: 500px) {
+  .journey-stage { height: calc(100vh - var(--header-h)); min-height: 0; }
+  .hero h1, .j-step h2 { font-size: clamp(1.75rem, 4.4vw, 2.4rem); margin-bottom: 12px; }
+  .hero .lede { font-size: 16px; }
+  .j-step { min-height: calc(100vh - var(--header-h)); padding: 28px 0; }
+  .j-hero { padding: 24px 0; }
+  .step-label { font-size: 11px; }
+  .step-detail { font-size: 15px; line-height: 1.5; }
+  .j-meta { font-size: 12px; }
+  .j-proof blockquote { font-size: 15px; }
+  .chapter-nav { display: none; }                    /* the rail above the drawing already shows the stage */
+  .art-tags { display: none; }                       /* as on phones: the words explain each chapter, and a label near the top ran into the rail */
+  .lc-rail li { padding: 12px 10px 0; font-size: 0; }   /* dots, with only the current stage named */
+  .lc-rail[data-phase="pre"] li[data-p="pre"], .lc-rail[data-phase="schem"] li[data-p="schem"],
+  .lc-rail[data-phase="detail"] li[data-p="detail"], .lc-rail[data-phase="build"] li[data-p="build"],
+  .lc-rail[data-phase="hand"] li[data-p="hand"],
+  .lc-rail[data-phase="all"] li:is(:first-child, :last-child) { font-size: 9px; }
+}

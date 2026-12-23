@@ -244,7 +244,11 @@ const site = stage && stage.querySelector("svg.site");                 // the dr
 const labelLayer = stage && stage.querySelector(".art-tags");          // where labels and the note live
 const blueprint = site ? JSON.parse(site.dataset.blueprint) : null;    // named points and card layouts from the drawing
 
-const isPhone = window.matchMedia("(max-width: 960px)");               // same breakpoint as styles.css
+// Same breakpoint as styles.css: the phone layout (drawing on top, pinned
+// text card below) is for screens up to 960px wide AND over 500px tall.
+// Phones held sideways (≤500px tall) get the side-by-side layout instead: a
+// pinned card under a 200px drawing had only ~120px left and cut chapters off.
+const isPhone = window.matchMedia("(max-width: 960px) and (min-height: 501px)");
 const isTouch = window.matchMedia("(hover: none) and (pointer: coarse)");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
