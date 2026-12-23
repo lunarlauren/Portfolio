@@ -17,6 +17,40 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-23 · Tab brings the focused link on screen at once
+Principle: a keyboard user must see where focus is the moment it moves.
+WCAG 2.2 success criterion 2.4.11, Focus Not Obscured (minimum), asks that a
+focused component is not entirely hidden (w3.org/WAI/WCAG22/Understanding/
+focus-not-obscured-minimum). The previous run logged it as "also noted": with
+the page's smooth scrolling, the browser glided ~1s to each Tab stop, so the
+focused link sat below the fold or above the header meanwhile. hoylu.com
+could not be fetched this run (permission prompts unanswered), so no words
+or claims changed.
+- Measured before (1440×900, Tab through the whole page then Shift+Tab back,
+  186 stops, focus position read 60ms after each key): 34 stops had the
+  focused element off screen, among them every journey "Read the story"
+  link, the journey's closing demo button, both "Request a demo" buttons
+  after the proof and integrations, and the closing demo button (1,359px down
+  on a 900px screen).
+- Now: script.js switches scroll-behavior to auto while Tab or Shift+Tab is
+  pressed and restores it two frames later, so the browser's focus scroll is
+  instant. Clicks, header links and the chapter picker still glide. The same
+  walk: 4 stops flagged, and all 4 are the same in the old version after it
+  settles (three customer-story links and a team link that land with their
+  top exactly on the header's bottom edge, fully visible). Phones already
+  scrolled instantly, so 390×844 is unchanged.
+- script.js ?v=v5-16; styles.css unchanged.
+- Checked: Tab and Shift+Tab walks at 1440×900 and 390×844, with and without
+  reduced motion: no console errors, no horizontal overflow. Wheel scroll
+  through the whole page forward and back at both sizes and both motion
+  settings: every drawing scene (0-6) activates, back at the top with the
+  hero. Screenshots: the 1440 hero-chapter "Read the story" link shown with
+  its focus ring 80ms after Tab; the 390×844 first screen unchanged.
+  check-content passes.
+- Also noted (not changed): on 390×844 a Tab to chapter 7's "Read the story"
+  leaves its card at ~66-86% opacity (same in the old version); the phone
+  focus handler could scroll that card fully into view.
+
 ## 2026-12-23 · Pricing and integration answers end with a demo ask
 Principle: a FAQ answer is where a buyer's objection gets settled, so the
 answers to the buying questions should point to the next step, not just to

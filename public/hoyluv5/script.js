@@ -909,3 +909,22 @@ if (closing && "IntersectionObserver" in window) {
   window.addEventListener("resize", queue);
   update();
 })();
+
+
+/* =============================================================================
+   V5 · TAB LANDS AT ONCE — the page scrolls smoothly (styles.css §2), and the
+   browser used that same ~1s glide to bring a Tab-focused link into view, so
+   for a moment the focused link sat below the fold (WCAG 2.4.11, focus not
+   obscured). While Tab is pressed the glide is switched off, so focus and the
+   scroll arrive together; clicks and in-page links still glide.
+   ============================================================================= */
+(() => {
+  const root = document.documentElement;
+  let restore = 0;
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Tab") return;
+    root.style.scrollBehavior = "auto";
+    cancelAnimationFrame(restore);
+    restore = requestAnimationFrame(() => { restore = requestAnimationFrame(() => root.style.removeProperty("scroll-behavior")); });
+  }, true);
+})();
