@@ -1360,8 +1360,10 @@ body:not(.show-review) .int-groups li { display: block; }
 .review-switch { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; }
 @media (max-width: 700px) { .foot-grid { grid-template-columns: 1fr 1fr; } }
 
-/* --- Below the story: let the browser skip painting what's off screen ----------- */
-.v3 :is(#customers, #solutions, #integrations, #faq) { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+/* --- Below the story: rendered normally ---------------------------------------- */
+/* content-visibility: auto used to skip these four sections off screen, but its
+   900px size guess is wrong for each of them, so header links (Resources -> FAQ)
+   overshot the heading by up to ~290px on desktop. The saving was ~7ms of layout. */
 
 /* Hero order: the demo button right after the first line of copy */
 .hero-copy .hero-actions { margin: 4px 0 26px; }

@@ -17,6 +17,32 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-22 · Header links land on the section heading, not past it
+Fixes a problem measured this run. Principle: Nielsen Norman Group,
+"Anchor links" guidance (nngroup.com/articles/in-page-links): an in-page
+link must take people to the content it names, or they lose their place;
+and WCAG 2.2 SC 2.4.11, Focus Not Obscured (w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum),
+on content landing hidden under a sticky header. (hoylu.com could not be
+fetched this run; this change adds no content.)
+- Before: customers, solutions, integrations and FAQ used content-visibility:
+  auto with a 900px size guess. Their real desktop heights differ (897-1117px
+  plus padding), and the smooth scroll aims at the guessed position, so at
+  1440x900 "Resources" landed with the FAQ section 88px above the viewport:
+  the heading half under the header and the first buying question ("Does
+  Hoylu replace our master schedule?") cut off. A link to #contact
+  overshot by 289px. The guess also made the phone scrollbar jump as
+  sections (1455-1911px tall there) rendered.
+- Now those sections render normally (one CSS rule removed, with a comment
+  saying why). Measured layout cost on load: about 7ms more, LCP unchanged
+  within noise. styles.css ?v=v5-31.
+- Checked: Customers, Solutions and Resources from the header at 1280x720,
+  1440x900 and 1920x1080 each land with the section top right under the
+  header (68px; header bottom 69px); jumps to solutions, integrations, faq,
+  contact at 1440 and 390 all land at the same offset (screenshot of the
+  FAQ landing before and after). Full-page scroll forward and back at
+  1440x900 and 390x844, with and without reduced motion: no console errors,
+  no horizontal overflow, screenshots inspected. check-content passes.
+
 ## 2026-12-22 · Empty logo and badge slots move behind the review switch
 Principle: Stanford Web Credibility Project guidelines
 (credibility.stanford.edu/guidelines): "Design your site so it looks
