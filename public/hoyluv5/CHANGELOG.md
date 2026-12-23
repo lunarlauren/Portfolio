@@ -17,6 +17,38 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-23 · Big screens keep the headline at three lines, not four
+Principle: a headline is read as a phrase, and the first screen should
+show the offer, the demo button, the proof and "Built for" together (the
+Dec 21 "Built for in the first screen" entry). Every earlier run checked
+1440×900, but nobody measured how heading line breaks change as screens
+grow. hoylu.com could not be fetched this run (permission prompts
+unanswered), so no copy or claims changed.
+- Measured before: the hero and chapter headings grew with the window
+  (3.5vw, up to 59px), but the text column stops growing at about 430px
+  from ~1260px wide. So bigger screens got more lines, not bigger words:
+  at 1440 and 1920 the hero read "One visual / plan for / everyone who /
+  builds it." (4 lines; 3 at 1280), and at 1920 chapters 6 and 7 took
+  5 lines. At 1536×864 the planning-methods line ended below the fold
+  (956px) and at 1440×900 "Built for" sat at the very bottom.
+- Now: hero h1 and chapter h2s are capped at 2.75rem (44px), the size at
+  which the column stops growing. From 1280 to 1920 every heading breaks
+  the same way: hero 3 lines, chapters 2/2/2/2/3/3/4/3/2. The first screen
+  moves up by ~73px (1440: demo button 591→518px, "Built for" and the
+  methods line fully on screen; 1536×864: methods line ends at 869px, was
+  956px, so only its last 5px fall below the fold).
+- Below ~1257px wide nothing changes: screenshots at 390×844, 1024×768,
+  844×390, 768×1024 and 1240×800 (reduced motion, whole page) match the
+  previous version byte for byte.
+- styles.css ?v=v5-43; script.js unchanged.
+- Checked: wheel scroll through the whole page forward and back at
+  1440×900, 1920×1080, 1366×768 and 390×844, with and without reduced
+  motion: no console errors, no horizontal overflow, all ten journey states
+  activate, back at the top with the hero active. Settled chapters 2, 6, 7
+  and 8 end on screen at all three desktop sizes (lowest: chapter 7 at
+  696px of 1080). Screenshots of the 1440 hero and the 1920 chapter 7 are
+  readable. check-content passes.
+
 ## 2026-12-23 · Phones held sideways can read every chapter
 Principle: nothing clipped or unreadable, on the screens the field audience
 actually uses. Every earlier run checked portrait phones, portrait tablets

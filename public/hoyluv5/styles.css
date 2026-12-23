@@ -337,8 +337,9 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 /* "One visual plan for everyone who builds it." — the second line in a blue-to-coral gradient */
 .hero-copy { container-type: inline-size; }   /* lets the headline size itself to this column (cqi below) */
 /* Desktop: the headline matches the chapter headings (.j-step h2) in size and
-   wraps inside the text column rather than shrinking to fit two lines. */
-.hero h1 { max-width: 14ch; margin: 0 0 22px; font-size: clamp(2.4rem, 3.5vw, 3.7rem); line-height: 1.04; letter-spacing: -.025em; text-wrap: balance; }
+   wraps inside the text column rather than shrinking to fit two lines. Both
+   stop growing at 44px (≈1260px wide), as the column stops at ~430px. */
+.hero h1 { max-width: 14ch; margin: 0 0 22px; font-size: clamp(2.4rem, 3.5vw, 2.75rem); line-height: 1.04; letter-spacing: -.025em; text-wrap: balance; }
 .hero h1 em {
   padding-bottom: .06em; -webkit-box-decoration-break: clone; box-decoration-break: clone;   /* each wrapped line gets the full gradient */
   font-style: normal; font-weight: 700;
@@ -592,7 +593,10 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 .step-label { margin-bottom: 13px; color: var(--blue-soft); font-size: 12px; font-weight: 600; letter-spacing: .25em; text-transform: uppercase; }
 .j-step .step-label { margin-bottom: 16px; font-size: 13px; letter-spacing: .2em; }
 
-.j-step h2 { max-width: 13ch; margin-bottom: 20px; font-size: clamp(2.4rem, 3.5vw, 3.7rem); line-height: 1.04; letter-spacing: -.025em; }
+/* The cap (2.75rem, 44px) stops headings growing once the text
+   column stops growing (~430px from ~1260px up); bigger type in the same
+   column only added lines (1920px: the hero 4 lines, chapters 6-7 5 lines). */
+.j-step h2 { max-width: 13ch; margin-bottom: 20px; font-size: clamp(2.4rem, 3.5vw, 2.75rem); line-height: 1.04; letter-spacing: -.025em; }
 .j-step h2 em { font-style: normal; font-weight: 700; color: var(--accent); }
 
 .step-detail { max-width: 44ch; margin: 0; color: var(--muted); font-size: clamp(18px, 1.5vw, 21px); line-height: 1.55; }
