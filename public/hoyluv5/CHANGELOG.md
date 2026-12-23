@@ -17,6 +17,37 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-23 · FAQ answers "can the field team use it on a tablet or phone?"
+Principle: objection handling at the point of decision (the Dec 21 FAQ
+entries on adoption and security). The journey shows a framing lead marking
+work done on a tablet (chapter 5) and trades reporting from the field
+(chapter 4), but nothing said which devices Hoylu runs on, a standard
+question from construction buyers whose supers and foremen live on phones
+and iPads. Sources, both read this run: hoylu.com/app-downloads ("For
+instant access, use Hoylu on any web browser. Use across all your devices
+including Mac, iOS, Android, and Chromebook!", plus the Microsoft Teams app)
+and the support Feature FAQ ("Currently, Hoylu supports Chrome, Edge, and
+Safari browsers."). hoylu.com/meet still couldn't be fetched (permission
+prompt unanswered), so demo length and format stay unstated.
+- Now: a third FAQ question, right after "Will our superintendents and trade
+  partners actually use it?": "Can our field team use it on a tablet or
+  phone?" The answer says it runs in Chrome, Edge and Safari on iOS and
+  Android phones and tablets, Mac, Windows and Chromebook, with nothing to
+  install to get started and workspaces also opening inside Microsoft
+  Teams, and links both sources. It claims no native mobile app, offline
+  mode or pen support, since neither page mentions them.
+- The same question and answer is added to the page's FAQPage structured
+  data. Copy only; styles.css and script.js unchanged (no ?v= bump).
+- Also tried this run: an axe-core audit (WCAG 2.1 AA plus best practice) at
+  1440×900 and 390×844. It reported low contrast on the hero's "Built for",
+  methods row and customer names only when run mid fade-in; run after the
+  hero settles, it found no violations, so nothing to fix there.
+- Checked: the new answer opened at 1440×900 and 390×844 (inside the
+  column, readable, both links wrap cleanly); wheel scroll through the whole
+  page forward and back at both sizes, with and without reduced motion: no
+  console errors, no horizontal overflow, back at the top with the hero
+  intact. check-content passes.
+
 ## 2026-12-23 · The "rain stops the pour" chapter carries Swinerton's result
 Principle: proof placed where the doubt arises (the Dec 21 entry "Customer
 proof inside the journey, where the doubt is", which put quotes in chapters
