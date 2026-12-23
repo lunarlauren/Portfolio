@@ -18,11 +18,10 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 researched conversion or clarity improvement.
 
 ## 2026-12-22 · Header links land on the section heading, not past it
-Fixes a problem measured this run. Principle: Nielsen Norman Group,
-"Anchor links" guidance (nngroup.com/articles/in-page-links): an in-page
-link must take people to the content it names, or they lose their place;
-and WCAG 2.2 SC 2.4.11, Focus Not Obscured (w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum),
-on content landing hidden under a sticky header. (hoylu.com could not be
+Fixes a problem measured this run. Principle: WCAG 2.2 SC 2.4.11, Focus
+Not Obscured (w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum),
+on content landing hidden under a sticky header, and the plain rule that an
+in-page link should take people to the content it names. (hoylu.com could not be
 fetched this run; this change adds no content.)
 - Before: customers, solutions, integrations and FAQ used content-visibility:
   auto with a 900px size guess. Their real desktop heights differ (897-1117px
