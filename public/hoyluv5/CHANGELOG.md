@@ -17,6 +17,32 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-23 · The detailed-design chapter carries AFRY's result
+Principle: proof placed where the doubt arises (the Dec 21 entry "Customer
+proof inside the journey, where the doubt is"; SaaS Hero, "Landing page
+social proof: the B2B SaaS playbook"). Construction chapters 4, 6 and 7 now
+carry customer proof, but the three design chapters (1-3), where architects,
+design-build teams and owners decide whether Hoylu is for them, carried none.
+Source: the published headline of hoylu.com's AFRY story, "AFRY improves
+design phase planning accuracy and schedule visualization with Hoylu", read
+on Dec 21 for the design-team card; that run noted the story publishes no
+numbers. hoylu.com could not be fetched this run (permission prompt
+unanswered), so the line restates that headline and adds nothing else. The
+card's AFRY quote is not repeated.
+- Now: under chapter 3 ("Make the vision buildable", design pull planning),
+  a note in the same style as chapter 6's Swinerton note: "AFRY improves
+  design-phase planning accuracy and schedule visualization with Hoylu." and
+  "Read the story ↗" (new tab).
+- On short phones (≤700px tall) chapter 3 hides its "In Hoylu:" line, as
+  chapters 4, 6 and 7 do, so the note fits the pinned card.
+- styles.css ?v=v5-39; script.js unchanged.
+- Checked: chapter 3 settled at 1440×900 (card 346-884px), 390×844 (card
+  324-832px) and 375×667 (card 223-628px): note and link fully on screen and
+  readable. Wheel scroll through the whole page forward and back at 1440×900
+  and 390×844, with and without reduced motion: no console errors, no
+  horizontal overflow, back at the top with the hero intact. check-content
+  passes.
+
 ## 2026-12-23 · Secondary links and team-card demo buttons are easier to read
 Principle: all-caps text needs a readable size and only modest extra
 spacing. Butterick's Practical Typography: "Use 5–12% extra space with caps"
