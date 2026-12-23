@@ -1213,8 +1213,13 @@ html { scroll-snap-type: none !important; }
 .faq-list details:first-child { border-top: 1px solid var(--line); }
 .faq-list summary { display: flex; justify-content: space-between; gap: 16px; padding: 20px 4px; cursor: pointer; list-style: none; color: #fff; font-size: 18px; font-weight: 600; }
 .faq-list summary::-webkit-details-marker { display: none; }
-.faq-list summary::after { content: "+"; color: var(--blue-soft); font-size: 22px; line-height: 1; transition: transform .3s var(--ease); }
-.faq-list details[open] summary::after { transform: rotate(45deg); }
+/* V5: a caret, not a "+" that turns into an "x" (an x reads as "close"). NN/g
+   found the caret the clearest accordion signifier on desktop and phone
+   (nngroup.com/articles/accordion-icons). Drawn with borders so it sits on the
+   centre of the question's first line, whatever the font; turns up when open. */
+.faq-list summary::after { content: ""; flex: none; width: 9px; height: 9px; margin: 7px 6px 0 0; border: solid var(--blue-soft); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .3s var(--ease); }
+.faq-list details[open] summary::after { transform: translate(0, 5px) rotate(-135deg); }
+.faq-list summary:hover::after { border-color: #fff; }
 .faq-list summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .faq-list details p { margin: 0 4px 20px; max-width: 60ch; color: var(--muted); font-size: 16px; line-height: 1.6; }
 /* V5: the resource links follow the questions in the source, so phones show
@@ -1335,8 +1340,7 @@ html { scroll-snap-type: none !important; }
 .int-groups li strong { grid-column: 2; }
 .int-groups li .ph-mini { grid-row: span 2; min-height: 44px; padding: 2px; font-size: 9px; }
 
-/* --- FAQ: the "+" is decoration only ---------------------------------------------- */
-.faq-list summary::after { content: "+" / ""; }
+/* --- FAQ: the caret is decoration only (drawn with borders, no text) ------------- */
 
 /* --- Review notes: hidden unless switched on in the footer ----------------------- */
 .review-note { display: none; }

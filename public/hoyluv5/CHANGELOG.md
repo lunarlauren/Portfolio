@@ -17,6 +17,30 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-22 · FAQ questions show a caret, not a "+" that turns into an "x"
+Principle: Nielsen Norman Group, "Accordion Icons: Which Signifiers Work
+Best?" (nngroup.com/articles/accordion-icons, 136-person first-click study):
+"Use a caret icon to designate an accordion, whether on desktop or mobile."
+The caret was the only icon that clearly told people the content opens on
+the same page; a plus did no better than no icon. (hoylu.com could not be
+fetched this run; this change adds no content.)
+- Before: each buying question in "Good to know before you start" ended in a
+  22px "+" text glyph that rotated into an "x" when open (an x reads as
+  "close" or "remove"). As a text glyph it sat above the centre of the
+  question's first line on both desktop and phone.
+- Now a border-drawn caret points down when closed and turns up when open,
+  centred on the first line at any width; it whitens on hover. Same
+  <details>/<summary> markup, so keyboard and screen-reader behaviour is
+  unchanged; the caret has no text content, so nothing extra is announced
+  (the old "+" / "" alt-text rule is gone with the glyph). Reduced motion
+  drops the turn animation through the existing global rule.
+  styles.css ?v=v5-32.
+- Checked: FAQ with one answer open at 1440x900 and 390x844 (screenshots
+  before and after). Full-page wheel scroll forward and back at both sizes,
+  with and without reduced motion: no console errors, no horizontal
+  overflow; journey chapter 6 and the page end inspected in screenshots.
+  check-content passes.
+
 ## 2026-12-22 · Header links land on the section heading, not past it
 Fixes a problem measured this run. Principle: WCAG 2.2 SC 2.4.11, Focus
 Not Obscured (w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum),
