@@ -17,6 +17,38 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-23 · On phones, Tab shows the focused story link at full strength
+Principle: WCAG 2.2 success criterion 2.4.11, Focus Not Obscured (minimum)
+(w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum), and 1.4.3
+contrast: a focused link has to be visible, not faded into the background.
+The previous run logged this as "also noted"; measuring it showed it was
+worse than noted. hoylu.com was not needed: no words or claims changed.
+- Measured before (390×844, Tab through the page and Shift+Tab back, focus
+  read 600ms after each key so every transition had settled): Tab to
+  chapter 7's "Read the story" left its card at opacity 0, the focused link
+  invisible. Shift+Tab left chapter 7's card at 78%; read 150ms after the
+  key, Shift+Tab showed the links in chapters 3-7 ("Read the story" and
+  "Supported browsers") at 17-88% opacity.
+- Cause: the phone focus handler read each card's fade before the browser
+  scrolled the focused link into view, so it acted on stale values; and its
+  target (the chapter's top) still leaves chapter 7's card rising, because
+  that chapter's track is shorter than the screen.
+- Now: script.js checks two frames after focus moves, recomputes the fades
+  for where the page actually is, scrolls to where the card is pinned to the
+  screen's bottom (the chapter's top, or earlier when its track is shorter
+  than the screen), and skips the card's .35s fade-in so it lands at full
+  strength. Same walks after: no focused link below 100% opacity or off
+  screen at 150ms or 600ms, with and without reduced motion. Desktop is
+  untouched (the handler is phone-only).
+- script.js ?v=v5-17; styles.css unchanged.
+- Checked: wheel scroll through the whole page forward and back at 1440×900
+  and 390×844, with and without reduced motion: no console errors, no
+  horizontal overflow, every drawing scene (0-6) activates, back at the top
+  with the hero. Tab walk at 1440×900: no focused element off screen beyond
+  the header's own links. Screenshots: 390×844 after Tab into chapter 7 and
+  after Shift+Tab into chapter 6, both cards fully shown with the link's
+  focus ring; the 1440×900 first screen unchanged. check-content passes.
+
 ## 2026-12-23 · Tab brings the focused link on screen at once
 Principle: a keyboard user must see where focus is the moment it moves.
 WCAG 2.2 success criterion 2.4.11, Focus Not Obscured (minimum), asks that a

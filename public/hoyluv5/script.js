@@ -704,18 +704,39 @@ if (stage && site && chapters.length) {
   // Phones: faded hero lines and chapter cards stay in the reading and Tab
   // order (they're only untappable), so when keyboard or switch focus lands
   // in one, scroll back to where it is fully shown: just below the drawing
-  // for a hero line, the start of its chapter for a card.
+  // for a hero line; for a card, the start of its chapter, or a little before
+  // if the chapter's track is shorter than the screen.
+  // V5 · The check waits two frames: focusin fires before the browser scrolls
+  // the focused link into view, so the fade read at that moment was stale and
+  // Tab or Shift+Tab could leave a "Read the story" link at 0-88% opacity.
+  // After the browser's own scroll, the fades are recomputed for where the
+  // page now is, and only then is the focused text moved fully into view.
+  let focusCheck = 0;
   document.addEventListener("focusin", event => {
     if (!isPhone.matches) return;
     const t = event.target;
-    let top = null;
-    const line = L.lines.find(l => l.o !== null && l.o < 1 && l.el.contains(t));
-    if (line) top = Math.max(0, line.top - L.artEdge);          // the line sits just below the drawing, fully shown
-    else {
-      const st = L.steps.find(s => s.card && s.o !== null && s.o < 1 && s.card.contains(t));
-      if (st) top = st.top;
-    }
-    if (top !== null) window.scrollTo({ top, behavior: "instant" });
+    cancelAnimationFrame(focusCheck);
+    focusCheck = requestAnimationFrame(() => { focusCheck = requestAnimationFrame(() => {
+      if (document.activeElement !== t) return;
+      const y = window.scrollY;
+      fadeCards(y);
+      let top = null;
+      const line = L.lines.find(l => l.el.contains(t));
+      if (line) {
+        const span = Math.max(56, line.h * .7);
+        if (line.top - y - L.artEdge + span < span) top = Math.max(0, line.top - L.artEdge);   // the line sits just below the drawing, fully shown
+      } else {
+        const st = L.steps.find(s => s.card && s.card.contains(t));
+        if (st && st.o !== null && st.o < 1) top = Math.max(0, Math.min(st.top, st.bottom - L.vh));   // its card pinned to the screen's bottom, even when the chapter's track is shorter than the screen
+      }
+      if (top === null || Math.abs(top - y) <= 1) return;
+      // Land fully shown at once: no .35s fade-in on the card being focused.
+      const card = t.closest(".j-card");
+      if (card) card.style.transition = "none";
+      window.scrollTo({ top, behavior: "instant" });
+      onScroll();
+      if (card) requestAnimationFrame(() => requestAnimationFrame(() => card.style.removeProperty("transition")));
+    }); });
   });
   let ticking = false;    // at most one check per frame
   const requestScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };
