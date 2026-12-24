@@ -17,6 +17,31 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-24 · The schematic-design chapter carries a contractor's tender story
+Principle: proof works best at the moment of the claim it supports (place
+testimonials beside the matching feature or objection; NN/g and Baymard
+guidance on contextual social proof), and the early design chapters were
+the only stretch of the journey with no customer voice. Source: hoylu.com,
+"AF Gruppen preserves Viking history for future generations with Hoylu"
+(hoylu.com/af-gruppen-preserves-viking-history-for-future-generations-with-
+hoylu/), found by web search and read this run; not previously used on the
+page.
+- Before: chapter 2 (schematic design) said the owner can share the tender
+  package with bidders, with nothing to show a real team doing that; chapters
+  3-8 each had a story or quote.
+- Now: chapter 2 quotes Maria Bagdasaryan, BIM and VDC coordinator, AF
+  Gruppen, on the Viking Age Museum in Oslo, verbatim: "When we gave the
+  tender to Statsbygg, we used it to visualize our plan for the design
+  phase." The caption links the story. No figure was added: the story
+  publishes no quantified result.
+- index.html only; styles.css and script.js unchanged (no ?v bump).
+- Checked: wheel scroll through the whole page forward and back at 1440x900,
+  390x844 and 844x390, with and without reduced motion: steps 0-9 all
+  activate, back at the top with the hero active, no console errors, no
+  horizontal overflow. Screenshots of chapter 2 at 1440x900, 390x844 and
+  844x390 inspected: the quote and story link sit fully on screen and
+  readable, the drawing is not covered. check-content passes.
+
 ## 2026-12-23 · The owners card quotes the owner's side, with a published result
 Principle: a testimonial persuades most when it comes from someone in the
 reader's role (similarity; Cialdini, "Influence"), and a specific, attributed
