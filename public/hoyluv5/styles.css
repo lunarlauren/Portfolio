@@ -1214,6 +1214,20 @@ html { scroll-snap-type: none !important; }
 .team-list h3 { margin: 0 0 8px; font-size: 20px; }
 .team-list p { margin: 0 0 12px; color: var(--muted); font-size: 16px; line-height: 1.55; }
 @media (max-width: 960px) { .team-list { grid-template-columns: 1fr; } .team-list li { grid-template-columns: 120px 1fr; gap: 16px; } }
+/* Side-by-side team cards line up row by row: team name, description, quote
+   and demo button start at the same height in both cards, so readers can
+   compare teams across the row instead of hunting for each card's heading
+   (centred content left them 10-40px apart). Each card spans four shared row
+   tracks (subgrid); its text column reuses them. Phones and tablets stack the
+   cards, so this applies only to the two-column layout. */
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 961px) {
+    .team-list li { grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; }
+    .team-list li > .vg { grid-row: 1 / -1; align-self: center; }
+    .team-list li > div { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; align-items: start; }
+    .team-list li > div > .team-actions { align-self: start; }
+  }
+}
 
 /* --- Integrations ---------------------------------------------------------- */
 .int-lede { max-width: 60ch; margin: -14px 0 34px; color: var(--muted); font-size: 18px; line-height: 1.55; }

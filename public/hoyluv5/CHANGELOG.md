@@ -17,6 +17,33 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-23 · Side-by-side team cards line up row by row
+Principle: alignment. Content placed on shared lines is grouped and compared
+faster; misaligned starts make the eye hunt for each item (NN/g, "Using
+Grids in Interface Designs", nngroup.com/articles/using-grids-in-interface-
+designs/, paraphrased: this run had no web access, as hoylu.com fetches were
+not approved, so no claims were added or changed).
+- Before: at desktop widths (961px and up) the Solutions section shows the
+  four team cards two per row, each card's text centred against its drawing.
+  Because the cards' texts differ in length, the team names, quotes and
+  "Request a demo" buttons started at different heights: at 1440x900 the GC
+  and trade-partner headings were 19px apart and their demo buttons 2px, the
+  owner and design-team quotes about 30px apart.
+- Now: each pair of cards shares four row tracks (CSS subgrid), so team
+  name, description, quote and demo button start on the same line across the
+  row (measured: identical tops at 1440, 1024 and 961px wide). Drawings stay
+  centred beside the text. Phones and tablets, which stack the cards, are
+  unchanged; browsers without subgrid keep the old layout.
+- styles.css only, ?v=v5-47; index.html (version bump) and script.js
+  otherwise unchanged.
+- Checked: wheel scroll through the whole page forward and back at 1440x900
+  and 390x844, with and without reduced motion: steps 0-9 all activate, back
+  at the top with the hero active, no console errors, no horizontal overflow.
+  Screenshots of Solutions at 1440x900, 1024x768 and 390x844 inspected:
+  cards aligned, nothing clipped; the hero "Owners" chip still lands on the
+  owner card with its focus outline. axe-core reports no violations.
+  check-content passes.
+
 ## 2026-12-23 · Platform links show the capability, not an unrelated team page
 Principle: information scent. A link should say where it goes and match the
 content around it. NN/g, "Information Scent: How Users Decide Where to Go
