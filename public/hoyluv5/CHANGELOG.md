@@ -17,6 +17,35 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-24 · The hero's user count adds "25% of the ENR Top 100"
+Principle: in B2B, authority proof that a buyer's peers already use the
+product lowers perceived risk most when it sits beside the first call to
+action; for North American general contractors, the ENR Top 100 is the
+peer list they measure themselves against. A bare user count says "popular";
+"a quarter of the ENR Top 100" says "contractors like you". Source:
+hoylu.com's own press release "Hoylu aligns its platform around a new
+vision" (October 20, 2026), first body paragraph: "More than 130,000 users
+rely on Hoylu to plan complex projects ... including 25 percent of the ENR
+Top 100" (https://www.hoylu.com/hoylu-aligns-its-platform-around-a-new-vision-for-connected-construction-planning-and-collaboration/,
+read this run). hoylu.com's homepage (also read) still leads with "Hear from
+our 130,000+ users" and doesn't mention ENR.
+- Now: "130,000+ users plan with Hoylu, including 25% of the ENR Top 100"
+  (was "..., from general contractors to trade partners", which the "Built
+  for" row right below already says). The line links to that press release,
+  which states both figures, instead of the About page. "ENR" carries an
+  abbr title (Engineering News-Record); "ENR Top 100" and the arrow don't
+  split across lines.
+- styles.css: .hero-scale abbr has no dotted underline. ?v=v5-57. No
+  script.js change.
+- Checked: 1440x900 and 390x844, normal and reduced motion: the line wraps
+  as "...including 25% of the / ENR Top 100 ↗" on both, wheel scroll forward
+  (chapters 0-9 activate) and back (9-0) to the top, no console errors, no
+  horizontal overflow. axe-core (WCAG 2.2 AA + best practice) reports no
+  violations at either size. check-content passes.
+- Noted for a later run: the same release says Hoylu sits alongside
+  Procore; the Veidekke Sweden story (Excel short-interval planning, "It's
+  a better-used Excel") could answer a "we plan in Excel" objection.
+
 ## 2026-12-24 · Printing or saving as PDF gives a readable handout
 Principle: B2B purchases are made by a buying group, and the person who finds
 the page usually has to pass it on to colleagues who never visit it; a page
