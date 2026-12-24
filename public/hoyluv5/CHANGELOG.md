@@ -47,9 +47,10 @@ board, "Daily planning" over the 78% PPC ring, and even at 390×844 chapters
   On those screens the drawing in quote chapters is smaller (about 100-150px
   tall); the trade-off is a smaller picture for readable words and proof.
 - styles.css ?v=v5-53, script.js ?v=v5-18.
-- Checked: every chapter screenshotted settled at 375×667, 390×664 and
-  390×844 (before and after): headlines, quotes and links clear of the
-  drawing at all three. Chapters 2 and 8 at 390×664 with reduced motion:
+- Checked: every chapter screenshotted settled at 375×667 and 390×844
+  before and after, and at 390×664 after (before was measured, not
+  screenshotted): headlines, quotes and links clear of the drawing at all
+  three. Chapters 2 and 8 at 390×664 with reduced motion:
   same. The chapter 7 → 8 handover screenshotted frame by frame at 390×664:
   no flash. Chapter 8 at 1440×900: unchanged (no --fit-h on desktop).
   Wheel scroll through the whole page forward and back at 1440×900, 390×844
