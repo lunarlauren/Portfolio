@@ -17,6 +17,35 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-24 · The "rain stops the pour" chapter quotes the project manager behind the result
+Principle: a named person's own words persuade more than a vendor headline
+(attributed testimonials beat unattributed claims; Cialdini, "Influence";
+NN/g on credible social proof), and proof belongs beside the claim it
+backs. Chapter 6 was the last construction chapter whose proof was only
+Hoylu's story headline: the 2026-12-23 run couldn't fetch hoylu.com, so it
+restated the title. Source: hoylu.com, "Swinerton's healthcare division sees
+schedule gains and improved variance management with Hoylu"
+(hoylu.com/swinertons-healthcare-division-sees-schedule-gains-and-improved-
+variance-management-with-hoylu/), found by web search and read this run.
+- Before: a note restating the story's headline under "Rain stops the pour.
+  The reason goes on the task."
+- Now: a quote from Brian Brodsky, Senior project manager, Swinerton, on his
+  hospital MEP retrofits, verbatim: "If a task doesn't happen, it forces you
+  to evaluate all the next steps…" (the ellipsis marks where his sentence
+  goes on). It matches the chapter's claim that the team sees the dependent
+  work and agrees the next move. Same j-proof style as chapters 2, 4, 7 and
+  8, with a "Read the story" link. His 20-40% figure stays in Customers and
+  isn't repeated; nothing invented.
+- styles.css comment only (?v=v5-50); script.js unchanged.
+- Checked: wheel scroll through the whole page forward and back at 1440x900,
+  390x844, 844x390 and 375x667, with and without reduced motion: steps 0-9
+  all activate, back at the top with the hero active, no console errors, no
+  horizontal overflow. Chapter 6 active: the quote sits inside the card and
+  on screen at every size (proof bottom 601/900, 733/844, 604/667; sideways
+  it scrolls into view with the card). Screenshots at 1440x900, 390x844 and
+  844x390 inspected: quote, name and link readable, drawing uncovered.
+  check-content passes.
+
 ## 2026-12-24 · The schematic-design chapter carries a contractor's tender story
 Principle: proof works best at the moment of the claim it supports (place
 testimonials beside the matching feature or objection; NN/g and Baymard
