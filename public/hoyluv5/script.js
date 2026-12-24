@@ -1030,3 +1030,17 @@ if (closing && "IntersectionObserver" in window) {
     link.focus({ preventScroll: true });
   });
 })();
+
+/* =============================================================================
+   PRINTING: OPEN THE FAQ ANSWERS
+   A printed or PDF copy should carry the answers, not just the questions.
+   Closed answers are opened for the print and closed again afterwards.
+   ============================================================================= */
+(() => {
+  let opened = [];
+  addEventListener("beforeprint", () => {
+    opened = [...document.querySelectorAll("details:not([open])")];
+    opened.forEach(d => { d.open = true; });
+  });
+  addEventListener("afterprint", () => { opened.forEach(d => { d.open = false; }); opened = []; });
+})();

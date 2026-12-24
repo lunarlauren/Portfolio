@@ -1724,3 +1724,89 @@ body:not(.show-review) .int-groups li { display: block; }
 
   .site-nav a[aria-current="location"]:not(.btn) { text-decoration: underline 2px; text-underline-offset: 6px; }
 }
+
+
+/* =============================================================================
+   §PRINT  PRINTING AND "SAVE AS PDF"
+   Buying committees pass pages around as PDFs and printouts. Printed as it
+   was, the page ran to 17 mostly blank pages: "Skip to content" on every
+   page, the headline's second line missing (gradient text needs a background
+   that print drops), white logo letters on white, light chapter text,
+   closed FAQ answers and three platform panels left out. Here: dark text on
+   white, one column, no scroll machinery, every platform panel and FAQ answer
+   (script.js opens them for the print), the demo address spelled out under
+   each "Request a demo", and the concept note shown so a printout can't pass
+   for an official Hoylu page.
+   ============================================================================= */
+@media print {
+  @page { margin: 16mm 14mm; }
+  :root {
+    --bg: #fff; --text: #1b2236; --muted: #3a4462; --text-dim: #3a4462;
+    --line: #c9cfdf; --blue-soft: #3d5bd9; --accent: #3d5bd9; --green: #1b7f43;
+  }
+  html, body { background: #fff !important; color: var(--text); font-size: 11pt; }
+  html { scroll-snap-type: none !important; }
+
+  /* Screen-only furniture */
+  .skip-link, .draft-bar, .bg-hexes, .read-progress, .nav-toggle, .site-nav,
+  .header-demo, .chapter-nav, .journey-stage, .skip-journey, .show-tabs,
+  .shot-frame, .review-switch, .back-to-platform, .close-mark, .close-site,
+  .hero-logos, .role-chips { display: none !important; }
+
+  /* Header: logo only, on a navy plate so its white letters show */
+  .site-header { position: static; background: none; backdrop-filter: none; border: 0; }
+  .wordmark { display: inline-block; padding: 6px 10px; border-radius: 4px;
+    background: #252d43; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .wrap { max-width: none; padding-inline: 0; }
+  .section { padding: 18pt 0; }
+
+  /* The journey: one column of chapters, no scroll tracks or sticky cards */
+  .journey-grid { display: block !important; padding: 0 !important; }
+  .j-step, .j-hero, .j-step:not(.j-hero) {
+    position: static !important; min-height: 0 !important; padding: 10pt 0 !important;
+    opacity: 1 !important; transform: none !important; display: block !important;
+  }
+  .j-card, .js .j-step.is-past > .j-card, .js .j-step > .j-card {
+    position: static !important; opacity: 1 !important; transform: none !important;
+    display: block !important; margin: 0 !important; min-height: 0 !important;
+    background: none !important; box-shadow: none !important; padding: 0 !important; }
+  .js .j-step:not(.j-hero) > * { transform: none !important; }
+  .j-step, .j-card, .show-panel, .team-card, details, .j-proof, figure, blockquote,
+  .demo-prep li { break-inside: avoid; }
+  h1, h2, h3, .step-label, .eyebrow { break-after: avoid; }
+  .js .j-step:not(.j-hero):not(.is-active) :is(h2, h2 em, .step-label, .step-detail) { color: inherit; }
+  .j-step h2 em, .section h2 em, .closing-hoylu h2 em { color: var(--blue-soft) !important; }
+
+  /* Text: many rules set white on navy directly, so print resets them all to
+     ink, then gives links and the second line of each heading brand blue. */
+  .site-header *, main *, .site-footer * { color: #1b2236 !important; }
+  main a, main a *, .site-footer a, .site-footer a *, h1 em, h2 em { color: #3d5bd9 !important; }
+  .int-groups li, .team-proof, .j-proof { break-inside: avoid; }
+  .int-groups h3 { break-after: avoid; }
+
+  /* Headline: solid brand blue instead of gradient-clipped text */
+  .hero h1 { max-width: none; font-size: 26pt; }
+  .hero h1 em { background: none !important; color: var(--blue-soft) !important;
+    -webkit-text-fill-color: currentColor; }
+  h1, h2, h3, strong { color: var(--text); }
+
+  /* Platform: every panel, one after another */
+  .showcase-grid { display: block !important; }
+  .show-panel, .show-panel[hidden] { display: block !important; margin: 0 0 12pt; }
+
+  /* Buttons print as plain links with the address written out */
+  .btn { background: none !important; color: var(--blue-soft) !important; border: 0 !important;
+    padding: 0 !important; box-shadow: none !important; }
+  .btn[href^="http"]::after, .foot-demo::after {
+    content: " · " attr(href); font-weight: 400; letter-spacing: 0; text-transform: none;
+  }
+
+  /* FAQ: answers shown (script.js opens them before printing) */
+  details > summary::after, details > summary::before { display: none !important; }
+
+  /* Closing and footer */
+  .closing-hoylu { min-height: 0 !important; padding: 18pt 0 !important; }
+  .concept-footnote.review-note { display: block !important; color: var(--muted); }
+  .site-footer { background: none !important; }
+  .foot-grid { break-inside: avoid; }
+}

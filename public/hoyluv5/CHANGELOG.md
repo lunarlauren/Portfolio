@@ -17,6 +17,42 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-24 · Printing or saving as PDF gives a readable handout
+Principle: B2B purchases are made by a buying group, and the person who finds
+the page usually has to pass it on to colleagues who never visit it; a page
+that prints or saves to PDF cleanly is how it travels. References: Gartner's
+B2B buying journey research (buying groups, "buyer enablement") and the
+long-standing print-stylesheet practice (MDN "Printing", @media print; known
+references, not fetched this run: hoylu.com/meet and /pricing fetches were
+refused while unattended, so no Hoylu facts were researched and no words or
+claims changed).
+Problem shown: Chrome's print to PDF (A4) gave 17 pages: "Skip to content"
+printed at the foot of every page, the headline's second line was missing
+(gradient-clipped text has no background in print), the logo's white
+letters vanished, most chapters took a page each and were clipped at the
+left edge (the phone card layout applied at paper width), headings and
+quotes printed in near-white, three of the four platform panels and all
+eight FAQ answers were left out, and the review checkbox printed.
+- Now (styles.css, last block, @media print only; screens are unchanged):
+  dark text on white with links and second heading lines in brand blue; the
+  logo on a navy plate; one column of chapters with no scroll tracks, pinned
+  cards or drawings; every platform panel (placeholder screenshots left out);
+  each "Request a demo" prints with its address (hoylu.com/meet/) written
+  out; the concept footnote prints, so a handout can't pass for an official
+  Hoylu page; draft bar, menus, chapter dots, review switch and Back button
+  hidden; cards, quotes and answers kept whole across page breaks.
+- script.js: on beforeprint, closed FAQ answers open for the print and close
+  again on afterprint.
+- styles.css ?v=v5-56, script.js ?v=v5-20.
+- Checked: Chrome print to PDF (A4) now 14 pages, every page rendered and
+  inspected: whole headline, logo readable, no clipped text, FAQ answers and
+  all four platform panels present, no "Skip to content" or review switch,
+  concept note and "Not an official Hoylu property" present. Screen at
+  1440x900, 390x844 and 390x844 with reduced motion: wheel scroll forward
+  (chapters 0-9 all activate) and back (all again) to the top, hero and
+  platform screenshots unchanged, FAQ answers still closed after printing,
+  no console errors, no horizontal overflow. check-content passes.
+
 ## 2026-12-24 · Windows contrast themes keep the logo and the "you are here" markers
 Principle: a page must still make sense when the viewer's operating system
 replaces its colours. Windows contrast themes (CSS forced-colors mode) repaint
