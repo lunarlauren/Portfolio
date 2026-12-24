@@ -17,6 +17,31 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-24 · "Will they actually use it?" says how long it takes to learn
+Principle: answer the buyer's biggest objection with a specific, attributed
+fact. In construction software the doubt behind a demo request is rarely
+"does it work?" but "will superintendents and trades take it up, and how
+much training does that cost?" The FAQ answered who adopts it (EllisDon, W. M.
+Jordan) but never how long it takes to learn.
+Source, read this run: hoylu.com, "Sweco keeps the East Link project on
+track with Hoylu" (hoylu.com/sweco-keeps-the-east-link-project-on-track-with-hoylu/),
+where Henrik Karlsson says "We haven't spent a lot of time training people.
+After thirty minutes, one hour, everybody can do it." Also read, not used:
+the Veidekke Sickla story (no published result) and Hoylu for Construction.
+Searched for a published handover or pre-design customer story to give
+chapters 1 and 9 proof; hoylu.com has none, so those chapters stay as they are.
+- Now: the "Will our superintendents and trade partners actually use it?"
+  answer adds Karlsson's two sentences, quoted verbatim, and a "Sweco's
+  story" link beside the EllisDon and W. M. Jordan links. The FAQPage
+  JSON-LD was rebuilt with --faq-only, so it matches. Karlsson is already
+  introduced in the owners card, so no new name or claim enters the page.
+- No styles.css or script.js change, so no ?v= bump.
+- Checked: in Chrome at 1440x900, 390x844 and 390x844 with reduced motion,
+  the answer opened and screenshotted: readable, links wrap cleanly, no
+  overlap. Wheel scroll through the whole page forward (steps 0-9 all
+  activate) and back to the top in all three; no console errors, no
+  horizontal overflow. check-content passes.
+
 ## 2026-12-24 · A "Back to the platform" button after the platform's jump-up links
 Principle: an in-page jump can disorient, so give people a way back to where
 they were. NN/g, "Anchors OK? Re-Assessing In-Page Links" (Amy Schade,
