@@ -1150,6 +1150,7 @@ html { scroll-snap-type: none !important; }
 .skip-journey { display: inline-block; margin-top: 18px; color: #8f9cc9; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .skip-journey:hover { color: #fff; }
 .v3 .section { padding: clamp(72px, 11vh, 128px) 0; position: relative; z-index: 5; }
+@media (max-width: 960px) { .v3 .section { padding-block: 64px; } }   /* phones and tablets: the 64px set in §1 (line 140), which this rule's higher specificity used to override with 11vh (93px at 390x844) */
 .v3 .section h2 { margin: 10px 0 34px; font-size: clamp(2.1rem, 3.4vw, 3.4rem); line-height: 1.04; letter-spacing: -.025em; font-weight: 400; max-width: 22ch; text-wrap: balance; }
 .v3 .section h2 em { font-style: normal; font-weight: 700; color: var(--blue-soft); }
 .fine { margin: 26px 0 0; color: #8f9cc9; font-size: 13px; line-height: 1.6; }

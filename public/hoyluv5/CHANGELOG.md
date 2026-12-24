@@ -17,6 +17,29 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-23 · Phones scroll through less empty space between sections
+Principle: on a phone, every blank screen-fifth is a scroll the reader has
+to make before the next heading, and long empty bands read as "the page has
+ended" (NN/g, "Scrolling and Attention", nngroup.com/articles/scrolling-and-
+attention/, paraphrased: attention falls off with each screen scrolled).
+This run had no web access (hoylu.com fetches were not approved), so no
+claims were added or changed.
+- Before: styles.css §1 sets sections to 64px top and bottom at 960px and
+  narrower, but the later V3 rule `.v3 .section` (11vh, min 72px) has higher
+  specificity and always won. Measured at 390x844: 93px padding, so 186px of
+  empty dark background between Customers, Solutions, Integrations and FAQ
+  (22% of the screen each time).
+- Now: a phone/tablet override restores the intended 64px: 128px between
+  those sections (measured), 64px above Platform; page 288px shorter at
+  390x844. Desktop (961px and up) unchanged: still 99px / 198px at 1440x900.
+- styles.css only, ?v=v5-48; script.js unchanged.
+- Checked: wheel scroll through the whole page forward and back at 1440x900
+  and 390x844, with and without reduced motion: steps 0-9 all activate, back
+  at the top with the hero active, no console errors, no horizontal overflow.
+  Phone screenshots of each section's start (Platform through Contact)
+  inspected: headings clear of the header, nothing clipped. check-content
+  passes.
+
 ## 2026-12-23 · Side-by-side team cards line up row by row
 Principle: alignment. Content placed on shared lines is grouped and compared
 faster; misaligned starts make the eye hunt for each item (NN/g, "Using
