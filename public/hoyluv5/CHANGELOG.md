@@ -17,6 +17,38 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-24 · The detailed-design chapter quotes AFRY's design manager
+Principle: a named person's own words persuade more than a vendor headline
+(attributed testimonials beat unattributed claims; Cialdini, "Influence";
+NN/g on credible social proof), and proof belongs beside the claim it
+backs. After the 2026-12-24 Swinerton change, chapter 3 was the last
+journey chapter whose proof only restated a hoylu.com story headline.
+Source: hoylu.com, "AFRY improves design phase planning accuracy and
+schedule visualization with Hoylu" (hoylu.com/afry-improves-design-phase-
+planning-accuracy-and-schedule-visualization-with-hoylu/), found by web
+search and read this run.
+- Before: a note restating the story's headline under "Make the vision
+  buildable."
+- Now: a quote from Aleksander Svien, Design manager, AFRY, verbatim: "When
+  we do the backwards planning, we see that we need so much more time than
+  we thought in advance." It backs the chapter's claim that each discipline
+  pull-plans its deliverables and sees what depends on what. Same j-proof
+  style as chapters 2, 4, 6, 7 and 8, with a "Read the story" link. The
+  story publishes no quantified result, so none is added; his other quote
+  stays on the design-team card and isn't repeated. The story names no
+  project, so the caption says "design-phase planning, Oslo" (where the
+  story places his team).
+- styles.css comment only (?v=v5-51): p.j-proof-note now serves only the
+  field chapter's supported-browsers fact. script.js unchanged.
+- Checked: wheel scroll through the whole page forward and back at 1440x900,
+  390x844, 844x390 and 375x667, plus 1440x900 and 390x844 with reduced
+  motion: steps 0-9 all activate, back at the top with the hero active, no
+  console errors, no horizontal overflow. Chapter 3 active: the quote sits
+  inside the card (proof bottom 784/900, 814/844, 637/667; sideways it
+  scrolls into view with the card, 136-290/390). Screenshots at 1440x900,
+  390x844 and 844x390 inspected: quote, name and link readable, drawing
+  uncovered. check-content passes.
+
 ## 2026-12-24 · The "rain stops the pour" chapter quotes the project manager behind the result
 Principle: a named person's own words persuade more than a vendor headline
 (attributed testimonials beat unattributed claims; Cialdini, "Influence";

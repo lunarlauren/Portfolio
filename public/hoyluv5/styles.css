@@ -1474,10 +1474,9 @@ body:not(.show-review) .int-groups li { display: block; }
    chapter (7) a Walbridge project director's, the reporting chapter (8) a
    DAVIS superintendent's on PPC. Verbatim from hoylu.com stories.
    The variance chapter (6) a Swinerton project manager's, on re-planning when
-   a task doesn't happen. The detailed-design chapter (3) carries the published
-   headline of AFRY's story (p.j-proof-note: a result in Hoylu's words, not a
-   quote). The field chapter (5) answers "do crews need
-   an app?" with the supported-browsers fact from Hoylu's feature FAQ. */
+   a task doesn't happen. The detailed-design chapter (3) an AFRY design
+   manager's, on what backwards (pull) planning reveals. The field chapter (5)
+   (p.j-proof-note: a fact, not a quote) answers "do crews need an app?" with the supported-browsers fact from Hoylu's feature FAQ. */
 .j-proof { max-width: 44ch; margin: 22px 0 0; padding-left: 16px; border-left: 3px solid var(--accent, var(--blue-soft)); }
 .j-proof blockquote { margin: 0 0 6px; color: #fff; font-size: clamp(16px, 1.25vw, 18px); font-weight: 500; line-height: 1.45; }
 .j-proof figcaption { color: var(--muted); font-size: 13px; line-height: 1.5; }
