@@ -45,6 +45,10 @@ After an edit, bump the `?v=` on the CSS and JS links in `index.html` so browser
 
 In V2, V3 and V5, script.js `SCENES` maps each chapter to a state of the shared drawing (styles.css §11 and §16); a chapter with two scenes plays them in turn rather than asking for a second scroll. Scroll snapping is off in these versions. Claims on V3/V5 were checked against hoylu.com in Dec 2026 (customer stories, integrations page, solution pages); don't add claims that aren't published there.
 
+## Siren reef game (`/sirenreef/`)
+
+`public/sirenreef/` is a self-contained one-thumb browser game. `index.html` holds the page, styles and game code; `three.min.js` is the 3D library (three.js r149). It loads no portfolio styles or scripts. Difficulty lives in `rules` and movement speeds in `TUNE`, both near the top of the script.
+
 ## Project map
 
 - `public/index.html` — page structure, header, hero, contact and theme toggle.
