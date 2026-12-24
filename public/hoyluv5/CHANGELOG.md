@@ -17,6 +17,30 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-23 · The footer reads as a menu, with the demo link standing out
+Principle: alignment and visual hierarchy. Lists scan fastest from one left
+edge, and the next step should look different from reference links (NN/g,
+"Using Grids in Interface Designs" and "Visual Hierarchy in UX",
+nngroup.com, paraphrased). This run had no web access (hoylu.com fetches
+were not approved), so no claims were added or changed.
+- Before: footer link columns were centred, so every link started at a new
+  x position. The links were flex boxes, which collapsed the space before
+  the ↗ ("Integrations↗"); on phones "General contractors" and "Design and
+  design-build" wrapped with the arrow stranded at the box's right edge,
+  away from the text (measured at 390x844). "Request a demo" looked like
+  every reference link.
+- Now: columns, headings and the concept note align left; each arrow keeps
+  a space and stays on the last word's line (no-break space, footer only);
+  link tap targets stay 36px tall per line (56px when wrapped). The footer
+  "Request a demo" is semibold in Hoylu soft blue (#8ea5fc, 6.4:1 on the
+  footer background). Same links, same order, same wording.
+- styles.css ?v=v5-49, index.html footer only; script.js unchanged.
+- Checked: footer screenshots at 1440x900, 768x1024 and 390x844 inspected;
+  wheel scroll through the whole page forward and back at 1440x900 and
+  390x844, with and without reduced motion: steps 0-9 all activate, back at
+  the top with the hero active, no console errors, no horizontal overflow.
+  check-content passes.
+
 ## 2026-12-23 · Phones scroll through less empty space between sections
 Principle: on a phone, every blank screen-fifth is a scroll the reader has
 to make before the next heading, and long empty bands read as "the page has

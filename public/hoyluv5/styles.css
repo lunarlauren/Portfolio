@@ -1412,6 +1412,14 @@ body:not(.show-review) .int-groups li { display: block; }
 .foot-grid ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .foot-grid a { display: inline-flex; min-height: 36px; align-items: center; color: var(--muted); text-decoration: none; font-size: 15px; }
 .foot-grid a:hover { color: #fff; }
+/* Footer links read as a menu: columns start on one left edge (centred columns
+   of different widths make each link a new starting point), the arrow keeps a
+   space and stays on the last word's line when a link wraps on phones, and the
+   demo link carries the brand blue so it stands out from the reference links. */
+.v5-footer .foot-grid, .v5-footer .foot-end { text-align: left; }
+.foot-grid a { display: inline-block; padding: 8px 0; line-height: 20px; }
+.foot-grid a.foot-demo { color: var(--blue-soft); font-weight: 600; }
+.foot-grid a.foot-demo:hover { color: #fff; }
 .foot-end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--line); color: #8f9cc9; font-size: 13px; }
 .foot-end p { margin: 0; }
 .review-switch { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; }
