@@ -591,6 +591,13 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
     content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
     background: linear-gradient(rgba(37, 45, 67, 0) 72%, var(--bg) 97%);
   }
+  /* V5 · A chapter whose words reach up over the drawing (script.js, roomFor):
+     the camera frames its subject in the part above them (--fit-h), and the
+     drawing fades into the page from there, so the words sit on the page
+     colour, not on the board. */
+  .journey-stage[style*="--fit-h"] .stage-art::after {
+    background: linear-gradient(rgba(37, 45, 67, 0) calc(var(--fit-h) * .72), var(--bg) calc(var(--fit-h) * .97));
+  }
 }
 
 /* "Illustration with fictional project data; not product screenshots." */
@@ -657,7 +664,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
      hexagons still show further down. */
   .journey-stage::after {
     content: ""; position: absolute; z-index: 2; left: 0; right: 0;
-    top: calc(var(--art-h) - 96px); height: 260px;
+    top: calc(var(--art-h) - 96px - var(--fit-cut, 0px)); height: 260px;   /* --fit-cut: script.js, roomFor */
     background: linear-gradient(rgba(37, 45, 67, 0), rgba(37, 45, 67, .92) 56px, rgba(37, 45, 67, .92) 150px, rgba(37, 45, 67, 0));
     pointer-events: none;
   }
@@ -1505,7 +1512,7 @@ body:not(.show-review) .int-groups li { display: block; }
   .j-proof-note a { margin-top: 2px; font-size: 12px; }
 }
 @media (max-width: 960px) and (min-height: 501px) and (max-height: 700px) {
-  .j-step:is([data-step="3"], [data-step="4"], [data-step="5"], [data-step="6"], [data-step="7"]) .j-meta { display: none; }   /* short phones: room for the quote */
+  .j-step:is([data-step="2"], [data-step="3"], [data-step="4"], [data-step="5"], [data-step="6"], [data-step="7"], [data-step="8"]) .j-meta { display: none; }   /* short phones: room for the quote */
 }
 
 /* --- Hero: proof within reach of the demo button --------------------------------

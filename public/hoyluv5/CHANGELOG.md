@@ -17,6 +17,46 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-24 · On short phones, every chapter's words sit below the drawing, not on it
+Principle: text has to be readable where people actually read it. WCAG 2.2
+1.4.3 "Contrast (minimum)": words over a busy drawing have no reliable
+contrast. Also the open item from the 2026-12-21 run ("Seen, not fixed: on a
+375×667 phone, the pinned chapter 4 card's small label sits just over the
+look-ahead board's bottom row"). hoylu.com could not be fetched this run, so
+this is a change that needs no new Hoylu facts; no words or claims changed.
+Problem shown: on phones each chapter's words sit in a card pinned to the
+bottom of the screen, and a card with a customer quote is taller than the
+space under the drawing. Measured in Chrome with the chapter settled, the
+headline started this far up inside the drawing: at 390×664 (an iPhone 14
+in Safari with its bars showing) chapters 2, 3, 7, 8 and 9 by 57-125px; at
+375×667 and 360×640 by 40-155px. "Turn ideas into" ran over the tender
+board, "Daily planning" over the 78% PPC ring, and even at 390×844 chapters
+3, 7, 8 and 9 put the eyebrow on the board's bottom row.
+- Now (phones only): script.js works out how much of the drawing is left
+  above each chapter's pinned words (roomFor) and the camera frames the
+  chapter's subject in that part, so the board or building sits just above
+  the eyebrow instead of under the headline. Below it the drawing fades
+  into the page (styles.css, --fit-h / --fit-cut), so the words sit on the
+  page colour. Measured against the small viewport, so Safari's bars
+  sliding never re-frame; chapters 4-6, which share one frame, share the
+  smallest room, so the camera still holds still across them. Chapters
+  that fit (all of them on a 412×915 phone, chapter 1 everywhere) and
+  desktop are unchanged.
+- Short phones (700px tall or less) also drop the "In Hoylu: ..." line in
+  chapters 2 and 8, as chapters 3-7 already did, so the quote has room.
+  On those screens the drawing in quote chapters is smaller (about 100-150px
+  tall); the trade-off is a smaller picture for readable words and proof.
+- styles.css ?v=v5-53, script.js ?v=v5-18.
+- Checked: every chapter screenshotted settled at 375×667, 390×664 and
+  390×844 (before and after): headlines, quotes and links clear of the
+  drawing at all three. Chapters 2 and 8 at 390×664 with reduced motion:
+  same. The chapter 7 → 8 handover screenshotted frame by frame at 390×664:
+  no flash. Chapter 8 at 1440×900: unchanged (no --fit-h on desktop).
+  Wheel scroll through the whole page forward and back at 1440×900, 390×844
+  (with and without reduced motion), 375×667 and 844×390: steps 0-9 all
+  activate, back at the top with the hero active and the fit cleared, no
+  console errors, no horizontal overflow. check-content passes.
+
 ## 2026-12-24 · "Master schedule · P6" is readable above the look-ahead board
 Principle: the drawing should show the page's main promise, not fade it out.
 The page's positioning is "keep your master schedule, plan the work around

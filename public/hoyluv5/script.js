@@ -318,17 +318,50 @@ if (stage && site && chapters.length) {
     wordUnits.forEach(([t, u]) => t.classList.toggle("too-small", u < limit));
   };
 
+  /* Phones: the room the drawing really has above the chapter's words.
+     A pinned card taller than the space under the drawing (a quote on a
+     short phone, or any iPhone in Safari with its bars showing) reaches up
+     over the drawing's lower part. Instead of the words sitting on the
+     board, the camera frames the chapter's subject in the part above them,
+     and the drawing below fades into the page there (styles.css, --fit-h).
+     Measured against the small viewport (the stage is sized in svh), so
+     Safari's bars sliding never re-frame. Chapters that share a frame
+     (SHARED_FRAMES) share the smallest room, so their camera stays still. */
+  const CARD_OVERLAP = 20;   // px the label normally sits over the drawing's faded edge
+  const MIN_ROOM = 96;       // never frame into less than this
+  const roomFor = n => {
+    if (!isPhone.matches || n === null || !L.steps.length) return artH;
+    const group = FRAME_OF_CHAPTER[n] && SHARED_FRAMES[FRAME_OF_CHAPTER[n]].phone
+      ? Object.keys(FRAME_OF_CHAPTER).filter(k => FRAME_OF_CHAPTER[k] === FRAME_OF_CHAPTER[n]) : [String(n)];
+    let room = artH;
+    for (const st of L.steps) {
+      if (!st.cardH || !group.includes(st.step)) continue;
+      room = Math.min(room, L.stageBottom - st.cardH + st.pad - L.artTop + CARD_OVERLAP);
+    }
+    if (room >= artH) return artH;
+    // Fitted: the subject ends just above the label, not on the faded edge it would normally share with it.
+    return Math.round(Math.max(Math.min(MIN_ROOM, artH), room - CARD_OVERLAP - 6));
+  };
+  let fitWritten = -1;
+
   const moveCamera = (frame, instant = false) => {
     const boxW = artW, boxH = artH;
     if (!boxW || !boxH) return;
+    const fitH = roomFor(chapterNow);   // phones: the part of the box above the pinned words
+    if (fitH !== fitWritten) {
+      fitWritten = fitH;
+      stage.style.setProperty("--fit-h", fitH < boxH ? `${fitH}px` : "");
+      stage.style.setProperty("--fit-cut", fitH < boxH ? `${boxH - fitH}px` : "");
+    }
     // How the browser fits the whole drawing in the box (no transform)…
     const fitScale = Math.min(boxW / DRAWING[2], boxH / DRAWING[3]);
     const fitX = (boxW - DRAWING[2] * fitScale) / 2, fitY = (boxH - DRAWING[3] * fitScale) / 2;
-    // …and the scale and shift that centre `frame` in the box instead.
-    const scale = Math.min(boxW / frame[2], boxH / frame[3]);
+    // …and the scale and shift that centre `frame` in the box (on phones, in
+    // the part of it above the chapter's words) instead.
+    const scale = Math.min(boxW / frame[2], fitH / frame[3]);
     const zoom = scale / fitScale;
     const moveX = boxW / 2 - scale * (frame[0] + frame[2] / 2) - zoom * fitX;
-    const moveY = boxH / 2 - scale * (frame[1] + frame[3] / 2) - zoom * fitY;
+    const moveY = fitH / 2 - scale * (frame[1] + frame[3] / 2) - zoom * fitY;
 
     const transform = `translate(${moveX.toFixed(1)}px, ${moveY.toFixed(1)}px) scale(${zoom.toFixed(4)})`;
     cam = { x: moveX + zoom * fitX, y: moveY + zoom * fitY, s: scale, w: boxW, h: boxH };
@@ -614,7 +647,10 @@ if (stage && site && chapters.length) {
     // The drawing's lower edge on screen while it is pinned: the stage's sticky
     // top + the drawing box's bottom inside it, less the faded band the hero
     // text starts over.
-    L.artEdge = (parseFloat(getComputedStyle(stage).top) || 0) + art.offsetTop + artH - 48;
+    const stickyTop = parseFloat(getComputedStyle(stage).top) || 0;
+    L.artEdge = stickyTop + art.offsetTop + artH - 48;
+    L.artTop = stickyTop + art.offsetTop;                  // the drawing box's top on screen, while pinned
+    L.stageBottom = stickyTop + stage.offsetHeight;        // the screen's bottom with Safari's bars showing (the stage is svh tall)
     L.stories = stories ? pageTop(stories) : Infinity;
   };
 
@@ -752,7 +788,7 @@ if (stage && site && chapters.length) {
     const w = artW, h = artH;
     measureLayout();
     measureLabels();
-    if (artW !== w || artH !== h) moveCamera(frameFor(sceneStep ?? 0), true);
+    if (artW !== w || artH !== h || roomFor(chapterNow) !== fitWritten) moveCamera(frameFor(sceneStep ?? 0), true);
     else placeLabels();
     requestScroll();
   };
