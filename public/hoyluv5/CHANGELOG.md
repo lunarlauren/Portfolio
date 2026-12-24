@@ -17,6 +17,36 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-23 · Trade partners hear from a trade contractor
+Principle: social proof persuades most when it comes from people like the
+reader (similarity; Cialdini, "Influence"), and a testimonial should sit
+beside the objection it answers. Source: hoylu.com, "How a New England
+Electric & Crane Contractor Uses Hoylu" (hoylu.com/how-a-new-england-
+electric-crane-contractor-uses-hoylu/, April 2023), found by web search and
+read this run; not previously used on the page.
+- Before: the trade-partner card in Solutions quoted a general contractor
+  (W. M. Jordan's superintendent and Lean coach) about its trade contractors,
+  so the card aimed at trades had no trade voice. The FAQ "Will our
+  superintendents and trade partners actually use it?" only had evidence
+  about superintendents (EllisDon).
+- Now: the trade-partner card quotes James Lessard, General Superintendent,
+  Piquette & Howard Electric, verbatim: "They are excited to see how Hoylu
+  works and the benefits it creates for project schedule and coordination."
+  The caption gives the context the letter states ("they" are the GCs and
+  clients he invites into Hoylu) and links the story. W. M. Jordan's point
+  moves to where it answers the question: the FAQ adoption answer (and its
+  FAQPage JSON-LD) now adds "W. M. Jordan's Lean coach says two of its trade
+  contractors now use Hoylu exclusively", with a link to that story. No
+  quote, figure or company was invented; nothing was removed from the page.
+- index.html only; styles.css and script.js unchanged (no ?v bump).
+- Checked: wheel scroll through the whole page forward and back at 1440x900
+  and 390x844, with and without reduced motion: steps 0-9 all activate, back
+  at the top with the hero active, no console errors, no horizontal overflow.
+  Screenshots of the trade card (1440x900, 390x844) and the opened FAQ answer
+  (both sizes) inspected: row alignment kept on desktop, "W. M. Jordan" no
+  longer splits across lines (no-break spaces), nothing clipped.
+  check-content passes.
+
 ## 2026-12-23 · The footer reads as a menu, with the demo link standing out
 Principle: alignment and visual hierarchy. Lists scan fastest from one left
 edge, and the next step should look different from reference links (NN/g,
