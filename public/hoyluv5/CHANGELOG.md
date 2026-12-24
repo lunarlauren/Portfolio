@@ -17,6 +17,39 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-24 · "Master schedule · P6" is readable above the look-ahead board
+Principle: the drawing should show the page's main promise, not fade it out.
+The page's positioning is "keep your master schedule, plan the work around
+it" (section#integrations, the closing headline, the first FAQ answer), and
+in chapters 7 and 8 the drawing makes that point with a "Master schedule ·
+P6" line above the Level 2 look-ahead. No outside source: this fixes a
+rendering problem measured on the page (hoylu.com pages could not be
+fetched this run, so no new claim was researched). Problem shown: the oval soft edge on the drawing
+(styles.css, .stage-art mask) covered the board's top-left corner. Measured
+in Chrome with the chapter settled: the label sat where the oval's fade is
+0-20% opaque, so at 1280x720 it read "aster schedule · P6" in dim grey and
+at 1440x900 "Master" was half gone. The CSS comment above the rule said the
+wider oval was there so the master schedule line wouldn't be faded; it
+didn't do that.
+- Now: in those two scenes (stage scenes 5 and 6, chapters 7 and 8), the
+  drawing fades only a thin band at each edge (two linear fades intersected:
+  12% left, 10% right, 6% top, 12% bottom) instead of an oval. The label
+  sits 18-19% in from the left and 9-19% down at 1024-1920px wide, so it is
+  fully visible; the building and crane still fade into the page at the
+  right and bottom. Handover (scene 6, beat 2) and every other chapter keep
+  their oval. Phones in portrait are unaffected (they clip with an overlay,
+  not a mask). No words changed; no claims added.
+- styles.css only (?v=v5-52); script.js and the drawings unchanged.
+- Checked: chapters 7 and 8 screenshotted at 1024x768, 1280x720, 1440x900,
+  1920x1080 and 844x390: "Master schedule · P6" fully readable at desktop
+  sizes, nothing newly hard-edged; at 844x390 the board is too small to read
+  either way. Chapter 7 at 1440x900 and 390x844 with reduced motion: label
+  readable on desktop, phone unchanged. Wheel scroll through the whole page
+  forward and back at 1440x900, 390x844 (with and without reduced motion)
+  and 844x390: steps 0-9 all activate, back at the top with the hero
+  active, no console errors, no horizontal overflow. axe reported no
+  violations before the change. check-content passes.
+
 ## 2026-12-24 · The FAQ's structured data matches the questions on the page
 Principle: structured data has to describe what visitors can actually read.
 Google's FAQPage guidelines require all FAQ content in the markup to be

@@ -547,12 +547,24 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   -webkit-mask-image: radial-gradient(closest-side, #000 74%, transparent 100%);   /* fully faded before the box edge */
   mask-image: radial-gradient(closest-side, #000 74%, transparent 100%);
 }
-/* Chapters 5 and 6 centre on the look-ahead board: a wider oval, so the
-   board's corners (the master schedule line, the first tasks) aren't faded. */
+/* Scenes 5 and 6 (chapters 7 and 8, "settle the order" and reporting)
+   centre on the look-ahead board, whose top-left corner carries the
+   "Master schedule · P6" label: the page's point that the plan sits under
+   the master schedule. An oval of any size faded that corner (measured at
+   1280-1920px: the label was 0-20% visible, its "M" gone), so these scenes
+   fade only a thin band at each edge instead: two linear fades, intersected.
+   The label sits 18-19% in from the left and 9-12% down; the bands stop at
+   12% and 6%. (Handover, scene 6 beat 2, keeps its oval: rule further down.) */
 @media (min-width: 961px), (max-width: 960px) and (max-height: 500px) {
   :is([data-step="5"], [data-step="6"]) .stage-art {
-    -webkit-mask-image: radial-gradient(farthest-side, #000 82%, transparent 100%);
-    mask-image: radial-gradient(farthest-side, #000 82%, transparent 100%);
+    -webkit-mask-image:
+      linear-gradient(90deg, transparent, #000 12%, #000 90%, transparent),
+      linear-gradient(transparent, #000 6%, #000 88%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(90deg, transparent, #000 12%, #000 90%, transparent),
+      linear-gradient(transparent, #000 6%, #000 88%, transparent);
+    mask-composite: intersect;
   }
 }
 /* Phones: words the camera would show below ~10px are hidden (script.js,
