@@ -925,6 +925,10 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 .closing-hoylu .wrap { display: grid; justify-items: center; }
 .close-mark { width: clamp(80px, 8vw, 112px); height: auto; margin-bottom: 28px; overflow: visible; }
 .close-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 22px; }
+/* V5 · Peer proof beside the last ask: the hero's named customers, linked back up to their results. */
+.close-proof { max-width: 58ch; margin: 22px auto 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
+.close-proof a { display: inline-block; padding: 6px 0; color: var(--blue-soft); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }   /* 6px pads the tap target to 30px+ */
+.close-proof a:hover { color: #fff; }
 .cm-bar { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); transition: transform .8s cubic-bezier(.2, 1, .3, 1) calc(.1s + var(--i, 0) * .15s); }
 .cm-dot { transform-box: fill-box; transform-origin: center; transform: scale(0); transition: transform .5s cubic-bezier(.2, 1.4, .4, 1) calc(.6s + var(--i, 0) * .15s); }
 .closing-hoylu.is-in :is(.cm-bar, .cm-dot) { transform: none; }

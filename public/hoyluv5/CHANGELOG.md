@@ -17,6 +17,36 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-24 · The closing demo ask names the customers already planning with Hoylu
+Principle: social proof works hardest at the moment of decision, so the last
+call to action should carry it too (the long-standing CRO practice of
+placing trust signals next to the CTA, e.g. Baymard / CXL guidance on
+"proof near the ask"; known references, not fetched this run). On this page
+every demo ask from the hero to the integrations has proof beside it, but
+the closing one, the page's final decision point, had none: headline, lede,
+buttons, then demo prep. No new Hoylu facts: hoylu.com fetches (/meet/ and
+the homepage) went unanswered while unattended, so the line only repeats the
+six customers the hero already names, each linked there to its published
+story on hoylu.com.
+- Now: under "Request a demo" / "Compare plans and pricing": "Contractors
+  and designers already planning with Hoylu include Chandos Construction,
+  EllisDon, Walbridge, Swinerton, DAVIS Construction and AFRY." with "See
+  their results ↑", an in-page link to the customers section (lands with
+  the "Customers" heading under the header). Placed after the buttons, so
+  the demo button stays above the fold (1440x900: button bottom 804px;
+  390x844: 779px, both unchanged).
+- styles.css: .close-proof (muted 15px, 58ch) and its link (blue-soft,
+  underlined, 6px padding so the tap target is 35px tall on phones).
+  ?v=v5-58. No script.js change.
+- Checked: 1440x900 and 390x844, normal and reduced motion: wheel scroll to
+  the bottom and back to the top, no console errors, no horizontal
+  overflow; closing section screenshotted at both sizes (the line wraps to
+  three lines at 1440 and four at 390, link kept whole), the link clicked
+  and the landing screenshotted. check-content passes.
+- Looked at and left alone: at 320-390px the hero's customer tiles fade as
+  they pass under the pinned drawing; at 390 they are gone before reaching
+  it, at 320 a faded edge overlaps briefly. Not clearly a problem.
+
 ## 2026-12-24 · The platform section offers Hoylu's 5-minute demo video
 Principle: B2B buyers who aren't ready to talk to sales still want to see the
 real product, and a low-commitment step beside the demo button keeps them
