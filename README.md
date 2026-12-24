@@ -47,7 +47,7 @@ In V2, V3 and V5, script.js `SCENES` maps each chapter to a state of the shared 
 
 ## Siren reef game (`/sirenreef/`)
 
-`public/sirenreef/` is a self-contained one-thumb browser game. `index.html` holds the page, styles and game code; `three.min.js` is the 3D library (three.js r149). It loads no portfolio styles or scripts. Difficulty lives in `rules` and movement speeds in `TUNE`, both near the top of the script.
+`public/sirenreef/` is a self-contained browser game (left thumb swims, right thumb looks, Sing and Dive buttons). `index.html` holds the page, styles and game code; `three.min.js` is the 3D library (three.js r149). It loads no portfolio styles or scripts. Difficulty lives in `rules` and movement speeds in `TUNE`, both near the top of the script.
 
 ## Project map
 
