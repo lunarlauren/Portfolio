@@ -17,6 +17,35 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-24 · The FAQ's structured data matches the questions on the page
+Principle: structured data has to describe what visitors can actually read.
+Google's FAQPage guidelines require all FAQ content in the markup to be
+visible on the page (developers.google.com/search/docs/appearance/
+structured-data/faqpage, found by web search this run; the page itself could
+not be fetched, so this is paraphrased), and answer engines quote the markup
+as the page's answer. Problem shown: the 2026-12-23 run cut the visible FAQ
+from 11 questions to 8 but left the JSON-LD at 11, so the markup still
+answered "What is Hoylu?", "Who is Hoylu designed for?" and "Can different
+teams use different planning views?", which the page no longer shows, and
+carried the old wording of the methods answer.
+- Now: the FAQPage JSON-LD holds exactly the 8 visible questions, in page
+  order, each answer being the visible text without its links and review
+  notes (it no longer ends in stray link text such as "See plans on
+  hoylu.com"). No words on the page changed; no claims added.
+- To stop it drifting again, scripts/hoyluv5-site.py now rebuilds the JSON-LD
+  from section#faq on every run, and `python3 scripts/hoyluv5-site.py
+  --faq-only` does just that step (noted in index.html's editing comment). A
+  full run leaves the page byte-for-byte as --faq-only does, so the drawings
+  are untouched.
+- index.html and the script only; styles.css and script.js unchanged (no ?v
+  bump).
+- Checked: in Chrome at 1440x900 and 390x844, with and without reduced
+  motion, the parsed JSON-LD questions equal the visible summaries (8 of 8,
+  same order); wheel scroll through the whole page forward and back: steps
+  0-9 all activate, back at the top with the hero active, no console errors,
+  no horizontal overflow. Screenshots of the hero and the FAQ with an answer
+  open inspected at both sizes: unchanged and readable. check-content passes.
+
 ## 2026-12-24 · The detailed-design chapter quotes AFRY's design manager
 Principle: a named person's own words persuade more than a vendor headline
 (attributed testimonials beat unattributed claims; Cialdini, "Influence";

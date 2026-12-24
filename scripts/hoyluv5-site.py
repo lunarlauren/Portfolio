@@ -11,16 +11,22 @@ WHAT THIS MAKES
                          understanding." (general contractors, trade partners,
                          owners, design teams), in the same line style
 
-    It writes only V5 files: public/hoyluv5/index.html (the SVGs, nothing
-    else). V5 leaves out V1's track loader and excavator (QUIET below), so it
+    It writes only V5 files: public/hoyluv5/index.html (the SVGs, and the
+    FAQPage structured data, rebuilt from the visible FAQ so the two can't
+    drift apart). V5 leaves out V1's track loader and excavator (QUIET below), so it
     has no img/machines.svg.
 
 HOW TO RUN (from the repo root)
-    python3 scripts/hoyluv5-site.py
+    python3 scripts/hoyluv5-site.py              drawings + FAQ structured data
+    python3 scripts/hoyluv5-site.py --faq-only   FAQ structured data only (run
+                                                 it after editing the FAQ)
 """
+import html as htmllib
 import importlib.util
+import json
 import pathlib
 import re
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGE = ROOT / "public" / "hoyluv5" / "index.html"
@@ -302,8 +308,42 @@ def build_shots():
     }
 
 
+# =============================================================================
+# FAQPage structured data, rebuilt from the visible <details> in section#faq.
+# Search engines expect structured data to match what visitors can read, so
+# the JSON-LD carries exactly the questions on the page, in the same order,
+# with each answer's text minus its links and review notes.
+# =============================================================================
+def faq_schema(html):
+    faq = re.search(r'<section class="section faq".*?</section>', html, flags=re.S)
+    assert faq, "no FAQ section in the V5 page"
+    items = []
+    for q, a in re.findall(r"<details><summary>(.*?)</summary><p>(.*?)</p></details>", faq.group(0), flags=re.S):
+        a = re.sub(r"<a\b.*?</a>", "", a, flags=re.S)
+        a = re.sub(r'<span class="review-note">.*?</span>', "", a, flags=re.S)
+        a = re.sub(r"<[^>]+>", "", a)
+        a = re.sub(r"(\s*·\s*)+$", "", htmllib.unescape(a).replace("\u00a0", " "))
+        a = re.sub(r"\s+", " ", a).strip()
+        q = re.sub(r"\s+", " ", htmllib.unescape(re.sub(r"<[^>]+>", "", q))).strip()
+        items.append({"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}})
+    assert items, "no FAQ questions found"
+    return json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": items}, ensure_ascii=False)
+
+
+def sync_faq(html):
+    html, n = re.subn(r'(<script type="application/ld\+json">).*?(</script>)',
+                      lambda m: m.group(1) + faq_schema(html) + m.group(2), html, count=1, flags=re.S)
+    assert n == 1, "no JSON-LD block in the V5 page"
+    return html
+
+
 def main():
     html = PAGE.read_text()
+    if "--faq-only" in sys.argv:
+        PAGE.write_text(sync_faq(html))
+        print(f"Updated the FAQ structured data in {PAGE.relative_to(ROOT)}")
+        return
+    html = sync_faq(html)
     html, n = re.subn(r'<svg class="site" viewBox.*?</svg>', lambda m: build_site(), html, count=1, flags=re.S)
     assert n == 1, 'no <svg class="site"> in the V5 page'
     html = re.sub(r'<svg class="close-site".*?</svg>', lambda m: v2.build_closing(), html, count=1, flags=re.S)
