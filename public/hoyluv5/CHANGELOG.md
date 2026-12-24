@@ -17,6 +17,37 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-24 · FAQ answers "can we plan safety alongside the work?"
+Principle: a general contractor's superintendents and safety leads weigh any
+planning tool against safety, and an FAQ should answer the questions buyers
+bring that the page doesn't (objection handling near the decision; known
+B2B practice, not fetched this run). Problem shown: the word "safety" did not
+appear anywhere on the page, although hoylu.com titles a customer story "How
+DAVIS Construction uses Hoylu to enhance scheduling, safety, and
+collaboration". Source, read this run:
+https://www.hoylu.com/james-g-davis-davis-construction-corporation/ (its
+"Hoylu value" list: "Reduced risk through a new risk lookahead system";
+Shawn Mongold, senior superintendent, on the project risk lookahead board
+for high-hazard activities three, six and nine weeks out, tied to
+coordination meetings and that week's safety inspections, with a screenshot
+uploaded for the safety department). The quote's two halves were checked to
+run on with no words between. Searches for handover or pre-design proof
+(hoylu.com stories, /projects/) found nothing usable, so those chapters
+stay without a quote.
+- index.html: new FAQ "Can we plan safety alongside the work?" after the
+  tablet question, quoting Mongold, ending with "Hoylu doesn't replace your
+  safety program" so it isn't sold as a safety system, then "DAVIS
+  Construction's story" and "Ask about safety planning in a demo"
+  (hoylu.com/meet/) links in span.faq-more. FAQPage JSON-LD rebuilt with
+  --faq-only. No styles.css or script.js change, so no ?v= bump.
+- Checked: 1440x900 and 390x844 (390 with touch), normal and reduced motion:
+  wheel scroll through the whole page and back to the top (scrollY 0), no
+  console errors, no horizontal overflow (scrollWidth 1440 / 390); the new
+  answer opened and screenshotted at both sizes (nothing clipped; on touch
+  both links are 44px tall on their own rows). check-content passes. A first
+  link label, "Plan your high-risk work in a demo", broke at its hyphen on
+  desktop, so it was shortened.
+
 ## 2026-12-24 · FAQ source and demo links are easy to tap on phones
 Principle: the links that end each FAQ answer are where a sceptical buyer
 checks a claim ("W. M. Jordan's story", "Enterprise security FAQ") or takes
