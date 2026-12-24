@@ -17,6 +17,32 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-24 · FAQ answers "we plan in Excel today, why switch?"
+Principle: the strongest competitor in most B2B deals is the status quo, and
+for short-interval and look-ahead planning that is usually a spreadsheet.
+Naming that objection in the buyer's own words, then answering with a peer
+who made the move, does more than a feature list. The FAQ already answered
+the other status-quo question (the P6 / Microsoft Project master schedule)
+but not this one. Source: hoylu.com's customer story "Veidekke Sweden takes
+on Stockholm's largest environmental project with Hoylu"
+(https://www.hoylu.com/veidekke-sweden-takes-on-stockholms-largest-environmental-project-with-hoylu/,
+read this run): Veidekke's short-interval planning "is typically conducted
+in Excel", the Sickla project's size made normal methods "unworkable", Hoylu
+calculates PPC and variance reasons automatically and many people plan at
+once; quote from Niklas Nyström, groundwork construction manager. CSV import
+is on hoylu.com's integrations page (already cited in the FAQ). The last
+run had noted this story for a later run.
+- Now: a second FAQ question, "We plan in Excel today. Why switch?", right
+  after the master-schedule answer. It links to Veidekke's story and ends
+  with a demo ask ("Bring your spreadsheet to a demo", hoylu.com/meet/). No
+  numbers: the story publishes none.
+- FAQPage JSON-LD rebuilt with `python3 scripts/hoyluv5-site.py --faq-only`.
+  No styles.css or script.js change, so no ?v= bump.
+- Checked: 1440x900, 390x844 and 390x844 with reduced motion: wheel scroll
+  forward (chapters 0-9 activate) and back to the top, the new answer opened
+  and screenshotted (reads fully, links wrap cleanly), no console errors, no
+  horizontal overflow. check-content passes.
+
 ## 2026-12-24 · The hero's user count adds "25% of the ENR Top 100"
 Principle: in B2B, authority proof that a buyer's peers already use the
 product lowers perceived risk most when it sits beside the first call to
