@@ -17,6 +17,35 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-24 · The trade-adoption answer says the trades do less work, not more
+Principle: the hidden objection behind "will our trade partners actually
+use it?" is "will it be extra work for them?", and a peer's own number
+answers that better than a promise. Source: hoylu.com's customer story "W. M.
+Jordan Company drives successful corporate Lean practices with Hoylu"
+(https://www.hoylu.com/w-m-jordan-drives-successful-lean-practices/, read
+this run): Erik Mills, senior project manager: "For the trade partners, it's
+cut their workload immensely by 80 percent", because they no longer re-enter
+new data each week and refine the existing plan instead; Josh Nelms (Lean
+coach) says two trade contractors now use Hoylu exclusively. The page used
+only the second fact. The story states no baseline for the 80 percent, so
+the page gives it as Mills's own words, not as a measured result.
+- Now (FAQ "Will our superintendents and trade partners actually use it?"
+  and its FAQPage JSON-LD, rebuilt with --faq-only): "At W. M. Jordan, two
+  trade contractors now use Hoylu exclusively, and the trades no longer
+  re-enter their plan every week; they refine the one already there. Senior
+  project manager Erik Mills: “For the trade partners, it's cut their
+  workload immensely by 80 percent…”" (the quote is cut mid-sentence, hence
+  the ellipsis). The existing "W. M. Jordan's story" link stays the source.
+- index.html only; no styles.css or script.js change, no ?v= bump.
+- Checked: 1440x900 and 390x844, normal and reduced motion: wheel scroll
+  through the page (chapters 0-9 activate) and back to the top (hero
+  active), no console errors, no horizontal overflow; the opened answer
+  screenshotted at both sizes, reads fully, nothing clipped. check-content
+  passes.
+- Also looked at this run: no hoylu.com story covers handover, closeout or
+  commissioning (searched; general-contractor, AF Gruppen, Skanska and W. M.
+  Jordan pages read), so the handover chapter stays without a quote.
+
 ## 2026-12-24 · Screen readers hear the hero's planning methods as a named list
 Principle: a label has to reach the reader to do its job. ARIA does not
 allow a name on a plain paragraph, so browsers drop it (WAI-ARIA 1.2,
