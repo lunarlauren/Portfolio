@@ -17,6 +17,31 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-23 · The owners card quotes the owner's side, with a published result
+Principle: a testimonial persuades most when it comes from someone in the
+reader's role (similarity; Cialdini, "Influence"), and a specific, attributed
+figure is more credible than a general claim. Source: hoylu.com, "Sweco
+keeps the East Link project on track with Hoylu" (hoylu.com/sweco-keeps-the-
+east-link-project-on-track-with-hoylu/), found by web search and read this
+run; not previously used on the page.
+- Before: three of the four team cards had a customer's own words; the
+  owners and developers card only had a line about Walbridge's Scout Motors
+  project, told from the contractor's side (that story still appears in
+  Customers and the journey).
+- Now: the owners card quotes Henrik Karlsson, Coordinating building
+  controller, Sweco, who checks construction for the client, the Swedish
+  Transport Administration: "We save a lot of time by using it." The caption
+  adds the story's own result, worded as his estimate as the story states
+  it (15 hours of meeting time a week), and links the story. Quote and
+  figure are verbatim from hoylu.com; nothing invented.
+- index.html only; styles.css and script.js unchanged (no ?v bump).
+- Checked: wheel scroll through the whole page forward and back at 1440x900
+  and 390x844, with and without reduced motion: steps 0-9 all activate, back
+  at the top with the hero active, no console errors, no horizontal overflow.
+  Screenshots of the Solutions section (1440x900) and the owners card
+  (390x844) inspected: the owners and design quotes and demo buttons still
+  line up row by row on desktop, nothing clipped. check-content passes.
+
 ## 2026-12-23 · Trade partners hear from a trade contractor
 Principle: social proof persuades most when it comes from people like the
 reader (similarity; Cialdini, "Influence"), and a testimonial should sit
