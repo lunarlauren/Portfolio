@@ -17,6 +17,40 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-24 · Screen readers hear the hero's planning methods as a named list
+Principle: a label has to reach the reader to do its job. ARIA does not
+allow a name on a plain paragraph, so browsers drop it (WAI-ARIA 1.2,
+"paragraph" role: naming prohibited; known reference, not fetched this run).
+Problem shown: the hero's methods line was `<p aria-label="Planning
+methods">` with its dots hidden from assistive tech. In Chrome's
+accessibility tree it came out as one unnamed paragraph, "Pull planning
+Look-ahead Weekly work plans Takt Project Insights", a run-on phrase with
+no "Planning methods" label. axe does not flag this, so earlier checks
+passed. No new Hoylu facts: hoylu.com fetches (home, /pricing/, /meet/)
+again went unanswered while unattended, so this run fixed something that
+needed no new claims.
+- Now: a list, `<ul role="list" aria-label="Planning methods">` with five
+  items. The accessibility tree reads: list "Planning methods", then
+  listitem Pull planning, Look-ahead, Weekly work plans, Takt, Project
+  Insights. role="list" keeps the list for Safari/VoiceOver, which drops it
+  when list-style is none.
+- Looks the same: items are inline and CSS draws the dots (not read out,
+  `content: " ·" / ""`). Screenshots before and after at 1440, 390 and 320
+  match, except that a method name no longer splits across lines: at 320px
+  "Weekly / work plans" used to break mid-name, and now the whole name moves
+  to the next line (the line grows from two rows to three, +22px, below the
+  demo button).
+- styles.css only (.hero-methods list reset, li inline/nowrap, ::after
+  dots); ?v=v5-59. No script.js change.
+- Checked: 1440x900 and 390x844, normal and reduced motion: wheel scroll
+  through the whole page (chapters 0-9 all activate) and back to the top,
+  no console errors, no horizontal overflow, axe reports no violations; hero
+  screenshotted at both sizes in both modes. check-content passes.
+- Also looked at this run, no change needed: no horizontal overflow at
+  360, 412, 768, 1024, 1280, 1366, 1920 or 2560 wide; no layout shift
+  on load (CLS 0 at 1440 and 390 on a throttled connection, LCP is the
+  headline).
+
 ## 2026-12-24 · The closing demo ask names the customers already planning with Hoylu
 Principle: social proof works hardest at the moment of decision, so the last
 call to action should carry it too (the long-standing CRO practice of

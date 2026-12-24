@@ -1325,7 +1325,13 @@ html { scroll-snap-type: none !important; }
    use. NN/g: "Static items should not have the same color as hyperlinks"
    (nngroup.com/articles/clickable-elements/). */
 .hero-methods { margin: 2px 0 22px; color: var(--muted); font-size: 14px; font-weight: 500; line-height: 1.7; }
-.hero-methods span[aria-hidden] { color: #8f9cc9; margin-inline: 2px; }
+/* A list, so screen readers hear "Planning methods, list, 5 items" instead
+   of one run-on phrase (aria-label on a <p> is ignored). Items stay inline,
+   so it looks as before, but a method name no longer splits across lines
+   ("Weekly / work plans" at 320px); the dots are drawn by CSS, not read. */
+.hero-methods { padding: 0; list-style: none; }
+.hero-methods li { display: inline; white-space: nowrap; }
+.hero-methods li:not(:last-child)::after { content: " ·"; content: " ·" / ""; color: #8f9cc9; margin-inline: 2px; }
 .hero-trust { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); }
 .hero-trust .hero-proof { margin: 0 0 6px; padding: 0; border: 0; }
 .hero-scale { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
