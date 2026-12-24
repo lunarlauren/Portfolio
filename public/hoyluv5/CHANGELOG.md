@@ -17,6 +17,32 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-24 · "Get more from your demo" ends with a demo button
+Principle: every reading block should end with the next step, so a reader
+who has just resolved their last hesitation can act where they are instead
+of scrolling back (the same pattern this page already follows on the team
+cards and the pricing, integration and Excel FAQ answers; the long-standing
+CRO practice of placing the call to action after the content that answers
+the objection; known references, not fetched this run). Problem shown: the
+closing section's demo-prep list (bring a live project, your schedule, who
+plans with you) came after the closing demo button and ended with no action,
+then the footer. At 390x844 the closing button is about 780px above the end
+of the list, fully off screen by the time the list is read. No new Hoylu
+facts: hoylu.com fetches (/meet/, /success-stories/) were not answered while
+unattended, so this run changed only layout and wording already on the page.
+- Now: under the third prep item, a centred ghost "Request a demo" button
+  (hoylu.com/meet/, new tab; screen readers hear "Request a demo with your
+  project (opens in a new tab)"). Ghost style, like the team-card demo
+  buttons, so it doesn't compete with the solid closing button above it.
+- styles.css: .demo-prep .prep-cta (24px above, centred) and its button at
+  13px / .12em, the team-card button size. ?v=v5-60. No script.js change.
+- Checked: 1440x900 and 390x844, normal and reduced motion: wheel scroll
+  through the whole page (chapters 0-9 all activate) and back to the top
+  (hero active, scrollY 0), no console errors, no horizontal overflow; the
+  demo-prep block screenshotted at both sizes (button centred under the
+  three columns at 1440, under the stacked list at 390, nothing clipped).
+  check-content passes.
+
 ## 2026-12-24 · The trade-adoption answer says the trades do less work, not more
 Principle: the hidden objection behind "will our trade partners actually
 use it?" is "will it be extra work for them?", and a peer's own number

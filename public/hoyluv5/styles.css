@@ -1478,6 +1478,8 @@ body:not(.show-review) .int-groups li { display: block; }
 .demo-prep li { position: relative; padding-left: 40px; color: var(--muted); font-size: 15px; line-height: 1.55; counter-increment: prep; }
 .demo-prep li::before { content: counter(prep); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 28px; height: 28px; border: 1.5px solid var(--blue-soft); border-radius: 50%; color: var(--blue-soft); font-size: 13px; font-weight: 700; }
 .demo-prep strong { display: block; margin-bottom: 2px; color: #fff; font-weight: 700; }
+.demo-prep .prep-cta { margin: 24px 0 0; text-align: center; }   /* the list ends with the next step, not a dead end */
+.demo-prep .prep-cta .btn-small { font-size: 13px; letter-spacing: .12em; }   /* same size as the team-card demo buttons */
 .demo-prep .review-note { margin: 18px 0 0; color: #8f9cc9; text-align: center; font-size: 13px; }
 @media (max-width: 760px) { .demo-prep ol { grid-template-columns: 1fr; gap: 18px; } }
 
