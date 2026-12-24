@@ -17,6 +17,35 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-24 · FAQ source and demo links are easy to tap on phones
+Principle: the links that end each FAQ answer are where a sceptical buyer
+checks a claim ("W. M. Jordan's story", "Enterprise security FAQ") or takes
+the next step ("Bring your spreadsheet to a demo"), so they need a full-size
+touch target (WCAG 2.2 2.5.5 target size, 44 by 44 CSS px; Apple HIG 44pt
+minimum; known references, not fetched this run). Problem shown: measured
+with touch emulation at 390x844, all 14 links in the eight linked answers
+were 19px tall, and a tap 10px above or below missed every one; the Dec 21
+fix covered the journey and team proof links but not these. Up to four ran
+together on one or two lines split only by " · ". No new Hoylu facts:
+hoylu.com fetches (/success-stories/, /getting-started/) were not answered
+while unattended, so this run changed layout only; same links, same words.
+- index.html: each linked answer's trailing links are wrapped in
+  span.faq-more, and the " · " separators in span.faq-sep (aria-hidden).
+  FAQPage JSON-LD rebuilt with --faq-only: unchanged.
+- styles.css (pointer: coarse only): the links sit on their own wrapping row
+  under the answer, each 44px tall with 20px between neighbours; the dots
+  are hidden. Mouse and trackpad layouts are unchanged. ?v=v5-61. No
+  script.js change.
+- Checked: touch emulation at 390x844, every FAQ link is 44px tall, a tap
+  10px above and below lands on it, no two links' boxes overlap; opened
+  answers screenshotted at 390 (links on their own rows, nothing clipped)
+  and 1440 (inline as before). 1440x900 and 390x844, normal and reduced
+  motion (and 390 with touch): wheel scroll through the page and back to
+  the top (scrollY 0), no console errors, no horizontal overflow. axe: 0
+  violations at both sizes. check-content passes.
+- Seen, not fixed: the footer's "Show review notes" checkbox is 13x13px on
+  phones; it's a reviewer control, not a buyer path.
+
 ## 2026-12-24 · "Get more from your demo" ends with a demo button
 Principle: every reading block should end with the next step, so a reader
 who has just resolved their last hesitation can act where they are instead

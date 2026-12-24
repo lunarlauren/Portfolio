@@ -1823,3 +1823,17 @@ body:not(.show-review) .int-groups li { display: block; }
   .site-footer { background: none !important; }
   .foot-grid { break-inside: avoid; }
 }
+
+/* V5 · FAQ source and demo links get a full-size tap target on touch screens
+   (Dec 24 2026). The links that end each answer ("How the schedule import
+   works", "W. M. Jordan's story", "Bring your spreadsheet to a demo"...) were
+   19px tall on a 390px phone with no extended hit area, and up to four of them
+   ran together on one or two lines, split only by " · ". On touch screens they
+   now sit on their own row under the answer, each 44px tall (WCAG 2.5.5,
+   Apple HIG 44pt) with 20px between neighbours; the dots step aside. Mouse
+   and trackpad users keep the inline links. */
+@media (pointer: coarse) {
+  .faq-list details p .faq-more { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 4px; }
+  .faq-list details p .faq-more a { padding: 12px 0; line-height: 20px; }
+  .faq-list details p .faq-sep { display: none; }
+}
