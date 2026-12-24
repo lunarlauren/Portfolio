@@ -1217,7 +1217,7 @@ html { scroll-snap-type: none !important; }
 /* Side-by-side team cards line up row by row: team name, description, quote
    and demo button start at the same height in both cards, so readers can
    compare teams across the row instead of hunting for each card's heading
-   (centred content left them 10-40px apart). Each card spans four shared row
+   (centred content left them up to 26px apart). Each card spans four shared row
    tracks (subgrid); its text column reuses them. Phones and tablets stack the
    cards, so this applies only to the two-column layout. */
 @supports (grid-template-rows: subgrid) {

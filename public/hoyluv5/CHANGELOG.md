@@ -26,9 +26,9 @@ not approved, so no claims were added or changed).
 - Before: at desktop widths (961px and up) the Solutions section shows the
   four team cards two per row, each card's text centred against its drawing.
   Because the cards' texts differ in length, the team names, quotes and
-  "Request a demo" buttons started at different heights: at 1440x900 the GC
-  and trade-partner headings were 19px apart and their demo buttons 2px, the
-  owner and design-team quotes about 30px apart.
+  "Request a demo" buttons started at different heights. Measured at
+  1440x900: GC and trade-partner headings and quotes 19px apart; owner and
+  design-team headings and demo buttons 26px apart.
 - Now: each pair of cards shares four row tracks (CSS subgrid), so team
   name, description, quote and demo button start on the same line across the
   row (measured: identical tops at 1440, 1024 and 961px wide). Drawings stay
