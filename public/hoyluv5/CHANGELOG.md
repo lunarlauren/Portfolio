@@ -17,6 +17,40 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-24 · Windows contrast themes keep the logo and the "you are here" markers
+Principle: a page must still make sense when the viewer's operating system
+replaces its colours. Windows contrast themes (CSS forced-colors mode) repaint
+text, borders and backgrounds in a handful of system colours and drop box
+shadows and gradients; WCAG 2.2 SC 1.4.1 (Use of Color) and 1.4.11 (Non-text
+Contrast) ask that state is not carried by colour alone. References: MDN
+"forced-colors" and "forced-color-adjust", WCAG 2.2 understanding docs for
+1.4.1 and 1.4.11 (known references; no page could be fetched this run:
+hoylu.com and other fetches were refused while unattended, so no Hoylu facts
+were researched and no words or claims changed).
+Problem shown: rendered in Chrome with forced colours (light and dark
+themes), the HOYLU letters of the header logo vanished on the light theme
+(they are white inside an image), and every "where am I" marker became
+invisible or ambiguous: the chapter picker's current and already-read
+chapters, the lifecycle rail's current phase, the selected platform tab and
+the header link for the section on screen all looked identical to their
+neighbours.
+- Now (styles.css, last block, @media (forced-colors: active) only; normal
+  viewing is unchanged): the logo sits on a small brand-navy plate; the
+  current chapter dot and phase dot fill with the theme's Highlight colour,
+  read chapters fill with the text colour, and the current phase is
+  underlined; the selected platform tab is filled with Highlight; the header
+  link for the section on screen is underlined.
+- styles.css ?v=v5-55. No script.js change.
+- Checked: Chrome with forced colours at 1440x900 (light and dark themes),
+  390x844 and 844x390: hero, the "rain stops the pour" chapter and the
+  platform (second tab selected on desktop) screenshotted and inspected: the
+  logo reads, the current chapter/phase/tab/header link are distinct. Normal
+  mode at 1440x900, 390x844 and 390x844 with reduced motion: wheel scroll
+  through the whole page forward (chapters 0-9 all activate) and back to the
+  top, hero screenshot unchanged, no console errors, no horizontal overflow.
+  axe-core 4 (run before the change, at 1440x900 and 390x844) reported no
+  violations. check-content passes.
+
 ## 2026-12-24 · "Will they actually use it?" says how long it takes to learn
 Principle: answer the buyer's biggest objection with a specific, attributed
 fact. In construction software the doubt behind a demo request is rarely

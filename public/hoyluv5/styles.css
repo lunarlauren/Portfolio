@@ -1691,3 +1691,36 @@ body:not(.show-review) .int-groups li { display: block; }
 @media (max-width: 960px) and (min-height: 501px) {
   .back-to-platform { top: calc(var(--header-h) + 44px); bottom: auto; right: 12px; padding: 0 14px; font-size: 11px; }
 }
+
+/* V5 · Windows contrast themes (forced colours) keep the logo and every
+   "you are here" marker (Dec 24 2026). In forced-colours mode the browser
+   repaints text, borders and backgrounds in the viewer's few system colours
+   and drops box shadows and gradients. That erased the white HOYLU letters
+   of the logo (an image) on a light theme, and every marker that was only a
+   colour or a shadow: the current chapter and the chapters already read in
+   the chapter picker, the current phase on the lifecycle rail, the selected
+   platform tab and the header link for the section on screen. Here each one
+   is redrawn in system colours (Highlight for "current", CanvasText for
+   "done") with forced-color-adjust: none, so it can't be repainted away. */
+@media (forced-colors: active) {
+  .wordmark-logo { forced-color-adjust: none; box-sizing: content-box; padding: 4px 8px; border-radius: 6px; background: #252d43; }
+
+  .chapter-nav a { forced-color-adjust: none; border-color: CanvasText; background: Canvas; }
+  .chapter-nav a.is-read { background: CanvasText; }
+  .chapter-nav a[aria-current="step"] { border-color: Highlight; background: Highlight; }
+  .cn-label { forced-color-adjust: none; border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
+
+  .lc-rail li::before { forced-color-adjust: none; border-color: CanvasText; background: Canvas; }
+  .lc-rail li::after { forced-color-adjust: none; background: CanvasText; }
+  .lc-rail[data-phase="pre"] li[data-p="pre"], .lc-rail[data-phase="schem"] li[data-p="schem"],
+  .lc-rail[data-phase="detail"] li[data-p="detail"], .lc-rail[data-phase="build"] li[data-p="build"],
+  .lc-rail[data-phase="hand"] li[data-p="hand"] { text-decoration: underline 2px; text-underline-offset: 4px; }
+  .lc-rail[data-phase="pre"] li[data-p="pre"]::before, .lc-rail[data-phase="schem"] li[data-p="schem"]::before,
+  .lc-rail[data-phase="detail"] li[data-p="detail"]::before, .lc-rail[data-phase="build"] li[data-p="build"]::before,
+  .lc-rail[data-phase="hand"] li[data-p="hand"]::before { border-color: Highlight; background: Highlight; }
+
+  .show-tabs [role="tab"][aria-selected="true"] { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
+  .show-tabs [role="tab"][aria-selected="true"] :is(.tab-num, .tab-sum) { color: HighlightText; }
+
+  .site-nav a[aria-current="location"]:not(.btn) { text-decoration: underline 2px; text-underline-offset: 6px; }
+}
