@@ -17,6 +17,28 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-24 · The platform section offers Hoylu's 5-minute demo video
+Principle: B2B buyers who aren't ready to talk to sales still want to see the
+real product, and a low-commitment step beside the demo button keeps them
+moving instead of leaving. The platform section is where that doubt is
+sharpest: its four pictures are labelled illustrations, and it was the only
+major section with no next step. hoylu.com already publishes the step: its
+"Hoylu for Construction" page pairs "Request 1:1 Demo" with "Watch 5-minute
+demo" (https://www.hoylu.com/videos/?wchannelid=v6x0n6nzic&wmediaid=wpt8b5avso),
+read this run at https://www.hoylu.com/pull-planning/ (canonical
+https://www.hoylu.com/hoylu-for-construction/).
+- Now: a closing row under the platform tabs: "Want to see the real product
+  first? The pictures above are illustrations. Watch Hoylu's 5-minute demo,
+  then walk through your own project live." with "Request a demo" (primary)
+  and "Watch the 5-minute demo" (secondary, hoylu.com's video link).
+  Reuses the existing .proof-cta style, so no styles.css or script.js change
+  and no ?v= bump.
+- Checked: 1440x900, 390x844 and 390x844 with reduced motion: wheel scroll
+  through the whole page and back to the top, no console errors, no
+  horizontal overflow; the new row screenshotted at 1440 (button and link
+  sit side by side under the text) and 390 (stacked, readable, full tap
+  targets). check-content passes.
+
 ## 2026-12-24 · FAQ answers "we plan in Excel today, why switch?"
 Principle: the strongest competitor in most B2B deals is the status quo, and
 for short-interval and look-ahead planning that is usually a spreadsheet.
