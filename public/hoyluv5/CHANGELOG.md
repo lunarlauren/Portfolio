@@ -17,6 +17,42 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-24 · A "Back to the platform" button after the platform's jump-up links
+Principle: an in-page jump can disorient, so give people a way back to where
+they were. NN/g, "Anchors OK? Re-Assessing In-Page Links" (Amy Schade,
+nngroup.com/articles/in-page-links/, read this run): in-page links "do not
+meet users' mental model for a link", small screens lose context easily,
+and Back should return users to their previous spot. hoylu.com could not be
+fetched this run (permission not granted while unattended), so no Hoylu
+facts were researched and no words or claims changed.
+Problem shown: three platform panels end with a link up into the journey
+("See the trades plan it together ↑", "See linked tasks settle the order ↑",
+"See PPC calculated from the plan ↑"). Measured in Chrome, following one
+lands a visitor 2,000-3,400px above the platform section, two to five
+chapters up, with no visible way back except the browser's Back button
+or scrolling down through the story again, away from the proof and demo
+ask that follow the platform.
+- Now: following one of those links shows a small fixed "Back to the
+  platform ↓" button (script.js, BACK TO THE PLATFORM). It returns to the
+  panel the visitor came from, with that tab still selected on desktop and
+  focus on the link they used, and disappears once the platform section is
+  back on screen, however they get there. Desktop and phones held sideways:
+  bottom right, below the chapter dots. Portrait phones: top right, under
+  the lifecycle rail, because each chapter's words are pinned to the bottom
+  there; it overlaps the top corner of the drawing while it shows.
+  Browser Back still works as before.
+- styles.css ?v=v5-54, script.js ?v=v5-19.
+- Checked: in Chrome at 1440x900, 390x844, 375x667, 844x390 and 390x844
+  with reduced motion, each of the three links followed: the button shows;
+  clicking it lands back on the right panel with the link focused and on
+  screen (and the same tab selected on desktop); after scrolling back down
+  by hand it hides. Screenshots inspected with the button showing (all five
+  sizes) and after returning (1440x900, 390x844): button readable, chapter
+  words and quote links not covered. Wheel scroll through the whole page
+  forward and back at 1440x900 and 390x844 (with and without reduced
+  motion): steps 0-9 all activate, back at the top, button hidden, no
+  console errors, no horizontal overflow. check-content passes.
+
 ## 2026-12-24 · On short phones, every chapter's words sit below the drawing, not on it
 Principle: text has to be readable where people actually read it. WCAG 2.2
 1.4.3 "Contrast (minimum)": words over a busy drawing have no reliable

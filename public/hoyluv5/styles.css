@@ -1672,3 +1672,22 @@ body:not(.show-review) .int-groups li { display: block; }
   .lc-rail[data-phase="hand"] li[data-p="hand"],
   .lc-rail[data-phase="all"] li:is(:first-child, :last-child) { font-size: 9px; }
 }
+
+/* V5 · "Back to the platform ↓" (Dec 24 2026; script.js, BACK TO THE
+   PLATFORM). Shown only after a platform panel's "↑" link jumps up into the
+   journey. Desktop: bottom right, below the chapter dots and clear of the
+   words. Portrait phones: top right, just under the lifecycle rail, since
+   each chapter's words are pinned to the bottom of the screen there. */
+.back-to-platform {
+  position: fixed; z-index: 30; right: 24px; bottom: 24px;
+  display: inline-flex; min-height: 44px; align-items: center; gap: 8px;
+  padding: 0 18px; border: 2px solid var(--blue-soft); border-radius: 999px;
+  background: var(--bg-deep); color: var(--text); box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+  font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; text-decoration: none;
+}
+.back-to-platform[hidden] { display: none; }
+.back-to-platform:hover { background: var(--surface); }
+.back-to-platform:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+@media (max-width: 960px) and (min-height: 501px) {
+  .back-to-platform { top: calc(var(--header-h) + 44px); bottom: auto; right: 12px; padding: 0 14px; font-size: 11px; }
+}

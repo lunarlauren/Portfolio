@@ -985,3 +985,48 @@ if (closing && "IntersectionObserver" in window) {
     restore = requestAnimationFrame(() => { restore = requestAnimationFrame(() => root.style.removeProperty("scroll-behavior")); });
   }, true);
 })();
+
+
+/* =============================================================================
+   V5 · BACK TO THE PLATFORM (Dec 24 2026) — three platform panels link up
+   into the journey ("See the trades plan it together ↑"). The jump lands a
+   visitor 2,000-3,400px above where they were, with no visible way back but
+   the browser's Back button or scrolling past several chapters. Following one
+   of those links now shows a small "Back to the platform ↓" button; it
+   returns to the panel the visitor came from (focus included) and goes away
+   once the platform section is back on screen. NN/g, "Anchors OK?
+   Re-Assessing In-Page Links" (Amy Schade): in-page jumps can disorient,
+   and Back should return users to their previous spot.
+   ============================================================================= */
+(() => {
+  const platform = document.getElementById("platform");
+  const ups = platform ? [...platform.querySelectorAll('.show-copy a[href^="#"]')] : [];
+  if (!ups.length || !("IntersectionObserver" in window)) return;
+  const back = document.createElement("a");
+  back.className = "back-to-platform";
+  back.href = "#platform";
+  back.hidden = true;
+  back.innerHTML = 'Back to the platform <span aria-hidden="true">↓</span>';
+  document.body.appendChild(back);
+  const header = document.querySelector(".site-header");
+  let from = null, away = false;
+  const hide = () => { back.hidden = true; from = null; away = false; };
+  ups.forEach(link => link.addEventListener("click", () => { from = link; away = false; back.hidden = false; }));
+  new IntersectionObserver(([entry]) => {
+    if (!from) return;
+    if (!entry.isIntersecting) away = true;
+    else if (away) hide();
+  }, { rootMargin: "-20% 0px -20% 0px" }).observe(platform);
+  back.addEventListener("click", event => {
+    if (!from) return;
+    event.preventDefault();
+    const link = from;
+    // Desktop: the tabs and the open panel; stacked phones: the panel itself.
+    const grid = link.closest(".showcase-grid");
+    const target = grid && !grid.classList.contains("is-stacked") ? grid : link.closest(".show-panel") || platform;
+    const top = target.getBoundingClientRect().top + scrollY - (header ? header.offsetHeight : 68) - 24;
+    hide();
+    window.scrollTo({ top, behavior: "auto" });
+    link.focus({ preventScroll: true });
+  });
+})();
