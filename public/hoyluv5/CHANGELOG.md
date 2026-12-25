@@ -17,6 +17,38 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-25 · Laptop screens see the proof and the six customer names with the demo button
+Principle: the first screen should carry the primary call to action and the
+proof beside it; most laptop browsers are far shorter than 900px once the
+tabs, address bar and taskbar take their share (a 1366x768 screen leaves a
+page about 650px tall, 1536x864 at 125% about 730px), so a hero tuned at
+1440x900 loses its proof there (first-screen / above-the-fold practice for
+B2B SaaS heroes; known practice, not fetched this run). hoylu.com could not
+be fetched this run either (fetch permission prompts went unanswered), so
+this change adds no Hoylu claims and no copy changes. Problem shown, measured
+with the draft bar: the hero's names row ended at 845px at 1366x768 and
+848px at 1536x730, so it was cut in half at the bottom of the screen, and at
+1366x657 the "130,000+ users" line (ending at 692px) was cut too. The
+2026-12-24 entry put the names in the first screen at 1440x900 and 1920x1080
+only.
+- styles.css: two desktop-only steps (min-width 961px). At 820px tall or
+  less the hero's top padding, eyebrow, headline (44 to 40px), lede (21 to
+  18px), button and proof gaps tighten. At 760px or less a second step takes
+  the headline to 36px and the lede to 17px. Phones, tablets in portrait and
+  screens taller than 820px are untouched (1440x900 and 1920x950 measure the
+  same as before). styles.css ?v=v5-65. No script.js change.
+- Now (bottom of the names row): 762px at 1366x768 and 1440x820, 691px at
+  1536x730 and 1280x720 (all in the first screen). At 1366x657 and 1280x600
+  the user count is in (549px) and the first row of names shows; without the
+  concept's 48px draft bar, which the real site wouldn't have, the names fit
+  at 657px too.
+- Checked: hero screenshots before and after at 1440x900, 1440x820,
+  1366x768, 1536x730, 1366x657, 1280x720, 1280x600 and 1920x950, and the
+  phone hero at 390x844. Full-page wheel scroll forward and back at
+  1440x900, 1366x768, 1536x730 and 390x844 (touch), normal and reduced
+  motion: no console errors, no horizontal overflow (scrollWidth equals the
+  window width), back at scrollY 0. check-content passes.
+
 ## 2026-12-24 · The six named customers sit in the first screen, under the proof
 Principle: social proof does the most work next to the primary call to action
 and inside the first screen; a "who uses it" row below the fold is seen by
