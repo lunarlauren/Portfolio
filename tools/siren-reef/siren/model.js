@@ -63,13 +63,20 @@ const FACE={p:"iPwKWxgItfwBWykIt/wxWykI8vwpWzwI1vxQWzQIGv1IW0kIWvwJWwYIffwuWxMIk
  {// body shading is relaxed over the surface so folds at the armpit and elbow never blotch
   const ix=g.index.array,N=n.count;let v=Float32Array.from(n.array);for(let k=0;k<7;k++){const o=new Float32Array(v.length);for(let i=0;i<ix.length;i+=3)for(let c=0;c<3;c++){const A_=ix[i]*3+c,B_=ix[i+1]*3+c,C_=ix[i+2]*3+c,s_=v[A_]+v[B_]+v[C_];o[A_]+=s_;o[B_]+=s_;o[C_]+=s_}for(let i=0;i<N;i++){const l=Math.hypot(o[i*3],o[i*3+1],o[i*3+2])||1;for(let c=0;c<3;c++)v[i*3+c]=o[i*3+c]/l}}
   for(let i=0;i<N;i++)if(P[i*3+1]<1.24)n.setXYZ(i,v[i*3],v[i*3+1],v[i*3+2])
-  // the fold where arm meets chest turns with the chest around it, so it never shows as a smudge of its own
-  for(let i=0;i<N;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2],q=Math.abs(x),f=(1-ease((Math.hypot(q-.243,(y-.925)*.85)-.050)/.045))*ease(z/.05);if(f<=0)continue;a.fromBufferAttribute(n,i);b.set((x<0?-1:1)*mix(.60,.32,clamp((q-.19)/.07,0,1)),.20,.80).normalize();a.lerp(b,f).normalize();n.setXYZ(i,a.x,a.y,a.z)}}
+  // chest and shoulders, drawn as two plain forms so their shade is one clean shape: the chest a column, the shoulder a ball that runs on into the arm.
+  // How much of each is taken from the bones, relaxed over the surface, so the two meet without a seam; the fold of the armpit itself (pit) turns with the chest.
+  const J=ARMJ,D=ARMD,B_=g.attributes.skinIndex,W_=g.attributes.skinWeight;let q=new Float32Array(N);
+  for(let i=0;i<N;i++){for(let k=0;k<4;k++){const c=B_.array[i*4+k],s_=W_.array[i*4+k];if(c===1||c===2||c===9||c===10||c===3||c===4||c>11)q[i]+=s_}}
+  for(let k=0;k<4;k++){const o=new Float32Array(N),m=new Float32Array(N);for(let i=0;i<ix.length;i+=3){const s_=q[ix[i]]+q[ix[i+1]]+q[ix[i+2]];for(let c=0;c<3;c++){o[ix[i+c]]+=s_;m[ix[i+c]]+=3}}for(let i=0;i<N;i++)q[i]=o[i]/(m[i]||1)}
+  for(let i=0;i<N;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2],ax=Math.abs(x),sx=x<0?-1:1,tt=(ax-J[0])*D[0]+(y-J[1])*D[1],
+    f=ease((y-.80)/.12)*(1-ease((y-1.14)/.06))*(1-ease((tt-.24)/.16));if(f<=0)continue;
+   a.fromBufferAttribute(n,i);const t_=Math.max(tt,0);const zc=clamp((z+.045)/.045,-1,1);b.set(sx*(ax-J[0]-D[0]*t_),y-J[1]-D[1]*t_,z-J[2]).normalize();
+   const pit=ease((-(sx*b.x*-D[1]+b.y*D[0])+.15)/.45)*(1-ease((tt-.09)/.12)),m_=mix(.20,.115,pit),e=new T.Vector3(clamp(x,-m_,m_)*12.5,.25+1.1*(1-Math.abs(zc)),zc).normalize();e.lerp(b,ease((q[i]-.15)/.7)*(1-pit)).normalize();a.lerp(e,f*Math.max(ease((z+.10)/.05),ease((q[i]-.3)/.4))).normalize();n.setXYZ(i,a.x,a.y,a.z)}}
  const MOVE='transformed+=dB*blink+dS*sing;',U_=q=>{Object.assign(q.uniforms,{blink:faceU.blink,sing:faceU.sing});q.vertexShader='attribute vec3 dB,dS,mk;uniform float blink,sing;varying vec3 vL,vM;\n'+q.vertexShader};
- const skinM=flat(0x5fcdfc,'vec3(.70,.76,.93)',{},q=>{U_(q);q.vertexShader=q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+MOVE+'vL=position;vM=mk;');Object.assign(q.uniforms,{gaze:faceU.gaze,lH:faceU.lH});q.fragmentShader='varying vec3 vL,vM;uniform vec3 lH;uniform float blink,sing;uniform vec2 gaze;float seg(vec2 p,vec2 a,vec2 b,float r0,float r1){vec2 d=b-a;float h=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*h)-mix(r0,r1,h);}\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ const skinM=flat(0x5fcdfc,'vec3(.70,.76,.93)',{},q=>{U_(q);q.vertexShader=q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+MOVE+'vL=position;vM=mk;');Object.assign(q.uniforms,{gaze:faceU.gaze,lH:faceU.lH});q.fragmentShader='float bS=0.;varying vec3 vL,vM;uniform vec3 lH;uniform float blink,sing;uniform vec2 gaze;float seg(vec2 p,vec2 a,vec2 b,float r0,float r1){vec2 d=b-a;float h=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*h)-mix(r0,r1,h);}\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  {float ax=abs(vL.x),tt=dot(vec3(ax,vL.yz)-vec3(.252,1.030,-.030),vec3(.7660,-.6428,0.)),e;
- e=.925+.022*abs(sin(atan(vL.x,vL.z+.03)*8.))-.03*smoothstep(0.,.2,-vL.z)-vL.y;if(vL.y>.45||ax>.5){float an=atan(vL.z+.03,dot(vec2(ax-.252,vL.y-1.030),vec2(.6428,.7660))),e2=min(tt-.175+.020*abs(sin(an*3.)),0.955+.018*abs(sin(an*3.))-tt);e=mix(e,e2,smoothstep(.232,.285,ax));}
- float w=fwidth(e)*.7+.0003;diffuseColor.rgb=mix(vec3(.373,.804,.988),vec3(.957,.69,.878),smoothstep(-w,w,e));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.169,.137,.322),1.-smoothstep(.0028,.0028+w,abs(e)));}
+ e=.925+.022*abs(sin(atan(ax,vL.z+.03)*8.+38.*max(ax-.21,0.)))-.03*smoothstep(0.,.2,-vL.z)-vL.y;if(vL.y>.45||ax>.5){float an=atan(vL.z+.03,dot(vec2(ax-.252,vL.y-1.030),vec2(.6428,.7660))),e2=min(tt-.175+.020*abs(sin(an*3.)),0.955+.018*abs(sin(an*3.))-tt);float e1=min(e,.70-tt),h=max(.07-abs(e1-e2),0.)/.07;e=tt>.70?e2:max(e1,e2)+h*h*.0175;}
+ float w=fwidth(e)*.7+.0003;diffuseColor.rgb=mix(vec3(.373,.804,.988),vec3(.957,.69,.878),smoothstep(-w,w,e));bS=1.-smoothstep(-w,w,e);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.169,.137,.322),1.-smoothstep(.0028,.0028+w,abs(e)));}
  {vec2 p=vec2(abs(vL.x),vL.y);float f=step(.03,vL.z)*step(1.27,vL.y),w=fwidth(p.y)*.8+.0003;
  float col=seg(p,vec2(.0360,1.0585),vec2(.1500,1.0800),.0016,.0006);col=min(col,seg(p,vec2(.0125,1.0720),vec2(.0050,1.0600),.0014,.0006));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.62,.90),step(-.02,vL.z)*(1.-smoothstep(-w,w,col))*.85);
  vec3 ink=vec3(.085,.055,.17),line=vec3(.10,.27,.52);
@@ -108,7 +115,11 @@ const FACE={p:"iPwKWxgItfwBWykIt/wxWykI8vwpWzwI1vxQWzQIGv1IW0kIWvwJWwYIffwuWxMIk
  vec3 jo=(vec3(vL.x,vL.y+.40*vL.z,vL.z)-vec3(0.,1.440,.035))/vec3(.120,.128,.120),jd=vec3(lH.x,min(lH.y*.62,.38)+.40*lH.z,lH.z)/vec3(.120,.128,.120);
  float js=1.-length(jo+jd*max(0.,-dot(jo,jd)/dot(jd,jd))),je=fwidth(js)*.7+.0004;js=smoothstep(-je,je,js)*un;
  cSh=-1.5*max(jb,js)*step(p.x,.12)*smoothstep(1.10,1.12,vL.y);fW=mix(fW,nk,un);fB=1.-nk;}
- fR=1.-fW;}`)},'head');
+ fR=1.-fW;
+ // bare shoulders stay flat colour: no glow from below (bS is bare skin), and no rim there or on the top of the sleeves; both smudge where arm meets chest
+ float az=smoothstep(.80,.90,vL.y)*(1.-smoothstep(1.14,1.22,vL.y))*(1.-smoothstep(.24,.44,dot(vec2(p.x,vL.y)-vec2(.252,1.030),vec2(.7660,-.6428))));fB*=1.-az*bS;fR*=1.-az;
+ // and a crisp edge on their shade
+ cSh+=az*(1.-fW)*5.*(dot(normalize(vNormal),vec3(-.50,.60,.62))-.12);}`)},'head');
  const lineM=inkM('.0050*mk.z','inkn',q=>{U_(q);q.vertexShader=q.vertexShader.replace(/(vec3 transformed=position[^;]*;)/,'$1'+MOVE+'vL=position;vM=mk;');q.fragmentShader='varying vec3 vM;\n'+q.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nif(vM.z<.12)discard;')},'head');
  const h=new T.SkinnedMesh(g,skinM),l=new T.SkinnedMesh(g,lineM),iM=new T.Matrix4();h.castShadow=true;
  // her key light, fixed to the view, as seen from her head

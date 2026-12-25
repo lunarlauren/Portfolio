@@ -2,6 +2,16 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-25, shoulders and neckline
+
+- Her shoulders and chest were one blank blue shelf, with smudges and bright patches at both armpits, and the neckline broke there: the sleeves started lower than the bodice, with a ragged wedge of skin between. The suit now has one even scalloped edge that runs from sleeve to bodice to sleeve. As in the show's drawing, the split between light and shade runs from the neck on down across the chest with a crisp edge, and the shoulder is a round form of its own.
+- How: near the shoulder the shading no longer comes from the mesh. The chest shades as a plain column and the shoulder as a ball that runs on into the arm. Only drawing code changed.
+- Where to adjust it: "chest and shoulders, drawn as two plain forms" in `siren/model.js`. `12.5` is how far in the shade starts (more: closer to the middle; under about 10 it comes loose from the neck and reads as a chip). `pit` is the fold of the armpit, which must follow the chest, or a dark spike climbs from it. The neckline is `e1` (bodice), `e2` (sleeve) and `.07` (how softly they join); `38.` is the width of the scallops in front of the armpit.
+- New check: `sho.py`, shoulders, armpits and neckline up close from all sides, singing and swimming.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3, 5 and 8 at 4/4; board ends 'dive', 3; same mesh, about 115,250 triangles, hair 1.3 ms, game speed 1.0 and frame rate level with the old build when run in turn.
+
+Known weak spots: a hairline of shade can still show at her right armpit on the menu; seen from below in the swim stroke the shade under the arm is a hard-edged patch; the outline of the shoulder is slightly angular up close; from the front three-quarter and the side the long hair's ends can still part into a few narrow points; a faint lighter band can still show below the crown for a moment as she lifts her head; in the swim stroke the front hair reads as a ribbed helmet from ahead; a step shows on the suit at the hip where tail and torso meet; the inside of a tightly bent elbow has a small notch; the front edge of the long hair is a straight line in profile; the tail is one plain pink surface with nothing drawn on it.
+
 ## 2026-12-25, long hair in dives and turns of pose
 
 - Whenever she changed pose her long hair crumpled. Starting a dive, it stayed behind in the water and was thrown over the back of her head; coming up, its lower half folded like a dropped towel; as her head lifted in the swim stroke it sank into her neck and left a ledge across the back of the head; and treading water it could buckle into a zigzag. It now goes with her in one long curve and trails out behind.
