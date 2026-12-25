@@ -17,6 +17,37 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-25 · The handover chapter ends on a delivered result, right above the demo ask
+Principle: put proof next to the ask. The journey's last chapter, "Deliver
+what you planned.", is where the page makes its main in-story demo request,
+but it was the only construction-to-handover chapter with no evidence: it
+promised delivery and asked for a demo on the promise alone. B2B conversion
+guidance is consistent that a concrete, attributable outcome placed beside
+the CTA does more than one further up the page. Source: hoylu.com's
+"Digital From the Beginning: Pull Planning the Walbridge Way"
+(hoylu.com/digital-from-the-beginning-planning-the-walbridge-way/, Nov 2022,
+LCI Congress 2022 recap): "Walbridge reviewed the use of Hoylu on the data
+center project highlighting the following success metrics: $0 liquidated
+damages accrued · 3 weeks ahead during slab placement · All major
+construction milestones met." This is the first time that article is used
+on the page (Walbridge's Scout Motors story is a different source).
+- index.html, chapter 9: a fact line in the existing j-proof-note style (a
+  fact, not a quote, like the field chapter's browsers note): "Walbridge's
+  review of a data center project planned in Hoylu: all major construction
+  milestones met, and $0 in liquidated damages." with "Read Walbridge's
+  review" linking the article. Worded as Walbridge's review, as the page
+  frames it, not as a claim that Hoylu caused the result; the article names
+  no project, owner or location, so neither does the line. The "3 weeks
+  ahead during slab placement" figure is left out: it is about the
+  structure phase, not handover. No styles.css or script.js change (?v=
+  unchanged).
+- Checked: the chapter with the line in view at 1440x900, 1280x720, 390x844
+  (normal and reduced motion), 375x667 and 844x390 (screenshots inspected):
+  the line reads in full, sits between the "In Hoylu" line and the demo ask,
+  and the demo button stays on screen with it at every size. Scrolled the
+  journey forward and back at each size: chapter 9 still activates, no
+  console errors, no horizontal overflow. check-content passes.
+
 ## 2026-12-25 · Scrolling no longer makes the browser lay the page out twice a frame
 Principle: scrollytelling only persuades if it scrolls smoothly, and Google's
 guidance on avoiding layout thrashing (web.dev, "Avoid large, complex layouts
