@@ -2,6 +2,15 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-25, ears
+
+- Her ears were flat cut-outs: blunt, square-cut tips, ragged edges, and a bare plank from the side. They are now sculpted: a long blade that curves to a fine tip, a rolled rim, a cupped front with a drawn hollow one shade deeper, a rounded back, a smooth notch and a clean second point. They sweep back a little more, so they read as ears in profile too.
+- Where to adjust it: "Ears" in `siren/model.js`. `TIP`, `LOW`, `up`, `dn`, `un` are the outline, `A1` and `A2` the middle lines, `RING` the rim and cup, and the `P.push` line the sweep. Keep the lower point swept less than the blade, or it sinks into the long hair.
+- New check: `ear.py`, one ear up close from the side, front, back, above and below.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3, 5 and 8 at 4/4; board ends 'dive', 3; about 115,300 triangles (1,750 more than before), hair 1.7 ms, game speed 1.0 and frame rate level with the old build when run in turn. The show's art could not be opened in this run either.
+
+Known weak spots: the underwater hair tips still fray into points edge-on; the elbow is a sharp corner in the swim stroke; the crown of the long hair has a straight-edged corner in profile, and its front edge is a straight line; a small shaded nick can show at one armpit.
+
 ## 2026-12-25, hands and wrists
 
 - Her fingers were stretched by a third, thinned almost to points and spread, so they read as rakes. They now have natural length and thickness, taper gently and stay close together, with the little finger tucked in.

@@ -110,14 +110,29 @@ const FACE={p:"iPwKWxgItfwBWykIt/wxWykI8vwpWzwI1vxQWzQIGv1IW0kIWvwJWwYIffwuWxMIk
  // her key light, fixed to the view, as seen from her head
  h.onBeforeRender=(r_,s_,cam_)=>{faceU.lH.value.set(-.50,.60,.62).transformDirection(cam_.matrixWorld).transformDirection(iM.copy(headG.matrixWorld).invert())};
  for(const o of[h,l]){o.frustumCulled=false;body.add(o);o.bind(skel,new T.Matrix4())}}
-// Ears, traced from her character sheet: a long blade rising from the brow line, a rounded notch, and a short second point below it
-const EO=1, earM=flat(0x5fcdfc,'vec3(.70,.76,.93)'), ears=[-1,1].map(s=>{const raw=[[-14,44],[42,83],[97,122],[142,152],[118,110],[88,68],[58,36],[36,14],[36,-6],[56,-10],[84,-4],[66,-28],[38,-50],[2,-54],[-16,-40]],K=.00128,sp=new T.CatmullRomCurve3(raw.map(q=>new T.Vector3(q[0]*1.22*K,q[1]*K,0)),true,'centripetal'),N=84,C=sp.getPoints(N).slice(0,N),P=[],ix=[],n2=new T.Vector3(),q=new T.Vector3();
- for(let r=0;r<3;r++)for(let i=0;i<N;i++){n2.subVectors(C[(i+1)%N],C[(i+N-1)%N]).normalize();q.copy(C[i]);const d=r===1?0:.0065;q.x+=n2.y*d*EO;q.y-=n2.x*d*EO;const o=Math.max(0,q.x);P.push(s*o*.90+s*Math.min(0,q.x),q.y,-.20*o-.55*o*o+(r-1)*-.0075)}
- let ar=0;for(let i=0;i<N;i++){const j=(i+1)%N;ar+=P[i*3]*P[j*3+1]-P[j*3]*P[i*3+1]}
- for(let r=0;r<2;r++)for(let i=0;i<N;i++){const a=r*N+i,b=r*N+(i+1)%N,c=a+N,d=b+N;ar>0?ix.push(a,c,b,b,c,d):ix.push(a,b,c,b,d,c)}
- for(const[a,b,c]of T.ShapeUtils.triangulateShape(C.map(v=>new T.Vector2(v.x,v.y)),[])){const q=(P[b*3]-P[a*3])*(P[c*3+1]-P[a*3+1])-(P[c*3]-P[a*3])*(P[b*3+1]-P[a*3+1])>0,x=q?b:c,y=q?c:b;ix.push(a,x,y,2*N+a,2*N+y,2*N+x)}
+// Ears: a long blade rising from the brow line to a fine tip, a rounded notch, and a short second point below it.
+// Its outline is drawn in runs (side, up); every outline point looks in at a point on the middle line of the blade or of the lower point,
+// and both sides of a leaf share those points, so the surface closes without a seam.
+// Rings run from the outline in to the axis, so the ear has a rolled rim, a cupped front and a rounded back instead of being a flat cut-out.
+const earM=flat(0x5fcdfc,'vec3(.70,.76,.93)',{},q=>{q.vertexShader='varying vec2 vE;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvE=uv;');
+ // the hollow is a drawn shape, one shade deeper: it follows the rim and runs out before the tips
+ q.fragmentShader='varying vec2 vE;\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ {float d=vE.x-(.42+.58*pow(vE.y,2.5)),w=fwidth(d)*.7+.0004;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.262,.610,.915),smoothstep(-w,w,d));}`)},'ear');
+const ears=[-1,1].map(s=>{const K=.00128,crv=(...q)=>new T.CatmullRomCurve3(q.map(p=>new T.Vector3(p[0]*1.22*K,p[1]*K,0)),false,'centripetal'),
+ TIP=[150,174],LOW=[92,4],TOP=[-14,46],BOT=[-16,-40],up=crv(TOP,[30,74],[78,107],[120,140],TIP),dn=crv(TIP,[133,128],[108,84],[78,47],[52,20],[42,2],[54,-9],[72,-7],LOW),un=crv(LOW,[74,-25],[44,-47],[8,-54],BOT),
+ A1=crv([10,8],[34,32],[66,66],[106,106],[149.5,173]),A2=crv([10,8],[20,-10],[40,-24],[64,-17],[91.5,3.4]);
+ let nf=0,nd=9;for(let i=0;i<=200;i++){const p=dn.getPointAt(i/200),d=Math.hypot(p.x-42*1.22*K,p.y-2*K);if(d<nd){nd=d;nf=i/200}}
+ const M=[],put=(c,a,n,f0,f1,u0,u1)=>{for(let i=0;i<n;i++){const k=i/n,u=mix(u0,u1,k),p=c.getPointAt(mix(f0,f1,k)),m=a.getPointAt(u);M.push([p,m,u,Math.min(.030,p.distanceTo(m)),a===A1?.028*Math.pow(1-u,.7):.020*Math.pow(1-u,.7)])}},root=crv(BOT,[-18,0],TOP);
+ put(up,A1,30,0,1,0,1);put(dn,A1,30,0,nf,1,0);put(dn,A2,16,nf,1,0,1);put(un,A2,16,0,1,1,0);put(root,A1,6,0,1,0,0);
+ // rings: how far in from the outline, and how far the surface stands off the ear's plane (thickness + share of the local width)
+ const N=M.length,RING=[[1,-.0045,-.34],[.60,-.0045,-.30],[.22,-.0035,-.16],[0,0,0],[.12,.0035,.07],[.28,.0035,.05],[.50,.0010,-.08],[1,-.0005,-.16]],P=[],uv=[],ix=[];
+ RING.forEach(([t,a,b],k)=>{for(const[p,m,u,d,e]of M){const x=mix(p.x,m.x,t),y=mix(p.y,m.y,t),o=Math.max(0,x),w=mix(d,e,t),q=a*clamp(w/.012,0,1)+b*w;
+  // swept back, the blade more than the lower point, and bowed a little so the tip turns up and out
+  P.push(s*(o*.90+Math.min(0,x)+q*.45),y,-(.18*o+1.55*o*o)*mix(.35,1,ease((y+.02)/.09))+q*.89);uv.push(k<3?0:t,u)}});
+ for(let r=0;r<RING.length-1;r++)for(let i=0;i<N;i++){const a=r*N+i,b=r*N+(i+1)%N,c=a+N,d=b+N;s>0?ix.push(a,b,c,b,d,c):ix.push(a,c,b,b,c,d)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(ix);g.computeVertexNormals();
- g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(3*N*2),2));const o=new T.Group();o.position.set(s*.150,1.478,-.012);for(const m of[earM,inkM('.0050','normal')]){const h=new T.Mesh(g,m);h.frustumCulled=false;o.add(h)}headG.add(o);return o});
+ {const n=g.attributes.normal,k=(RING.length-2)*N+12;if(n.getZ(k)<0){for(let i=0;i<ix.length;i+=3){const t=ix[i];ix[i]=ix[i+1];ix[i+1]=t}g.setIndex(ix);g.computeVertexNormals()}}
+ g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));const o=new T.Group();o.position.set(s*.150,1.478,-.012);const h=new T.Mesh(g,earM);h.frustumCulled=false;o.add(h);headG.add(o);return o});
 {// pearl belt laid on the surface of her waist
  const b=new T.Group(),probe=new T.Mesh(bodyG,new T.MeshBasicMaterial({side:2})),ray=new T.Raycaster(),out=(a,y)=>{const d=new T.Vector3(Math.sin(a),0,Math.cos(a));ray.set(d.clone().multiplyScalar(.6).setY(y),d.clone().negate());const h=ray.intersectObject(probe)[0];const r=(h?.6-h.distance:.2)+.008;return[d.x*r,y,d.z*r]};probe.updateMatrixWorld();
  for(let i=0;i<34;i++){const a=i/34*6.28319;mesh(new T.IcosahedronGeometry(i%4?.0195:.027,2),M.pearl,...out(a,.40-.075*Math.cos(a-.75)),b)}for(let i=1;i<7;i++)mesh(new T.IcosahedronGeometry(i===6?.032:.0195,2),M.pearl,...out(.9+i*.012,.325-i*.046),b);
