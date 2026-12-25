@@ -2,6 +2,16 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-25, pointed hairline
+
+- Her front hair ended in a round arch over the forehead, with a second band of cap below it, so it read as a bowl or a bonnet. As in the show's drawing, it now parts to a sharp point high on the forehead and runs nearly straight down past the ends of the brows, one wide panel a side.
+- Seen past her forehead, the inside of the far hair was a streaky blue patch with shine on it. The inside is now one flat shade of her hair colour.
+- Where to adjust it: `siren/hairs.js`. The first panel in `PN` is given by two edges: the first list is the hairline from parting to tip, the second the edge over the crown. Points further from the middle at the same height bow the line out into an arch again. `-.36` in the cap is the notch behind the point; without it the cap fills the point in.
+- New check: `brow.py`, hairline and front hair up close from all sides, singing and swimming.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3 and 5 at 4/4 (level 8 at 3/4); board ends 'dive', 3; same mesh size, about 115,200 triangles, hair 1.5 ms, game speed 1.0 and frame rate level with the old build when run in turn.
+
+Known weak spots: from the front three-quarter and the side the long hair's ends can still part into a few narrow points; in the swim stroke the front hair reads as a ribbed helmet from ahead; the bare shoulder has a soft smudge at its far edge and a small shaded nick at one armpit; a step shows on the suit at the hip where tail and torso meet; the inside of a tightly bent elbow has a small notch; the front edge of the long hair is a straight line in profile; a sliver of cap can show right at the point of the parting up close.
+
 ## 2026-12-25, arms and elbows
 
 - Her arms were even pipes that broke in a hard corner at the elbow, worst in the swim stroke, where the glide was a stiff diamond. The elbow now bends in a curve, the arm is slimmest just above it, fuller on the forearm and tapers to the wrist, and in the glide her arms reach forward long and nearly straight.
