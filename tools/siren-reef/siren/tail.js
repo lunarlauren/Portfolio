@@ -1,7 +1,7 @@
 // ---------- Tail: a simulated spine, for every animation ----------
 // Muscles drive a wave that travels from hip to fluke and grows on the way, as in dolphins; the tail beats faster, not wider, at speed.
 // Water does the rest: it resists sideways motion far more than sliding, so the tail lags in turns, trails, recoils and settles by itself.
-const tailR=u=>{const P=[[0,.19],[.030,.303],[.07,.326],[.15,.322],[.30,.268],[.46,.192],[.58,.160],[.68,.136],[.82,.085],[.94,.045],[1,.034]];let i=0;while(i<P.length-2&&P[i+1][0]<u)i++;const a=P[i],b=P[i+1],m=j=>{const p=P[Math.max(0,j-1)],q=P[Math.min(P.length-1,j+1)];return(q[1]-p[1])/(q[0]-p[0])},d=b[0]-a[0],q=(u-a[0])/d,q2=q*q,q3=q2*q;return a[1]*(2*q3-3*q2+1)+m(i)*d*(q3-2*q2+q)+b[1]*(3*q2-2*q3)+m(i+1)*d*(q3-q2)};
+const tailR=u=>{const P=[[0,.19],[.030,.285],[.062,.312],[.083,.321],[.15,.319],[.30,.268],[.46,.192],[.58,.160],[.68,.136],[.82,.085],[.94,.045],[1,.034]];let i=0;while(i<P.length-2&&P[i+1][0]<u)i++;const a=P[i],b=P[i+1],m=j=>{const p=P[Math.max(0,j-1)],q=P[Math.min(P.length-1,j+1)];return(q[1]-p[1])/(q[0]-p[0])},d=b[0]-a[0],q=(u-a[0])/d,q2=q*q,q3=q2*q;return a[1]*(2*q3-3*q2+1)+m(i)*d*(q3-2*q2+q)+b[1]*(3*q2-2*q3)+m(i+1)*d*(q3-q2)};
 const TN=16,FN=9,TL=3.55,FL=2.35,v3a=n=>Array.from({length:n},()=>new T.Vector3()),tl={p:v3a(TN),o:v3a(TN),g:v3a(TN),l:v3a(TN),f:[-1,1].map(s=>({s,p:v3a(FN),o:v3a(FN),g:v3a(FN),l:v3a(FN)})),acc:0,ok:false,roll:0,rec:0,surf:0};
 const tA=new T.Vector3(),tB=new T.Vector3(),tC=new T.Vector3(),tT=new T.Vector3(),tS=new T.Vector3(),tN=new T.Vector3(),tM=new T.Matrix4();
 // water on one point: quadratic drag, split along and across the body; solved so it can never overshoot

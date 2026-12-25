@@ -2,6 +2,16 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-25, scales, and one line from hip to tail
+
+- Her tail, the largest thing in view while she swims, was one blank pink tube, and at the hips the torso ended in a visible cut edge that stood off it. The tail now carries rows of drawn scales: one crisp crescent of shade under each, large at the thighs, smaller toward the fins, fading in below the hips. Hips and tail are one smooth outline, and light and shade run on across the joint.
+- How: the scales are drawn in the shader, no added mesh; from far away they soften before they can flicker. The lower edge of the torso follows the swing of the tail (`hipB`) and takes over its shading.
+- Where to adjust it: "scales on her tail" in `mod.py`. `SC` is how many go round, `SL` their length, `SK` the thickness of the crescent, `(k-3.)/4.` where they begin and how fast they grow. The first five points of `tailR` in `tail.js` keep the tail just inside the torso above the joint; wider there, it pokes through in patches.
+- New check: `tailv.py`, hips and tail from all sides, at rest, singing, swimming and as in play.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3, 5 and 8 at 4/4; board ends 'dive', 3; same mesh, about 115,250 triangles, hair 1.0 ms, game speed 1.0, frame cost level with the old build (62.1 ms old, 61.2 ms new without a graphics chip, five alternating runs).
+
+Known weak spots: seen from the front three-quarter and the side the long hair's ends can still part into a few narrow points; in the swim stroke the front hair reads as a ribbed helmet from ahead; the shade on the bodice under the bust is a blocky patch; a hairline of shade can still show at her right armpit on the menu, and the outline of the shoulder is slightly angular up close; the inside of a tightly bent elbow has a small notch; the front edge of the long hair is a straight line in profile; a faint change of tone can show across the hips very close up.
+
 ## 2026-12-25, shoulders and neckline
 
 - Her shoulders and chest were one blank blue shelf, with smudges and bright patches at both armpits, and the neckline broke there: the sleeves started lower than the bodice, with a ragged wedge of skin between. The suit now has one even scalloped edge that runs from sleeve to bodice to sleeve. As in the show's drawing, the split between light and shade runs from the neck on down across the chest with a crisp edge, and the shoulder is a round form of its own.

@@ -275,6 +275,23 @@ r("hB.subVectors(b,a);const d=hB.length()||.001,mn=G.seg*1.80;if(d<mn){","hB.sub
 r("Math.max(0,i-1)*HSEG*l/1.35","Math.max(0,i-1)*HSEG*l/REST");r("const HG=11,","const REST=1.1,HG=11,")
 # NAPE: how far the first lengths may come forward of where they rest behind her neck. Without it they sink into the neck as her head lifts in the stroke, and a ledge shows across the back of the head
 r("const hP=new T.Vector3(),hQ=","const CARRY=.8,BEND=[0,0,-.35,.55,.85],NAPE=[0,0,.04,.05,.09];let hY=0;const hP=new T.Vector3(),hQ=")
+# ---- scales on her tail, drawn like everything else on her: one crisp crescent of shade under each scale, nothing modelled. The first rows fade in below the hips ----
+# SC: how many scales go round. SL: their length against their width. SK: how thick the crescent is (0 none). They keep their proportions as the tail narrows, because uv.y counts lengths of the way round
+r("function links(p,len)","""{const uv=tail.geometry.attributes.uv,n=29;let y=0;for(let i=0;i<=TR;i++){if(i)y+=3.55/TR/(6.28319*.90*tailR((i-.5)/TR));for(let j=0;j<n;j++)uv.setY(i*n+j,y)}}
+function links(p,len)""")
+# hipB: how far the tail has swung under her hips; the lower edge of the suit swings along, so it lies on the tail like cloth instead of standing off it as a cut tube
+r("const suitM=flat(","const hipB={value:new T.Vector3()};\nconst suitM=flat(")
+r("{blink:faceU.blink,gaze:faceU.gaze,sing:faceU.sing});q.vertexShader='varying vec3 vL;\\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\\nvL=position;')","{blink:faceU.blink,gaze:faceU.gaze,sing:faceU.sing,hipB});q.vertexShader='varying vec3 vL;uniform vec3 hipB;\\n'+q.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\\n{float h=clamp((-.02-position.y)/.31,0.,1.);objectNormal=mix(objectNormal,normalize(vec3(position.x,0.,(position.z+.01)*2.)),h*h*(3.-2.*h));objectNormal.y+=3.2*sqrt(h)*dot(hipB.xz,objectNormal.xz);}').replace('#include <begin_vertex>','#include <begin_vertex>\\nvL=position;{float h=max(0.,-.02-position.y)/.34;transformed.xz+=hipB.xz*h*sqrt(h);}')")
+r(" tail.set((u,v)=>{const i=Math.round(u*TR)"," {const q=spine[5];hipB.value.set(q[0],q[1],q[2]).applyMatrix4(M).applyMatrix4(tM.copy(body.matrixWorld).invert());hipB.value.z+=.01}\n tail.set((u,v)=>{const i=Math.round(u*TR)")
+r("C={skin:","""SCALES=q=>{q.vertexShader='varying vec2 vT;\\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\\nvT=uv;');q.fragmentShader='varying vec2 vT;\\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ {const float SC=11.,SL=1.2,SK=.15;vec2 p=vec2(vT.x*SC,vT.y*SC/SL);float w=fwidth(p.y)*.7+.001,k=floor(p.y*2.),f=p.y-k*.5,x=fract(p.x+.5*mod(k,2.))-.5,x2=.5-abs(x),s1=SK*clamp((k-3.)/4.,0.,1.),s2=SK*clamp((k-4.)/4.,0.,1.);
+ // in a crescent: past the rim of the scale above, but not past the same rim moved down by SK
+ float a=length(vec2(x,f)),b=length(vec2(x,f-s1)),c=length(vec2(x2,f+.5)),d=length(vec2(x2,f+.5-s2));
+ float m=max(step(.001,s1)*smoothstep(.5-w,.5+w,a)*(1.-smoothstep(.5-w,.5+w,b)),step(.001,s2)*smoothstep(.5-w,.5+w,c)*(1.-smoothstep(.5-w,.5+w,d)));
+ m*=(1.-smoothstep(.16,.34,w));
+ diffuseColor.rgb*=mix(vec3(1.),vec3(.86,.76,.93),m);}`)},C={skin:""")
+r("tail:flat(0xffffff,'vec3(.84,.78,.93)',{vertexColors:true})","tail:flat(0xffffff,'vec3(.84,.78,.93)',{vertexColors:true},SCALES,'tail')")
+r("diffuseColor.rgb=mix(vec3(.373,.804,.988),vec3(.957,.69,.878),smoothstep(-w,w,e));\n cSh","if(vL.y<-.335)discard;diffuseColor.rgb=mix(vec3(.373,.804,.988),vec3(.957,.69,.878),smoothstep(-w,w,e));\n cSh")
 open('gfx.js','w').write(s)
 g=open('g_v6.py').read()
 def q(a,b):
