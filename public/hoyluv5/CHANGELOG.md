@@ -17,6 +17,35 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-24 · The PPC answer says why teams trust the numbers, with Skanska's voice
+Principle: an FAQ answer should carry proof and a next step, and the doubt a
+lean buyer brings to a PPC tool is whether the score is fair, not what PPC
+stands for (B2B objection handling; known practice, not fetched this run).
+Problem shown: "How does Hoylu measure planning reliability?" was the only
+FAQ answer left with no source link, no customer voice and no demo link; it
+defined PPC and stopped. Sources, read this run:
+https://www.hoylu.com/4-reasons-why-objective-performance-data-has-more-impact-on-your-team/
+(Hoylu automatically calculates PPC, variance reasons and planned versus
+actual crew size; Roar Fosse, chief advisor, operational excellence at
+Skanska: "People seem to trust that this tool just counts for us." followed
+directly by "It's not like a meeting facilitator who kind of feels if
+somebody's doing a good or bad job.") and
+https://www.hoylu.com/hoylu-for-general-contractors/ ("automatically
+calculated KPIs like PPC and variance reasons"). Project Insights' own help
+article wasn't read, so no chart or export features are named.
+- index.html: the answer adds planned versus actual crew size, "so nobody
+  tallies the numbers by hand", and the Fosse quote, then "Skanska on
+  objective planning data" (the blog post), the existing journey link and
+  "See your own PPC in a demo" (hoylu.com/meet/) in span.faq-more. FAQPage
+  JSON-LD rebuilt with --faq-only. No styles.css or script.js change, so no
+  ?v= bump.
+- Checked: 1440x900 and 390x844 (390 with touch), normal and reduced
+  motion: wheel scroll through the whole page and back to the top (scrollY
+  0), no console errors, no horizontal overflow (scrollWidth 1440 / 390);
+  the answer opened and screenshotted at both sizes (nothing clipped; on
+  touch the three links are 44px tall on their own rows; on desktop they
+  wrap inline between words like the other FAQ links). check-content passes.
+
 ## 2026-12-24 · The methods FAQ answers "is Hoylu built for lean construction?"
 Principle: buyers recognise a tool by the name of the practice they already
 run, and an FAQ should answer in the buyer's words (B2B objection handling;
