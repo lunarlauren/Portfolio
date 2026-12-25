@@ -1,17 +1,30 @@
 // Hair is built from big, tapered clumps: a smooth cap, swept bangs, and long locks that carry the physics
-{const hg=new T.Group(),hm=flat(0xffffff,'vec3(.80,.86,.92)',{vertexColors:true},q=>{sway(q);q.vertexShader='varying vec3 vL;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvL=position;').replace(/(vec3 transformed=position[^;]*;)/,'$1vL=position;');q.fragmentShader='varying vec3 vL;\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+{const hg=new T.Group(),hm=flat(0xffffff,'vec3(.80,.86,.92)',{vertexColors:true},q=>{sway(q);q.vertexShader='varying vec3 vL;varying vec2 vH;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvL=position;vH=uv;').replace(/(vec3 transformed=position[^;]*;)/,'$1vL=position;vH=uv;');q.fragmentShader='varying vec3 vL;varying vec2 vH;\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  {float a=atan(abs(vL.x),vL.z+.03),w=fwidth(vL.y)*.9+.0004;
  // drawn hair: a crisp jagged shine across the crown and a few strand lines that follow the sweep
  float zz=abs(fract(a*2.3+.15)*2.-1.),z2=abs(fract(a*5.1+.4)*2.-1.),c=1.690-.030*a,hi=max(vL.y-c-.010-.012*z2,c-.004-.030*zz*zz-vL.y);hi=max(hi,(a-1.55)*.1);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,1.,.985),(1.-smoothstep(-w,w,hi))*smoothstep(.10,.16,a));
- for(int i=0;i<3;i++){float f=float(i),a0=.62+.42*f-(vL.y-1.60)*(2.0-.5*f),l=abs(a-a0)*.19-.0016*smoothstep(1.50,1.60,vL.y)*smoothstep(1.765,1.70,vL.y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.74,.80),(1.-smoothstep(-w,w,l))*step(1.50,vL.y)*step(vL.y,1.765));}}`)},'cap'),nv=new T.Vector3(),cen=new T.Vector3(...HX(0,1.575,-.03));
- const clump=(pts,w,flatten=.34,face=0)=>{const c=new T.CatmullRomCurve3(pts.map(q=>new T.Vector3(...q))),n=40,S=12,g=new T.TubeGeometry(c,n,w,S),p=g.attributes.position,o=new T.Vector3();for(let r=0;r<=n;r++){const u=r/n;c.getPointAt(u,o);nv.set(o.x,Math.max(0,o.y-cen.y),o.z-cen.z).normalize();nv.z+=face*Math.min(1,u*3);nv.normalize();const k=Math.min(1,.62+u*2.4)*(1-.86*ease((u-.70)/.30));for(let j=0;j<=S;j++){const q=r*(S+1)+j;let x=(p.getX(q)-o.x)*k,y=(p.getY(q)-o.y)*k,z=(p.getZ(q)-o.z)*k;const d=(x*nv.x+y*nv.y+z*nv.z)*(1-flatten);{let X=o.x+x-nv.x*d,Y=o.y+y-nv.y*d,Z=o.z+z-nv.z*d;
-   // on the skull a strip hugs the curve of the head, so the crown stays one smooth dome
-   const wr=ease((o.y-1.44)/.10);if(wr>0){const R0=Math.hypot(o.x-cen.x,o.y-cen.y,o.z-cen.z),dx=X-cen.x,dy=Y-cen.y,dz=Z-cen.z,l=Math.hypot(dx,dy,dz)||1,rd=(x*nv.x+y*nv.y+z*nv.z)*flatten,f=mix(1,(R0+rd)/l,wr);X=cen.x+dx*f;Y=cen.y+dy*f;Z=cen.z+dz*f}p.setXYZ(q,X,Y,Z)}}}g.computeVertexNormals();mesh(g,hm,0,0,0,hg)};
+ // two strand lines run the length of each panel
+ for(int i=0;i<2;i++){float c2=i==0?.34:.66,l=(abs(vH.x-c2-.05*sin(vH.y*4.))-.010*smoothstep(.06,.25,vH.y)*smoothstep(i==0?.80:.62,.45,vH.y)),w2=fwidth(vH.x)*.8+.0004;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.74,.80),(1.-smoothstep(-w2,w2,l))*step(.06,vH.y)*step(vH.y,i==0?.80:.62));}}`)},'cap'),cen=new T.Vector3(...HX(0,1.575,-.03));
+ // the hair shell: full behind, but close to the temples and brow, so it reads as hair on her skull and not as a hat
+ const fit=(x,y,z)=>1-ease((z+.62)/.85)*(mix(.150,.035,ease(y/.90))+.05*clamp(-y/.45,0,1))-.040*ease((z-.25)/.6);
  // cap, cut to a hairline: high over the brow, down past the ears, low at the nape
- {const nu=22,nvv=36,g=new T.BufferGeometry(),P=[],ix=[];for(let i=0;i<=nu;i++)for(let j=0;j<=nvv;j++){const a=j/nvv*6.28319,f=(1-Math.cos(a))/2,lim=mix(2.05,1.02,Math.pow(f,1.6)),b=i/nu*lim;P.push(...HX(-Math.sin(a)*Math.sin(b)*.196,1.578+Math.cos(b)*.222,-Math.cos(a)*Math.sin(b)*.226-.026));if(i<nu&&j<nvv){const q=i*(nvv+1)+j,e=q+nvv+1;ix.push(q,e,q+1,q+1,e,e+1)}}g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(ix);g.computeVertexNormals();
+ {const nu=22,nvv=36,g=new T.BufferGeometry(),P=[],ix=[];for(let i=0;i<=nu;i++)for(let j=0;j<=nvv;j++){const a=j/nvv*6.28319,f=(1-Math.cos(a))/2,lim=mix(2.05,1.02,Math.pow(f,1.6)),b=i/nu*lim,X=-Math.sin(a)*Math.sin(b),Y=Math.cos(b),Z=-Math.cos(a)*Math.sin(b),k=fit(X,Y,Z);P.push(...HX(X*k*.196,1.578+Y*k*.222,Z*k*.226-.026));if(i<nu&&j<nvv){const q=i*(nvv+1)+j,e=q+nvv+1;ix.push(q,e,q+1,q+1,e,e+1)}}g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(ix);g.computeVertexNormals();
   const n=g.attributes.normal,p=g.attributes.position;let o=0;for(let i=0;i<p.count;i++)o+=n.getX(i)*p.getX(i)+n.getY(i)*(p.getY(i)-1.578)+n.getZ(i)*p.getZ(i);if(o<0){const e=g.index.array;for(let i=0;i<e.length;i+=3){const t=e[i];e[i]=e[i+1];e[i+1]=t}g.computeVertexNormals()}mesh(g,hm,0,0,0,hg)}
- // sculpted front: few, thick, rounded pieces, mirrored about a centre part
- for(const m of[-1,1]){const M=l=>l.map(([x,y,z])=>HX(x*m,y,z));
-  clump(M([[.010,1.800,.02],[.060,1.790,.120],[.124,1.716,.150],[.176,1.645,.092],[.194,1.585,.015],[.172,1.530,-.070]]),.090,.10,.10);
-}
+ // front hair: flat panels, lapped like the long ones behind. Each leaves the centre part, lies along the skull and sweeps over the temple.
+ // Points are directions on the skull (side, up, front); below its widest line a panel falls straight and tapers to a tip.
+ {const E=[.196,.222,.226],lay=(p,l)=>{const r=p.y>0?p.length():Math.hypot(p.x,p.z),f=fit(p.x/r,p.y/r,p.z/r),k=f*(1+l)/r;return HX(p.x*k*E[0],1.578+(p.y>0?p.y*k:p.y)*E[1],p.z*k*E[2]-.026)};
+ const PN=[ // lift, half width, tip start, path
+  [.095,.235,.52,[[.0,.84,.54],[.30,.70,.65],[.62,.38,.69],[.84,-.04,.54],[.90,-.62,.36]]],
+  [.050,.270,.55,[[.0,.96,.24],[.42,.84,.34],[.78,.52,.36],[.97,.05,.18],[.97,-.44,.0]]],
+  [.070,.270,.58,[[.0,1.0,-.10],[.50,.86,-.04],[.87,.48,-.05],[.98,.0,-.20],[.90,-.46,-.44]]],
+  [.040,.290,.60,[[.0,.88,-.48],[.50,.74,-.42],[.82,.36,-.42],[.86,-.12,-.52],[.72,-.62,-.76]]]];
+ for(const m of[-1,1])for(const[l,W,tip,pts]of PN){const c=new T.CatmullRomCurve3(pts.map(q=>new T.Vector3(...q)),false,'centripetal'),n=36,S=8,R=2*(S+1),P=[],uv=[],ix=[],o=new T.Vector3(),t=new T.Vector3(),a=new T.Vector3(),r=new T.Vector3(),q=new T.Vector3();
+  for(let i=0;i<=n;i++){const u=i/n;c.getPointAt(u,o);c.getTangentAt(u,t);r.set(o.x,Math.max(0,o.y),o.z).normalize();a.crossVectors(t,r).normalize();const e_=clamp((u-tip)/(1-tip),0,1),w=W*(1-.999*Math.pow(e_,1.7)),fl=1-Math.pow(e_,3),up=mix(l*ease(.35+u*3),-.02,e_*e_);
+   for(let j=0;j<R;j++){const top=j<=S,k=(top?j:2*S+1-j)/S*2-1;q.copy(o).addScaledVector(a,k*w);const v=lay(q,up+(top?.026*(1-k*k*k*k):-.020)*fl);P.push(v[0]*m,v[1],v[2]);uv.push(top?.5+k/2:-1,u);if(i<n){const e=i*R+j,f=i*R+(j+1)%R;m>0?ix.push(e,f,e+R,e+R,f,f+R):ix.push(e,e+R,f,f,e+R,f+R)}}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
+  // wind it outward, whichever way the sweep runs
+  const N=g.attributes.normal,A=g.attributes.position,z=(n>>1)*R+(S>>1);if(N.getX(z)*A.getX(z)+N.getY(z)*(A.getY(z)-cen.y)+N.getZ(z)*A.getZ(z)<0){for(let i=0;i<ix.length;i+=3){const t=ix[i];ix[i]=ix[i+1];ix[i+1]=t}g.setIndex(ix);g.computeVertexNormals()}
+  // at the very tip the ink runs on past the end, so the outline closes to a point
+  {const N=g.attributes.normal,b=(n-3)*R,e=n*R;t.set(P[e*3]-P[b*3+(S>>1)*3],P[e*3+1]-P[b*3+(S>>1)*3+1],P[e*3+2]-P[b*3+(S>>1)*3+2]).normalize();for(let j=0;j<R;j++)N.setXYZ(e+j,t.x,t.y,t.z)}
+  mesh(g,hm,0,0,0,hg)}}
  const h=merge(hg).children[0],p=h.geometry.attributes.position,c=new Float32Array(p.count*3),k=new T.Color();for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),an=Math.abs(Math.atan2(x,z+.03));k.set(0x8dfde9);k.toArray(c,i*3)}h.geometry.setAttribute('color',new T.BufferAttribute(c,3));h.frustumCulled=false;headG.add(h);const l=new T.Mesh(h.geometry,inkH);l.frustumCulled=false;headG.add(l)}
