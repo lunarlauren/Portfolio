@@ -10,7 +10,7 @@ cut("// Hair: many fine tapered locks","// Arms: two bones of fixed length",open
 cut("// Arms: two bones of fixed length","// Tail: one smooth skin",open('arm2.js').read())
 # her own light, fixed to the view, like a key animator would place it
 i=s.index("const flat=(c,shade"); j=s.index("\n",i)
-s=s[:i]+"""const flat=(c,shade,o={},pre,key='')=>{const m=new T.MeshLambertMaterial({color:c,side:2,...o});m.onBeforeCompile=q=>{q.fragmentShader='float cSh=0.;\\n'+q.fragmentShader.replace('#include <output_fragment>','float cq=dot(normalize(normal),vec3(-.50,.60,.62))+cSh,cw=fwidth(cq)*.6+.004;outgoingLight=diffuseColor.rgb*mix('+shade+',vec3(1.),smoothstep(.12-cw,.12+cw,cq));\\n#include <output_fragment>');pre&&pre(q)};m.customProgramCacheKey=()=>'hero'+shade+key;return m};"""+s[j:]
+s=s[:i]+"""const flat=(c,shade,o={},pre,key='')=>{const m=new T.MeshLambertMaterial({color:c,side:2,...o});m.onBeforeCompile=q=>{q.fragmentShader='float cSh=0.,fQ=0.,fW=0.,fR=1.;\\n'+q.fragmentShader.replace('#include <output_fragment>','float cq=mix(dot(normalize(normal),vec3(-.50,.60,.62)),fQ,fW)+cSh,cw=fwidth(cq)*.6+.004;outgoingLight=diffuseColor.rgb*mix('+shade+',vec3(1.),smoothstep(.12-cw,.12+cw,cq));\\n#include <output_fragment>');pre&&pre(q)};m.customProgramCacheKey=()=>'hero'+shade+key;return m};"""+s[j:]
 # long hair: fewer, bigger clumps
 r("HL=44","HL=17");r("HR=22","HR=26")
 r("w:.066+.05*h(4)","w:.150");r("len:.70+.3*h(3)-(i%3===0?.1:0)","len:(i%2?.98:.84)-.012*Math.abs(i-(HL-1)/2),sd:Math.sign((HL-1)/2-i)");r("off:(i%3-1)*.034+(h(2)-.5)*.02","off:(i%2?.018:-.022)");r("ph:Math.floor(i/4)*1.35+h(5)*.7","ph:Math.abs(i-(HL-1)/2)*.38")
@@ -151,7 +151,7 @@ r("if(d<r)p.copy(hC).addScaledVector(hB,r/d)}}}}\nfunction drawHair","if(d<r)p.c
 r("const INK=0x2b2352, inkM=(w,at,pre,key='')=>{const m=new T.MeshBasicMaterial({color:INK,side:1});","const INK=0x2b2352, OUTLINES=false, inkM=(w,at,pre,key='')=>{const m=new T.MeshBasicMaterial({color:INK,side:1});m.visible=OUTLINES;")
 i=s.index("const flat=(c,shade");j=s.index("\n",i)
 f=s[i:j];x="\\n#include <output_fragment>');pre&&pre(q)";assert f.count(x)==1,f[:700]
-s=s[:i]+f.replace(x,"{float rm=1.-abs(normalize(normal).z);outgoingLight*=mix(vec3(1.),vec3(.80,.84,.94),smoothstep(.58,.80,rm)*.75);}"+x)+s[j:]
+s=s[:i]+f.replace(x,"{float rm=1.-abs(normalize(normal).z);outgoingLight*=mix(vec3(1.),vec3(.80,.84,.94),smoothstep(.58,.80,rm)*.75*fR);}"+x)+s[j:]
 s=s.replace("diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.169,.137,.322),1.-smoothstep(.0028,.0028+w,abs(e)));","")
 s=s.replace("k.set(v<.18||v>.82||u>.985?INK:0xfad6ef)","k.set(0xfad6ef)")
 

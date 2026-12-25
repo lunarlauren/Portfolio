@@ -44,7 +44,7 @@ bones[5].position.set(...NECK);bones[5].scale.setScalar(1.10);bones[5].add(headG
 bones[6].position.set(...SPINE);bones[6].add(chestG);chestG.position.set(-SPINE[0],-SPINE[1],-SPINE[2]);for(const i of[1,2,3,4,7,8,9,10,11])chestG.add(bones[i]);bones[11].position.set(...NBASE);bones[11].add(neckG);neckG.position.set(-NBASE[0],-NBASE[1],-NBASE[2]);neckG.add(bones[5]);
 // The suit is painted on in the shader, so its scalloped edge and ink line stay crisp at any size
 // Her face, drawn in the shader: big almond eyes (black, yellow iris, slit pupil), slim brows, a quiet mouth line
-const faceU={blink:{value:0},gaze:{value:new T.Vector2()},sing:{value:0}};
+const faceU={lH:{value:new T.Vector3(-.5,.6,.62)},blink:{value:0},gaze:{value:new T.Vector2()},sing:{value:0}};
 const suitM=flat(0xffffff,'vec3(.84,.78,.93)',{},q=>{Object.assign(q.uniforms,{blink:faceU.blink,gaze:faceU.gaze,sing:faceU.sing});q.vertexShader='varying vec3 vL;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvL=position;');q.fragmentShader='varying vec3 vL;uniform float blink,sing;uniform vec2 gaze;float seg(vec2 p,vec2 a,vec2 b,float r0,float r1){vec2 d=b-a;float h=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*h)-mix(r0,r1,h);}\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  {float ax=abs(vL.x),tt=dot(vec3(ax,vL.yz)-vec3(.252,1.030,-.030),vec3(.7660,-.6428,0.)),e;
  e=.925+.022*abs(sin(atan(vL.x,vL.z+.03)*8.))-.03*smoothstep(0.,.2,-vL.z)-vL.y;if(vL.y>.45||ax>.5){float an=atan(vL.z+.03,dot(vec2(ax-.252,vL.y-1.030),vec2(.6428,.7660))),e2=min(tt-.175+.020*abs(sin(an*3.)),0.955+.018*abs(sin(an*3.))-tt);e=mix(e,e2,smoothstep(.232,.285,ax));}
@@ -62,9 +62,11 @@ const FACE={p:"iPwKWxgItfwBWykIt/wxWykI8vwpWzwI1vxQWzQIGv1IW0kIWvwJWwYIffwuWxMIk
  const n=g.attributes.normal,t=new Float32Array(n.array),a=new T.Vector3(),b=new T.Vector3();g.setAttribute('inkn',A(t));for(let i=0;i<n.count;i++){a.fromBufferAttribute(n,i);b.set(P[i*3]/.026,(P[i*3+1]-1.475)/.055,(P[i*3+2]+.03)/.036).normalize();{const x=P[i*3],y=P[i*3+1],z=P[i*3+2];if(y<1.0&&Math.abs(x)<.25){b.set(x/.05,.02,(z-.02)/.035).normalize();a.lerp(b,.72*ease((1.0-y)/.12))}else a.lerp(b,.97*ease((y-1.262)/.04));a.normalize()};n.setXYZ(i,a.x,a.y,a.z)}
  {// body shading is relaxed over the surface so folds at the armpit and elbow never blotch
   const ix=g.index.array,N=n.count;let v=Float32Array.from(n.array);for(let k=0;k<7;k++){const o=new Float32Array(v.length);for(let i=0;i<ix.length;i+=3)for(let c=0;c<3;c++){const A_=ix[i]*3+c,B_=ix[i+1]*3+c,C_=ix[i+2]*3+c,s_=v[A_]+v[B_]+v[C_];o[A_]+=s_;o[B_]+=s_;o[C_]+=s_}for(let i=0;i<N;i++){const l=Math.hypot(o[i*3],o[i*3+1],o[i*3+2])||1;for(let c=0;c<3;c++)v[i*3+c]=o[i*3+c]/l}}
-  for(let i=0;i<N;i++)if(P[i*3+1]<1.24)n.setXYZ(i,v[i*3],v[i*3+1],v[i*3+2])}
+  for(let i=0;i<N;i++)if(P[i*3+1]<1.24)n.setXYZ(i,v[i*3],v[i*3+1],v[i*3+2])
+  // the fold where arm meets chest turns with the chest around it, so it never shows as a smudge of its own
+  for(let i=0;i<N;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2],q=Math.abs(x),f=(1-ease((Math.hypot(q-.243,(y-.925)*.85)-.050)/.045))*ease(z/.05);if(f<=0)continue;a.fromBufferAttribute(n,i);b.set((x<0?-1:1)*mix(.60,.32,clamp((q-.19)/.07,0,1)),.20,.80).normalize();a.lerp(b,f).normalize();n.setXYZ(i,a.x,a.y,a.z)}}
  const MOVE='transformed+=dB*blink+dS*sing;',U_=q=>{Object.assign(q.uniforms,{blink:faceU.blink,sing:faceU.sing});q.vertexShader='attribute vec3 dB,dS,mk;uniform float blink,sing;varying vec3 vL,vM;\n'+q.vertexShader};
- const skinM=flat(0x5fcdfc,'vec3(.70,.76,.93)',{},q=>{U_(q);q.vertexShader=q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+MOVE+'vL=position;vM=mk;');Object.assign(q.uniforms,{gaze:faceU.gaze});q.fragmentShader='varying vec3 vL,vM;uniform float blink,sing;uniform vec2 gaze;float seg(vec2 p,vec2 a,vec2 b,float r0,float r1){vec2 d=b-a;float h=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*h)-mix(r0,r1,h);}\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ const skinM=flat(0x5fcdfc,'vec3(.70,.76,.93)',{},q=>{U_(q);q.vertexShader=q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+MOVE+'vL=position;vM=mk;');Object.assign(q.uniforms,{gaze:faceU.gaze,lH:faceU.lH});q.fragmentShader='varying vec3 vL,vM;uniform vec3 lH;uniform float blink,sing;uniform vec2 gaze;float seg(vec2 p,vec2 a,vec2 b,float r0,float r1){vec2 d=b-a;float h=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*h)-mix(r0,r1,h);}\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  {float ax=abs(vL.x),tt=dot(vec3(ax,vL.yz)-vec3(.252,1.030,-.030),vec3(.7660,-.6428,0.)),e;
  e=.925+.022*abs(sin(atan(vL.x,vL.z+.03)*8.))-.03*smoothstep(0.,.2,-vL.z)-vL.y;if(vL.y>.45||ax>.5){float an=atan(vL.z+.03,dot(vec2(ax-.252,vL.y-1.030),vec2(.6428,.7660))),e2=min(tt-.175+.020*abs(sin(an*3.)),0.955+.018*abs(sin(an*3.))-tt);e=mix(e,e2,smoothstep(.232,.285,ax));}
  float w=fwidth(e)*.7+.0003;diffuseColor.rgb=mix(vec3(.373,.804,.988),vec3(.957,.69,.878),smoothstep(-w,w,e));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.169,.137,.322),1.-smoothstep(.0028,.0028+w,abs(e)));}
@@ -95,9 +97,18 @@ const FACE={p:"iPwKWxgItfwBWykIt/wxWykI8vwpWzwI1vxQWzQIGv1IW0kIWvwJWwYIffwuWxMIk
  float bx=clamp(1.-mx*mx,0.,1.),lt=1.3335+.0050*mx*mx,ub=lt+(.0085+.0035*smoothstep(.0,.35,mx)-.0030*smoothstep(.35,1.,mx))*sqrt(bx),lb=lt-.0150*pow(bx,.62),lp=max(max(p.y-ub,lb-p.y),(mx-1.)*.031);
  vec3 lipc=mix(vec3(.265,.585,.900),vec3(.30,.635,.935),step(p.y,lt));diffuseColor.rgb=mix(diffuseColor.rgb,lipc,f*(1.-smoothstep(-w,w,lp))*(1.-smoothstep(-.0020,.0004,-ml)*0.)*step(.0002,ml));}
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.08,.24),smoothstep(.55,.85,vM.y)*smoothstep(.02,.2,sing));
- cSh=-1.5*smoothstep(1.165,1.18,vL.y+vL.z*.35)*step(p.x,.12)*(1.-smoothstep(1.290,1.305,vL.y-max(0.,.04-vL.z)*.9))*(1.-smoothstep(.085,.125,vL.z));}`)},'head');
+ // Shadow on the face is one drawn shape, worked out per pixel from a simple sculpted head instead of the mesh, so its edge is always clean:
+ // brow and temple round gently, the cheek turns in below the cheekbone, the front of the chin stays in the light.
+ {vec3 N=vec3(vL.x,(vL.y-1.475)*(vL.y>1.475?.50:.16),(vL.z+.03)*.72);float ch=smoothstep(.035,.075,p.x),cl=1.305+1.25*(p.x-.055);
+ float hol=ch*(1.-smoothstep(cl-.030,cl+.010,p.y))*smoothstep(1.265,1.290,p.y);N=normalize(N);N.x+=sign(vL.x)*.34*hol;N.y-=.30*hol;
+ fW=smoothstep(1.262,1.275,vL.y);fQ=dot(normalize(N),lH);
+ // under the jaw and down the throat
+ float ju=1.277+clamp(.15-vL.z,0.,.19)*.40-vL.y,jw=fwidth(ju)*.7+.0004;cSh=-1.5*smoothstep(1.165,1.18,vL.y+vL.z*.35)*step(p.x,.12)*smoothstep(-jw,jw,ju);}
+ fR=1.-fW;}`)},'head');
  const lineM=inkM('.0050*mk.z','inkn',q=>{U_(q);q.vertexShader=q.vertexShader.replace(/(vec3 transformed=position[^;]*;)/,'$1'+MOVE+'vL=position;vM=mk;');q.fragmentShader='varying vec3 vM;\n'+q.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nif(vM.z<.12)discard;')},'head');
- const h=new T.SkinnedMesh(g,skinM),l=new T.SkinnedMesh(g,lineM);h.castShadow=true;
+ const h=new T.SkinnedMesh(g,skinM),l=new T.SkinnedMesh(g,lineM),iM=new T.Matrix4();h.castShadow=true;
+ // her key light, fixed to the view, as seen from her head
+ h.onBeforeRender=(r_,s_,cam_)=>{faceU.lH.value.set(-.50,.60,.62).transformDirection(cam_.matrixWorld).transformDirection(iM.copy(headG.matrixWorld).invert())};
  for(const o of[h,l]){o.frustumCulled=false;body.add(o);o.bind(skel,new T.Matrix4())}}
 // Ears, traced from her character sheet: a long blade rising from the brow line, a rounded notch, and a short second point below it
 const EO=1, earM=flat(0x5fcdfc,'vec3(.70,.76,.93)'), ears=[-1,1].map(s=>{const raw=[[-14,44],[42,83],[97,122],[142,152],[118,110],[88,68],[58,36],[36,14],[36,-6],[56,-10],[84,-4],[66,-28],[38,-50],[2,-54],[-16,-40]],K=.00128,sp=new T.CatmullRomCurve3(raw.map(q=>new T.Vector3(q[0]*1.22*K,q[1]*K,0)),true,'centripetal'),N=84,C=sp.getPoints(N).slice(0,N),P=[],ix=[],n2=new T.Vector3(),q=new T.Vector3();

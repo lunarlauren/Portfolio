@@ -2,6 +2,16 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-25, face and chest shading
+
+- The shadow on her face is now one clean drawn shape: it falls from the temple, turns in under the cheekbone and sweeps to the chin. Before, it cut raggedly across the mouth and chin like a beard and left a dark chip at the far hairline. It is worked out per pixel from a simple sculpted head (`fQ` in `model.js`), not from the mesh, and has a crisp edge under the jaw.
+- The dark smudges in front of the armpits are mostly gone: the fold where arm meets chest now shades with the chest around it. Do not brighten that spot in the shader instead; it leaves a pale ring when she turns from the light.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3 and 5 at 4/4 (level 8 at 3/4); board ends 'dive', 3; same triangles and frame rate as before, hair 1 to 2 ms a frame.
+
+Note: since edge smoothing became a second pass, `shot3.py` prints only that pass (2 triangles). Counted at the graphics calls, a frame draws about 112,000 triangles, and 193,000 on every other frame, when shadows are redrawn. This change did not alter either number.
+
+Known weak spots: the long hair starts as a thick slab behind the ear in profile; the profile itself has a flat nose and a heavy chin; a small shaded nick can still show at one armpit; bangs thin out at the far temple in three-quarter view.
+
 ## 2026-12-25, no outlines (Lauren's request)
 
 - Ink outlines are off everywhere: Yunoire, ships, rocks, neckline, fins and bubbles (`OUTLINES` in `mod.py`). Do not bring them back. Form comes from flat colour, one crisp shadow and a slightly deeper tone where a surface turns away.
