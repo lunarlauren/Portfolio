@@ -17,6 +17,37 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-24 · The header reaches the integrations section, and "Resources" says FAQ
+Principle: a navigation label should name what it leads to, and the
+questions buyers check first (here "does it work with our P6 schedule?")
+should be one click from the header (B2B SaaS navigation and information
+scent; known practice, not fetched this run; hoylu.com could not be fetched
+this run either, so this change adds no Hoylu claims). Problem shown: the
+"Keep your master schedule. Plan the work around it." section (P6,
+Microsoft Project, CSV, Power BI, Teams, Webex) had no header link, so the
+page's main objection answer couldn't be reached from the menu, and the
+header's "Resources" led to the FAQ while the footer's "Resources" list held
+the real resources (stories, videos, blog, help centre); the 2026-12-22
+"where am I" entry already noted that "Resources" didn't say it meant the
+FAQ.
+- index.html: header nav adds "Integrations" (#integrations) after
+  Solutions, in page order, and renames "Resources" to "FAQ". The scroll
+  spy picks the new link up without code changes (its comment updated).
+  Adding a seventh link only fits because "FAQ" is shorter: measured at
+  1041px (narrowest full nav) the logo-to-nav gap is 35px and at 1181-1440px
+  30-33px, with every link still 44px tall; before the rename the new link
+  squeezed "Log in" to 45px wide. styles.css ?v=v5-62 (comment only),
+  script.js ?v=v5-21 (comment only).
+- Checked: header screenshots at 1041, 1100, 1180, 1181, 1280 and 1440, and
+  the phone menu at 390x844 (seven 44px rows, nothing clipped). Clicking
+  Integrations and FAQ at 1440x900 and 1280x720 lands each section top at
+  68px under the 69px header with that link marked; at 390 the menu closes
+  and both land at 84px with the link marked. Full-page wheel scroll
+  forward and back at 1440x900 and 390x844 (touch), normal and reduced
+  motion: no console errors, no horizontal overflow (scrollWidth 1440 /
+  390), back at scrollY 0. axe-core (WCAG 2.2 AA + best practice) reports
+  no violations at either size. check-content passes.
+
 ## 2026-12-24 · The PPC answer says why teams trust the numbers, with Skanska's voice
 Principle: an FAQ answer should carry proof and a next step, and the doubt a
 lean buyer brings to a PPC tool is whether the score is fair, not what PPC

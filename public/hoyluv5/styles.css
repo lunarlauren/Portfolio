@@ -246,7 +246,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   background: transparent; color: var(--text);
   font: 600 12px/1 var(--font); letter-spacing: .15em; text-transform: uppercase;
 }
-/* Four links plus the demo button need about 1000px; narrower, they fold into the menu. */
+/* Seven links plus the demo button need about 1000px; narrower, they fold into the menu. */
 @media (max-width: 1040px) {
   .nav-toggle { display: inline-flex; align-items: center; }
   .site-nav {

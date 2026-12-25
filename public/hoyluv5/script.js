@@ -937,8 +937,8 @@ if (closing && "IntersectionObserver" in window) {
    V5 · WHERE AM I — the header link for the section on screen is marked
    (aria-current="location" plus a visible underline), so a visitor deep in a
    15,000px page can see which part they're in and what the menu leads to.
-   Integrations, the journey and the closing scene have no header link, so
-   nothing is marked there.
+   The journey and the closing scene have no header link, so nothing is
+   marked there.
    ============================================================================= */
 (() => {
   const links = [...document.querySelectorAll('#site-nav a[href^="#"]')];
