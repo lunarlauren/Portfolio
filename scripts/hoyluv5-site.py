@@ -20,6 +20,11 @@ HOW TO RUN (from the repo root)
     python3 scripts/hoyluv5-site.py              drawings + FAQ structured data
     python3 scripts/hoyluv5-site.py --faq-only   FAQ structured data only (run
                                                  it after editing the FAQ)
+    python3 scripts/hoyluv5-site.py --og         the link-preview image,
+                                                 public/hoyluv5/og.jpg (1200x630),
+                                                 rendered from the live hero (run
+                                                 it after changing the hero's
+                                                 headline, proof or drawing)
 """
 import html as htmllib
 import importlib.util
@@ -350,8 +355,67 @@ def sync_faq(html):
     assert n == 1, "no JSON-LD block in the V5 page"
     return html
 
+# --- The link-preview image (og.jpg) ------------------------------------------
+# Chat apps and social sites show og.jpg when the page's link is shared, so it
+# should match what the link opens. It is rendered from the page itself: the
+# hero's eyebrow, headline, demo button and proof line beside the hero drawing,
+# made larger for a preview shown at a fraction of its size (the lede is left
+# out; the preview's own text carries og:description). The note bottom right
+# keeps the image from passing as an official Hoylu asset out of context.
+OG = ROOT / "public" / "hoyluv5" / "og.jpg"
+OG_CSS = """
+.draft-bar,.site-nav,.nav-toggle,.header-demo,.read-progress,.chapter-nav,.lc-rail,.art-tags,
+.hero-scale,.hero-logos,.role-chips,.hero-methods,.skip-journey,.hero-actions .text-link,
+.j-hero .lede,.hero-proof span,.j-step:not(.j-hero),main>section:not(.hero),footer{display:none!important}
+*{transition:none!important;animation:none!important}
+html{scroll-behavior:auto!important}
+:root{--header-h:0px!important}
+.journey-grid{grid-template-columns:540px 1fr!important}
+.site-header{position:absolute!important;top:0;left:0;right:0;border:0!important;background:none!important;
+  box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.site-header::before,.site-header::after{display:none!important}
+.site-header .wrap{padding-top:22px}
+.j-hero{min-height:630px!important;padding:128px 0 0!important;box-sizing:border-box}
+.j-hero .eyebrow{font-size:14px!important}
+.j-hero h1{font-size:58px!important;line-height:1.08!important}
+.hero-actions{margin-top:34px!important}
+.hero-actions .btn{font-size:15px!important;padding:18px 30px!important}
+.hero-proof{font-size:19px!important;max-width:470px;margin-top:30px!important}
+.journey-stage{top:0!important;height:630px!important}
+body::after{content:"Website concept by Laur3n \\00b7  not an official Hoylu page";position:fixed;right:48px;bottom:26px;
+  font:500 12px/1 Montserrat,sans-serif;letter-spacing:.02em;color:#8f9bc4;z-index:99}
+"""
+
+
+def render_og():
+    import functools, http.server, os, threading
+    from playwright.sync_api import sync_playwright
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+    handler = functools.partial(Quiet, directory=str(ROOT / "public"))
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        with sync_playwright() as pw:
+            chrome = os.environ.get("CHROME", "/usr/bin/google-chrome")
+            browser = pw.chromium.launch(**({"executable_path": chrome} if os.path.exists(chrome) else {}))
+            page = browser.new_page(viewport={"width": 1200, "height": 630}, device_scale_factor=1)
+            page.goto(f"http://127.0.0.1:{server.server_port}/hoyluv5/", wait_until="networkidle")
+            page.add_style_tag(content=OG_CSS)
+            page.evaluate("document.fonts.ready")
+            page.wait_for_timeout(1200)
+            page.screenshot(path=str(OG), type="jpeg", quality=88)
+            browser.close()
+    finally:
+        server.shutdown()
+
 
 def main():
+    if "--og" in sys.argv:
+        render_og()
+        print(f"Updated {OG.relative_to(ROOT)}")
+        return
     html = PAGE.read_text()
     if "--faq-only" in sys.argv:
         PAGE.write_text(sync_faq(html))

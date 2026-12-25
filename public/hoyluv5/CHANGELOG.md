@@ -17,6 +17,39 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-25 · A shared link previews the page it opens
+Principle: message match. When a champion pastes the V5 link into Teams,
+Slack, LinkedIn or an email, the preview card is the first impression of the
+page, and Open Graph's og:image is what those apps show (ogp.me); a preview
+that promises one thing and opens another costs trust before the first
+scroll. Problem shown: og.jpg was never updated after V5 was seeded. It still
+showed the old "Visual Construction Collaboration" headline (title case,
+against the page's sentence case), the old "connect your master schedule"
+lede, and the busier drawing from before the trajectory passes (two cranes,
+track loader, excavator, a hover label), none of which is on the page; the
+meta description also still used the old "connects people, plans and
+progress" line. hoylu.com could not be fetched this run (permission requests
+went unanswered), so no new claims: the preview uses only what the hero
+already shows.
+- og.jpg: re-rendered from the live hero at 1200x630: eyebrow, "One visual
+  plan for everyone who builds it.", Request a demo and the Chandos proof
+  line (already linked to its hoylu.com story on the page), beside the hero
+  drawing; type enlarged so it still reads at a 500px-wide preview; a
+  "Website concept by Laur3n · not an official Hoylu page" note bottom right
+  so the image can't pass as an official asset once it leaves the page.
+- index.html: og:image now og.jpg?v=v5-2 (so apps that cached the old card
+  fetch the new one), og:image:alt describes the new image, and the meta
+  description uses the hero's lede. No visible content, styles.css or
+  script.js change (?v= unchanged).
+- scripts/hoyluv5-site.py: new --og mode renders og.jpg from the page (local
+  server + Playwright), so the preview can be rebuilt whenever the hero
+  changes. A normal run still leaves index.html byte-identical.
+- Checked: og.jpg inspected at full size and scaled to 500px wide. Wheel-
+  scrolled the whole page forward and back at 1440x900 and 390x844, normal
+  and reduced motion: chapters 0-9 activate, back at scrollY 0 with the hero
+  active, no console errors, no horizontal overflow; 390x844 reduced-motion
+  hero screenshot unchanged. check-content passes.
+
 ## 2026-12-25 · Every FAQ answer has its own link
 Principle: the FAQ answers the buying objections (master schedule, adoption,
 pricing, security, integrations), and those answers travel: a champion
