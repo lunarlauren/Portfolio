@@ -17,6 +17,38 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-25 · Phones: "Why work slipped" names its bars, and the Insights card says "Example data"
+Principle: in scrollytelling the picture has to show what the words claim
+(TRAJECTORY.md principle 4, "Phones first"), and a made-up figure has to be
+labelled where it appears, not only in the paragraph beside it (the page's
+own rule: no invented statistics). Problem shown, at 390x844 (screenshot
+zoomed 2x): chapter 8, "Daily planning becomes clear reporting", showed
+"Why work slipped" over three bars with no names, and "78%" with no "PPC"
+under it. Phones hide drawing words that land under 9.5px (script.js,
+sizeWords, pass 6); the bar names were drawn at 8.5 and "PPC" at 6.5, while
+the heading above them was 9, so only the heading survived. The chapter's
+point, that the reasons work slipped (weather, from chapter 6) roll up into
+the report, was missing from the picture. The 78% also carried no hint that
+it was made up, on any screen. hoylu.com could not be fetched this run
+(fetch permission unanswered), so this changes no copy or claims.
+- scripts/hoyluv5-site.py, simplify_insights: the bar names (Weather,
+  Materials, Crew) and "PPC" go up to the legend's size (9); the bars move
+  right 8 units, keeping the same proportions, to make room for "Materials";
+  the Insights header gains "Example data", right-aligned. The same card
+  appears in the journey drawing and the platform section's "Understand
+  performance" illustration, so both change. Re-ran the script.
+- No CSS or JS change, so no ?v= bump.
+- Checked (screenshots inspected): chapter 8 at 390x844, also with reduced
+  motion: "Example data", "78% PPC" and the three bar names read; "Crew" is
+  softened by the drawing's existing fade over the words. 1440x900 chapter 8
+  settled: the labels sit clear of the bars and the card edge. The platform
+  "Understand performance" panel at 1440x900 and 390x844 reads the same way.
+  At 375x667 the drawing is framed smaller, so every word on that card stays
+  hidden, as before (the paragraph still says "Figures shown are example
+  data"). Wheel-scrolled the journey forward and back at 1440x900, 390x844
+  (with and without reduced motion) and 375x667: chapters 0-9 all activate
+  both ways, no console errors, no horizontal overflow. check-content passes.
+
 ## 2026-12-25 · Phones: "Level 2 ready" and "Weather logged" show in the drawing
 Principle: in scrollytelling the picture must show what the words claim, and
 on phones a detail that can't be read at 390x844 is cut or brought closer

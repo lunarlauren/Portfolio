@@ -238,6 +238,26 @@ def simplify_insights(svg):
     assert n >= 1, "Insights header counts not found"
     svg, n = re.subn(r'(font-size=")8(" font-weight="600">(?:Complete|Committed|Planned|Incomplete)) <tspan fill="#a3a2b3">\d+</tspan>', r"\g<1>9\2", svg)
     assert n >= 4, "Insights legend not found"
+    # Phones hide words that land under 9.5px (script.js, sizeWords). The
+    # bar names (8.5) and "PPC" (6.5) fell under it while the heading above
+    # them (9) stayed, so phones showed "Why work slipped" over three nameless
+    # bars. They go up to the legend's 9, with the bars nudged right to make
+    # room for "Materials", and the card says its figures are example data.
+    svg, n = re.subn(r'<text x="192" y="(230|248|266)" fill="#a3a2b3" font-size="8\.5"',
+                     r'<text x="192" y="\1" fill="#a3a2b3" font-size="9"', svg)
+    assert n >= 3, "Why-work-slipped labels not found"
+    for w_old, w_new in ((92, 87), (52, 49), (30, 28)):
+        svg, n = re.subn(rf'(<rect x=")244(" y="\d+" width=")114(" height="9" rx="2" fill="#454452"/><rect class="rep-fill" x=")244(" y="\d+" width="){w_old}"',
+                         rf'\g<1>252\g<2>106\g<3>252\g<4>{w_new}"', svg)
+        assert n >= 1, f"Why-work-slipped bar ({w_old}) not found"
+    svg, n = re.subn(r'<text y="2" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">78%</text>'
+                     r'<text y="11" text-anchor="middle" fill="#a3a2b3" font-size="6\.5" font-weight="700">PPC</text>',
+                     '<text y="1" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">78%</text>'
+                     '<text y="12" text-anchor="middle" fill="#a3a2b3" font-size="9" font-weight="700">PPC</text>', svg)
+    assert n >= 1, "donut PPC caption not found"
+    svg, n = re.subn(r'(<text x="192" y="98" fill="#fff" font-size="10" font-weight="700">Insights</text>)',
+                     r'\1<text class="rep-example" x="360" y="98" text-anchor="end" fill="#a3a2b3" font-size="9" font-weight="600">Example data</text>', svg)
+    assert n >= 1, "Insights header not found"
     return svg
 
 
