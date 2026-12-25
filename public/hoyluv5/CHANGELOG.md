@@ -17,6 +17,34 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-25 · "Why switch?" speaks to sticky-note teams, not only Excel teams
+Principle: an FAQ should name the objection in the words of the biggest
+group of buyers; Hoylu's own paid landing pages lead with paper and sticky
+notes, not spreadsheets ("Tired of falling behind schedule ... due to
+paper-based pull planning?", "Digital planning replaces the big room
+experience", a G2 review headed "Hoylu is a great replacement for sticky
+notes"; go.hoylu.com/pull-planning-software and
+go.hoylu.com/construction-planning-software, read this run). The page's
+switching question only spoke to Excel users, so teams pull planning on a
+wall had no answer of their own. hoylu.com's customer story pages could not
+be fetched this run (robots.txt unreachable), so the new sentence reuses
+only the EllisDon claim the customers section already states and links to
+(hoylu.com/how-hoylu-digitized-construction-planning-for-ellisdon/).
+- index.html: the FAQ question is now "We plan on sticky notes or in Excel
+  today. Why switch?" (same place, the FAQ stays at ten questions). The
+  answer opens with EllisDon moving its pull planning off sticky-note walls
+  on the Royal Columbian Hospital redevelopment, one pull plan per floor in
+  Hoylu, before the Veidekke Excel story, which is unchanged. Links: an
+  "EllisDon's story" source link is added, and "Bring your spreadsheet to a
+  demo" becomes "Bring your current plan to a demo" so it fits both groups.
+- FAQ JSON-LD rebuilt with `python3 scripts/hoyluv5-site.py --faq-only`.
+  No styles.css or script.js change, so no ?v= bump.
+- Checked: the opened answer screenshotted at 1440x900 and 390x844 (reads
+  in full, links wrap cleanly). Full-page scroll forward and back at both
+  sizes, normal and reduced motion: no console errors, no horizontal
+  overflow. axe-core (run before the change) reports no violations at
+  either size. check-content passes.
+
 ## 2026-12-25 · The "Coordinate execution" picture shows both clashing trades by name
 Principle: a product picture standing in for a screenshot has to be readable
 on its own, because in the platform section it isn't animated or explained
