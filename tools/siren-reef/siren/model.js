@@ -43,7 +43,7 @@ bones[5].position.set(...NECK);bones[5].scale.setScalar(1.10);bones[5].add(headG
 // the ribcage bends at the waist; arms and head ride on it
 bones[6].position.set(...SPINE);bones[6].add(chestG);chestG.position.set(-SPINE[0],-SPINE[1],-SPINE[2]);for(const i of[1,2,3,4,7,8,9,10,11])chestG.add(bones[i]);bones[11].position.set(...NBASE);bones[11].add(neckG);neckG.position.set(-NBASE[0],-NBASE[1],-NBASE[2]);neckG.add(bones[5]);
 // The suit is painted on in the shader, so its scalloped edge and ink line stay crisp at any size
-// Her face, drawn in the shader: big almond eyes (black, yellow iris, slit pupil), slim brows, a quiet mouth line
+// Her face, drawn in the shader: half-moon eyes under a flat lid (black, slim yellow iris, slit pupil), strong brows, a quiet mouth line
 const faceU={lH:{value:new T.Vector3(-.5,.6,.62)},blink:{value:0},gaze:{value:new T.Vector2()},sing:{value:0}};
 const suitM=flat(0xffffff,'vec3(.84,.78,.93)',{},q=>{Object.assign(q.uniforms,{blink:faceU.blink,gaze:faceU.gaze,sing:faceU.sing});q.vertexShader='varying vec3 vL;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvL=position;');q.fragmentShader='varying vec3 vL;uniform float blink,sing;uniform vec2 gaze;float seg(vec2 p,vec2 a,vec2 b,float r0,float r1){vec2 d=b-a;float h=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*h)-mix(r0,r1,h);}\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  {float ax=abs(vL.x),tt=dot(vec3(ax,vL.yz)-vec3(.252,1.030,-.030),vec3(.7660,-.6428,0.)),e;
@@ -73,23 +73,21 @@ const FACE={p:"iPwKWxgItfwBWykIt/wxWykI8vwpWzwI1vxQWzQIGv1IW0kIWvwJWwYIffwuWxMIk
  {vec2 p=vec2(abs(vL.x),vL.y);float f=step(.03,vL.z)*step(1.27,vL.y),w=fwidth(p.y)*.8+.0003;
  float col=seg(p,vec2(.0360,1.0585),vec2(.1500,1.0800),.0016,.0006);col=min(col,seg(p,vec2(.0125,1.0720),vec2(.0050,1.0600),.0014,.0006));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.62,.90),step(-.02,vL.z)*(1.-smoothstep(-w,w,col))*.85);
  vec3 ink=vec3(.085,.055,.17),line=vec3(.10,.27,.52);
- // eyes, drawn like the show: a heavy, nearly straight upper lid that dips toward the nose, a deep almond of black below it,
- // a slim yellow iris tucked under the lid, and a winged lash. Closing brings the lid down onto the lower curve.
- {float sd=vL.x<0.?-1.:1.,t=(p.x-.0275)/.0850,c=clamp(t,0.,1.),base=mix(1.4400,1.4760,c);
- float lo=base-.0400*pow(max(0.,sin(3.1416*pow(c,1.08))),.80),up=base+.0150*pow(max(0.,sin(3.1416*pow(c,.85))),.9);up=mix(up,lo+.0010,blink);
+ // eyes, drawn like the show (public/playseafoam/art/yunoire.webp): a heavy, nearly flat upper lid, an even half-moon of black hanging below it,
+ // a slim yellow iris that hangs from the lid and narrows downward, and a winged lash. Closing brings the lid down onto the lower curve.
+ {float sd=vL.x<0.?-1.:1.,t=(p.x-.0260)/.0900,c=clamp(t,0.,1.),base=mix(1.4610,1.4815,c);
+ float lo=base-mix(.0420,.0215,blink)*pow(max(0.,1.-pow(abs(2.*pow(c,.92)-1.),2.)),.78),up=base+.0040*sin(3.1416*c);up=mix(up,lo+.0010,blink);
  float d=max(lo-p.y,p.y-up);d=max(d,max(-t,t-1.)*.09);float m=f*(1.-smoothstep(-w,w,d));
- vec2 q=vec2(p.x-.0700-gaze.x*sd*.0125,p.y-1.4575-gaze.y*.0050);float k=length(q/vec2(.0140,.0225));vec3 e=ink;
- float ir=1.-smoothstep(1.-w*50.,1.+w*50.,k);e=mix(e,mix(vec3(1.,.84,.10),vec3(.93,.60,.05),step(.004,q.y)),ir);e=mix(e,ink,ir*(1.-smoothstep(.85,1.15,length(q/vec2(.0036,.0190)))));
- e=mix(e,vec3(1.,.99,.92),1.-smoothstep(.8,1.2,length((q-vec2(-.0085*sd,.0095))/vec2(.0038,.0044))));
+ vec2 q=vec2(p.x-.0700-gaze.x*sd*.0140,p.y-1.4760-gaze.y*.0050);float iy=clamp(-q.y/.0340,0.,1.),k=max(abs(q.x)-.0115*pow(1.-iy*iy,.8),-q.y-.0340);vec3 e=ink;
+ float ir=1.-smoothstep(-w,w,k);e=mix(e,mix(vec3(1.,.86,.10),vec3(.90,.62,.04),step(-.0115,q.y)),ir);e=mix(e,ink,ir*(1.-smoothstep(-w,w,seg(q,vec2(0.,-.0110),vec2(0.,-.0260),.0021,.0004))));
  diffuseColor.rgb=mix(diffuseColor.rgb,e,m);
- // upper lash: thickens outward into a wing
- float th=mix(.0022,.0062,c),lu=abs(p.y-up-th*.5)-th;lu=max(lu,max(-t-.02,t-1.)*.09);float wy=mix(1.4760,1.4395+.036,blink);
- float wing=seg(p,vec2(.1060,mix(1.4800,1.4625,blink)),vec2(.1310,mix(1.4990,1.4650,blink)),.0056,.0006);float la=min(lu,wing);la=min(la,seg(p,vec2(.1060,mix(1.4760,1.4600,blink)),vec2(.1240,mix(1.4850,1.4520,blink)),.0034,.0005));
+ // upper lash: one heavy stroke that thickens outward into a wing
+ float th=mix(.0024,.0052,c),lu=abs(p.y-up-th*.5)-th;lu=max(lu,max(-t-.02,t-1.)*.09);
+ float wing=seg(p,vec2(.1090,mix(1.4825,1.4760,blink)),vec2(.1350,mix(1.4990,1.4740,blink)),.0056,.0006);float la=min(lu,wing);la=min(la,seg(p,vec2(.1090,mix(1.4785,1.4720,blink)),vec2(.1275,mix(1.4850,1.4620,blink)),.0034,.0005));
  diffuseColor.rgb=mix(diffuseColor.rgb,ink,f*(1.-smoothstep(-w,w,la)));
- float ll=abs(p.y-lo)-.0011;ll=max(ll,max(.12-t,t-1.)*.09);diffuseColor.rgb=mix(diffuseColor.rgb,ink,f*(1.-smoothstep(-w,w,ll)));
  // lid crease
- float cr=abs(p.y-(base+.0300+.0040*sin(3.1416*c)))-.0007;cr=max(cr,max(.25-t,t-.95)*.09);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.52,.82),f*(1.-smoothstep(-w,w,cr))*(1.-blink));
- float br=min(seg(p,vec2(.0270,1.5080),vec2(.0880,1.5350),.0056,.0050),seg(p,vec2(.0880,1.5350),vec2(.1330,1.5250),.0050,.0006));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.08,.20,.42),f*(1.-smoothstep(-w,w,br)));}
+ float cr=abs(p.y-(base+.0175+.0030*sin(3.1416*c)))-.0007;cr=max(cr,max(.22-t,t-.92)*.09);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.52,.82),f*(1.-smoothstep(-w,w,cr))*(1.-blink));
+ float br=min(seg(p,vec2(.0265,1.5010),vec2(.0880,1.5270),.0054,.0050),seg(p,vec2(.0880,1.5270),vec2(.1340,1.5190),.0050,.0006));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.08,.20,.42),f*(1.-smoothstep(-w,w,br)));}
  // nose: one short angled line and its shadow; mouth: a quiet line with the corners just lifted
  {float n=max(max(abs(vL.x+.0015)-.0150+(1.3890-p.y)*1.3,p.y-1.3890),1.3800-p.y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.22,.55,.86),f*(1.-smoothstep(-w,w,n)));
  float mx=p.x/.0310,ml=abs(p.y-(1.3335+.0050*mx*mx))-.0017*(1.-.65*mx*mx);ml=max(ml,(mx-1.)*.031);diffuseColor.rgb=mix(diffuseColor.rgb,line,f*(1.-smoothstep(-w,w,ml))*(1.-smoothstep(.05,.25,sing)));

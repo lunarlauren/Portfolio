@@ -2,6 +2,16 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-25, eyes
+
+- **The show's drawing of Yunoire is in this repo:** `public/playseafoam/art/yunoire.webp`. Compare against it. Earlier runs could not open the copy in the other repo and worked from the written description.
+- Her eyes sagged into teardrops toward the nose, with a steep lid and wide irises, so she looked angry and unlike the show. Now, as drawn there: a nearly flat, heavy lid, an even half-moon of black below it, and a slim yellow iris that hangs from the lid and narrows downward. The white glint is gone; the show has none.
+- Brows sit closer to the lid and slope less. Closed eyes are a shallow curve, not a deep bowl.
+- Where to adjust it: "eyes, drawn like the show" in `siren/model.js`. `base` is the lid from nose to temple (more difference: angrier), `.0420` the depth of the black, `.0115` and `.0340` half the width and the height of the iris.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving, eyes shut and at phone size; t3 levels 1, 3, 5 and 8 at 4/4; board ends 'dive', 3; about 115,300 triangles as before, hair 1.3 ms, game speed 1.0 and frame rate level with the old build when run in turn.
+
+Known weak spots: the shadow under the jaw ends in a hard collar line where neck meets chest; the elbow is a sharp corner in the swim stroke and the forearm is plain; from the front three-quarter the hair ends can still part into a few narrow points; the front edge of the long hair is a straight line in profile; a small shaded nick can show at one armpit. The show parts her hair to a sharp point high on the forehead, while the model has a round hairline. Her drawn ears point down and out, but Lauren asked for them angled up here, so leave them.
+
 ## 2026-12-25, crown and back of the head
 
 - The long hair started as a flat slab on the back of her head: a hard corner at the crown in profile, a ragged step from above, and panels meeting in kinks. The top of every panel is now wrapped over the skull as a true arc, tucked in under the front hair, and handed over to the hair bones at the nape. The head reads as one round shape and the drawn strands run cleanly from crown to back.
