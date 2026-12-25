@@ -1,0 +1,154 @@
+s=open('gfx_v6.js').read()
+def r(a,b,n=1):
+    global s
+    assert s.count(a)==n,(s.count(a),a); s=s.replace(a,b)
+def cut(a,b,t):
+    global s
+    i=s.index(a); j=s.index(b,i); s=s[:i]+t+s[j:]
+cut("// Body, built from real proportions","// Hair: many fine tapered locks",open('model.js').read())
+cut("// Hair: many fine tapered locks","// Arms: two bones of fixed length",open('hairs.js').read())
+cut("// Arms: two bones of fixed length","// Tail: one smooth skin",open('arm2.js').read())
+# her own light, fixed to the view, like a key animator would place it
+i=s.index("const flat=(c,shade"); j=s.index("\n",i)
+s=s[:i]+"""const flat=(c,shade,o={},pre,key='')=>{const m=new T.MeshLambertMaterial({color:c,side:2,...o});m.onBeforeCompile=q=>{q.fragmentShader='float cSh=0.;\\n'+q.fragmentShader.replace('#include <output_fragment>','float cq=dot(normalize(normal),vec3(-.50,.60,.62))+cSh,cw=fwidth(cq)*.6+.004;outgoingLight=diffuseColor.rgb*mix('+shade+',vec3(1.),smoothstep(.12-cw,.12+cw,cq));\\n#include <output_fragment>');pre&&pre(q)};m.customProgramCacheKey=()=>'hero'+shade+key;return m};"""+s[j:]
+# long hair: fewer, bigger clumps
+r("HL=44","HL=17");r("HR=22","HR=26")
+r("w:.066+.05*h(4)","w:.150");r("len:.70+.3*h(3)-(i%3===0?.1:0)","len:(i%2?.98:.84)-.012*Math.abs(i-(HL-1)/2),sd:Math.sign((HL-1)/2-i)");r("off:(i%3-1)*.034+(h(2)-.5)*.02","off:(i%2?.018:-.022)");r("ph:Math.floor(i/4)*1.35+h(5)*.7","ph:Math.abs(i-(HL-1)/2)*.38")
+r("(h(1)-.5)*.5,0,HG","0,0,HG");r("*d*.36)*wd","*d*.30)*wd",3);r("c*.36","c*.30",4)
+r("(Math.sin(u*11+l.ph+t*.6)*.085+Math.sin(u*19+l.ph*2.-t*.5)*.02)*Math.min(1,u*2.2)","Math.sin(u*9.5+l.ph+t*.6)*.080*Math.min(1,u*2.)*(l.sd||.4)")
+r("Math.pow(1-u,.55)*1.35+.0015","Math.pow(1-u,.62)*1.35+.0012")
+r("k.set(l.c?0x79e0dd:0x8dfde9)","k.set(l.c?0x7deadf:0x8dfde9)")
+r("x*(i?.152+.085*q+.17*s+.03*Math.sin(s*3.2):.045),i?1.745-s:1.787,z*(i?.175+.05*q:.05)-.032","x*(i?.165+.085*q+.16*s+.03*Math.sin(s*3.2):.05),i?1.735-s:1.765,z*(i?.190+.05*q:.05)-.040")
+r("set(0,1.625,-.03)","set(0,1.60,-.03)");r("new T.Vector3(),.262]","new T.Vector3(),.285]")
+# hips flow into the tail
+r("[.045,.322],[.09,.352],[.17,.338],[.30,.272]","[.030,.335],[.07,.361],[.15,.352],[.30,.282]")
+r("mix(.66,.86,clamp(u*2.5,0,1))","mix(.60,.86,clamp(u*2.2,0,1))")
+r("c:i%4===1?1:0","c:i%2")
+# tail: a strong kick as the arms shoot forward, a small one on the outsweep, then a long still glide
+r("k=(.13+go*.2)*(.72+.28*Math.sin(ph*.31))","k=.13+go*(-.04+.30*kick)")
+r("function drawTail(ph,up,go,turn){","function drawTail(ph,up,go,turn,kick){")
+# rings on the water
+r("sc:{value:new Float32Array(NS)}};","sc:{value:new Float32Array(NS)},rng:{value:Array.from({length:10},()=>new T.Vector4(9999,9999,9,0))}};\nlet rpI=0;const ripple=(x,z,size)=>{U.rng.value[rpI=(rpI+1)%10].set(x,z,0,size)};")
+r("uniform float sc[${NS}];","uniform float sc[${NS}];uniform vec4 rng[10];")
+r("col=mix(col,vec3(1.,.985,.95),foam*.96);","""col=mix(col,vec3(1.,.985,.95),foam*.96);
+ if(d<40.)for(int i=0;i<10;i++){vec4 r=rng[i];if(r.z<1.){float k=length(p-r.xy)+(n2-.5)*.16,a=r.z,w2=.055*(1.-a)+.012+d*.0012;for(int j=0;j<2;j++){float R=r.w*(.12+a*1.7)*(j==0?1.:.55);col=mix(col,vec3(.93,1.,.98),(1.-smoothstep(w2*.6,w2,abs(k-R)))*(1.-a)*(j==0?.95:.6)*step(.02,a));}}}""")
+r("+.0022)}}","+.0022+.011*Math.min(1,me.v/10))}}")
+r("dr=wet?.925:.972,","fl_=Math.min(1,me.v/9),dr=wet?.925:.972-.045*fl_,")
+r(":-7.5)*h*h",":-7.5+4.2*fl_)*h*h")
+# hair follows the head
+r("function hairStep(h,t){const M=body.matrixWorld;","function hairStep(h,t){const M=headM;")
+r("mer.updateMatrixWorld(true);const M=body.matrixWorld;","mer.updateMatrixWorld(true);headM.copy(headG.matrixWorld);const M=body.matrixWorld;")
+r("hA.copy(guides[0].rest[0]).applyMatrix4(M)","hA.copy(guides[0].rest[0]).applyMatrix4(headM)")
+r("G.p[i].copy(r).applyMatrix4(M)","G.p[i].copy(r).applyMatrix4(headM)")
+r("set(0,1.60,-.03).applyMatrix4(M)","set(0,1.60,-.03).applyMatrix4(headM)")
+i=s.index("return new T.Vector3(x*(i?.165"); j=s.index(")})",i); s=s[:i]+s[i:j].replace("return new T.Vector3(","return new T.Vector3(...HX(")+")"+s[j:]
+s=s.replace("new T.Vector3(),.285]","new T.Vector3(),.335]")
+r("w:.150","w:.165")
+# hair as one sculpted mass: a thick shell with soft grooves and rounded tips, carried by the same physics
+i=s.index("const locks=Array.from"); j=s.index("const hA=new T.Vector3()",i)
+s=s[:i]+"""const HV=54,HP=2*HV,LOBES=5,hv=(HR+1)*(HP+1),hp=new Float32Array(hv*3),hairG=new T.BufferGeometry();
+{const c=new Float32Array(hv*3),ix=[],k=new T.Color(0x8dfde9);for(let v=0;v<hv;v++)k.toArray(c,v*3);for(let r=0;r<HR;r++)for(let j=0;j<HP;j++){const v=r*(HP+1)+j,b=v+HP+1;ix.push(v,v+1,b,b,v+1,b+1)}
+ hairG.setAttribute('position',new T.BufferAttribute(hp,3));hairG.setAttribute('normal',new T.BufferAttribute(new Float32Array(hv*3),3));hairG.setAttribute('color',new T.BufferAttribute(c,3));hairG.setIndex(ix)}
+const hairM=new T.Mesh(hairG,hairD),hairL=new T.Mesh(hairG,hairI);hairM.castShadow=true;for(const o of[hairM,hairL]){o.frustumCulled=false;scene.add(o)}
+// lobe: 0 in a groove, 1 on the crown of a lock
+const lobe=v=>{const f=v*LOBES%1*2-1;return Math.sqrt(Math.max(0,1-f*f))};
+"""+s[j:]
+i=s.index("let k=0;for(const l of locks){"); j=s.index("hairM.visible=hairL.visible=mer.visible}",i)
+s=s[:i]+"""const col={g:0},P=hp;for(let i=0;i<=HV;i++){const v=i/HV,lb=lobe(Math.min(.99999,v)),mid=1-Math.pow(Math.abs(v*2-1),3);col.g=clamp(v*(HG-1),0,HG-1.001);const S=(HM-1)*(.70+.24*lb+.06*mid);
+  for(let r=0;r<=HR;r++){const u=r/HR,s=u*S;at(col,s,hA);at(col,Math.min(HM-1,s+.4),hB);at(col,Math.max(0,s-.4),hC);hT.subVectors(hB,hC).normalize();hO.copy(ax).lerp(ay,clamp(u*1.3,0,1));hO.subVectors(hA,hO);hO.addScaledVector(hT,-hO.dot(hT)).normalize();hN.crossVectors(hT,hO);
+   const body_=Math.pow(1-u,.32)*Math.min(1,.45+u*2.4),th=(.050+.135*lb*(.55+.45*Math.min(1,u*2))+.03*mid)*body_,wv=Math.sin(u*7.2+Math.abs(v-.5)*5+t*.55)*.075*u*(v<.5?1:-1),pinch=(Math.floor(v*LOBES*.99999)+.5)/LOBES-v,pk=.62*(HG-1)*pinch*Math.pow(u,2.2)*.34;
+   hA.addScaledVector(hN,wv);const A_=(r*(HP+1)+i)*3,B_=(r*(HP+1)+HP-i)*3,side=-pk;
+   P[A_]=hA.x+hO.x*th+hN.x*side;P[A_+1]=hA.y+hO.y*th+hN.y*side;P[A_+2]=hA.z+hO.z*th+hN.z*side;
+   if(i<HV){const q=-.035*body_;P[B_]=hA.x+hO.x*q+hN.x*side;P[B_+1]=hA.y+hO.y*q+hN.y*side;P[B_+2]=hA.z+hO.z*q+hN.z*side}}}
+ hairG.attributes.position.needsUpdate=true;hairG.computeVertexNormals();"""+s[j:]
+r("caps[1][0].set(0,.98,-.02).applyMatrix4(M)","caps[1][0].set(0,.98,-.02).applyMatrix4(chestG.matrixWorld)")
+# softer, clay-like light on her
+r("cw=fwidth(cq)*.6+.004;","cw=.15;")
+r("function drawTail(ph,up,go,turn,kick){let y=-.03,z=0,x=0;const L=3.9,","function drawTail(ph,up,go,turn,kick){let y=-.03,z=0,x=0;const L=3.9*(1+go*(.10*beat(swP,.93,.13)-.07*beat(swP,.72,.12))),")
+r("f=wet?2.6:1.1","f=wet?1.25:.8");r("+.0022+.011*","+.0085+.009*")
+s=s.replace(".050+.135*lb",".034+.112*lb").replace("*.075*u*(v<.5?1:-1)","*.100*u*(v<.5?1:-1)")
+assert s.count("caps=[[new T.Vector3(),new T.Vector3(),.335]")==1
+s=s.replace("caps=[[new T.Vector3(),new T.Vector3(),.335]","caps=[[new T.Vector3(),new T.Vector3(),.288]")
+# back hair as flat wefts, like tape-in extensions: every strip hangs on its own chain of bones and wafts by itself
+i=s.index("const HV=54,"); j=s.index("const hA=new T.Vector3()",i)
+s=s[:i]+"""const WC=5,WR=2*WC,WEFT=[];
+for(let g=0;g<HG;g++)WEFT.push({g:Math.min(g,HG-1.001),lay:g%2?.050:.078,len:.90+.10*Math.sin(g*2.3+1),w:.150,ph:g*1.9});         // outer row, lapped like shingles
+for(let g=0;g<HG-1;g++)WEFT.push({g:g+.5,lay:.012,len:.78+.08*Math.sin(g*1.7),w:.150,ph:g*1.9+1});                             // under row, set in the gaps
+const hv=WEFT.length*(HR+1)*WR,hp=new Float32Array(hv*3),hairG=new T.BufferGeometry();
+{const c=new Float32Array(hv*3),ix=[],k=new T.Color();WEFT.forEach((w,n)=>{const b0=n*(HR+1)*WR;for(let r=0;r<=HR;r++)for(let j=0;j<WR;j++){k.set(n>=HG?0x79dfdc:n%2?0x86f7e4:0x8dfde9);k.toArray(c,(b0+r*WR+j)*3);if(r<HR){const v=b0+r*WR+j,q=b0+r*WR+(j+1)%WR;ix.push(v,q,v+WR,v+WR,q,q+WR)}}});
+ hairG.setAttribute('position',new T.BufferAttribute(hp,3));hairG.setAttribute('normal',new T.BufferAttribute(new Float32Array(hv*3),3));hairG.setAttribute('color',new T.BufferAttribute(c,3));hairG.setIndex(ix)}
+const hairM=new T.Mesh(hairG,hairD),hairL=new T.Mesh(hairG,hairI);hairM.castShadow=true;for(const o of[hairM,hairL]){o.frustumCulled=false;scene.add(o)}
+"""+s[j:]
+i=s.index("const col={g:0},P=hp;"); j=s.index("hairG.attributes.position.needsUpdate=true;hairG.computeVertexNormals();",i)
+s=s[:i]+"""const P=hp;let k=0;for(const w of WEFT){const S=(HM-1)*w.len;for(let r=0;r<=HR;r++){const u=r/HR,s=u*S;at(w,s,hA);at(w,Math.min(HM-1,s+.4),hB);at(w,Math.max(0,s-.4),hC);hT.subVectors(hB,hC).normalize();hO.copy(ax).lerp(ay,clamp(u*1.3,0,1));hO.subVectors(hA,hO);hO.addScaledVector(hT,-hO.dot(hT)).normalize();hN.crossVectors(hT,hO);
+   // the strip twists as it wafts, more toward the free end
+   const tw=u*u*(.55*Math.sin(t*.95+w.ph-u*3.2)+.25*Math.sin(t*1.7+w.ph*2.)),ct=Math.cos(tw),st_=Math.sin(tw),lift=w.lay*Math.min(1,.35+u*3),wv=Math.sin(u*6.5+w.ph*.35+t*.6)*.055*u;
+   hA.addScaledVector(hO,lift).addScaledVector(hN,wv);const wd=w.w*Math.min(1,.62+u*1.5)*Math.pow(Math.max(0,1-Math.pow(u,3.4)),.62)+.002;
+   for(let j=0;j<WR;j++){const top=j<WC,q=top?j/(WC-1)*2-1:1-(j-WC)/(WC-1)*2,x=q*wd,arch=-.20*q*q*wd,y=arch+(top?.0085:-.0085)*(1-.55*Math.abs(q)),X=x*ct-y*st_,Y=x*st_+y*ct;P[k++]=hA.x+hN.x*X+hO.x*Y;P[k++]=hA.y+hN.y*X+hO.y*Y;P[k++]=hA.z+hN.z*X+hO.z*Y}}}
+ """+s[j:]
+# looser neighbours and a stronger, staggered current so strips move apart
+r("f=wet?1.25:.8","f=wet?2.3:1.25");r("Math.sin(t*1.7-i*.5+g*.4)","Math.sin(t*1.7-i*.5+g*1.7)");r("Math.sin(t*1.4+i*.45+g*.7)","Math.sin(t*1.4+i*.45+g*2.1)")
+r("(d-mx)/d*.22","(d-mx)/d*.12");r("+.0085+.009*","+.0050+.009*")
+i=s.index("const tailR=u=>"); j=s.index("mer.scale.setScalar(1.35);\nconst note" if "mer.scale.setScalar(1.35);\nconst note" in s else "mer.scale.setScalar(1.35);",i)
+s=s[:i]+open('tail.js').read()+s[j:]
+# back hair: wide flat panels, each stretched across several chains of bones so it bends and wafts as one flat sheet
+i=s.index("const WC=5,WR=2*WC,WEFT=[];"); j=s.index("const hv=WEFT.length",i)
+s=s[:i]+"""const WC=5,WR=2*WC,WEFT=[];
+for(let n=0;n<6;n++){const q=n-2.5;WEFT.push({g:5+q*1.74,sp:1.02,lay:n%2?.050:.074,len:.985-.022*q*q,ph:Math.abs(q)*1.3,top:1})}   // outer panels, lapped
+for(let n=0;n<5;n++){const q=n-2;WEFT.push({g:5+q*1.86,sp:1.05,lay:.012,len:.84-.02*q*q,ph:Math.abs(q)*1.3+.8,top:0})}               // under panels
+"""+s[j:]
+r("k.set(n>=HG?0x79dfdc:n%2?0x86f7e4:0x8dfde9)","k.set(w.top?(n%2?0x83f3e1:0x8dfde9):0x74dad8)")
+i=s.index("const P=hp;let k=0;for(const w of WEFT){"); j=s.index("hairG.attributes.position.needsUpdate=true;hairG.computeVertexNormals();",i)
+s=s[:i]+"""const P=hp,L_={g:0},hE=new T.Vector3(),hF=new T.Vector3();let k=0;for(const w of WEFT){const S=(HM-1)*w.len;for(let r=0;r<=HR;r++){const u=r/HR,s=u*S;at(w.c||(w.c={g:clamp(w.g,0,HG-1.001)}),s,hA);at(w.c,Math.min(HM-1,s+.4),hB);at(w.c,Math.max(0,s-.4),hC);hT.subVectors(hB,hC).normalize();
+   L_.g=clamp(w.g-w.sp,0,HG-1.001);at(L_,s,hE);const gl=w.g-L_.g;L_.g=clamp(w.g+w.sp,0,HG-1.001);at(L_,s,hF);const gr=L_.g-w.g;
+   hO.copy(ax).lerp(ay,clamp(u*1.3,0,1));hO.subVectors(hA,hO);hO.addScaledVector(hT,-hO.dot(hT)).normalize();
+   // across the panel: from bone to bone, kept flat and never narrower than a real strip
+   hN.subVectors(hF,hE);hN.addScaledVector(hT,-hN.dot(hT));let hw=hN.length()*.5*(2*w.sp/Math.max(.6,gl+gr));if(hw<1e-3)hN.crossVectors(hT,hO);hN.normalize();hB.crossVectors(hN,hT);if(hB.dot(hO)<0)hB.negate();hO.lerp(hB,.75).normalize();hw=clamp(hw,.150+.03*u,.30);
+   const tw=u*u*.20*Math.sin(t*.9+w.ph-u*2.6),ct=Math.cos(tw),st_=Math.sin(tw);hA.addScaledVector(hO,w.lay*Math.min(1,.35+u*3)).addScaledVector(hN,Math.sin(u*5.2+w.ph+t*.55)*.035*u);
+   const wd=hw*Math.min(1,.70+u*1.6)*(1-.80*ease((u-.80)/.20));
+   for(let j=0;j<WR;j++){const top=j<WC,q=top?j/(WC-1)*2-1:1-(j-WC)/(WC-1)*2,x=q*wd,y=-.07*q*q*wd+(top?.0055:-.0055),X=x*ct-y*st_,Y=x*st_+y*ct,cut=-Math.abs(q)*.10*ease((u-.86)/.14);
+    P[k++]=hA.x+hN.x*X+hO.x*Y+hT.x*cut;P[k++]=hA.y+hN.y*X+hO.y*Y+hT.y*cut;P[k++]=hA.z+hN.z*X+hO.z*Y+hT.z*cut}}}
+ """+s[j:]
+s=s.replace("(d-mn)/d*.25","(d-mn)/d*.42")
+r("mn=.07+i*.013","mn=.105+i*.012")
+r("inkM('.0085','normal')","inkM('.0060','normal')")
+
+# a strip resists sharp folding, and is drawn through smoothed bones so it curls instead of crumpling
+r("   if(k>2)for(let i=2;i<HM;i++){const p=G.p[i];for(","   for(let i=4;i<HM;i++){const a=G.p[i-2],b=G.p[i];hB.subVectors(b,a);const d=hB.length()||.001,mn=G.seg*1.80;if(d<mn){const e=(d-mn)/d*.5;a.addScaledVector(hB,e*.5);b.addScaledVector(hB,-e*.5)}}\n   if(k>2)for(let i=2;i<HM;i++){const p=G.p[i];for(")
+r(" const at=(l,s,out)=>{const g=l.g|0,f=l.g-g,A=guides[g].p,B=guides[g+1].p,",""" for(const G of guides){if(!G.s){G.s=G.p.map(q=>q.clone());G.w=G.p.map(q=>q.clone())}for(let i=0;i<HM;i++)G.s[i].copy(G.p[i])}
+ for(let n=0;n<3;n++){for(let g=0;g<HG;g++){const G=guides[g],L=guides[Math.max(0,g-1)].s,R=guides[Math.min(HG-1,g+1)].s;for(let i=0;i<HM;i++){const q=G.w[i].copy(G.s[i]);if(i>1){hA.copy(G.s[i-1]).add(G.s[Math.min(HM-1,i+1)]).multiplyScalar(.5);if(i<HM-1)q.lerp(hA,.45);hA.copy(L[i]).add(R[i]).multiplyScalar(.5);if(g&&g<HG-1)q.lerp(hA,.30*Math.min(1,i/5))}}}for(const G of guides){const x=G.s;G.s=G.w;G.w=x}}
+ const at=(l,s,out)=>{const g=l.g|0,f=l.g-g,A=guides[g].s,B=guides[g+1].s,""")
+
+r(".165+.085*q+.16*s+",".165+.085*q+.205*s+")   # the length flares out like the drawings
+
+# cel shading: one crisp step, no airbrushed bands on her
+r("cw=.15;","cw=.030;")
+r("(g/(HG-1)-.5)*3.5,","(g/(HG-1)-.5)*3.16,")
+r("i?.190+.05*q:.05)-.040-.05*s","i?.190+.05*q:.05)-.062-.05*s")
+r("0x74dad8)","0x7be6de)")
+r("vec3(.78,.82,.90)',{vertexColors:true}), hairI","vec3(.82,.88,.93)',{vertexColors:true}), hairI")
+
+open('gfx.js','w').write(s)
+g=open('g_v6.py').read()
+def q(a,b):
+    global g
+    assert g.count(a)==1,(g.count(a),a); g=g.replace(a,b)
+# phones that cap at 30 fps (low power mode) are not struggling: only step down when it is truly slow, and never go blurry
+q("if(f>.027&&frames){if(PR>1.05){PR=Math.max(1,PR-.35);R.setPixelRatio(PR);size()}else if(f>.036&&key.castShadow)key.castShadow=false}","if(f>.040){if(key.castShadow)key.castShadow=false;else if(PR>1.6){PR=Math.max(1.6,PR-.3);R.setPixelRatio(PR);size()}}")
+g=g.replace("open('index.html','w').write(s)",r"""
+# a resting body leans on one hip: hips, ribs and head tilt against each other, and she slowly shifts from side to side
+r("body.rotation.z=(Math.sin(t*.725)*.05+idle.hair*.05)*up;","const lean=clamp(1.15+1.9*Math.sin(t*.23+.9),-1,1);idle.lean=(idle.lean??lean)+(lean-(idle.lean??lean))*(1-Math.exp(-dt*1.6));const ln=idle.lean*(1-.7*me.sing);body.rotation.z=(ln*.105+Math.sin(t*.725)*.035+idle.hair*.05)*up;")
+r("body.rotation.y=Math.sin(t*.5)*.07*up;","body.rotation.y=(Math.sin(t*.5)*.07+ln*.16)*up;")
+r("(Math.sin(t*.725+.8)*.085-idle.hair*.10)*up","(Math.sin(t*.725+.8)*.05-ln*.215-idle.hair*.10)*up")
+r("+idle.look*.16*Math.sin((idle.t-4)*1.45))*up","+idle.look*.16*Math.sin((idle.t-4)*1.45)-ln*.20)*up")
+r("x_=(-.05*br","x_=(-.075-.05*br")
+r("N_.z=(Math.sin(t*.57)*.05)*ti","N_.z=(Math.sin(t*.57)*.04+(idle.lean||0)*.15*(1-.6*me.sing))*ti")
+r("N_.x=(.03*br","N_.x=(.05+.03*br")
+r("dreamy=.34*me.sing","dreamy=.06+.36*me.sing")
+# ears: up when she is alert, soft at rest, swept back by the water when she swims, and a flick now and then
+r("bones[5].rotation.set(N_.x*.55,N_.y*.58,N_.z*.5)}","bones[5].rotation.set(N_.x*.55,N_.y*.58,N_.z*.5);ears.forEach((o,i)=>{const s=i?1:-1,fl=Math.exp(-Math.pow(((t+i*1.7)%7.3)-1,2)*90)*.22,d=(-.04-.035*br-.22*idle.hair-.20*idle.reach-.16*me.sing)*up-.20*(1-up)-.15*me.dive+fl;o.userData.d=(o.userData.d||0)+(d-(o.userData.d||0))*(1-Math.exp(-dt*9));o.rotation.set(0,s*(.55*(1-up)+.25*me.dive),s*o.userData.d)})}")
+open('index.html','w').write(s)""")
+assert g.count("linear-gradient(#07363f00 42%,#07363ff2 60%)")==1
+g=g.replace("linear-gradient(#07363f00 42%,#07363ff2 60%)","linear-gradient(#07363f00 45%,#07363fb0 52%,#07363ff5 60%)")
+g=g.replace("open('index.html','w').write(s)","r('title?(tall?-3.3:-1.3)','title?(tall?-3.75:-1.3)')\nopen('index.html','w').write(s)")
+open('g.py','w').write(g)

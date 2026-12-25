@@ -1,0 +1,24 @@
+# Siren reef sources
+
+Everything that builds `public/sirenreef/index.html`. Not served by the site.
+
+## Build
+
+```sh
+mkdir -p /home/claude && cp -r tools/siren-reef/siren tools/siren-reef/hands /home/claude/
+mkdir -p /home/claude/siren/x/package/build && cp public/sirenreef/three.min.js /home/claude/siren/x/package/build/
+pip install --break-system-packages numpy scipy matplotlib pillow playwright
+cd /home/claude/hands && python3 cut2.py && python3 upper.py   # hand.js, face.js
+# paste face.js over the `const FACE={...};` line in siren/model.js, and hand.js over `const HAND=[...];` in siren/arm2.js
+cd /home/claude/siren && python3 mod.py && python3 g.py          # gfx.js, then index.html
+python3 site.py                                                  # writes /home/claude/portfolio/public/sirenreef/index.html
+```
+
+- `hands/upper.py`, `yhead.py`: head, torso and arms, reshaped from the MakeHuman base mesh (CC0). `cut2.py`: hands, resting and flat.
+- `siren/model.js`: hips cage, bones, drawn face (shader), ears. `hairs.js`: cap and bangs. `arm2.js`: arm poses, swim stroke. `tail.js`: tail simulation. `mod.py`: patches those into `gfx_v6.js`, plus long hair and body motion.
+
+## Checks (write `m.png`)
+
+`ph.py` phone-size menu and close view (`ph.py z` for the face), `face2.py` face from all sides, `tl.py` swim, turn, stop, idle, dive, song, `t3.py` plays levels 1, 3, 5, 8, `shot3.py` hair cost, `board.py` boarding scene (serve `public` on port 8125).
+
+`public/playseafoam/boarding.html` is a fork of the game: carry changes over with `git merge-file -p boarding.html <old sirenreef index> <new sirenreef index>`.

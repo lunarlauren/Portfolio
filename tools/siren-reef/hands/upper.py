@@ -1,0 +1,152 @@
+from yhead import *
+import json,base64
+sk=json.load(open('r_default.mhskel')); wt=json.load(open('r_default_weights.mhw'))['weights']; N=len(V)
+jp=lambda k:F0[sk['joints'][k]].mean(0); hj=lambda b:jp(sk['bones'][b]['head'])
+W={b:np.zeros(N) for b in wt}
+for b in wt:
+    for i,w in wt[b]: W[b][i]=w
+tot=sum(W.values()); tot[tot==0]=1
+def grp(f): return sum((W[b] for b in W if f(b)),np.zeros(N))/tot
+arm=lambda b:any(k in b for k in('lowerarm','wrist','finger','metacarpal'))
+gU={s:grp(lambda b:b.endswith(s) and 'upperarm' in b) for s in('.L','.R')}; gF={s:grp(lambda b:b.endswith(s) and arm(b)) for s in('.L','.R')}
+gS={s:grp(lambda b:b=='shoulder01'+s) for s in('.L','.R')}; gC={s:grp(lambda b:b=='clavicle'+s) for s in('.L','.R')}
+n1,n2,n3=(W[b]/tot for b in('neck01','neck02','neck03'))
+body=grp(lambda b:b.startswith('spine') or b.startswith('breast') or b=='root' or 'pelvis' in b or 'leg' in b or 'foot' in b or 'toe' in b)
+gH=np.clip(1-body-n1-n2-n3-sum(gU.values())-sum(gF.values())-sum(gS.values())-sum(gC.values()),0,1)
+# ---- where each part goes, in Yunoire's proportions
+Pc=PchipInterpolator
+ty=Pc([-1,0,1.25,2.0,2.6,3.25,4.21,4.54,5.03,5.40,5.8],[-.05,.15,.385,.530,.665,.822,1.022,1.088,1.180,1.262,1.351])
+kx=Pc([-1,1.25,2.0,2.6,3.25,4.0,4.5,4.9,5.25,5.8],[.150,.133,.132,.144,.157,.166,.166,.152,.142,.147])
+z0=Pc([-1,1.25,2.0,2.6,3.25,4.25,4.8,5.25,5.8],[.50,.55,.60,.59,.52,.21,.10,.30,.36]); z1=Pc([-1,1.25,2.0,2.6,3.25,4.25,4.8,5.25,5.8],[.02,.022,.028,.032,.036,-.022,-.045,-.046,-.040]); kz=Pc([-1,1.25,2.0,2.6,3.25,4.25,4.8,5.25,5.8],[.14,.146,.128,.142,.166,.150,.148,.138,.140])
+def torso(p):
+    x,y,z=p.T; o=np.stack([x*kx(y),ty(y),z1(y)+(z-z0(y))*kz(y)],1)
+    b=np.exp(-((np.abs(o[:,0])-.118)/.070)**2-((o[:,1]-.818)/.070)**2)*ss(.02,.09,o[:,2]); o[:,2]+=.030*b
+    return o
+Jt=np.array([.252,1.030,-.030]); D=np.array([.7660,-.6428,0]); Et=Jt+D*.540; Wt=Et+D*.470
+def swing(a,b):
+    a=a/np.linalg.norm(a);b=b/np.linalg.norm(b);v=np.cross(a,b);c=a@b;K=np.array([[0,-v[2],v[1]],[v[2],0,-v[0]],[-v[1],v[0],0]]);return np.eye(3)+K+K@K/(1+c)
+Sj,Ej,Wj=hj('upperarm01.L'),hj('lowerarm01.L'),hj('wrist.L')
+def limb(p,a,b,ta,tb,kr):
+    u=(b-a)/np.linalg.norm(b-a); d=(tb-ta)/np.linalg.norm(tb-ta); R=swing(b-a,tb-ta); q=p-a; t=q@u; k=kr(t/np.linalg.norm(b-a)) if callable(kr) else kr
+    rad=(q-np.outer(t,u))@R.T; return ta+np.outer(t*np.linalg.norm(tb-ta)/np.linalg.norm(b-a),d)+rad*np.reshape(k,(-1,1))
+kU=lambda t:np.interp(t,[-.2,.1,.5,1,1.2],[.178,.182,.190,.196,.196]); kF=lambda t:np.interp(t,[-.2,0,.35,1,1.3],[.196,.196,.205,.232,.232])
+def mapall(Q,H):
+    """Q: source positions, H: the reshaped head for the same vertices"""
+    T=torso(Q); out=np.zeros_like(Q); L=Q[:,0]>=0; M=Q*np.array([1,1,1.])
+    sgn=np.where(L,1,-1)[:,None]*np.array([[1,0,0]])+np.array([[0,1,1]]); m=Q*sgn
+    U=limb(m,Sj,Ej,Jt,Et,kU)*sgn; A=limb(m,Ej,Wj,Et,Wt,kF)*sgn
+    wu=gU['.L']+gU['.R']; wf=gF['.L']+gF['.R']; wh=np.clip(gH+n3*.75+n2*.25,0,1)
+    wu=wu+.35*(gS['.L']+gS['.R']); rest=np.clip(1-wu-wf-wh,0,1); s=wu+wf+wh+rest
+    return (T*rest[:,None]+U*wu[:,None]+A*wf[:,None]+H*wh[:,None])/s[:,None]
+inn=((np.abs(F0[:,0])<.30)&(F0[:,2]<1.16)&(F0[:,2]>.35)&(F0[:,1]>5.55)&(F0[:,1]<5.96)); sh=np.zeros_like(F0); sh[inn,2]=-.12; sh[inn,1]=.03
+P0=F0-.30*(cL+cR)+.40*sm+sh
+Q0=P0; P=mapall(P0,warp(P0)); PB=mapall(P0+1.31*(cL+cR),warp(P0+1.31*(cL+cR))); PS=mapall(P0+.34*mo-.30*sm,warp(P0+.34*mo-.30*sm))
+PS=PS+PB-P; P=PB.copy()   # lids stay closed: the eyes are drawn on the smooth surface, like a cel
+# smooth the chest and belly so the suit lies like cloth
+nb=[set() for _ in range(N)]
+for f in G['body']:
+    for a_,b_ in zip(f,f[1:]+f[:1]): nb[a_].add(b_); nb[b_].add(a_)
+wS=body*np.clip(np.exp(-((np.abs(P[:,0])-.12)/.06)**2-((P[:,1]-.815)/.055)**2)*(P[:,2]>.05)*1.3+np.exp(-(P[:,0]/.035)**2-((P[:,1]-.42)/.07)**2)*(P[:,2]>0)*1.6,0,1); S_=[i for i in range(N) if wS[i]>.02]
+for _ in range(26):
+    Q_=P.copy()
+    for i in S_: Q_[i]=P[i]*(1-.6*wS[i])+.6*wS[i]*P[list(nb[i])].mean(0)
+    PB+=Q_-P; PS+=Q_-P; P=Q_
+# collarbones with a hollow above them, the notch between them, and the neck muscles that run down to it
+def segd(p,a_,b_):
+    a_,b_=np.array(a_),np.array(b_); t=np.clip((p-a_)@(b_-a_)/((b_-a_)@(b_-a_)),0,1); return np.linalg.norm(p-a_-np.outer(t,b_-a_),axis=1),t
+xy=np.stack([np.abs(P[:,0]),P[:,1]],1); fr=ss(-.045,.0,P[:,2])*(1-np.clip(sum(gF.values()),0,1))*(P[:,1]<1.33)
+d1,t1=segd(xy,(.030,1.070),(.215,1.098)); d2,t2=segd(xy,(.060,1.112),(.190,1.128)); d3,_=segd(xy,(.014,1.086),(.056,1.285)); d4=np.hypot(xy[:,0]/.8,xy[:,1]-1.082)
+dz=.55*(.0115*np.exp(-(d1/.0125)**2)*(1-.35*t1)-.0100*np.exp(-(d2/.020)**2)+.0060*np.exp(-(d3/.012)**2)-.0080*np.exp(-(d4/.013)**2))*fr
+for Q_ in (P,PB,PS): Q_[:,2]+=dz; Q_[:,1]+=.35*dz
+# melt the human ear back into the side of the head
+wE=ss(.118,.135,np.abs(P[:,0]))*ss(1.30,1.35,P[:,1])*ss(1.60,1.54,P[:,1])*ss(-.17,-.13,P[:,2])*ss(.05,.01,P[:,2])*(gH>.5); E_=[i for i in range(N) if wE[i]>.02 and nb[i]]
+for _ in range(120):
+    Q_=P.copy()
+    for i in E_: Q_[i]=P[i]*(1-.8*wE[i])+.8*wE[i]*P[list(nb[i])].mean(0)
+    PB+=Q_-P; PS+=Q_-P; P=Q_
+# one calm surface across eyes, brow and temples, since the eyes are drawn on it
+wY=ss(.008,.024,np.abs(P[:,0]))*ss(1.385,1.425,P[:,1])*ss(1.66,1.60,P[:,1])*ss(-.06,.0,P[:,2])*(gH>.5); Y_=[i for i in range(N) if wY[i]>.02 and nb[i]]
+for _ in range(220):
+    Q_=P.copy()
+    for i in Y_: Q_[i]=P[i]*(1-.8*wY[i])+.8*wY[i]*P[list(nb[i])].mean(0)
+    PB+=Q_-P; PS+=Q_-P; P=Q_
+# then lay eyes, temples and the old ear area onto a true skull curve: full at the temples, never pinched
+mid=[i for i in range(N) if abs(P[i,0])<.012 and P[i,1]>1.255 and gH[i]>.5]
+yy=np.linspace(1.26,1.70,23); zf=np.array([max([P[i,2] for i in mid if abs(P[i,1]-q)<.02] or [np.nan]) for q in yy]); zb=np.array([min([P[i,2] for i in mid if abs(P[i,1]-q)<.02] or [np.nan]) for q in yy])
+fill=lambda v:np.interp(yy,yy[np.isfinite(v)],v[np.isfinite(v)]); zf,zb=fill(zf),fill(zb)
+flat_=np.interp(yy,[1.26,1.30,1.34,1.40,1.46,1.54,1.60,1.70],[.112,.126,.134,.139,.1385,.143,.138,.115]); zf=np.where(yy<1.56,np.minimum(zf,flat_),zf)
+rx=PchipInterpolator([1.25,1.262,1.275,1.30,1.34,1.39,1.45,1.52,1.58,1.66,1.72],[.03,.042,.060,.088,.117,.138,.146,.146,.141,.122,.09])
+Z0=-.035; w_=np.maximum(wY,wE)*1.0; w_=np.where(P[:,2]<.02,np.maximum(w_,ss(1.36,1.42,P[:,1])*ss(1.68,1.62,P[:,1])*(gH>.5)*ss(.07,.10,np.abs(P[:,0]))),w_)
+w_=np.maximum(w_,ss(.42,.66,np.abs(P[:,0])/rx(np.clip(P[:,1],1.25,1.72)))*ss(1.262,1.280,P[:,1])*ss(1.46,1.42,P[:,1])*ss(-.03,.02,P[:,2])*(gH>.4))
+th_=np.arctan2(np.abs(P[:,0]),P[:,2]-Z0); X_=rx(np.clip(P[:,1],1.25,1.72)); Zr=np.where(th_<np.pi/2,np.interp(P[:,1],yy,zf)-Z0,Z0-np.interp(P[:,1],yy,zb)); n_=2.25
+R_=(np.abs(np.sin(th_)/X_)**n_+np.abs(np.cos(th_)/Zr)**n_)**(-1/n_)
+# anything lying inside the skin (the lining of the mouth) stays where it is, a little further in
+lining=np.zeros(N,bool); cand=[i for i in range(N) if gH[i]>.4 and 1.26<P[i,1]<1.43 and P[i,2]>-.03 and abs(P[i,0])<.13]
+tr=np.array([[f[0],f[k],f[k+1]] for f in G['body'] for k in range(1,len(f)-1) if all(gH[q]>.4 and 1.24<P[q,1]<1.45 and P[q,2]>-.06 for q in f)])
+A_,B_,C_=P[tr[:,0]],P[tr[:,1]],P[tr[:,2]]; e1,e2=B_-A_,C_-A_
+for i in cand:
+    d_=np.array([P[i,0],0,P[i,2]-Z0]); d_/=np.linalg.norm(d_); h_=np.cross(d_,e2); det=(e1*h_).sum(1); ok_=np.abs(det)>1e-12; iv=np.where(ok_,1/np.where(ok_,det,1),0); s_=P[i]-A_; u_=(s_*h_).sum(1)*iv; q_=np.cross(s_,e1); v_=q_@d_*iv; t2=(e2*q_).sum(1)*iv
+    lining[i]=bool((ok_&(u_>=0)&(v_>=0)&(u_+v_<=1)&(t2>.006)).any())
+print('lining',lining.sum()); w_=w_*(~inn)*(~lining); shrink=lining
+for Q_ in (P,PB,PS): Q_[shrink,2]-=.018; Q_[shrink,0]*=.86
+T_=P.copy(); T_[:,0]=np.sign(P[:,0])*R_*np.sin(th_); T_[:,2]=Z0+R_*np.cos(th_)
+dl=np.where(np.isfinite(T_),(T_-P)*w_[:,None],0); P=P+dl; PB+=dl; PS+=dl
+# clean tapering arms, one smooth line from shoulder to wrist
+for sd in(1,-1):
+    Dm=np.array([sd*D[0],D[1],0]); Jm=np.array([sd*Jt[0],Jt[1],Jt[2]]); am=((gU['.L']+gF['.L']) if sd>0 else (gU['.R']+gF['.R']))
+    t_=(P-Jm)@Dm; r_=P-Jm-np.outer(t_,Dm); rl=np.linalg.norm(r_,axis=1); ts=np.linspace(.10,1.0,31); ms=[]
+    for q in ts:
+        w_=np.nan_to_num(am*np.exp(-((t_-q)/.04)**2)*(rl<.13)*(P[:,0]*sd>.2)*np.isfinite(rl)); ms.append(np.nansum(w_*np.nan_to_num(rl))/max(w_.sum(),1e-9) or .05)
+    tgt_=np.interp(ts,[.10,.25,.40,.54,.65,.80,.95,1.0],[.084,.075,.068,.063,.060,.052,.043,.041])
+    k_=np.interp(t_,ts,tgt_/np.array(ms)); w_=np.clip(am*1.2-.2,0,1)*ss(.10,.26,t_)*(rl<.13)
+    rn=np.interp(t_,ts,tgt_); r2=r_*(1+(.35*k_+.65*rn/np.maximum(rl,1e-4)-1)*w_)[:,None]; dl=(r2-r_)*(w_>0)[:,None]; dl=np.where(np.isfinite(dl),dl,0); P+=dl; PB+=dl; PS+=dl
+if __name__=='__main__':
+    tA=((np.abs(P[:,0])-Jt[0])*D[0]+(P[:,1]-Jt[1])*D[1])
+    isarm=(gU['.L']+gU['.R']+gF['.L']+gF['.R'])>.5
+    ok=np.where(isarm,tA<1.025,P[:,1]>.355)&~((gF['.L']+gF['.R']>.5)&(sum(W[b] for b in W if 'finger' in b or 'metacarpal' in b)/tot>.35))
+    hand=(sum(W[b] for b in W if 'finger' in b or 'metacarpal' in b)/tot)>.5
+    fs=[f for f in G['body'] if all(ok[i] and not hand[i] for i in f)]
+    lash=[]
+    # largest connected piece only
+    par={};
+    def find(a):
+        while par.setdefault(a,a)!=a: par[a]=par[par[a]];a=par[a]
+        return a
+    for f in fs:
+        for i in f[1:]: par[find(i)]=find(f[0])
+    from collections import Counter
+    big=Counter(find(f[0]) for f in fs).most_common(1)[0][0]; fs=[f for f in fs if find(f[0])==big]
+    idx=vid(fs+lash); m={i:k for k,i in enumerate(idx)}; Lq=set(vid(lash)); b=P[idx]
+    c=np.abs(cL+cR).sum(1); up=(cL+cR)[:,1]<0; c=c/c.max()
+    a=np.zeros((len(idx),3)); a[:,1]=inn[idx]
+    face=ss(.140,.122,np.abs(b[:,0]))*ss(1.268,1.280,b[:,1])*ss(1.70,1.67,b[:,1])*ss(.06,.09,b[:,2])
+    edge=np.where(isarm[idx],ss(1.005,.97,tA[idx]),ss(.375,.42,b[:,1]))
+    a[:,2]=(1-face)*edge*np.array([i not in Lq for i in idx])
+    # runtime bones: 0 root 1/2 arms 3/4 forearms 5 head 6 chest 7/8 collarbones 9/10 deltoid helpers 11 neck
+    B=np.zeros((N,12)); y=P[:,1]; ch=ss(.36,.72,y)
+    core=body+sum(gC.values())*.0; B[:,0]+=body*(1-ch); B[:,6]+=body*ch
+    for k,s in enumerate(('.L','.R')):
+        tU=np.clip((np.where(k==0,P[:,0],-P[:,0])-Jt[0])*D[0]+(P[:,1]-Jt[1])*D[1],None,None)
+        near=ss(.17,.02,tU)*.45
+        B[:,7+k]+=gC[s]*.85+gS[s]*.35; B[:,6]+=gC[s]*.15; B[:,9+k]+=gS[s]*.65+gU[s]*near; B[:,1+k]+=gU[s]*(1-near); B[:,3+k]+=gF[s]
+    B[:,6]+=n1*.45; B[:,11]+=n1*.55+n2*.85+n3*.40; B[:,6]+=n2*.0; B[:,5]+=n2*.15+n3*.60+gH
+    for k in(0,1):   # a wide, soft elbow
+        tk=(np.where(k==0,P[:,0],-P[:,0])-Jt[0])*D[0]+(P[:,1]-Jt[1])*D[1]; s_=('.L','.R')[k]; tot_=B[:,1+k]+B[:,3+k]; f_=ss(.54-.115,.54+.115,tk); on=(gU[s_]+gF[s_]>.6)&(tk>.3); B[on,3+k]=tot_[on]*f_[on]; B[on,1+k]=tot_[on]*(1-f_[on])
+    B/=B.sum(1,keepdims=True); bb=B[idx]
+    si=np.argsort(-bb,1)[:,:4]; sw=np.take_along_axis(bb,si,1); sw/=sw.sum(1,keepdims=True)
+    F=[[m[i] for i in f] for f in fs+lash]; ef=G['helper-l-eye']+G['helper-r-eye']; ei=vid(ef); em={i:k for k,i in enumerate(ei)}
+    # eyeballs use the head map directly
+    EP=warp(F0)[ei]
+    b64=lambda q:base64.b64encode(q.tobytes()).decode(); i16=lambda q:(q*16000).round().astype('<i2')
+    mv=np.nonzero((np.abs(PB-P)+np.abs(PS-P)).sum(1)[idx]>1e-5)[0]
+    o='const FACE={p:"%s",mi:"%s",b:"%s",s:"%s",a:"%s",f:"%s",si:"%s",sw:"%s",ep:"%s",ef:"%s"};'%(b64(i16(b)),b64(mv.astype('<u2')),b64(i16((PB-P)[idx][mv])),b64(i16((PS-P)[idx][mv])),b64((a*255).round().astype('u1')),b64(np.array(F,'<u2')),b64(si.astype('u1')),b64((sw*255).round().astype('u1')),b64(i16(EP)),b64(np.array([[em[i] for i in f] for f in ef],'<u2')))
+    open('face.js','w').write(o)
+    print('verts',len(idx),'faces',len(F),'moving',len(mv),'KB',len(o)//1024,'lids',P[[i for i in vid(fs) if c[i]>.5 and P[i,0]>0]].min(0).round(3),P[[i for i in vid(fs) if c[i]>.5 and P[i,0]>0]].max(0).round(3))
+    for t0 in(.1,.25,.4,.54,.65,.8,.95):
+        q=[i for i in idx if isarm[i] and P[i,0]>0 and abs(tA[i]-t0)<.02]; r=P[q]-(Jt+D*t0); r=r-np.outer(r@D,D); print('arm',t0,len(q),np.linalg.norm(r,axis=1).mean().round(3) if len(q) else '-')
+    for y0 in(.40,.53,.66,.82,.95,1.05,1.12,1.2,1.25):
+        q=[i for i in idx if not isarm[i] and abs(P[i,1]-y0)<.02 and gH[i]<.5]; print('y',y0,P[q][:,0].max().round(3),P[q][:,2].min().round(3),P[q][:,2].max().round(3)) if q else None
+    fig,ax=plt.subplots(1,4,figsize=(24,9))
+    for q,v in zip(ax,('front','q','side')): draw(q,P,fs+lash,v,lw=.2)
+    hf=[f for f in fs+lash if all(P[i,1]>1.0 and abs(P[i,0])<.4 for i in f)]; draw(ax[3],P,hf,'q',lw=.15)
+    plt.tight_layout();plt.savefig('h2.png',dpi=65)

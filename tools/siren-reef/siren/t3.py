@@ -1,0 +1,12 @@
+src=open('t.py').read().split("    pg.click('#go')")[0]
+src+='''    pg.click('#go')
+    pg.evaluate("()=>{game.K.Space=1;for(let i=0;i<50;i++)game.step(.033);game.draw(.02)}"); pg.screenshot(path='b.png'); pg.evaluate("game.K.Space=0")
+    print(pg.evaluate("""()=>{const g=game,out=[];for(const L of [1,3,5,8]){let ok=0,ts=0,hp=0;for(let n=0;n<4;n++){g.set(L);g.S.mode='play';g.S.clear=0;g.me.x=0;g.me.z=-22;let i=0;for(;i<7000&&g.S.mode=='play'&&g.S.level==L;i++){const s=g.ships.find(s=>!s.sink);if(s){let best,bd=1e9;for(const r of g.rocks){const d=Math.hypot(r.x-s.x,r.z-s.z);if(d<bd&&d>9){bd=d;best=r}}
+      const dx=best.x-s.x,dz=best.z-s.z,d=Math.hypot(dx,dz),k=best.r+4,ex=best.x+dx/d*k-g.me.x,ez=best.z+dz/d*k-g.me.z,q=Math.hypot(ex,ez);if(q>1){const v=Math.min(q,8*.033);g.me.x+=ex/q*v;g.me.z+=ez/q*v}g.K.Space=!g.me.dry&&g.S.voice>.05?1:0;const b=g.balls.some(b=>b.d-b.t<.7);g.K.ShiftLeft=b?1:0}
+      g.step(.033)}if(g.S.level>L){ok++;ts+=i*.033;hp+=0}for(const id of ['end'])document.getElementById(id).hidden=true}out.push([L,ok+'/4',Math.round(ts/(ok||1))+'s'])}return JSON.stringify(out)}"""))
+    pg.evaluate("()=>{document.getElementById('hud').hidden=false;document.getElementById('tags').hidden=false;game.S.mode='play';game.set(6);game.K.Space=game.K.ShiftLeft=0;game.step(.02);game.draw(.02)}");pg.screenshot(path='c.png')
+    pg.evaluate("()=>{game.S.hp=1;game.S.safe=0}")
+    pg.reload();pg.wait_for_timeout(400);print(pg.inner_text('#go'),pg.evaluate("""()=>{game.S.mode="play";const c=document.getElementById("c"),o=[],ev=(t,id,x,y)=>c.dispatchEvent(new PointerEvent(t,{pointerId:id,pointerType:"touch",clientX:x,clientY:y})),run=n=>{for(let i=0;i<n;i++)game.step(.033);o.push(+game.yaw().toFixed(2))};run(1);{const p=(id,t)=>document.getElementById(id).dispatchEvent(new PointerEvent(t,{pointerId:9}));p("sing","pointerdown");run(12);o.push("sing",+game.me.sing.toFixed(2));p("sing","pointerup");p("dive","pointerdown");run(12);o.push("dive",+game.me.dive.toFixed(2));p("dive","pointerup")}ev("pointerdown",1,80,600);ev("pointermove",1,80,540);run(30);ev("pointermove",1,140,600);run(30);ev("pointermove",1,80,660);run(30);ev("pointerdown",2,300,300);ev("pointermove",2,200,300);run(30);ev("pointerup",1,80,660);ev("pointerup",2,200,300);run(60);return JSON.stringify(o)}"""));pg.reload();pg.wait_for_timeout(400);pg.click('#start .over');print(pg.evaluate("[game.S.level,game.S.mode,game.ships.length]"))
+    b.close()
+'''
+exec(src)

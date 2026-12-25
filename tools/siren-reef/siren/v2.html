@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Siren reef</title>
+<meta name="claude:search" content="A small 3D browser game where you play a mermaid who sings pirate ships onto the rocks. Swim with a thumb stick or keyboard, dive to dodge cannon fire, collect salvage from wrecks and build up a grotto. It has endless levels: the first is very easy and each one is harder, with a flagship every fifth level. Low-poly sea at golden hour with rolling waves. Also: siren game, mermaid game, pirate ship luring game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Alegreya+Sans:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff6e0;--deep:#07363f;--sea:#0f7780;--coral:#ff6b57;--sand:#ffd99a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#0f7780}
+body{color:var(--ink);font:500 17px/1.4 "Alegreya Sans",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+button{font:700 17px/1.1 "Alegreya Sans",system-ui,sans-serif;color:var(--ink);border:0;cursor:pointer;touch-action:none;min-height:44px}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;inset:0;pointer-events:none;padding:calc(12px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px))}
+#hud button{pointer-events:auto}
+#top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#top>span{background:#07363fd9;border-radius:22px;padding:0 14px;height:44px;display:flex;align-items:center;gap:7px;font-weight:700;white-space:nowrap}
+#top svg{width:20px;height:20px}
+#top #lv{--p:0%;font-size:19px;color:#2c1208;background:linear-gradient(90deg,var(--coral) var(--p),var(--sand) 0)}
+#ban{position:fixed;inset:24% 16px auto;text-align:center;pointer-events:none;text-shadow:0 2px 14px #07363f,0 1px 3px #07363f;opacity:0;transform:scale(.9);transition:opacity .35s,transform .35s;font-size:20px;font-weight:700}
+#ban.on{opacity:1;transform:none}#ban b{display:block;font:600 clamp(64px,20vw,104px)/1 'Grenze Gotisch',Georgia,serif}
+#mark{color:var(--sand)}#mark::after{content:'';display:block;margin:4px auto 0;width:0;border:9px solid transparent;border-top-color:var(--sand)}
+#mute{margin-left:auto;background:#07363fd9;border-radius:22px;width:44px;padding:0;display:grid;place-items:center}
+#mute svg{width:22px;height:22px}
+#tip{margin:12px auto 0;max-width:34ch;text-align:center;background:#07363fd9;border-radius:14px;padding:8px 14px;width:fit-content}
+#act{position:absolute;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(26px + env(safe-area-inset-bottom,0px));display:grid;justify-items:center;gap:14px}
+#sing{--v:100;width:112px;height:112px;border-radius:50%;font-size:22px;background:radial-gradient(circle,var(--coral) 0 62%,transparent 63%),conic-gradient(var(--sand) calc(var(--v)*1%),#07363fd9 0)}
+#sing.on{transform:scale(1.07)}#sing.dry{filter:saturate(.25)}
+#dive{width:82px;height:82px;border-radius:50%;background:#07363fe6}#dive.on{background:#0fa3a3}
+#left{position:absolute;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(26px + env(safe-area-inset-bottom,0px));display:grid;gap:10px;justify-items:start}
+#left button{background:var(--sand);color:#3b2410;border-radius:24px;padding:0 18px;min-height:48px}
+#stick{position:fixed;width:120px;height:120px;margin:-60px;border-radius:50%;background:#07363f73;border:2px solid #fff6e080;pointer-events:none}
+#stick i{position:absolute;left:32px;top:32px;width:52px;height:52px;border-radius:50%;background:var(--ink)}
+.tag{position:fixed;left:0;top:0;width:92px;margin:-10px 0 0 -46px;text-align:center;font-weight:700;font-size:14px;line-height:1.2;text-shadow:0 1px 3px #07363f;pointer-events:none}
+.tag b{display:block;height:9px;border-radius:5px;background:#07363fd9;overflow:hidden}.tag b i{display:block;height:100%;background:var(--sand)}
+.tag.off b{display:none}.tag.warn{color:#ffc2b5}
+#hurt{position:fixed;inset:0;background:#d8321f;opacity:0;pointer-events:none;transition:opacity .4s}
+</style>
+<canvas id="c" aria-label="Game view: a mermaid at sea"></canvas>
+<div id="hurt"></div><div id="tags"></div><div id="mark" class="tag" hidden>Hide behind this rock</div><div id="ban" role="status"><b></b><span></span></div><div id="stick" hidden><i></i></div>
+<div id="hud" hidden>
+ <div id="top"><span id="lv">Level 1</span><span id="hp" aria-label="Health"></span><span><svg viewBox="0 0 20 20"><path fill="#c98645" d="M2 4h16v13H2z"/><path stroke="#5b3314" stroke-width="2" fill="none" d="M2 4h16v13H2zM2 10h16M6 4v13M14 4v13"/></svg><b id="sal">0</b></span>
+ <button id="mute" aria-label="Sound on or off"><svg viewBox="0 0 22 22" fill="none" stroke="#fff6e0" stroke-width="2"><path fill="#fff6e0" d="M3 8h4l5-4v14l-5-4H3z"/><path id="wav" d="M15 8q2 3 0 6M18 6q3 5 0 10"/></svg></button></div>
+ <div id="tip" role="status"></div>
+ <div id="left"><button id="reef" hidden>Raise reef</button><button id="build" hidden>Build grotto</button></div>
+ <div id="act"><button id="dive">Dive</button><button id="sing">Sing</button></div>
+</div>
+<style>
+.panel{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:24px max(20px,calc(50vw - 230px)) calc(28px + env(safe-area-inset-bottom,0px));background:linear-gradient(#07363f00 25%,#07363ff2 62%);overflow:auto}
+.panel h1{font:600 clamp(50px,15vw,76px)/.95 "Grenze Gotisch",Georgia,serif;margin:0 0 8px}
+.panel h2{font:600 42px/1 "Grenze Gotisch",Georgia,serif;margin:0 0 6px}
+.panel p{margin:0 0 16px;max-width:44ch}
+.panel .over{background:none;text-decoration:underline;width:100%;margin-top:6px}
+.panel .go{background:var(--coral);border-radius:28px;min-height:56px;font-size:20px;width:100%}
+#keys{font-size:15px;margin:12px 0 0;opacity:.85}
+#shop{background:#07363fd9}
+#items{display:grid;gap:10px;margin-bottom:16px}
+#items button{display:grid;grid-template-columns:1fr auto;gap:2px 12px;text-align:left;background:var(--sea);border-radius:16px;padding:12px 16px;line-height:1.3}
+#items small{font:500 15px/1.3 "Alegreya Sans",sans-serif;grid-column:1}#items em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;color:var(--sand)}
+#items button:disabled{opacity:.5;cursor:default}
+</style>
+<section class="panel" id="start"><h1>Siren reef</h1><p id="intro">Sing until a pirate crew is spellbound, then swim behind the rocks. They will follow you straight onto them.</p><button class="go" id="go" disabled>Loading the sea</button><button class="over" hidden>Start over from level 1</button><p id="keys">Drag anywhere to swim. On a keyboard: WASD, Space to sing, Shift to dive.</p></section>
+<section class="panel" id="shop" hidden><h2>Your grotto</h2><p>You have <b id="s2"></b> salvage. Resting here has healed you.</p><div id="items"></div><button class="go" id="back">Back to the sea</button></section>
+<section class="panel" id="end" hidden><h2 id="eh"></h2><p id="ep"></p><button class="go" id="again">Try again</button><button class="over">Start over from level 1</button></section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), T=window.THREE, calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rnd=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const HORIZON=0xffcf94;
+
+// ---------- Tuning: change these to change how the game feels ----------
+const TUNE={swim:12,singSwim:8,diveSwim:10,spotRange:25};
+// Difficulty: every number here is worked out from the level (L starts at 1)
+const rules=L=>{const boss=L%5===0,k=L-1;return{boss,
+ goal:boss?1:L<3?1:L<8?2:L<13?3:4,             // ships to wreck
+ ships:L<4?1:L<9?2:L<14?3:4,                   // ships at sea at once
+ charm:Math.min(4,.7+.24*k),                   // seconds of singing to spellbind
+ fade:Math.min(.12,.011*k),                    // how fast the spell wears off
+ voice:Math.max(6,18-1.1*k),                   // seconds of song per breath
+ range:Math.max(38,56-1.4*k),                  // how far the song carries
+ speed:Math.min(7.5,3.4+.24*k), lure:Math.min(10,6.4+.22*k),
+ guns:L>=3, ram:L>=4,                          // cannons, then ramming
+ spot:Math.min(.7,.12+.04*L), reload:Math.max(1.5,5.6-.3*k), flight:Math.max(1.25,2.6-.09*k),
+ forgive:Math.max(0,3-.5*k),                   // extra reach on rocks, so near misses count early on
+ hull:boss?Math.min(5,1+L/5):1}};
+const NEWS={1:'Sing, then hide behind a rock',2:'Same again, a little farther out',3:'They have cannons now. Dive to dodge.',4:'Two ships at once. Do not let them ram you.',5:'A flagship. It takes two rocks.',6:'Spells wear off faster now',9:'Three ships at sea',14:'Four ships at sea'};
+
+// ---------- State ----------
+const S={mode:'start',t:0,hp:3,salvage:0,wrecks:0,level:1,best:1,done:0,clear:0,voice:1,up:{horn:0,pearl:0},reefs:0,placed:[],safe:0};
+let Q=rules(1);
+const me={x:0,z:-22,y:0,a:Math.PI,v:0,dive:0,sing:0};
+let camYaw=Math.PI, ships=[], loot=[], balls=[], bits=[], stage=0, shake=0;
+
+// ---------- Scene ----------
+const R=new T.WebGLRenderer({canvas:$('c'),antialias:true}); R.setPixelRatio(Math.min(devicePixelRatio||1,1.75));
+const scene=new T.Scene(), cam=new T.PerspectiveCamera(60,1,.1,600); scene.fog=new T.Fog(HORIZON,55,165);
+const sunDir=new T.Vector3(.35,.32,-.88).normalize();
+const sun=new T.DirectionalLight(0xffd9a0,.45), key=new T.DirectionalLight(0xffe6c0,.7); sun.position.copy(sunDir); key.position.set(-.75,.6,.55); scene.add(sun, key, new T.HemisphereLight(0xe2f6f2,0x4b8f94,.72));
+const mat=(c,o={})=>new T.MeshLambertMaterial({color:c,flatShading:true,...o});
+const M={rock:mat(0x7c6a66),moss:mat(0x5f8f5a),wood:mat(0x8a4f2a),dark:mat(0x53301d),deck:mat(0xc48a51),sail:mat(0xfff0d2,{side:2}),red:mat(0xc8402f,{side:2}),black:mat(0x23202a,{side:2}),skin:mat(0xe9a983),hair:mat(0xe2452f),tail:mat(0x12b3a0),fin:mat(0x8df0c8,{side:2}),coral:mat(0xff6b57),pearl:mat(0xfff3da,{emissive:0x9a7a50}),gold:mat(0xffc94a,{emissive:0x5a3a00}),sand:mat(0xe8c48c),iron:mat(0x2a2a31)};
+const mesh=(g,m,x=0,y=0,z=0,p)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);p&&p.add(o);return o};
+const box=(a,b,c)=>new T.BoxGeometry(a,b,c), cyl=(a,b,h,n=6)=>new T.CylinderGeometry(a,b,h,n);
+const free=o=>{scene.remove(o);o.traverse(k=>k.geometry&&k.geometry.dispose())};
+
+// Sky: gradient dome, big sun, chunky clouds
+const sky=new T.Mesh(new T.SphereGeometry(400,24,16),new T.ShaderMaterial({side:1,depthWrite:false,fog:false,uniforms:{s:{value:sunDir}},
+ vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'varying vec3 p;uniform vec3 s;void main(){vec3 n=normalize(p);float h=clamp(n.y,0.,1.);vec3 c=mix(vec3(1.,.812,.58),vec3(.55,.80,.76),smoothstep(0.,.32,h));c=mix(c,vec3(.10,.46,.55),smoothstep(.25,.9,h));float d=dot(n,normalize(s));c=mix(c,vec3(1.,.93,.74),smoothstep(.90,1.,d)*.6);c=mix(c,vec3(1.,.98,.88),smoothstep(.9925,.9935,d));gl_FragColor=vec4(c,1.);}'}));
+scene.add(sky);
+const clouds=new T.Group(), cm=new T.MeshLambertMaterial({color:0xfff0dc,emissive:0x8a6a50,flatShading:true,fog:false}); scene.add(clouds);
+for(let i=0;i<13;i++){const g=new T.Group(),a=i/13*6.28+rnd(0,.3);for(let k=0;k<4;k++){const b=mesh(new T.IcosahedronGeometry(rnd(9,16),0),cm,(k-1.5)*14,rnd(-2,4),rnd(-4,4),g);b.scale.y=.45}g.position.set(Math.sin(a)*300,rnd(60,125),Math.cos(a)*300);g.rotation.y=a;clouds.add(g)}
+
+// ---------- Water: one height function drives the mesh and everything that floats ----------
+const W=[[.045,.028,.9,.95],[-.03,.075,1.25,.5],[.13,.06,1.7,.26],[-.12,.17,2.3,.14]], amp=calm?.45:1;
+const wave=(x,z,t=S.t)=>{let h=0;for(const w of W)h+=Math.sin(x*w[0]+z*w[1]+t*w[2])*w[3];return h*amp};
+const N=84, CELL=4, wg=new T.PlaneGeometry(N*CELL,N*CELL,N,N); wg.rotateX(-Math.PI/2);
+wg.setAttribute('color',new T.BufferAttribute(new Float32Array(wg.attributes.position.count*3),3));
+const base=wg.attributes.position.array.slice();
+const sea=new T.Mesh(wg,new T.MeshPhongMaterial({vertexColors:true,flatShading:true,transparent:true,opacity:.88,shininess:28,specular:0x4a3a24})); sea.frustumCulled=false; scene.add(sea);
+mesh(new T.CircleGeometry(400,24).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0x0a5560}),0,-7,0,scene);
+function drawSea(){
+ const ox=Math.round(me.x/CELL)*CELL, oz=Math.round(me.z/CELL)*CELL, p=wg.attributes.position.array, c=wg.attributes.color.array;
+ sea.position.set(ox,0,oz);
+ const near=rocks.filter(r=>Math.hypot(r.x-ox,r.z-oz)<130);
+ for(let i=0;i<p.length;i+=3){
+  const x=base[i]+ox,z=base[i+2]+oz,j=Math.sin(x*12.9+z*78.2)*.9,h=wave(x+j,z-j); p[i]=base[i]+j;p[i+2]=base[i+2]-j;p[i+1]=h;
+  let f=clamp((h/amp-1)*.9,0,.7); for(const r of near){const dx=x-r.x,dz=z-r.z,q=r.r+3.6;if(dx<q&&dx>-q&&dz<q&&dz>-q){const d=Math.sqrt(dx*dx+dz*dz);if(d<q)f=Math.max(f,.85-.12*Math.sin(S.t*2+x))}}
+  const k=clamp(h/amp*.3+.45,0,1); c[i]=.03+k*.09+f*.8; c[i+1]=.36+k*.27+f*.36; c[i+2]=.42+k*.21+f*.32}
+ wg.attributes.position.needsUpdate=wg.attributes.color.needsUpdate=true}
+// Rides the swell: height from the centre, tilt from four points around the hull
+function float(o,x,z,a,len,wid,sink=0){const s=Math.sin(a),c=Math.cos(a),f=wave(x+s*len,z+c*len),b=wave(x-s*len,z-c*len),l=wave(x+c*wid,z-s*wid),r=wave(x-c*wid,z+s*wid);
+ o.position.set(x,(f+b+l+r)/4+sink,z);o.rotation.order='YXZ';o.rotation.y=a;o.rotation.x=Math.atan2(b-f,2*len);o.rotation.z=Math.atan2(l-r,2*wid)}
+
+// ---------- Rocks and grotto ----------
+const rocks=[];
+function lump(r,d=1){const g=new T.IcosahedronGeometry(r,d),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+.17*Math.sin(x*3.1/r+y*5.3/r+z*4.7/r+r*9);p.setXYZ(i,x*k,y*k,z*k)}return g}
+function addRock(x,z,r,rise=0){const g=new T.Group();
+ mesh(lump(r),M.rock,0,r*.1,0,g).scale.y=1.25; const s=mesh(lump(r*.62),M.rock,r*.3,r*1.15,-r*.15,g);s.scale.y=1.9; mesh(lump(r*.5),M.rock,-r*.75,r*.1,r*.4,g).scale.y=1.7;
+ if(r>3.4)mesh(lump(r*.42),M.moss,-r*.28,r*1.12,r*.1,g).scale.y=.5;
+ g.position.set(x,-rise,z);g.rotation.y=x*3;scene.add(g);const o={x,z,r,g};rocks.push(o);return o}
+for(let i=0;i<16;i++){const a=i*2.4+.5,d=36+i*4.6;addRock(Math.sin(a)*d,Math.cos(a)*d,2.8+(i*7%5)*.5)}
+const home=new T.Group();scene.add(home);
+mesh(lump(9),M.sand,0,-1.6,0,home).scale.y=.33;
+for(let i=0;i<7;i++){const a=i/7*5+.65,q=mesh(lump(3.2),M.rock,Math.sin(a+Math.PI)*-7,2,Math.cos(a+Math.PI)*-7,home);q.scale.y=1.5+i%3*.4}
+const palm=(x,z,h)=>{const g=new T.Group();for(let i=0;i<5;i++)mesh(cyl(.28,.36,h/5+.1),M.dark,i*i*.07,i*h/5,0,g);for(let i=0;i<7;i++){const l=mesh(new T.ConeGeometry(.6,4,3),M.moss,1.1,h-.2,0,g);l.rotation.order='YXZ';l.rotation.y=i*.9;l.rotation.x=1.85;l.translateY(1.8);l.scale.z=.25}g.position.set(x,1,z);home.add(g)};palm(2,1,8);palm(-3,-1,6);
+const decor=new T.Group();home.add(decor);
+function decorate(){while(decor.children.length)decor.remove(decor.children[0]);
+ for(let i=0;i<S.up.horn*3;i++){const a=i*1.3,x=Math.sin(a)*4.6,z=Math.cos(a)*4.6;for(let k=0;k<3;k++){const c=mesh(new T.ConeGeometry(.34,2.4,5),M.coral,x,2.1,z,decor);c.rotation.z=(k-1)*.5;c.rotation.x=(k-1)*.3}}
+ for(let i=0;i<S.up.pearl*3;i++){const a=i*1.7+.6;mesh(new T.IcosahedronGeometry(.75,1),M.pearl,Math.sin(a)*6,1.6,Math.cos(a)*6,decor)}}
+
+// ---------- Mermaid ----------
+const mer=new T.Group(), body=new T.Group(), segs=[], arms=[]; scene.add(mer); mer.add(body);
+{const torso=mesh(cyl(.42,.34,1.15,7),M.skin,0,.75,0,body);torso.scale.z=.72;mesh(cyl(.45,.42,.42,7),M.coral,0,.98,0,body).scale.z=.8;
+ mesh(cyl(.14,.16,.3),M.skin,0,1.42,0,body);mesh(new T.IcosahedronGeometry(.42,1),M.skin,0,1.85,0,body);
+ mesh(new T.IcosahedronGeometry(.52,1),M.hair,0,1.98,-.14,body);
+ for(let i=0;i<5;i++){const h=mesh(new T.IcosahedronGeometry(.4-i*.035,0),M.hair,Math.sin(i*2)*.16,1.6-i*.36,-.38-i*.09,body);h.scale.y=1.35}
+ for(const s of[-1,1]){mesh(new T.IcosahedronGeometry(.055,0),M.iron,s*.16,1.88,.39,body);const a=new T.Group();a.position.set(s*.46,1.2,0);mesh(cyl(.11,.09,1),M.skin,0,-.45,0,a);body.add(a);arms.push(a)}
+ for(let i=0;i<5;i++)mesh(new T.IcosahedronGeometry(.09,0),M.pearl,(i-2)*.17,2.36-Math.abs(i-2)*.05,.16,body);
+ let p=mer;for(let i=0;i<6;i++){const g=new T.Group();g.position.z=i?-.62:0;g.position.y=i?0:.12;p.add(g);const q=mesh(cyl(.42-i*.055,.36-i*.055,.72,7),M.tail,0,0,-.3,g);q.rotation.x=-Math.PI/2;segs.push(g);p=g}
+ for(const s of[-1,1]){const f=mesh(new T.ConeGeometry(.5,1.6,4),M.fin,s*.52,0,-.95,p);f.rotation.x=Math.PI/2;f.rotation.z=s*2.55*-1;f.rotation.order='YXZ';f.scale.z=.2}}
+const note=new T.Mesh(new T.RingGeometry(.94,1,48).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xffe6ae,transparent:true,opacity:.5,side:2,depthTest:false}));scene.add(note);
+
+// ---------- Ships ----------
+function hull(l,w,h){const g=new T.BoxGeometry(w,h,l,2,2,6),p=g.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const f=z/l*2,v=y/h+.5;x*=(f>0?1-Math.pow(f,2.4)*.93:1-f*f*.22)*(.5+.5*v);if(v>.9)y+=f*f*h*(f<0?.5:.36);p.setXYZ(i,x,y,z+(f>0?v*f*1:0))}g.computeVertexNormals();return g}
+function sailGeo(w,h){const g=new T.PlaneGeometry(w,h,4,3),p=g.attributes.position;for(let i=0;i<p.count;i++){const u=p.getX(i)/w*2,v=p.getY(i)/h*2;p.setZ(i,(1-u*u*.7)*(1-v*v*.8)*.95)}return g}
+function makeShip(boss){const g=new T.Group(),in_=new T.Group();g.add(in_);
+ mesh(hull(11,4.2,2.8),boss?M.black:M.wood,0,.7,0,in_);mesh(box(3.3,.15,7.4),M.deck,0,1.9,-.6,in_);mesh(box(3.3,1.4,2.3),boss?M.red:M.dark,0,2.7,-4.2,in_);mesh(box(3.6,.18,2.6),M.deck,0,3.45,-4.2,in_);
+ for(const s of[-1,1]){mesh(box(.14,.3,8.3),M.gold,s*2.02,1.62,-1,in_);for(let k=0;k<3;k++)mesh(cyl(.17,.2,.8),M.iron,s*2,1.15,-2.6+k*2,in_).rotation.z=Math.PI/2;mesh(box(.5,.5,.1),M.gold,s*.8,2.8,-5.38,in_)}
+ const sp=mesh(cyl(.08,.16,4),M.dark,0,3,6.7,in_);sp.rotation.x=1.2;
+ for(const[z,h]of[[1.6,8],[-2.2,9.6]]){mesh(cyl(.13,.2,h),M.dark,0,1.8+h/2,z,in_);const sm=boss?M.red:M.sail;mesh(sailGeo(4.8,3.2),sm,0,1.8+h*.42,z+.15,in_);mesh(sailGeo(3.7,2.1),sm,0,1.8+h*.76,z+.15,in_);for(const y of[.64,.9])mesh(box(4.7*(y>.7?.8:1),.13,.13),M.dark,0,1.8+h*y,z+.1,in_)}
+ const fl=mesh(new T.PlaneGeometry(1.8,1.1,3,1),M.black,0,11.9,-3.2,in_);fl.rotation.y=Math.PI/2;
+ mesh(new T.IcosahedronGeometry(.4,0),M.gold,0,4.1,-5.3,in_);
+ for(let i=0;i<4;i++){const c=new T.Group();mesh(cyl(.2,.25,.8),[M.red,M.sail,M.black,M.tail][i],0,.4,0,c);mesh(new T.IcosahedronGeometry(.23,0),M.skin,0,1,0,c);mesh(cyl(.12,.38,.22,5),M.black,0,1.22,0,c);c.position.set(i%2?1:-1,2,2.7-i*1.45);in_.add(c)}
+ if(boss)g.scale.setScalar(1.45);scene.add(g);return g}
+function addShip(boss){let x,z,a,k=0;do{a=rnd(0,6.28);{const q=Math.min(98,46+S.level*8);x=Math.sin(a)*q;z=Math.cos(a)*q}k++}while(k<60&&(Math.hypot(x-me.x,z-me.z)<Math.min(55,30+S.level*4)||rocks.some(r=>Math.hypot(r.x-x,r.z-z)<16)));
+ const el=document.createElement('div');el.className='tag';el.innerHTML='<b><i></i></b><span></span>';$('tags').append(el);
+ ships.push({x,z,a:a+Math.PI,v:4,g:makeShip(boss),boss,hp:boss?Q.hull:1,charm:0,lured:false,alert:0,load:1.5,sink:0,wp:null,el,bar:el.querySelector('i'),txt:el.querySelector('span'),resist:boss?1.3:1})}
+function restock(){if(S.clear>0)return;const live=ships.filter(s=>!s.sink);
+ if(Q.boss){if(!live.some(s=>s.boss))addShip(true);const n=S.level<10?0:Math.min(3,S.level/5-1);for(let i=live.filter(s=>!s.boss).length;i<n;i++)addShip(false)}
+ else for(let i=live.length;i<Math.min(Q.ships,Q.goal-S.done);i++)addShip(false)}
+let banT=0;
+function banner(){$('ban').firstChild.textContent='Level '+S.level;$('ban').lastChild.textContent=NEWS[S.level]||(Q.boss?'A flagship. It takes '+Q.hull+' rocks.':'Faster ships, sharper gunners');$('ban').className='on';banT=2.4}
+const KEY='siren-reef',data=()=>({hp:Math.max(1,S.hp),salvage:S.salvage,wrecks:S.wrecks,level:S.level,best:S.best,done:S.done,up:S.up,reefs:S.reefs,placed:S.placed});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data()))}catch(e){}}
+function nextLevel(){S.level++;S.best=Math.max(S.best,S.level);S.done=0;S.hp=3;S.voice=1;Q=rules(S.level);save();hud();banner();chime()}
+
+// ---------- Particles, loot, shots ----------
+const bitG=new T.IcosahedronGeometry(1,0), white=new T.MeshBasicMaterial({color:0xf4fff4}), planks=M.wood;
+function burst(x,y,z,n,pow,m=white,size=.4){for(let i=0;i<n&&bits.length<260;i++){const o=mesh(bitG,m,x,y,z,scene),a=rnd(0,6.28),v=rnd(.2,1)*pow;bits.push({o,x:Math.sin(a)*v*.6,y:rnd(.5,1)*pow,z:Math.cos(a)*v*.6,l:1,s:rnd(.5,1)*size})}}
+function dropLoot(x,z,n){for(let i=0;i<n;i++){const g=new T.Group();mesh(box(1.5,1.5,1.5),M.deck,0,0,0,g);for(const s of[-1,1])mesh(box(1.62,.22,1.62),M.gold,0,s*.5,0,g);scene.add(g);const a=i/n*6.28+rnd(0,.5);loot.push({g,x:x+Math.sin(a)*2,z:z+Math.cos(a)*2,vx:Math.sin(a)*4,vz:Math.cos(a)*4,a:rnd(0,6)})}}
+const ringG=new T.RingGeometry(2.7,3.2,24).rotateX(-Math.PI/2), ringM=new T.MeshBasicMaterial({color:0xff4a35,side:2,depthTest:false,transparent:true,opacity:.85});
+function fire(s){const t=Q.flight,k=me.v*.55*t,tx=me.x+Math.sin(me.a)*k+rnd(-2,2),tz=me.z+Math.cos(me.a)*k+rnd(-2,2);
+ balls.push({o:mesh(bitG,M.iron,s.x,3,s.z,scene),ring:mesh(ringG,ringM,tx,1,tz,scene),x:s.x,z:s.z,tx,tz,t:0,d:t});balls[balls.length-1].o.scale.setScalar(.55);burst(s.x,3,s.z,8,5,white,.5);boom(.16,300)}
+function hurt(){if(S.safe>0||S.mode!=='play')return;S.hp--;S.safe=S.blink=2.2;shake=.6;$('hurt').style.opacity=.45;setTimeout(()=>$('hurt').style.opacity=0,120);boom(.3,160);hud();
+ if(S.hp<=0)finish('You reached level '+S.level,(S.best>S.level?'Your best is level '+S.best+'. ':'')+'You keep your grotto and salvage. Dive when a red ring appears, and sing from farther away.')}
+function wreck(s){if(s.hp>1){s.hp--;s.charm=0;s.lured=false;s.alert=.3;s.a+=Math.PI;s.v=9;s.stun=2.5;burst(s.x,2,s.z,30,10,planks,.5);boom(.45,140);shake=.6;say('She is holed! '+(s.hp>1?s.hp+' more rocks':'One more rock')+' will finish her.',4);return}
+ s.sink=.01;S.wrecks++;s.el.remove();burst(s.x,2,s.z,34,11,planks,.55);burst(s.x,1,s.z,30,13);dropLoot(s.x,s.z,s.boss?8:4);boom(.6,130);shake=.9;hud();
+ if(stage<4){stage=4}
+ if(!Q.boss||s.boss){S.done++;hud();if(S.done>=Q.goal){S.clear=2.6;for(const b of balls)scene.remove(b.o,b.ring);balls.length=0}}}
+
+// ---------- Sound ----------
+let AC,voice,vg,muted=false,noteT=0;
+function audio(){if(AC||!(window.AudioContext||window.webkitAudioContext))return;try{AC=new(window.AudioContext||window.webkitAudioContext)();vg=AC.createGain();vg.gain.value=0;const d=AC.createDelay(1),f=AC.createGain();d.delayTime.value=.31;f.gain.value=.42;vg.connect(AC.destination);vg.connect(d);d.connect(f);f.connect(d);f.connect(AC.destination);
+ voice=[1,2.005].map((m,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=i?'sine':'triangle';o.frequency.value=440*m;g.gain.value=i?.3:.7;o.connect(g).connect(vg);o.start();const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=5.2;lg.gain.value=6*m;l.connect(lg).connect(o.frequency);l.start();return{o,m}});
+ const b=AC.createBuffer(1,AC.sampleRate*3,AC.sampleRate),q=b.getChannelData(0);let y=0;for(let i=0;i<q.length;i++){y=y*.97+(Math.random()*2-1)*.03;q[i]=y}const n=AC.createBufferSource(),ng=AC.createGain();n.buffer=b;n.loop=true;ng.gain.value=.35;n.connect(ng).connect(AC.destination);n.start()}catch(e){AC=null}}
+function boom(v,f){if(!AC||muted)return;const b=AC.createBuffer(1,AC.sampleRate*.7,AC.sampleRate),q=b.getChannelData(0);for(let i=0;i<q.length;i++)q[i]=(Math.random()*2-1)*Math.pow(1-i/q.length,3);const n=AC.createBufferSource(),l=AC.createBiquadFilter(),g=AC.createGain();l.frequency.value=f*4;g.gain.value=v;n.buffer=b;n.connect(l).connect(g).connect(AC.destination);n.start()}
+function chime(){if(!AC||muted)return;[660,990].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.08;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.4)})}
+function songSound(on){if(!AC)return;vg.gain.setTargetAtTime(on&&!muted?.13:0,AC.currentTime,.09);if(on&&S.t>noteT){noteT=S.t+rnd(.35,.95);const n=[0,3,5,7,10,12,15][Math.random()*7|0],f=330*Math.pow(2,n/12);for(const v of voice)v.o.frequency.setTargetAtTime(f*v.m,AC.currentTime,.07)}}
+
+// ---------- Input ----------
+const K={},st={id:null,x:0,y:0,ox:0,oy:0};let bSing=false,bDive=false;
+$('c').addEventListener('pointerdown',e=>{if(S.mode!=='play'||st.id!==null)return;st.id=e.pointerId;st.ox=e.clientX;st.oy=e.clientY;try{$('c').setPointerCapture(e.pointerId)}catch(_){}$('stick').hidden=false;$('stick').style.left=st.ox+'px';$('stick').style.top=st.oy+'px';nub()});
+$('c').addEventListener('pointermove',e=>{if(e.pointerId!==st.id)return;let x=(e.clientX-st.ox)/50,y=(e.clientY-st.oy)/50;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}st.x=x;st.y=y;nub()});
+const lift=e=>{if(e&&e.pointerId!==st.id)return;st.id=null;st.x=st.y=0;$('stick').hidden=true};for(const v of['pointerup','pointercancel','lostpointercapture'])$('c').addEventListener(v,lift);
+const nub=()=>$('stick').firstElementChild.style.transform=`translate(${st.x*40}px,${st.y*40}px)`;
+const hold=(id,f)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}f(true)});for(const v of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(v,()=>f(false))};
+hold('sing',v=>bSing=v);hold('dive',v=>bDive=v);
+addEventListener('keydown',e=>{K[e.code]=1;if(S.mode==='play'&&/Space|Arrow/.test(e.code))e.preventDefault()});addEventListener('keyup',e=>K[e.code]=0);
+const drop=()=>{for(const k in K)K[k]=0;bSing=bDive=false;lift()};addEventListener('blur',drop);addEventListener('contextmenu',e=>e.preventDefault());
+
+// ---------- HUD ----------
+let tipT=0,tipText='';
+function say(t,s=4){tipText=t;tipT=s}
+const heart=f=>`<svg viewBox="0 0 20 20"><path fill="${f?'#ff6b57':'#2c5f66'}" d="M10 18C2 12 1 8 3 5q3-4 7 0q4-4 7 0c2 3 1 7-7 13z"/></svg>`;
+function hud(){$('hp').innerHTML=[0,1,2].map(i=>heart(i<S.hp)).join('');$('sal').textContent=S.salvage;$('lv').textContent='Level '+S.level;$('lv').style.setProperty('--p',S.done/Q.goal*100+'%');$('lv').setAttribute('aria-label','Level '+S.level+', '+S.done+' of '+Q.goal+' ships wrecked');$('reef').hidden=!S.reefs;$('reef').textContent='Raise reef ('+S.reefs+')'}
+const range=()=>Q.range*(1+.18*S.up.horn);
+function guide(dt){if(tipT>0)tipT-=dt;let t=tipT>0?tipText:'';if(!t){const live=ships.filter(s=>!s.sink),d=live.length?Math.min(...live.map(s=>Math.hypot(s.x-me.x,s.z-me.z))):999;
+  if(stage===0){t='Drag to swim toward the ship.';if(d<range())stage=1}
+  else if(stage===1){t='Hold Sing until the crew is spellbound.';if(live.some(s=>s.lured))stage=2}
+  else if(stage===2)t=live.some(s=>s.lured)?'They follow you now. Put a rock between you and the ship.':'You lost them. Sing again.';
+  else if(stage===4){t='Swim through the crates to collect salvage.';if(S.salvage>=3)stage=5}
+  else if(stage===5){t='Take your salvage to the palm island to build.';if(Math.hypot(me.x,me.z)<17)stage=6}}
+ if($('tip').textContent!==t)$('tip').textContent=t;$('tip').hidden=!t}
+const v3=new T.Vector3();
+function mark(){const s=S.level<3&&ships.find(s=>s.lured&&!s.sink);let b=null,bd=1e9;if(s)for(const r of rocks){const d=Math.hypot(r.x-me.x,r.z-me.z)+Math.hypot(r.x-s.x,r.z-s.z)*.5,a=Math.abs(wrap(Math.atan2(r.x-me.x,r.z-me.z)-camYaw));if(a<1&&d<bd){bd=d;b=r}}
+ if(b)v3.set(b.x,b.r*2.5,b.z).project(cam);$('mark').hidden=!b;if(b)$('mark').style.transform=`translate(${clamp((v3.x*.5+.5)*innerWidth,50,innerWidth-50)}px,${clamp((-v3.y*.5+.5)*innerHeight-46,190,innerHeight-240)}px)`}
+function tags(){mark();const o=banT>0?0:1;$('tags').style.opacity=o;$('mark').style.opacity=o;$('tip').style.opacity=o;const w=innerWidth,h=innerHeight;for(const s of ships){if(s.sink)continue;const d=Math.hypot(s.x-me.x,s.z-me.z);v3.set(s.x,s.boss?19:13.5,s.z).project(cam);const beh=v3.z>1;let x=(v3.x*.5+.5)*w,y=(-v3.y*.5+.5)*h,off=beh||x<50||x>w-50;
+  if(off){const rel=wrap(camYaw-Math.atan2(s.x-me.x,s.z-me.z));x=rel>0?w-50:50;y=h*.42}
+  y=clamp(y,150,h-60);s.el.style.transform=`translate(${x}px,${y}px)`;s.el.className='tag'+(off?' off':'')+(s.alert>.5&&!s.lured?' warn':'');
+  s.bar.style.width=(s.charm*100)+'%';s.txt.textContent=off?(x>w/2?'Ship ›':'‹ Ship'):s.lured?'Spellbound':s.alert>.5?'Spotted you':d<range()?'In range':Math.round(d)+' m'}}
+
+// ---------- Simulation ----------
+function step(dt){S.t+=dt;if(S.mode!=='play')return;
+ S.safe-=dt;if(banT>0&&(banT-=dt)<=0)$('ban').className='';if(S.clear>0&&(S.clear-=dt)<=0)nextLevel();if(S.clear>0)S.safe=Math.max(S.safe,.1);let ix=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0)+st.x,iy=(K.KeyS||K.ArrowDown?1:0)-(K.KeyW||K.ArrowUp?1:0)+st.y,m=Math.min(1,Math.hypot(ix,iy));if(m<.12)m=0;
+ const dive=bDive||K.ShiftLeft||K.ShiftRight,ws=(bSing||K.Space)&&!dive;if(!ws)me.dry=false;if(S.voice<=0)me.dry=true;const sing=ws&&!me.dry;
+ S.voice=clamp(S.voice+(sing?-dt/(Q.voice*(1+.35*S.up.pearl)):dt/(dive?3.5:6)),0,1);
+ me.dive+=((dive?1:0)-me.dive)*Math.min(1,dt*5);me.sing+=((sing?1:0)-me.sing)*Math.min(1,dt*6);
+ if(m){const want=camYaw-Math.atan2(ix,-iy);me.a+=wrap(want-me.a)*Math.min(1,dt*5)}
+ me.v+=(m*(dive?TUNE.diveSwim:sing?TUNE.singSwim:TUNE.swim)-me.v)*Math.min(1,dt*3.2);
+ me.x+=Math.sin(me.a)*me.v*dt;me.z+=Math.cos(me.a)*me.v*dt;
+ const push=(o,x,z,r)=>{const dx=o.x-x,dz=o.z-z,d=Math.hypot(dx,dz)||.01;if(d<r){o.x=x+dx/d*r;o.z=z+dz/d*r}};
+ for(const r of rocks)push(me,r.x,r.z,r.r+1.1);push(me,0,0,11);{const d=Math.hypot(me.x,me.z);if(d>120){me.x*=120/d;me.z*=120/d}}
+ if(m){const df=wrap(me.a-camYaw);if(Math.abs(df)<2.5)camYaw+=df*Math.min(1,dt*1.5)}
+ if(me.v>5&&me.dive<.4&&Math.random()<dt*14)burst(me.x-Math.sin(me.a)*3,wave(me.x,me.z),me.z-Math.cos(me.a)*3,1,2,white,.24);
+
+ for(const s of ships){if(s.sink){s.sink+=dt;continue}
+  const dx=me.x-s.x,dz=me.z-s.z,d=Math.hypot(dx,dz),R_=range();s.stun=Math.max(0,(s.stun||0)-dt);
+  if(sing&&d<R_&&!s.stun){s.charm=Math.min(1,s.charm+dt/(Q.charm*s.resist)*(1.35-.7*d/R_));if(s.charm>=1&&!s.lured){s.lured=true;s.alert=0;chime()}}else s.charm=Math.max(0,s.charm-dt*Q.fade*(s.lured?1:1.5));
+  if(s.lured&&s.charm<.12)s.lured=false;
+  if(!s.lured){s.alert=clamp(s.alert+(Q.guns&&d<TUNE.spotRange&&me.dive<.5?dt*Q.spot:-dt*.3),0,1);s.load-=dt;if(Q.guns&&!(S.clear>0)&&s.alert>.5&&s.load<0&&d<48&&me.dive<.5){s.load=Q.reload*(s.boss?.7:1);fire(s)}}
+  let want;if(s.lured)want=Math.atan2(dx,dz);else{if(!s.wp||Math.hypot(s.wp.x-s.x,s.wp.z-s.z)<12){const a=rnd(0,6.28),q=rnd(30,85);s.wp={x:Math.sin(a)*q,z:Math.cos(a)*q}}let vx=s.wp.x-s.x,vz=s.wp.z-s.z;const l=Math.hypot(vx,vz)||1;vx/=l;vz/=l;
+   for(const r of[...rocks,{x:0,z:0,r:12}]){const ax=s.x-r.x,az=s.z-r.z,q=Math.hypot(ax,az)||1,k=r.r+17;if(q<k){const f=(k-q)/k*4.5;vx+=ax/q*f-az/q*f*.45;vz+=az/q*f+ax/q*f*.45}}want=Math.atan2(vx,vz)}
+  s.a+=clamp(wrap(want-s.a),-1,1)*dt*(s.lured?1.15:.85);s.v+=((s.lured?Q.lure:Q.speed)-s.v)*dt;
+  s.x+=Math.sin(s.a)*s.v*dt;s.z+=Math.cos(s.a)*s.v*dt;const hr=s.boss?3.6:2.5;
+  if(Math.random()<dt*7)burst(s.x-Math.sin(s.a)*5,wave(s.x,s.z),s.z-Math.cos(s.a)*5,1,2.4,white,.5);
+  let hit=Math.hypot(s.x,s.z)<11+hr;for(const r of rocks)if(Math.hypot(r.x-s.x,r.z-s.z)<r.r+hr+(s.lured?Q.forgive:0))hit=true;
+  if(hit){if(s.lured)wreck(s);else{for(const r of rocks)push(s,r.x,r.z,r.r+hr);push(s,0,0,11+hr)}}
+  else if(d<hr+1.4&&me.dive<.5){if(Q.ram)hurt();push(me,s.x,s.z,hr+2.5)}}
+ for(let i=ships.length;i--;){const s=ships[i];if(s.sink>6){free(s.g);ships.splice(i,1)}}
+ if(S.mode==='play')restock();
+
+ for(let i=balls.length;i--;){const b=balls[i];b.t+=dt;if(b.t>=b.d){burst(b.tx,wave(b.tx,b.tz),b.tz,18,10);boom(.25,220);if(Math.hypot(b.tx-me.x,b.tz-me.z)<3.6&&me.dive<.5)hurt();scene.remove(b.o,b.ring);balls.splice(i,1)}}
+ for(let i=loot.length;i--;){const l=loot[i],f=Math.exp(-dt*.8);l.vx*=f;l.vz*=f;l.vx-=(wave(l.x+1,l.z)-wave(l.x-1,l.z))*dt*1.5;l.vz-=(wave(l.x,l.z+1)-wave(l.x,l.z-1))*dt*1.5;l.x+=l.vx*dt;l.z+=l.vz*dt;for(const r of rocks)push(l,r.x,r.z,r.r+1.6);push(l,0,0,12);if(Math.hypot(l.x-me.x,l.z-me.z)<3.6){S.salvage++;chime();free(l.g);loot.splice(i,1);hud()}}
+ $('build').hidden=Math.hypot(me.x,me.z)>19;$('sing').style.setProperty('--v',S.voice*100);$('sing').classList.toggle('on',!!sing);$('sing').classList.toggle('dry',!!me.dry);$('dive').classList.toggle('on',!!dive);
+ songSound(sing);guide(dt)}
+
+// ---------- Drawing ----------
+function draw(dt){drawSea();const t=S.t;
+ for(const r of rocks)if(r.g.position.y<0)r.g.position.y=Math.min(0,r.g.position.y+dt*6);
+ for(const s of ships){float(s.g,s.x,s.z,s.a,4,2,s.boss?.3:0);if(s.sink){const k=s.sink;s.g.position.y-=k*k*.42;s.g.rotation.x-=Math.min(.75,k*.2);s.g.rotation.z+=Math.min(.6,k*.16);if(k<4&&Math.random()<dt*20)burst(s.x+rnd(-3,3),0,s.z+rnd(-3,3),1,4)}}
+ for(const l of loot){float(l.g,l.x,l.z,l.a,.8,.8,.25)}
+ for(const b of balls){const k=b.t/b.d;b.o.position.set(b.x+(b.tx-b.x)*k,3*(1-k)+Math.sin(k*Math.PI)*13,b.z+(b.tz-b.z)*k);b.ring.position.y=wave(b.tx,b.tz)+.4;b.ring.scale.setScalar(1.7-.7*k)}
+ for(let i=bits.length;i--;){const b=bits[i];b.l-=dt*.9;b.y-=dt*14;b.o.position.x+=b.x*dt;b.o.position.y+=b.y*dt;b.o.position.z+=b.z*dt;b.o.scale.setScalar(Math.max(.001,b.s*b.l));b.o.rotation.x+=dt*4;if(b.l<=0||b.o.position.y<-3){scene.remove(b.o);bits.splice(i,1)}}
+ const go=Math.min(1,me.v/TUNE.swim),up=Math.max(me.sing,1-go);float(mer,me.x,me.z,me.a,1.6,.9,.15-me.dive*2.7);mer.scale.setScalar(1.35);S.blink=Math.max(0,(S.blink||0)-dt);mer.visible=!(S.blink>0&&S.mode==='play'&&Math.sin(t*26)>.4);
+ body.rotation.x=(1-up)*1.15+.12;body.position.y=.05;arms.forEach((a,i)=>{const q=i?1:-1;a.rotation.x=-me.sing*.7-(1-up)*(2.6+Math.sin(t*6+i*3.1)*.5);a.rotation.z=q*(.3+me.sing*(1+Math.sin(t*2.4)*.15))});
+ segs.forEach((g,i)=>{g.rotation.x=(i?-up*.2:-up*.45)+Math.sin(t*(3+go*5)-i*.75)*(.1+go*.13)*(i?1:.4)});
+ note.visible=me.sing>.05;if(note.visible){const k=t*.55%1;note.position.set(me.x,wave(me.x,me.z)+.8,me.z);note.scale.setScalar(2+k*range());note.material.opacity=.65*(1-k)*me.sing}
+ if(S.mode==='start')camYaw=Math.PI+Math.sin(t*.12)*.18;
+ const tall=innerHeight>innerWidth,D=(tall?14.5:13)+me.sing*3,cx=me.x-Math.sin(camYaw)*D,cz=me.z-Math.cos(camYaw)*D;shake=Math.max(0,shake-dt);
+ cam.position.set(cx+rnd(-1,1)*shake*.5,Math.max(wave(cx,cz)+2.5,6.4+me.sing)+rnd(-1,1)*shake*.5,cz);
+ // stay out of tall rocks: lift the camera over them
+ for(const r of rocks){const q=Math.hypot(r.x-cx,r.z-cz);if(q<r.r+2.5)cam.position.y=Math.max(cam.position.y,r.r*2.6+2)}
+ if(Math.hypot(cx,cz)<13)cam.position.y=Math.max(cam.position.y,12);
+ cam.lookAt(me.x+Math.sin(camYaw)*7,S.mode==='start'?(tall?-5:1):2.2,me.z+Math.cos(camYaw)*7);
+ sky.position.copy(cam.position);clouds.position.set(cam.position.x,0,cam.position.z);clouds.rotation.y=t*.003;cam.updateMatrixWorld();if(S.mode==='play')tags();R.render(scene,cam)}
+
+// ---------- Screens ----------
+function items(){$('s2').textContent=S.salvage;const L=[['horn','Coral horn','Your song carries farther.',3+S.up.horn*2,3],['pearl','Pearl lights','You can sing for longer.',3+S.up.pearl*2,3],['reef','Reef seed','Raise a new rock anywhere you like.',4,99]];
+ $('items').innerHTML=L.map(([k,n,d,c,max])=>{const full=(S.up[k]||0)>=max;return`<button id="buy-${k}" data-k="${k}" data-c="${c}" ${full||S.salvage<c?'disabled':''}>${n}<small>${d}</small><em>${full?'Complete':c+' salvage'}</em></button>`}).join('')}
+$('items').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;S.salvage-=+b.dataset.c;b.dataset.k==='reef'?S.reefs++:S.up[b.dataset.k]++;chime();decorate();items();hud()};
+$('build').onclick=()=>{drop();songSound(false);S.mode='shop';S.hp=3;hud();items();$('shop').hidden=false};
+$('back').onclick=()=>{save();$('shop').hidden=true;S.mode='play';S.safe=1.5};
+$('reef').onclick=()=>{const x=me.x+Math.sin(me.a)*9,z=me.z+Math.cos(me.a)*9;if(Math.hypot(x,z)<20||ships.some(s=>!s.sink&&Math.hypot(s.x-x,s.z-z)<9)||rocks.some(r=>Math.hypot(r.x-x,r.z-z)<r.r+4)){say('No room there. Face open water.',2.5);return}S.reefs--;S.placed.push([x,z]);addRock(x,z,3.6,9);save();burst(x,0,z,24,9);boom(.3,120);hud()};
+function finish(h,p){save();$('ban').className='';banT=0;$('mark').hidden=true;drop();songSound(false);S.mode='end';$('eh').textContent=h;$('ep').textContent=p;$('end').hidden=false;$('hud').hidden=true;$('tags').hidden=true}
+function clearSea(){for(const s of ships){free(s.g);s.el.remove()}for(const l of loot)free(l.g);for(const b of balls)scene.remove(b.o,b.ring);ships=[];loot=[];balls=[]}
+function play(){S.mode='play';S.safe=2;for(const i of['start','end'])$(i).hidden=true;$('hud').hidden=$('tags').hidden=false;hud();banner();if(!ships.length)restock()}
+$('go').onclick=()=>{audio();play()};
+function retry(){clearSea();Object.assign(S,{hp:3,done:0,clear:0,voice:1});Object.assign(me,{x:0,z:-22,a:Math.PI,v:0});camYaw=Math.PI;tipT=0;play()}
+$('again').onclick=retry;
+for(const b of document.querySelectorAll('.over'))b.onclick=()=>{audio();Object.assign(S,{level:1,salvage:0,wrecks:0,up:{horn:0,pearl:0},reefs:0,placed:[]});Q=rules(1);for(const r of rocks.splice(16))free(r.g);decorate();stage=0;save();retry();first()};
+$('mute').onclick=()=>{muted=!muted;$('wav').style.display=muted?'none':'';if(AC)muted?AC.suspend():AC.resume()};
+document.addEventListener('visibilitychange',()=>{if(AC&&!muted)document.hidden?AC.suspend():AC.resume()});
+const size=()=>{R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=innerHeight>innerWidth?68:55;cam.updateProjectionMatrix()};addEventListener('resize',size);size();
+
+let last=0;const loop=n=>{const dt=Math.min(.05,(n-last)/1000||0);last=n;step(dt);draw(dt);if(!window.__stop)requestAnimationFrame(loop)};
+// Puts the first ship in plain view
+function first(){if(S.level<3&&ships[0]){Object.assign(ships[0],{x:13,z:-66,a:-1.9,wp:null})}}
+function boot(d){try{if(!d||d.wrecks==null)d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ if(d&&d.up){for(const k of['hp','salvage','wrecks','level','best','done','up','reefs','placed'])if(d[k]!=null)S[k]=d[k];Q=rules(S.level);if(S.done>=Q.goal)S.done=0;for(const[x,z]of S.placed)addRock(x,z,3.6);if(S.wrecks)stage=6;decorate()}
+ restock();first();$('tags').hidden=true;
+ $('go').disabled=false;$('go').textContent=S.level>1?'Continue level '+S.level:'Start singing';document.querySelector('#start .over').hidden=S.level<2;requestAnimationFrame(loop)}
+const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(data);
+hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data);
+window.game={S,me,TUNE,K,step,draw,rocks,get ships(){return ships},get balls(){return balls},rules,set(L){S.level=L;S.done=0;Q=rules(L);clearSea();S.hp=3;restock();hud()}};
+}
+</script>
+</body></html>
