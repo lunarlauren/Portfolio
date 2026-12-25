@@ -17,6 +17,32 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-25 · The FAQ offers a next step when the question isn't listed
+Principle: an FAQ should never be a dead end; NN/g's "FAQs Still Deliver
+Great Value" (nngroup.com/articles/faqs-deliver-value/, read this run) warns
+that visitors judge whether there is "an endless loop of unhelpful
+documentation and no contact information" and asks for "a great place for
+people to interact with you when they need help". Problem shown: with the
+ten questions closed, the FAQ section had no way forward for a buyer whose
+question wasn't there, only help-centre, stories, videos and blog links; on
+desktop the left column sat empty under those links. hoylu.com could not be
+fetched this run (the Walbridge story fetch was refused), so no new claims
+are made.
+- index.html: a small card after the questions, "Question not on the list?
+  Ask it in a demo, about a project you're planning now.", with an outlined
+  "Request a demo" button (hoylu.com/meet/, same destination as every demo
+  ask; its screen-reader text adds "to ask your question"). Ghost style so
+  the closing section's filled button stays the main ask.
+- styles.css: desktop places it in the left column under the resource links,
+  beside the questions; at 960px and below it follows the questions, before
+  the resource links. ?v=v5-67. No script.js change, FAQ JSON-LD unchanged.
+- Checked: screenshots at 1440x900 and 390x844 (and 390x844 reduced
+  motion): card 375x166 at 1440, full width (342px) on the phone, button
+  44px tall, nothing clipped. Wheel scroll through the whole page forward
+  and back at 1440x900, 1024x768 and 390x844 (touch), normal and reduced
+  motion: chapters 1-9 activate, back at scrollY 0, no console errors, no
+  horizontal overflow. check-content passes. Print layout not re-checked.
+
 ## 2026-12-25 · Customer results add an owner-side figure: Sweco's 15 hours a week
 Principle: a results section persuades each buyer most when it carries a
 measured outcome from someone in their own role (similarity; Cialdini,

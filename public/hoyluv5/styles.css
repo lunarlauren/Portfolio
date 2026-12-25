@@ -1285,11 +1285,23 @@ html { scroll-snap-type: none !important; }
    the answers first (secondary links last); on wide screens they sit back in
    the left column under the heading. */
 @media (min-width: 961px) {
-  .faq-grid { grid-template-rows: auto 1fr; row-gap: 0; }
-  .faq-list { grid-column: 2; grid-row: 1 / span 2; }
+  .faq-grid { grid-template-rows: auto auto 1fr; row-gap: 0; }
+  .faq-list { grid-column: 2; grid-row: 1 / span 3; }
   .faq-grid > .resources { grid-column: 1; grid-row: 2; align-self: start; }
+  .faq-grid > .faq-ask { grid-column: 1; grid-row: 3; align-self: start; margin-top: 40px; }
 }
 @media (max-width: 960px) { .faq-grid { grid-template-columns: 1fr; } .faq-grid > .resources { margin-top: 8px; } }
+/* V5 (2026-12-25): a next step for the visitor whose question isn't listed, so
+   the FAQ doesn't end in "documentation and no contact" (NN/g, "FAQs Still
+   Deliver Great Value"). Desktop: under the resource links in the left column,
+   beside the questions. Phones: straight after the questions, before the
+   secondary resource links. Ghost button: the closing section's filled demo
+   button stays the main ask. */
+.faq-ask { max-width: 36ch; padding: 18px 20px; border: 1px solid var(--line); border-radius: 10px; background: rgba(96, 130, 250, .08); }
+.faq-ask p { margin: 0 0 14px; color: #fff; font-size: 16px; font-weight: 600; line-height: 1.45; }
+.faq-ask p span { display: block; color: var(--muted); font-weight: 500; }
+.faq-ask .btn-small { font-size: 13px; letter-spacing: .12em; }   /* same size as the team-card demo buttons */
+@media (max-width: 960px) { .faq-ask { max-width: none; margin: 8px 0 16px; } }
 
 /* --- Closing ------------------------------------------------------------------ */
 .close-lede { max-width: 46ch; margin: -14px auto 28px; color: var(--muted); font-size: 18px; line-height: 1.55; }
