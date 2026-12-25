@@ -17,6 +17,35 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-25 · Walbridge's quote has a name, and says what it replaced
+Principle: a testimonial is believed when it is traceable to a real person
+and says something specific. "Make every quote traceable to a real person who
+could be contacted... Full name, role, company" (pravinkumar.co, "Believable
+testimonial section, B2B website 2026"); "Testimonials should include full
+credibility markers to be effective: full name (first and last), professional
+title" (genesysgrowth.com, "Designing testimonial sections"). Problem shown:
+the Walbridge quote was the only one on the page credited to a bare job title
+("Project director"), in both chapter 7 and the customers section. Source:
+hoylu.com's "Walbridge sets Scout Motors up for successful production using
+Hoylu" (walbridge-sets-scout-motors-up-for-successful-production-using-hoylu/)
+attributes the line to Ashe, names him as "Scott Ashe, project director at
+Walbridge", and continues the quote: "It just makes it so much easier,
+because with sticky notes if there's something pushed, you weren't sure what
+else it impacted."
+- index.html, chapter 7 caption: "Scott Ashe, Project director, Walbridge ·
+  Scout Motors campus" (the quote stays short there to keep the phone
+  drawing's room).
+- index.html, customers section: the Walbridge card names Scott Ashe and
+  carries the full published quote, so it shows the sticky-note problem the
+  linked tasks solve, the same switch the FAQ's "why switch?" answer covers.
+  No CSS or JS change, so no ?v= bump.
+- Checked (screenshots inspected): chapter 7 settled and the customers quotes
+  at 1440x900 and 390x844: names read, the longer quote wraps cleanly beside
+  Gilbane's on desktop and stacks on phones. Wheel-scrolled the journey
+  forward and back at 1440x900 and 390x844, with and without reduced motion:
+  chapters 0-9 all activate both ways, no console errors, no horizontal
+  overflow. check-content passes.
+
 ## 2026-12-25 · Phones: the tender chapter names all three bidders
 Principle: in scrollytelling the picture must show what the words claim, and
 on phones each chapter is framed on its one subject, close enough to read
