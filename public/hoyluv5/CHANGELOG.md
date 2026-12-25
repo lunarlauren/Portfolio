@@ -17,6 +17,40 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-25 · The "Coordinate execution" picture shows both clashing trades by name
+Principle: a product picture standing in for a screenshot has to be readable
+on its own, because in the platform section it isn't animated or explained
+step by step the way the journey is; if the point is "two trades collide",
+a visitor needs to read both trades (known practice for product imagery on
+B2B SaaS pages, not fetched this run). hoylu.com could not be fetched this
+run (fetch permission prompts went unanswered), so this change adds no Hoylu
+claims and no copy changes beyond the picture's own alt text. Problem shown:
+in the platform section's 03 "Coordinate execution" illustration, the
+plumbing card sat on top of the electrical card (it reused chapter 7's
+"conflict" layout, 12px right and 10px down of electrical), so only
+"E...l" of "Electrical · L2" showed, at 1440x900 and on the 390x844 phone
+alike, and the coral clash links ran under both cards.
+- scripts/hoyluv5-site.py: a V5-only card layout, SHOT_CLASH, for this one
+  picture: plumbing keeps its own row and starts 12px after electrical, so
+  their days still overlap and both cards keep the coral clash outline and
+  links to drywall. cards() and deps() accept a layout dict as well as a V1
+  layout name; V1's LAYOUTS (which the journey's chapter 7 uses) is not
+  touched. Alt text now says electrical and plumbing are booked on Level 2
+  in the same days, and the links to drywall show the clash.
+- index.html regenerated: only the ui-coordinate drawing changed (three
+  card/link coordinates and the aria-label). No styles.css or script.js
+  change, so no ?v= bump.
+- Checked: the illustration screenshotted before and after at 1440x900 (tab
+  03 selected) and 390x844 (all four capabilities stacked): every task name
+  now reads in full. Full-page wheel scroll forward and back at 1440x900 and
+  390x844 (touch), normal and reduced motion: no console errors, no
+  horizontal overflow, back at scrollY 0. Chapter 7 screenshotted at
+  390x844: unchanged. check-content passes.
+- Seen, not changed: chapter 7's settled picture in the journey also hides
+  the electrical card under plumbing; there the overlap is the story's
+  point ("where their commitments collide"), so it is left for a run that
+  can weigh it against TRAJECTORY.md.
+
 ## 2026-12-25 · Laptop screens see the proof and the six customer names with the demo button
 Principle: the first screen should carry the primary call to action and the
 proof beside it; most laptop browsers are far shorter than 900px once the

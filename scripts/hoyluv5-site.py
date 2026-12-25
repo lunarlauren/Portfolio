@@ -130,10 +130,24 @@ DEPENDENCIES = [("c1", "c3"), ("c1", "c5"), ("c3", "c5"), ("c4", "c5"), ("c2", "
 STATUS_FILL = {"plan": "#b4caf6", "committed": "#fcf037", "complete": "#9af371", "incomplete": "#ee825e", "clash": "#b4caf6"}
 
 
+def layout_of(layout):
+    """A layout is a name in V1's LAYOUTS or a dict of card positions (V5's own, below)."""
+    return layout if isinstance(layout, dict) else v1.LAYOUTS[layout]
+
+
+# The platform section's "Coordinate execution" still: electrical and plumbing
+# both claim Level 2 in the same days. V1's "conflict" layout drops plumbing
+# straight onto electrical, which works in chapter 7 while it animates, but in
+# a still picture the electrical card is hidden and its name can't be read.
+# Here plumbing keeps its own row and overlaps electrical's days instead, so
+# both names show and the coral links still show the clash.
+SHOT_CLASH = {**v1.rows([0, 40, 84, 96, 150, 196])}
+
+
 def cards(layout, status, prefix):
     out = v1.layer_cards()
     for cid in ("c1", "c2", "c3", "c4", "c5", "c6"):
-        x, y = v1.LAYOUTS[layout][cid]
+        x, y = layout_of(layout)[cid]
         st = status.get(cid, "plan")
         out = re.sub(rf'<g class="card" id="{cid}" transform="translate\([^)]*\)">',
                      f'<g class="card" data-st="{st}" transform="translate({x} {y})">', out, count=1)
@@ -141,7 +155,7 @@ def cards(layout, status, prefix):
 
 
 def deps(layout, clash=()):
-    pos, (w, h) = v1.LAYOUTS[layout], (v1.CARD_W, v1.CARD_H)
+    pos, (w, h) = layout_of(layout), (v1.CARD_W, v1.CARD_H)
     out = []
     for a, b in DEPENDENCIES:
         (ax, ay), (bx, by) = pos[a], pos[b]
@@ -300,9 +314,9 @@ def build_shots():
                        "Illustration of a Hoylu workspace: whiteboard, kanban and planning boards holding the same tasks"),
         "plan": shot("plan", sheet({"head-lookahead"}) + cards("sched", {"c1": "committed", "c2": "committed"}, "plan"), view,
                      "Illustration of a Hoylu look-ahead: six trade tasks across four weeks under the master schedule's milestones"),
-        "coordinate": shot("coordinate", sheet({"head-lookahead"}) + deps("conflict", clash={("c3", "c5"), ("c4", "c5")})
-                           + cards("conflict", {"c1": "complete", "c2": "complete", "c3": "clash", "c4": "clash", "c5": "committed"}, "co"), view,
-                           "Illustration of linked tasks in Hoylu: two trades collide on the same task and the links show it"),
+        "coordinate": shot("coordinate", sheet({"head-lookahead"}) + deps(SHOT_CLASH, clash={("c3", "c5"), ("c4", "c5")})
+                           + cards(SHOT_CLASH, {"c1": "complete", "c2": "complete", "c3": "clash", "c4": "clash", "c5": "committed"}, "co"), view,
+                           "Illustration of linked tasks in Hoylu: electrical and plumbing are booked on Level 2 in the same days, and the links to drywall show the clash"),
         "insight": shot("insight", sheet({"head-lookahead", "reports"}) + cards("reports", {"c1": "complete", "c2": "complete", "c3": "complete", "c4": "complete", "c5": "committed", "c6": "incomplete"}, "in"), view,
                         "Illustration of Hoylu Insights: PPC, task states and why work slipped, with example data"),
     }
