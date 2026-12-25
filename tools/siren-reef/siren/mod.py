@@ -158,6 +158,48 @@ s=s.replace("k.set(v<.18||v>.82||u>.985?INK:0xfad6ef)","k.set(0xfad6ef)")
 r("p<0||u>.985?INK:p%2?0xf6c6e8:0xfcdcf2","p<0||u>.985?0xffeefa:p%2?0xf6c6e8:0xfcdcf2")
 
 
+# ---- back hair: softer. Slow waves travel down each panel and grow toward the tips, each panel a little out of step ----
+r("f=wet?2.3:1.25;","f=wet?4.4:2.8;")
+r("+.0050+.009*Math.min(1,me.v/10)","+.0022+.007*Math.min(1,me.v/10)")
+r("m*=-.085*Math.min(1,i/6)","m*=-.060*Math.min(1,i/6)")
+r("tw=u*u*.20*Math.sin(t*.9+w.ph-u*2.6)","fw=1-.45*Math.min(1,me.v/9),tw=u*(.46*Math.sin(t*1.15+w.ph*1.7+w.g-u*4.2)+.16*Math.sin(t*2.1-u*7+w.g*2.3))*fw")
+r("const ax=caps[0][1],ay=caps[1][1];const P=hp,","hW.setFromMatrixColumn(body.matrixWorld,0).normalize();const ax=caps[0][1],ay=caps[1][1];const P=hp,");r("const backM=new T.Matrix4();","const backM=new T.Matrix4(),hW=new T.Vector3();")
+r("addScaledVector(hN,Math.sin(u*5.2+w.ph+t*.55)*.035*u)","addScaledVector(hN,(Math.sin(u*6.0-t*1.35+w.g*.9)*.095+Math.sin(u*10.5-t*2.0+w.g*2.1)*.030)*Math.pow(u,1.1)*fw).addScaledVector(hW,(Math.sin(u*4.6-t*1.05)*.150+Math.sin(u*2.4-t*.62)*.060)*u*(.55+.45*fw)).addScaledVector(hO,(.052+.070*Math.sin(u*5.4-t*1.2+w.g*1.35))*u*fw)")
+# ---- night: a starry sky over water that glows where it is touched ----
+i=s.index("const SKY=`");j=s.index("`;",i)+2
+s=s[:i]+"""const SKY=`uniform vec3 s;vec3 skyCol(vec3 n){float h=clamp(n.y,0.,1.);float d=max(dot(n,s),0.);vec3 c=mix(vec3(.20,.37,.52),vec3(.13,.24,.44),smoothstep(0.,.10,h));c=mix(c,vec3(.075,.13,.33),smoothstep(.06,.32,h));c=mix(c,vec3(.035,.055,.19),smoothstep(.28,.80,h));return c+vec3(.30,.42,.62)*pow(d,9.)*.22;}`;"""+s[j:]
+i=s.index("void main(){vec3 n=normalize(p);vec3 c=skyCol(n);");j=s.index("gl_FragColor=vec4(c,1.);}`",i)
+s=s[:i]+"""vec3 star(vec2 q,float cut,float big){vec2 i=floor(q);vec4 a=texture2D(nt,(i+.5)*.00390625),b=texture2D(nt,(i+vec2(97.5,41.5))*.00390625);float r=mix(.035,big,b.y*b.y*b.y);float k=length(q-i-(a.xw*.6+.2));return mix(vec3(.72,.88,1.),vec3(1.,.93,.82),step(.7,b.z))*smoothstep(r,r*.35,k)*step(cut,b.x)*(.62+.38*sin(t*(1.+a.y*2.)+b.w*40.));}
+void main(){vec3 n=normalize(p);vec3 c=skyCol(n);
+ if(n.y>-.02){vec2 q=n.xz/(1.+max(n.y,0.));float up=smoothstep(.0,.07,n.y);
+  // the Milky Way: two flat steps of violet with a dark rift, thick with small stars
+  float b=dot(n,normalize(vec3(.62,.38,-.46))),w=exp(-b*b*11.),f=fb(q*5.+3.);float mw=w*(.35+f*1.15);c=mix(c,vec3(.17,.20,.50),smoothstep(.40,.50,mw)*.42*up);c=mix(c,vec3(.33,.33,.68),smoothstep(.64,.74,mw)*.42*up);c=mix(c,vec3(.06,.08,.25),smoothstep(.50,.54,fb(q*9.+11.))*smoothstep(.75,.95,w)*.45*up);
+  c+=(star(q*46.,.64,.15)+star(q*88.+17.,.55-.35*w,.10)*.85+star(q*19.+5.,.80,.12)*1.3)*up;
+  float g=fb(n.xz/(n.y+.13)*.8+vec2(t*.004,0.)),m=smoothstep(.560,.572,g-(1.-smoothstep(.02,.12,n.y))*.4);c=mix(c,mix(vec3(.12,.17,.38),vec3(.22,.29,.52),smoothstep(.60,.612,g)),m*.62);}
+ // moon, with a soft ring
+ float d=dot(n,s);c+=vec3(.45,.60,.85)*smoothstep(.975,1.,d)*.35;vec2 mp=(n-s*d).xy*22.;c=mix(c,mix(vec3(.97,.98,.93),vec3(.80,.86,.90),smoothstep(.52,.56,ns(mp*2.1+4.))),smoothstep(.9960,.9964,d));"""+s[j:]
+r("soft('rgba(255,236,190,.6)','rgba(255,190,110,.12)')","soft('rgba(200,225,255,.45)','rgba(120,170,255,.10)')")
+r("new T.Color(0xf6cbbd).lerp(new T.Color(0x86b9cc)","new T.Color(0x35507c).lerp(new T.Color(0x1c2d58)")
+r("color:0x2a7f9e","color:0x0a2c4d")
+# sea
+r("vec3 col=mix(vec3(.13,.52,.68),vec3(.20,.66,.76),","vec3 col=mix(vec3(.030,.120,.260),vec3(.045,.185,.340),")
+r("col=mix(col,vec3(.36,.80,.82),smoothstep(.62-aa","col=mix(col,vec3(.075,.310,.460),smoothstep(.62-aa")
+r("col=mix(col,vec3(.80,.97,.95),(1.-smoothstep(wd","col=mix(col,vec3(.22,.92,.90),(1.-smoothstep(wd")
+r("col=mix(col,vec3(.50,.90,.84),smoothstep(.34,.38,","col=mix(col,vec3(.05,.46,.56),smoothstep(.34,.38,")
+r("col=mix(col,vec3(1.,.97,.88),smoothstep(.984-ga*.4","col=mix(col,vec3(.62,.80,.96),smoothstep(5.,38.,d)*smoothstep(.984-ga*.4")
+r("foam=smoothstep(.40,.46,max(","float fr0=max(foam,cap);foam=smoothstep(.40,.46,max(")
+r("col=mix(col,vec3(1.,.985,.95),foam*.96);","""
+ // living light: plankton that glows around her, in every wake and wherever a wave breaks, with single sparks drifting between
+ {vec2 r0=p-sh[0].xy;float nr=exp(-dot(r0,r0)*.030),mv=min(1.,sc[0]*3.4);col+=vec3(.01,.50,.56)*nr*(.38+.80*smoothstep(.40,.60,n2))*(.75+.75*mv);
+ if(d<70.){vec2 q=p*1.35+vec2(sin(t*.3),cos(t*.23))*.4,ci=floor(q);vec4 a=texture2D(nt,(ci+.5)*.00390625),b=texture2D(nt,(ci+vec2(61.5,133.5))*.00390625);float k=length(q-ci-(a.xw*.6+.2)),sz=.045+.05*b.y+d*.0012;col+=vec3(.25,1.,.88)*smoothstep(sz,sz*.35,k)*step(.62-.45*nr,b.x)*max(0.,.25+sin(t*(1.+a.y*1.6)+b.w*50.))*(.55+nr)*(1.-smoothstep(30.,70.,d));}}
+ col=mix(col,mix(vec3(.05,.72,.82),vec3(.62,1.,.95),smoothstep(.62,.98,fr0*(.55+n3*.7))),foam*.95);""")
+r("col=mix(col,vec3(.93,1.,.98),(1.-smoothstep(w2*.6","col=mix(col,vec3(.38,1.,.93),(1.-smoothstep(w2*.6")
+# moonlight on the world; she keeps her own colours, lit a little from the water below
+r("smoothstep(.27,.30,cq))+emissive*.35;","smoothstep(.27,.30,cq))*vec3(.46,.56,.86)+emissive*.30;")
+i=s.index("{float rm=1.-abs(normalize(normal).z);");s=s[:i]+"outgoingLight*=vec3(.90,.94,1.);outgoingLight+=vec3(.0,.13,.15)*smoothstep(.15,-.75,normalize(normal).y);"+s[i:]
+
+r("pearl:gloss(0xfff3da,{emissive:0x8a7050,","pearl:gloss(0xffffff,{emissive:0xffffff,")
+
 open('gfx.js','w').write(s)
 g=open('g_v6.py').read()
 def q(a,b):
@@ -238,5 +280,18 @@ g=g.replace("open('index.html','w').write(s)",r"""
 i=s.index("const bubble=spr({map:tex(64,64,g=>{");j=s.index(chr(10),i);k=s[i:j]
 s=s[:i]+k.replace("tex(64,64,g=>{","tex(128,128,g=>{g.scale(2,2);").replace("g.strokeStyle='#2c2470';g.lineWidth=2.5;","g.strokeStyle='rgba(235,255,255,.85)';g.lineWidth=1.6;")+s[j:]
 r("burst(me.x+rnd(-1.6,1.6),wave(me.x,me.z)+(title?rnd(.5,3):-1),me.z+rnd(-1,1),1,1.3,bubble,.2,1)","burst(me.x+(title?(Math.random()<.5?-1:1)*rnd(1.5,2.6):rnd(-1.6,1.6)),wave(me.x,me.z)+(title?rnd(-.4,1.6):-1),me.z+(title?rnd(.6,1.6):rnd(-1,1)),1,title?.7:1.3,bubble,.2,1)")
+open('index.html','w').write(s)""")
+g=g.replace("open('index.html','w').write(s)",r"""
+# no bubbles, and no edge smoothing: without outlines it is not needed, and the time goes to speed (both at Lauren's request)
+i=s.index(" if((me.dive>.4||title)&&Math.random()<dt*(title?1.6:7))burst(");j=s.index("bubble,.2,1);",i)+len("bubble,.2,1);");s=s[:i]+s[j:]
+i=s.index("const bubble=spr(");j=s.index("\n",i);s=s[:i]+s[j+1:]
+r("antialias:!weakGL,","antialias:false,");r("function present(){if(!weakGL){","function present(){if(!SMOOTH){");r("const fx={rt:null};","const SMOOTH=false, fx={rt:null};")
+open('index.html','w').write(s)""")
+g=g.replace("open('index.html','w').write(s)",r"""
+r("const HORIZON=0xfcd3c0;","const HORIZON=0x2f5478;")
+r("soft('rgba(255,255,250,.95)','rgba(244,255,250,.6)')","soft('rgba(190,255,245,.95)','rgba(70,235,225,.55)')")
+# warm lanterns so ships read against the night
+r("g.userData.f=f;","g.userData.f=f;for(const[x,y,z,k]of[[0,3.1,-6.1,6.5],[0,3.4,5.6,4.2],[0,4.6,-3.4,4.6]]){const l=new T.Sprite(lampGlow);l.position.set(x,y,z);l.scale.setScalar(k);g.add(l)}")
+r("function hull(l,w,h){","const lampGlow=new T.SpriteMaterial({map:soft('rgba(255,226,150,.95)','rgba(255,170,70,.28)'),blending:2,depthWrite:false,transparent:true,fog:false});\nfunction hull(l,w,h){")
 open('index.html','w').write(s)""")
 open('g.py','w').write(g)

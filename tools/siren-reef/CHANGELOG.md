@@ -2,6 +2,13 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-25, starry night, glowing water, softer back hair (Lauren's requests)
+
+- The game is now set at night: stars, Milky Way and moon; dark sea with bioluminescence around her, in wakes, on shores and ripples, plus drifting sparks; lanterns on the ships. Keep it night.
+- No bubbles anywhere, and no edge smoothing (`SMOOTH` in `mod.py`): both asked for by Lauren. Do not bring either back.
+- Long back hair no longer looks stiff: slow waves travel down each flat panel and the whole length sways, without widening the column.
+- Checked: phone, desktop, swim, dive, song, back view over time; t3 levels 1 and 3 at 4/4, levels 5 and 8 vary by luck exactly as before; about 113,000 triangles.
+
 ## 2026-12-25, face and chest shading
 
 - The shadow on her face is now one clean drawn shape: it falls from the temple, turns in under the cheekbone and sweeps to the chin. Before, it cut raggedly across the mouth and chin like a beard and left a dark chip at the far hairline. It is worked out per pixel from a simple sculpted head (`fQ` in `model.js`), not from the mesh, and has a crisp edge under the jaw.
