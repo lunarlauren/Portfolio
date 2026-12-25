@@ -17,6 +17,43 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-24 · The six named customers sit in the first screen, under the proof
+Principle: social proof does the most work next to the primary call to action
+and inside the first screen; a "who uses it" row below the fold is seen by
+fewer visitors (B2B SaaS hero practice; known practice, not fetched this run).
+hoylu.com could not be fetched this run (fetch permission prompts went
+unanswered), so this change adds no Hoylu claims: it only reorders what the
+hero already says. Problem shown: the hero's left column stacked the Chandos
+result and user count, then "Built for" role chips, the planning-methods line,
+and only then "Read how they plan with Hoylu" with the six named customers.
+Measured, the names row started at 897px at 1440x900 and 912px at 1920x1080,
+so it was below the fold at both, while the chips and methods (which repeat
+the lede and the journey) were above it. The 2026-12-21 entry that put the
+chips first was written when this row was six empty logo boxes; since
+2026-12-22 it names real customers with links to their stories.
+- index.html: the hero-logos block moves up to sit straight after the
+  hero-trust proof, before the role chips and planning methods. No copy,
+  links or labels change.
+- styles.css: the names row gets the 22px gap the chips had (18px on
+  phones), and the methods line, now last before the "Skip the project
+  journey" link, drops its bottom margin, so the hero's total height and the
+  skip link's position are unchanged (1042px at 1440x900 before and after).
+  Comments updated. styles.css ?v=v5-64. No script.js change.
+- Now: names row 723-850px at 1440x900 and 737-864px at 1920x1080 (in the
+  first screen); chips start at 873 / 887px. At 1280x720 neither row was or
+  is in the first screen.
+- Checked: hero screenshots at 1440x900, 1280x720, 1920x1080, 390x844 (normal
+  and reduced motion), 320x640, 844x390 and 768x1024, positions measured at
+  each. Full-page wheel scroll forward and back at 1440x900 and 390x844
+  (touch), normal and reduced motion: no console errors, no horizontal
+  overflow (scrollWidth 1440 / 390), back at scrollY 0. axe-core (WCAG 2.2 AA
+  + best practice, all FAQ answers open, each platform tab) reports no
+  violations at either size. check-content passes.
+- Also found, not shipped: Lighthouse flags the meta charset as too late
+  (byte 2216, after the opening comment; the spec wants the first 1024
+  bytes). Chrome still reads the page as UTF-8 over plain HTTP and file://,
+  so there is no visible problem to fix yet.
+
 ## 2026-12-24 · Phones: the stage rail above the drawing holds still
 Principle: in scrollytelling, the progress cue should be the steadiest thing
 on screen; motion that doesn't carry meaning competes with the story, and
