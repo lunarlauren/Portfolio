@@ -2,6 +2,13 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-25, no outlines (Lauren's request)
+
+- Ink outlines are off everywhere: Yunoire, ships, rocks, neckline, fins and bubbles (`OUTLINES` in `mod.py`). Do not bring them back. Form comes from flat colour, one crisp shadow and a slightly deeper tone where a surface turns away.
+- Edges looked jagged on some screens: hardware edge smoothing is always on with a graphics chip; without one, a one-pass filter (`present`) does it. Dense desktop screens no longer drop below 1.35 pixels per point.
+- Menu bubbles rise beside her, never over her face.
+- Checked: phone and desktop sizes at double density, swim, dive, song, idle; t3 levels 1, 3, 5 and 8 at 4/4.
+
 ## 2026-12-25, long hair and tail fins (Lauren's feedback)
 
 - Long hair no longer fans out into a cape: the panels fall in a straight column about as wide as her shoulders, stay side by side while they waft, and are drawn back to the middle of her back after a turn. Asked for by Lauren: do not widen it again.

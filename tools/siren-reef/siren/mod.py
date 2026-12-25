@@ -147,6 +147,17 @@ r(" {float ln=ns(p*.55"," if(lo<.5&&d<48.){float ln=ns(p*.55")
 # long hair always lies over her back: it can never sink through the waist or hips and come out in front
 r("if(d<r)p.copy(hC).addScaledVector(hB,r/d)}}}}\nfunction drawHair","if(d<r)p.copy(hC).addScaledVector(hB,r/d)}}}\n  backM.copy(body.matrixWorld).invert();for(const G of guides)for(let i=3;i<HM;i++){const p=hC.copy(G.p[i]).applyMatrix4(backM),w=ease((p.y+.85)/.45)*ease((1.35-p.y)/.25);if(w<=0)continue;const x=clamp(p.x/.36,-1,1),lim=-(p.y>.45?.135+.05*clamp((p.y-.45)/.4,0,1):.135+.150*ease((.45-p.y)/.45))*(1-.35*x*x);if(p.z>lim){p.z+=(lim-p.z)*.45*w;G.p[i].copy(p.applyMatrix4(body.matrixWorld))}}}\nconst backM=new T.Matrix4();\nfunction drawHair")
 
+# ---- no outlines, at Lauren's request: form is carried by flat colour, one crisp shadow and a slightly deeper tone where a surface turns away ----
+r("const INK=0x2b2352, inkM=(w,at,pre,key='')=>{const m=new T.MeshBasicMaterial({color:INK,side:1});","const INK=0x2b2352, OUTLINES=false, inkM=(w,at,pre,key='')=>{const m=new T.MeshBasicMaterial({color:INK,side:1});m.visible=OUTLINES;")
+i=s.index("const flat=(c,shade");j=s.index("\n",i)
+f=s[i:j];x="\\n#include <output_fragment>');pre&&pre(q)";assert f.count(x)==1,f[:700]
+s=s[:i]+f.replace(x,"{float rm=1.-abs(normalize(normal).z);outgoingLight*=mix(vec3(1.),vec3(.80,.84,.94),smoothstep(.58,.80,rm)*.75);}"+x)+s[j:]
+s=s.replace("diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.169,.137,.322),1.-smoothstep(.0028,.0028+w,abs(e)));","")
+s=s.replace("k.set(v<.18||v>.82||u>.985?INK:0xfad6ef)","k.set(0xfad6ef)")
+
+r("p<0||u>.985?INK:p%2?0xf6c6e8:0xfcdcf2","p<0||u>.985?0xffeefa:p%2?0xf6c6e8:0xfcdcf2")
+
+
 open('gfx.js','w').write(s)
 g=open('g_v6.py').read()
 def q(a,b):
@@ -201,5 +212,31 @@ r("{ripT=t+1.15;ripple(me.x,me.z,1.7)}","{ripT=t+1.23;ripple(me.x,me.z,1.7);if(m
 r("const R=new T.WebGLRenderer({canvas:$('c'),antialias:true,","const gpu=(()=>{try{const g=document.createElement('canvas').getContext('webgl'),e=g&&g.getExtension('WEBGL_debug_renderer_info'),n=g?String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)):'';g&&g.getExtension('WEBGL_lose_context')?.loseContext();return n}catch(_){return''}})(),softGL=/swiftshader|llvmpipe|software|basic render/i.test(gpu),weakGL=softGL||/intel/i.test(gpu)&&(devicePixelRatio||1)>=1.75;\nconst R=new T.WebGLRenderer({canvas:$('c'),antialias:!weakGL,")
 r("done:false,low:false};let qual=1,","done:false,low:softGL};let qual=softGL?.8:1,")
 r("U.rng.value)r.z+=dt*.62;","U.rng.value)r.z+=dt*.62;U.lo.value=pace.low?1:0;")
+open('index.html','w').write(s)""")
+g=g.replace("open('index.html','w').write(s)",r"""
+# edges: smoothing is always on. Machines without a graphics chip get a one-pass filter instead, which costs a fraction as much
+r("weakGL=softGL||/intel/i.test(gpu)&&(devicePixelRatio||1)>=1.75;","weakGL=softGL;")
+r("(innerWidth<700?1.6:1)*(pace.low?.75:1)","(innerWidth<700?1.6:DPR>=1.75?1.35:1)*(pace.low?.8:1)")
+r("let qual=softGL?.8:1,","let qual=softGL?.9:1,")
+r("U.lo.value=pace.low?1:0;","U.lo.value=pace.low?1:0;")
+assert s.count("R.render(scene,cam)")==2
+s=s.replace("R.render(scene,cam)","present()")
+r("function setQ(q){",'''const fx={rt:null};
+function present(){if(!weakGL){R.render(scene,cam);return}
+ const w=R.domElement.width,h=R.domElement.height;if(!fx.rt){fx.rt=new T.WebGLRenderTarget(w,h);fx.cam=new T.OrthographicCamera(-1,1,1,-1,0,1);fx.sc=new T.Scene();
+  fx.u={m:{value:fx.rt.texture},p:{value:new T.Vector2(1/w,1/h)}};fx.sc.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:fx.u,depthTest:false,depthWrite:false,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader:`varying vec2 v;uniform sampler2D m;uniform vec2 p;float L(vec3 c){return dot(c,vec3(.3,.59,.11));}
+void main(){vec3 c=texture2D(m,v).rgb;float a=L(texture2D(m,v+vec2(-1.,-1.)*p).rgb),b=L(texture2D(m,v+vec2(1.,-1.)*p).rgb),d=L(texture2D(m,v+vec2(-1.,1.)*p).rgb),e=L(texture2D(m,v+p).rgb),o=L(c),lo=min(o,min(min(a,b),min(d,e))),hi=max(o,max(max(a,b),max(d,e)));
+ if(hi-lo<max(.03,hi*.08)){gl_FragColor=vec4(c,1.);return;}
+ vec2 r=vec2(-((a+b)-(d+e)),(a+d)-(b+e));float k=1./(min(abs(r.x),abs(r.y))+max((a+b+d+e)*.03125,.0078));r=clamp(r*k,-8.,8.)*p;
+ vec3 A=.5*(texture2D(m,v-r/6.).rgb+texture2D(m,v+r/6.).rgb),B=A*.5+.25*(texture2D(m,v-r*.5).rgb+texture2D(m,v+r*.5).rgb);float q=L(B);gl_FragColor=vec4(q<lo||q>hi?A:B,1.);}`})))}
+ if(fx.rt.width!==w||fx.rt.height!==h){fx.rt.setSize(w,h);fx.u.p.value.set(1/w,1/h)}
+ R.setRenderTarget(fx.rt);R.render(scene,cam);R.setRenderTarget(null);const au=R.shadowMap.autoUpdate;R.render(fx.sc,fx.cam)}
+function setQ(q){''')
+open('index.html','w').write(s)""")
+g=g.replace("open('index.html','w').write(s)",r"""
+i=s.index("const bubble=spr({map:tex(64,64,g=>{");j=s.index(chr(10),i);k=s[i:j]
+s=s[:i]+k.replace("tex(64,64,g=>{","tex(128,128,g=>{g.scale(2,2);").replace("g.strokeStyle='#2c2470';g.lineWidth=2.5;","g.strokeStyle='rgba(235,255,255,.85)';g.lineWidth=1.6;")+s[j:]
+r("burst(me.x+rnd(-1.6,1.6),wave(me.x,me.z)+(title?rnd(.5,3):-1),me.z+rnd(-1,1),1,1.3,bubble,.2,1)","burst(me.x+(title?(Math.random()<.5?-1:1)*rnd(1.5,2.6):rnd(-1.6,1.6)),wave(me.x,me.z)+(title?rnd(-.4,1.6):-1),me.z+(title?rnd(.6,1.6):rnd(-1,1)),1,title?.7:1.3,bubble,.2,1)")
 open('index.html','w').write(s)""")
 open('g.py','w').write(g)

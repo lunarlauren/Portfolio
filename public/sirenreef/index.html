@@ -109,8 +109,8 @@ const me={x:-2,z:-32,y:0,a:Math.PI,v:0,dive:0,sing:0};
 let camYaw=Math.PI, yawV=0, pitch=0, looked=0, bank=0, blinkT=2, swP=0, kick=0, ripT=0, swayT=0, ph=0, upS=1, cy0=null, ty0=0, ships=[], loot=[], balls=[], bits=[], stage=0, shake=0;
 
 // ---------- Scene ----------
-const gpu=(()=>{try{const g=document.createElement('canvas').getContext('webgl'),e=g&&g.getExtension('WEBGL_debug_renderer_info'),n=g?String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)):'';g&&g.getExtension('WEBGL_lose_context')?.loseContext();return n}catch(_){return''}})(),softGL=/swiftshader|llvmpipe|software|basic render/i.test(gpu),weakGL=softGL||/intel/i.test(gpu)&&(devicePixelRatio||1)>=1.75;
-const R=new T.WebGLRenderer({canvas:$('c'),antialias:!weakGL,powerPreference:'high-performance'}); const DPR=devicePixelRatio||1,maxPR=()=>Math.min(DPR,2.5,Math.max(1,Math.sqrt(3.4e6/(innerWidth*innerHeight)))),minPR=()=>Math.min(DPR,(innerWidth<700?1.6:1)*(pace.low?.75:1));const pace={n:-25,t:0,was:0,undo:null,done:false,low:softGL};let qual=softGL?.8:1,PR=maxPR();R.setPixelRatio(PR);
+const gpu=(()=>{try{const g=document.createElement('canvas').getContext('webgl'),e=g&&g.getExtension('WEBGL_debug_renderer_info'),n=g?String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)):'';g&&g.getExtension('WEBGL_lose_context')?.loseContext();return n}catch(_){return''}})(),softGL=/swiftshader|llvmpipe|software|basic render/i.test(gpu),weakGL=softGL;
+const R=new T.WebGLRenderer({canvas:$('c'),antialias:!weakGL,powerPreference:'high-performance'}); const DPR=devicePixelRatio||1,maxPR=()=>Math.min(DPR,2.5,Math.max(1,Math.sqrt(3.4e6/(innerWidth*innerHeight)))),minPR=()=>Math.min(DPR,(innerWidth<700?1.6:DPR>=1.75?1.35:1)*(pace.low?.8:1));const pace={n:-25,t:0,was:0,undo:null,done:false,low:softGL};let qual=softGL?.9:1,PR=maxPR();R.setPixelRatio(PR);
 R.shadowMap.enabled=true; R.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene(), cam=new T.PerspectiveCamera(60,1,.5,700); scene.fog=new T.Fog(HORIZON,60,190);
 const sunDir=new T.Vector3(.35,.24,-.88).normalize(), keyDir=new T.Vector3(-.72,.78,.5).normalize();
@@ -131,7 +131,7 @@ const soft=(a,b)=>tex(64,64,g=>{const q=g.createRadialGradient(32,32,2,32,32,31)
 const CEL='float cq=dot(reflectedLight.directDiffuse,vec3(1.))/max(.003,dot(diffuseColor.rgb,vec3(1.)));outgoingLight=diffuseColor.rgb*mix(SHADE,vec3(1.03,1.,.97),smoothstep(.27,.30,cq))+emissive*.35;\n#include <output_fragment>';
 const cel=(m,shade='vec3(.62,.62,.80)',pre,key='')=>{m.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#include <output_fragment>',CEL.replace('SHADE',shade));pre&&pre(q)};m.customProgramCacheKey=()=>'cel'+shade+key;return m};
 const mat=(c,o={})=>cel(new T.MeshLambertMaterial({color:c,flatShading:true,...o})), gloss=(c,o={})=>{const{specular,shininess,...k}=o;return cel(new T.MeshLambertMaterial({color:c,...k}))};
-const INK=0x2b2352, inkM=(w,at,pre,key='')=>{const m=new T.MeshBasicMaterial({color:INK,side:1});m.onBeforeCompile=q=>{q.vertexShader=(at==='normal'?'':'attribute vec3 '+at+';\n')+q.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+'+at+'*'+w+';');pre&&pre(q)};m.customProgramCacheKey=()=>'ink'+w+at+key;return m};
+const INK=0x2b2352, OUTLINES=false, inkM=(w,at,pre,key='')=>{const m=new T.MeshBasicMaterial({color:INK,side:1});m.visible=OUTLINES;m.onBeforeCompile=q=>{q.vertexShader=(at==='normal'?'':'attribute vec3 '+at+';\n')+q.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+'+at+'*'+w+';');pre&&pre(q)};m.customProgramCacheKey=()=>'ink'+w+at+key;return m};
 const M={rock:mat(0xffffff,{vertexColors:true}),moss:mat(0x6fa14e),wood:mat(0xa8632f,{map:plankT}),dark:mat(0x6a4024,{map:plankT}),deck:mat(0xdba566,{map:plankT}),sail:mat(0xfff0d2,{flatShading:false,side:2,map:sailT()}),mark:mat(0xfff0d2,{flatShading:false,side:2,map:sailT('#8e2f24')}),red:mat(0xd2442f,{side:2}),bsail:mat(0xc33a2b,{flatShading:false,side:2,map:sailT()}),bmark:mat(0xc33a2b,{flatShading:false,side:2,map:sailT('#1b1216')}),black:mat(0x2a2530,{side:2}),bhull:mat(0x4a4150,{map:plankT}),
  skin:gloss(0xf0b18a,{specular:0x332218,emissive:0x2a120a}),lip:gloss(0xd2504a),hair:gloss(0xe8432c,{specular:0xffa060,shininess:26,emissive:0x3a0a04}),coral:mat(0xff6b57),shell:gloss(0xff8f78,{flatShading:true}),pearl:gloss(0xfff3da,{emissive:0x8a7050,shininess:90,specular:0xffffff}),gold:gloss(0xffc548,{emissive:0x5a3600,shininess:80,specular:0xfff0b0,flatShading:true}),eye:gloss(0x12343a,{shininess:120,specular:0xffffff}),white:mat(0xffffff),
  tail:gloss(0xffffff,{vertexColors:true,map:scaleT,specular:0xaaffe0,shininess:55,emissive:0x04302c}),fin:gloss(0x7df0cf,{side:2,specular:0xffffff,emissive:0x0c5a50,transparent:true,opacity:.92}),iron:mat(0x33323a),lamp:new T.MeshBasicMaterial({color:0xffe08a}),leaf:mat(0x5fa348,{side:2}),leaf2:mat(0x86b84e,{side:2}),sand:mat(0xffffff,{vertexColors:true}),rope:mat(0x5a4330)};
@@ -238,7 +238,7 @@ const hairU={value:0}, lagU={value:new T.Vector3()};
 // Soft shading with a glowing rim, so curves read clearly against the sea
 const SW='#include <begin_vertex>\nfloat hk=max(0.,1.46-position.y);float h2=hk*hk;transformed.x+=lag.x*h2+(sin(ht*1.25-hk*2.1+position.x*1.6)*.075+sin(ht*.8-hk*1.3+position.z*3.)*.05)*hk;transformed.z+=lag.z*h2+sin(ht*1.05-hk*1.9+position.x*2.4)*.07*hk;';
 const sway=q=>{q.uniforms.ht=hairU;q.uniforms.lag=lagU;q.vertexShader='uniform float ht;uniform vec3 lag;\n'+(q.vertexShader.includes('vec3 transformed=position')?q.vertexShader.replace(/(vec3 transformed=position[^;]*;)/,'$1'+SW.slice(SW.indexOf('float hk'))):q.vertexShader.replace('#include <begin_vertex>',SW))};
-const flat=(c,shade,o={},pre,key='')=>{const m=new T.MeshLambertMaterial({color:c,side:2,...o});m.onBeforeCompile=q=>{q.fragmentShader='float cSh=0.;\n'+q.fragmentShader.replace('#include <output_fragment>','float cq=dot(normalize(normal),vec3(-.50,.60,.62))+cSh,cw=.030;outgoingLight=diffuseColor.rgb*mix('+shade+',vec3(1.),smoothstep(.12-cw,.12+cw,cq));\n#include <output_fragment>');pre&&pre(q)};m.customProgramCacheKey=()=>'hero'+shade+key;return m};
+const flat=(c,shade,o={},pre,key='')=>{const m=new T.MeshLambertMaterial({color:c,side:2,...o});m.onBeforeCompile=q=>{q.fragmentShader='float cSh=0.;\n'+q.fragmentShader.replace('#include <output_fragment>','float cq=dot(normalize(normal),vec3(-.50,.60,.62))+cSh,cw=.030;outgoingLight=diffuseColor.rgb*mix('+shade+',vec3(1.),smoothstep(.12-cw,.12+cw,cq));{float rm=1.-abs(normalize(normal).z);outgoingLight*=mix(vec3(1.),vec3(.80,.84,.94),smoothstep(.58,.80,rm)*.75);}\n#include <output_fragment>');pre&&pre(q)};m.customProgramCacheKey=()=>'hero'+shade+key;return m};
 const C={skin:flat(0x5fcdfc,'vec3(.74,.76,.90)'),suit:flat(0xf4b0e0,'vec3(.86,.78,.92)'),hair:flat(0xffffff,'vec3(.78,.82,.90)',{vertexColors:true},sway,'h'),tail:flat(0xffffff,'vec3(.84,.78,.93)',{vertexColors:true}),rib:flat(0xffffff,'vec3(.93,.88,.97)',{vertexColors:true})};
 const inkB=inkM('.0125','normal'), inkF=inkM('.007','normal'), inkH=inkM('.0075','normal',sway,'h');
 // A smooth grid surface: f(u,v) gives a point; call set() again to reshape it
@@ -297,7 +297,7 @@ const faceU={blink:{value:0},gaze:{value:new T.Vector2()},sing:{value:0}};
 const suitM=flat(0xffffff,'vec3(.84,.78,.93)',{},q=>{Object.assign(q.uniforms,{blink:faceU.blink,gaze:faceU.gaze,sing:faceU.sing});q.vertexShader='varying vec3 vL;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvL=position;');q.fragmentShader='varying vec3 vL;uniform float blink,sing;uniform vec2 gaze;float seg(vec2 p,vec2 a,vec2 b,float r0,float r1){vec2 d=b-a;float h=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*h)-mix(r0,r1,h);}\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  {float ax=abs(vL.x),tt=dot(vec3(ax,vL.yz)-vec3(.252,1.030,-.030),vec3(.7660,-.6428,0.)),e;
  e=.925+.022*abs(sin(atan(vL.x,vL.z+.03)*8.))-.03*smoothstep(0.,.2,-vL.z)-vL.y;if(vL.y>.45||ax>.5){float an=atan(vL.z+.03,dot(vec2(ax-.252,vL.y-1.030),vec2(.6428,.7660))),e2=min(tt-.175+.020*abs(sin(an*3.)),0.955+.018*abs(sin(an*3.))-tt);e=mix(e,e2,smoothstep(.232,.285,ax));}
- float w=fwidth(e)*.7+.0003;diffuseColor.rgb=mix(vec3(.373,.804,.988),vec3(.957,.69,.878),smoothstep(-w,w,e));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.169,.137,.322),1.-smoothstep(.0028,.0028+w,abs(e)));
+ float w=fwidth(e)*.7+.0003;diffuseColor.rgb=mix(vec3(.373,.804,.988),vec3(.957,.69,.878),smoothstep(-w,w,e));
  cSh=-1.5*smoothstep(1.165,1.18,vL.y+vL.z*.35)*(1.-smoothstep(1.29,1.305,vL.y-max(0.,.04-vL.z)*.9))*step(ax,.12);}`)},'body');
 const bodyM=new T.SkinnedMesh(bodyG,suitM), bodyI=new T.SkinnedMesh(bodyG,inkM('.0055','inkn'));for(const o of[bodyM,bodyI]){o.frustumCulled=false;body.add(o);o.bind(skel,new T.Matrix4())}bodyM.castShadow=true;
 // Her head: MakeHuman's CC0 head (all quads, loops around the eyes, mouth and nose folds) reshaped into Yunoire.
@@ -316,7 +316,7 @@ const FACE={p:"iPwKWxgItfwBWykIt/wxWykI8vwpWzwI1vxQWzQIGv1IW0kIWvwJWwYIffwuWxMIk
  const skinM=flat(0x5fcdfc,'vec3(.70,.76,.93)',{},q=>{U_(q);q.vertexShader=q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+MOVE+'vL=position;vM=mk;');Object.assign(q.uniforms,{gaze:faceU.gaze});q.fragmentShader='varying vec3 vL,vM;uniform float blink,sing;uniform vec2 gaze;float seg(vec2 p,vec2 a,vec2 b,float r0,float r1){vec2 d=b-a;float h=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*h)-mix(r0,r1,h);}\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  {float ax=abs(vL.x),tt=dot(vec3(ax,vL.yz)-vec3(.252,1.030,-.030),vec3(.7660,-.6428,0.)),e;
  e=.925+.022*abs(sin(atan(vL.x,vL.z+.03)*8.))-.03*smoothstep(0.,.2,-vL.z)-vL.y;if(vL.y>.45||ax>.5){float an=atan(vL.z+.03,dot(vec2(ax-.252,vL.y-1.030),vec2(.6428,.7660))),e2=min(tt-.175+.020*abs(sin(an*3.)),0.955+.018*abs(sin(an*3.))-tt);e=mix(e,e2,smoothstep(.232,.285,ax));}
- float w=fwidth(e)*.7+.0003;diffuseColor.rgb=mix(vec3(.373,.804,.988),vec3(.957,.69,.878),smoothstep(-w,w,e));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.169,.137,.322),1.-smoothstep(.0028,.0028+w,abs(e)));}
+ float w=fwidth(e)*.7+.0003;diffuseColor.rgb=mix(vec3(.373,.804,.988),vec3(.957,.69,.878),smoothstep(-w,w,e));}
  {vec2 p=vec2(abs(vL.x),vL.y);float f=step(.03,vL.z)*step(1.27,vL.y),w=fwidth(p.y)*.8+.0003;
  float col=seg(p,vec2(.0360,1.0585),vec2(.1500,1.0800),.0016,.0006);col=min(col,seg(p,vec2(.0125,1.0720),vec2(.0050,1.0600),.0014,.0006));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.62,.90),step(-.02,vL.z)*(1.-smoothstep(-w,w,col))*.85);
  vec3 ink=vec3(.085,.055,.17),line=vec3(.10,.27,.52);
@@ -435,7 +435,7 @@ const spine=Array.from({length:TR+1},()=>[0,0,0,0]);
 // Tail fins: two long ribbons, each point trailing the one before
 const fluke=new T.Group();mer.add(fluke);
 const RN=44,FP=5,FW=.98,VS=[0,.022],FT=[-1,-1];for(let k=0;k<FP;k++)for(const f of[k?.0:.115,.13,.3,.5,.7,.87,k<FP-1?1:.885]){VS.push((k+f)/FP);FT.push(k)}VS.push(.978,1);FT.push(-1,-1);
-const ribs=[-1,1].map(s=>{const n=VS.length-1,o=sheet(RN,n,null,C.rib,fluke,null,VS);o.tint((k,u,v)=>{const p=FT[Math.round(v*n)];k.set(p<0||u>.985?INK:p%2?0xf6c6e8:0xfcdcf2)});return{s,o}});
+const ribs=[-1,1].map(s=>{const n=VS.length-1,o=sheet(RN,n,null,C.rib,fluke,null,VS);o.tint((k,u,v)=>{const p=FT[Math.round(v*n)];k.set(p<0||u>.985?0xffeefa:p%2?0xf6c6e8:0xfcdcf2)});return{s,o}});
 // ---------- Tail: a simulated spine, for every animation ----------
 // Muscles drive a wave that travels from hip to fluke and grows on the way, as in dolphins; the tail beats faster, not wider, at speed.
 // Water does the rest: it resists sideways motion far more than sliding, so the tail lags in turns, trails, recoils and settles by itself.
@@ -556,7 +556,7 @@ function nextLevel(){S.level++;S.best=Math.max(S.best,S.level);S.done=0;S.hp=3;S
 const bitG=box(1.5,.3,.6), ballG=new T.SphereGeometry(1,12,8), planks=M.wood;
 const spr=o=>new T.SpriteMaterial({transparent:true,depthWrite:false,...o});
 const white=spr({map:soft('rgba(255,255,250,.95)','rgba(244,255,250,.6)'),opacity:.85}), spark=spr({map:soft('rgba(255,244,205,1)','rgba(255,205,110,.35)'),blending:2});
-const bubble=spr({map:tex(64,64,g=>{const q=g.createRadialGradient(26,24,4,32,32,28);q.addColorStop(0,'rgba(225,255,255,.55)');q.addColorStop(.7,'rgba(110,215,250,.45)');q.addColorStop(1,'rgba(245,175,225,.95)');g.fillStyle=q;g.beginPath();g.arc(32,32,27,0,7);g.fill();g.strokeStyle='#2c2470';g.lineWidth=2.5;g.stroke();g.fillStyle='#fff';g.beginPath();g.ellipse(23,22,7,5,-.7,0,7);g.fill()})});
+const bubble=spr({map:tex(128,128,g=>{g.scale(2,2);const q=g.createRadialGradient(26,24,4,32,32,28);q.addColorStop(0,'rgba(225,255,255,.55)');q.addColorStop(.7,'rgba(110,215,250,.45)');q.addColorStop(1,'rgba(245,175,225,.95)');g.fillStyle=q;g.beginPath();g.arc(32,32,27,0,7);g.fill();g.strokeStyle='rgba(235,255,255,.85)';g.lineWidth=1.6;g.stroke();g.fillStyle='#fff';g.beginPath();g.ellipse(23,22,7,5,-.7,0,7);g.fill()})});
 const notes=['\u266a','\u266b'].map(c=>spr({map:tex(64,64,g=>{g.font='54px serif';g.textAlign='center';g.textBaseline='middle';g.shadowColor='#ffb14a';g.shadowBlur=9;g.fillStyle='#fff3cf';g.fillText(c,32,34)}),blending:2}));
 function burst(x,y,z,n,pow,m=white,size=.4,up=0){for(let i=0;i<n&&bits.length<240;i++){const sp=m.isSpriteMaterial,o=sp?new T.Sprite(m):mesh(bitG,m);o.position.set(x,y,z);o.scale.setScalar(.01);scene.add(o);const a=rnd(0,6.28),v=rnd(.2,1)*pow;bits.push({o,x:Math.sin(a)*v*.6,y:rnd(.5,1)*pow,z:Math.cos(a)*v*.6,l:1,s:rnd(.5,1)*size*(sp?2.4:1),sp,up})}}
 let crate;function makeCrate(){if(!crate){const g=new T.Group();mesh(box(1.4,1.4,1.4),M.deck,0,0,0,g);for(const s of[-1,1])for(const q of[-1,1]){mesh(box(1.56,.2,.2),M.dark,0,s*.68,q*.68,g);mesh(box(.2,1.56,.2),M.dark,s*.68,0,q*.68,g);mesh(box(.2,.2,1.56),M.dark,s*.68,q*.68,0,g)}mesh(box(.5,.5,1.5),M.gold,0,0,0,g);for(let i=0;i<6;i++)mesh(new T.IcosahedronGeometry(.24,0),i%3?M.gold:M.pearl,Math.sin(i)*.36,.78,Math.cos(i*2)*.36,g);crate=merge(g)}const g=new T.Group();for(const c of crate.children)g.add(c.clone());return g}
@@ -657,7 +657,7 @@ function draw(dt){const t=S.t,title=S.mode==='start';hairU.value=t;
  for(const g of gulls){const a=t*g.v+g.p;g.g.position.set(Math.sin(a)*g.r,g.h+Math.sin(t*.7+g.p)*1.5,Math.cos(a)*g.r);g.g.rotation.set(0,a+Math.PI/2,-.3);const f=Math.sin(t*6+g.p)*(.25+.3*(Math.sin(t*.8+g.p)>0));g.w[0].rotation.z=-f;g.w[1].rotation.z=f}
  palms.forEach((p,i)=>{p.rotation.z=Math.sin(t*1.1+i)*.05;p.rotation.x=Math.sin(t*.8+i*2)*.04});
  for(const s of ships){const f=s.g.userData.f;if(f){const p=f.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(p.getX(i)*2.6-t*7)*.2*p.getX(i));p.needsUpdate=true}}
- if((me.dive>.4||title)&&Math.random()<dt*(title?1.6:7))burst(me.x+rnd(-1.6,1.6),wave(me.x,me.z)+(title?rnd(.5,3):-1),me.z+rnd(-1,1),1,1.3,bubble,.2,1);
+ if((me.dive>.4||title)&&Math.random()<dt*(title?1.6:7))burst(me.x+(title?(Math.random()<.5?-1:1)*rnd(1.5,2.6):rnd(-1.6,1.6)),wave(me.x,me.z)+(title?rnd(-.4,1.6):-1),me.z+(title?rnd(.6,1.6):rnd(-1,1)),1,title?.7:1.3,bubble,.2,1);
  if(me.sing>.3&&Math.random()<dt*5)burst(me.x+rnd(-.6,.6),wave(me.x,me.z)+3.4,me.z,1,2.4,notes[Math.random()*2|0],.62,1);
  for(const s of ships)if(s.lured&&!s.sink&&Math.random()<dt*9)burst(s.x+rnd(-2,2),rnd(3,7),s.z+rnd(-3,3),1,1.6,spark,.5,1);
  for(const l of loot)if(Math.random()<dt*2)burst(l.x,wave(l.x,l.z)+1.4,l.z,1,1.6,spark,.35,1);
@@ -694,7 +694,7 @@ function draw(dt){const t=S.t,title=S.mode==='start';hairU.value=t;
  cam.position.set(cx+rnd(-1,1)*shake*.4,cy0+rnd(-1,1)*shake*.4,cz);cam.lookAt(me.x+Math.sin(camYaw)*7,ty0,me.z+Math.cos(camYaw)*7);
  sky.position.copy(cam.position);glow.position.copy(cam.position).addScaledVector(sunDir,300);far.position.set(cam.position.x,0,cam.position.z);
  {const fx=Math.round((me.x+Math.sin(camYaw)*20)/2)*2,fz=Math.round((me.z+Math.cos(camYaw)*20)/2)*2;key.target.position.set(fx,0,fz);key.position.copy(keyDir).multiplyScalar(90).add(key.target.position)}
- drawSea();cam.updateMatrixWorld();if(S.mode==='play')tags();R.render(scene,cam)}
+ drawSea();cam.updateMatrixWorld();if(S.mode==='play')tags();present()}
 
 // ---------- Screens ----------
 function items(){$('s2').textContent=S.salvage;const L=[['horn','Coral horn','Your song carries farther.',3+S.up.horn*2,3],['pearl','Pearl lights','You can sing for longer.',3+S.up.pearl*2,3],['reef','Reef seed','Raise a new rock anywhere you like.',4,99]];
@@ -716,6 +716,17 @@ const size=()=>{PR=Math.max(minPR(),maxPR()*qual);R.setPixelRatio(PR);R.setSize(
 
 // Speed: watch the real time between frames and give up a little sharpness, then shadows, only while that actually helps
 let last=0;
+const fx={rt:null};
+function present(){if(!weakGL){R.render(scene,cam);return}
+ const w=R.domElement.width,h=R.domElement.height;if(!fx.rt){fx.rt=new T.WebGLRenderTarget(w,h);fx.cam=new T.OrthographicCamera(-1,1,1,-1,0,1);fx.sc=new T.Scene();
+  fx.u={m:{value:fx.rt.texture},p:{value:new T.Vector2(1/w,1/h)}};fx.sc.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:fx.u,depthTest:false,depthWrite:false,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader:`varying vec2 v;uniform sampler2D m;uniform vec2 p;float L(vec3 c){return dot(c,vec3(.3,.59,.11));}
+void main(){vec3 c=texture2D(m,v).rgb;float a=L(texture2D(m,v+vec2(-1.,-1.)*p).rgb),b=L(texture2D(m,v+vec2(1.,-1.)*p).rgb),d=L(texture2D(m,v+vec2(-1.,1.)*p).rgb),e=L(texture2D(m,v+p).rgb),o=L(c),lo=min(o,min(min(a,b),min(d,e))),hi=max(o,max(max(a,b),max(d,e)));
+ if(hi-lo<max(.03,hi*.08)){gl_FragColor=vec4(c,1.);return;}
+ vec2 r=vec2(-((a+b)-(d+e)),(a+d)-(b+e));float k=1./(min(abs(r.x),abs(r.y))+max((a+b+d+e)*.03125,.0078));r=clamp(r*k,-8.,8.)*p;
+ vec3 A=.5*(texture2D(m,v-r/6.).rgb+texture2D(m,v+r/6.).rgb),B=A*.5+.25*(texture2D(m,v-r*.5).rgb+texture2D(m,v+r*.5).rgb);float q=L(B);gl_FragColor=vec4(q<lo||q>hi?A:B,1.);}`})))}
+ if(fx.rt.width!==w||fx.rt.height!==h){fx.rt.setSize(w,h);fx.u.p.value.set(1/w,1/h)}
+ R.setRenderTarget(fx.rt);R.render(scene,cam);R.setRenderTarget(null);const au=R.shadowMap.autoUpdate;R.render(fx.sc,fx.cam)}
 function setQ(q){qual=q;PR=Math.max(minPR(),maxPR()*q);R.setPixelRatio(PR);R.setSize(innerWidth,innerHeight,false)}
 function watchPace(ms){if(ms>1500)return;if(++pace.n<=0)return;pace.t+=ms;if(pace.n<40&&pace.t<2500)return;const a=pace.t/pace.n;pace.n=-4;pace.t=0;if(pace.done){if(a>50&&!pace.low)pace.done=false;else return}
  if(pace.undo&&a>pace.was*.93&&a<45){pace.undo();pace.done=true;return}   // no faster: the limit is the screen or battery saver, so put the detail back
@@ -732,7 +743,7 @@ function boot(d){try{if(!d||d.wrecks==null)d=JSON.parse(localStorage.getItem(KEY
  $('go').disabled=false;$('go').textContent=S.level>1?'Continue level '+S.level:'Start singing';document.querySelector('#start .over').hidden=S.level<2;requestAnimationFrame(loop)}
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(data);
 hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data);
-window.game={pace,setQ,watchPace,shadow:()=>key.castShadow,pr:()=>PR,idle,faceU,tl,arms,bones,head:()=>headG,sw:v=>{swP=v},cy:v=>{camYaw=v;cy0=null},yaw:()=>camYaw,hair:drawHair,hand:()=>hands[1],cam,look3:(x,y,z,tx,ty,tz)=>{cam.position.set(x,y,z);cam.lookAt(tx,ty,tz);cam.updateMatrixWorld();R.render(scene,cam)},body,mer,info:()=>JSON.stringify(R.info.render),S,me,TUNE,K,step,draw,rocks,get ships(){return ships},get balls(){return balls},rules,set(L){S.level=L;S.done=0;Q=rules(L);clearSea();S.hp=3;restock();hud()}};
+window.game={pace,setQ,watchPace,shadow:()=>key.castShadow,pr:()=>PR,idle,faceU,tl,arms,bones,head:()=>headG,sw:v=>{swP=v},cy:v=>{camYaw=v;cy0=null},yaw:()=>camYaw,hair:drawHair,hand:()=>hands[1],cam,look3:(x,y,z,tx,ty,tz)=>{cam.position.set(x,y,z);cam.lookAt(tx,ty,tz);cam.updateMatrixWorld();present()},body,mer,info:()=>JSON.stringify(R.info.render),S,me,TUNE,K,step,draw,rocks,get ships(){return ships},get balls(){return balls},rules,set(L){S.level=L;S.done=0;Q=rules(L);clearSea();S.hp=3;restock();hud()}};
 }
 </script>
 </body></html>
