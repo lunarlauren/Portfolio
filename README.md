@@ -245,7 +245,8 @@ The shipped Hoylu **Mobile Insights** case study now opens with the design audie
 
 | To change… | Edit |
 | --- | --- |
-| Story, choices, endings, screens | `public/playseafoam/index.html` |
+| What anyone says | `public/playseafoam/script.js` (plain text; how to edit it is at the top) |
+| Order of scenes, choices, endings, screens | `public/playseafoam/index.html` |
 | Colours, type, layout | `public/playseafoam/vn-stage.css` (lettering and glossy buttons follow watchseafoam.com) |
 | Painted room and sea backdrops | `public/playseafoam/scenery.js` |
 | Character cut-outs, tarot cards, skies, fonts | `public/playseafoam/art/` (from the Seafoam repo). To add someone new, put a trimmed cut-out there and list them in `portraits` and `figures` in `index.html` |

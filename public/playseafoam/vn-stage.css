@@ -145,6 +145,7 @@ body[data-view=menu] .intro{position:relative}
 [data-who=Alex]{--who:#fff6a8}[data-who=Yunoire]{--who:#6ff3ee}[data-who=Jack]{--who:#c9a9ff}[data-who=Charlotte]{--who:#ff8ddf}[data-who=Apollo]{--who:#ff7d86}
 .vn-speaker{position:absolute;left:18px;top:0;translate:0 -52%;padding:6px 18px 7px;border-radius:999px;background:linear-gradient(#fff9,#fff0 50%),var(--who);color:#140629;font:400 15px/1.35 Michroma,sans-serif;box-shadow:0 3px 0 #030a1a}
 .vn-line{margin:0 0 14px;font-size:clamp(18px,1.7vw,22px);font-weight:600;line-height:1.42;white-space:pre-wrap;text-wrap:pretty}
+.told .vn-speaker{display:none}.told .vn-line{font-style:italic;font-weight:500;color:var(--ice)}.told{padding-top:18px}
 .vn-choices{display:grid;gap:8px}
 .vn-choices.one{justify-items:end}
 .vn-choice{border-radius:14px;min-height:50px;padding:10px 16px;font-size:16px;font-weight:700;background:linear-gradient(#2c2f8c,#1d1f63);border-color:#b48bff99}
