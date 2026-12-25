@@ -2,6 +2,15 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-25, her profile
+
+- From the side her face was nearly flat: hardly any nose, lips and chin on one line, a boxy jaw, and a bumpy ledge above the brows. It now has a rounded forehead, a dip at the bridge, a small upturned nose, lips that sit behind the line from nose to chin, a smaller chin, and a jaw that climbs to the throat.
+- Done in `hands/upper.py` ("her profile"): `zT` lists the depth of the midline at each height, so that is the place to adjust it. Almost all of it is depth only, because eyes, brows and lips are drawn on from the front; that is why her front view is unchanged. The forehead must start curving just above the iris (1.469): lower tips the iris forward, higher hooks the inner brow.
+- New check: `prof.py`, her head large from both sides, three-quarter, above and below, singing and with eyes shut.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3 and 5 at 4/4 (level 8 at 3/4); board ends 'dive', 3; same mesh size, about 113,000 triangles, hair 1.4 ms, frame rate level with the old build when run in turn. The show's art could not be opened in this run, so this follows the written description.
+
+Known weak spots: in profile the long hair still starts as a thick straight slab behind the ear; its tips fray into thin strings when seen from the side under water; a small shaded nick can show at one armpit; the lower ear point has a jagged edge up close. `tread.py` leaves its first close-up blank now and then: that is the script resizing the window, not the game.
+
 ## 2026-12-25, Aeterra's two moons
 
 - Story facts from Lauren: the world is Aeterra; it is tidally locked to its star, so this side is always dark, and it has two moons. Never add daylight or a sun, and never remove a moon.
