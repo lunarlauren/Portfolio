@@ -17,6 +17,37 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-25 · The phone menu reads as a layer you can close
+Principle: a disclosure menu should show its state and its way out; the
+GOV.UK Design System's header and service navigation give the menu button a
+chevron that flips with aria-expanded, and keep the button's name stable
+("Menu") so screen readers hear the state, not a new label. Problem shown:
+at 1040px and narrower, the open menu looked the same as the closed one apart
+from the panel (the button still read "Menu" with no cue), the page below
+stayed at full strength, and a tap "outside" landed on whatever sat under
+it: in a 390x844 test the tap that closed the menu also hit a journey
+figcaption. hoylu.com could not be fetched this run (permission requests
+went unanswered), so no copy or claims change.
+- styles.css: the Menu button gets a caret that points down when closed and
+  up when open, plus a light blue fill while open; the page below the open
+  panel dims (fades in, no motion under reduced motion; turned off in
+  Windows contrast themes so the page isn't blanked). At 400px and below
+  the button's padding is trimmed and under 341px the caret is dropped, so
+  the header stays on one line at 320px. ?v=v5-68.
+- script.js: a tap on the dimmed area closes the menu without reaching the
+  page underneath. Escape, a chosen link and the button still close it as
+  before. ?v=v5-22.
+- Checked: screenshots of the open menu at 390x844 (normal and reduced
+  motion) and 820x1180; tap on the dimmed page closes it (aria-expanded
+  false) with the scroll position kept; a menu link still lands FAQ's
+  heading under the header; Escape closes it. Header widths at 320, 360,
+  601, 700 and 1040px: no overflow (320 overflowed by 17px on the first try,
+  fixed by the padding trim). Scrolled the whole page forward and back at
+  1440x900 and 390x844 (touch), normal and reduced motion: back at scrollY 0,
+  no console errors, no horizontal overflow; desktop header unchanged
+  (button hidden above 1040px). axe-core: no violations at 1440 or 390.
+  check-content passes.
+
 ## 2026-12-25 · Customer results lead with Swinerton's 20-40%, not "Since 2020"
 Principle: a results row persuades through specific, measured outcomes;
 B2B proof works best as "hard numbers" with a link to the full story

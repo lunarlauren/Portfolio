@@ -261,7 +261,27 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   .site-nav a:not(.btn) { padding-inline: 8px; }
   .site-nav a:not(.btn)::after { display: none; }
   .site-nav .btn { margin-top: 6px; }
+  /* Open menu: the page below dims, so the panel reads as a layer to close,
+     and a tap on the dimmed page closes it (script.js) instead of hitting a
+     link underneath. The caret on the button turns with the menu's state. */
+  .site-nav.open::after {
+    content: ""; position: absolute; top: calc(100% + 1px); left: 0; right: 0;
+    height: 100vh; background: rgba(14, 18, 32, .6);
+    animation: fade-in .25s ease both;
+  }
+  .nav-toggle { gap: 10px; }
+  .nav-toggle::after {
+    content: ""; width: 7px; height: 7px; margin-top: -4px;
+    border: solid currentColor; border-width: 0 2px 2px 0;
+    transform: rotate(45deg); transition: transform .2s var(--ease), margin .2s var(--ease);
+  }
+  .nav-toggle[aria-expanded="true"] { background: rgba(96, 130, 250, .16); }
+  .nav-toggle[aria-expanded="true"]::after { margin-top: 4px; transform: rotate(-135deg); }
 }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@media (forced-colors: active) { .site-nav.open::after { display: none; } }
+@media (max-width: 400px) { .nav-toggle { gap: 8px; padding-inline: 12px; } }
+@media (max-width: 340px) { .nav-toggle::after { display: none; } }   /* the smallest phones keep the header on one line */
 
 
 /* =============================================================================

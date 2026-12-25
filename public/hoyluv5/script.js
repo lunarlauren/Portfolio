@@ -215,6 +215,12 @@ if (toggle && nav) {
   });
   // Choosing a link closes the menu.
   nav.addEventListener("click", event => {
+    // A tap on the dimmed page below the panel (the nav's ::after) closes it.
+    if (event.target === nav && event.clientY > nav.getBoundingClientRect().bottom) {
+      nav.classList.remove("open");
+      toggle.setAttribute("aria-expanded", "false");
+      return;
+    }
     if (event.target.closest("a")) {
       nav.classList.remove("open");
       toggle.setAttribute("aria-expanded", "false");
