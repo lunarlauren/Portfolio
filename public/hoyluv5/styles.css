@@ -718,7 +718,15 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 /* The pills sit over the drawing's box but outside it in the markup, so the
    drawing's soft faded edge never fades or clips them; they always read. */
 .art-tags { position: absolute; z-index: 3; inset: 1% 0 3% calc(var(--edge, 0px) + var(--content, 100vw) * .38); pointer-events: none; }
-@media (max-width: 960px) and (min-height: 501px) { .art-tags { display: none; } }   /* phones: the pinned text explains each chapter */
+/* Phones: the pinned text explains each chapter, so labels stay off, except
+   on the two chapters that share the wide site frame ("mark it done", "rain
+   stops the pour"; script.js, phoneLabel), whose one change is too small to
+   see at phone size. The box matches the drawing's (.stage-art on phones). */
+@media (max-width: 960px) and (min-height: 501px) {
+  .art-tags { inset: 34px 0 auto; height: calc(var(--art-h) - 38px); }
+  .art-tags .art-tag:not(.on-phone) { display: none; }
+  .art-tags .art-tag.on-phone { padding: 5px 10px 5px 9px; font-size: 12px; }
+}
 
 /* Labels ("Weather logged", "Trades collide here"): a pill with a coloured
    dot; the colour comes from script.js (--tag). They pop up after the camera

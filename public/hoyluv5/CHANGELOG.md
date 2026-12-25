@@ -17,6 +17,39 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-25 · Phones: "Level 2 ready" and "Weather logged" show in the drawing
+Principle: in scrollytelling the picture must show what the words claim, and
+on phones a detail that can't be read at 390x844 is cut or brought closer
+(TRAJECTORY.md principle 4, "Phones first"). Problem shown: chapters 4-6
+share one wide site frame on phones (pass 8, calmer camera), so in "Mark it
+done" and "Rain stops the pour" the one change is a few pixels: at 390x844
+the drawing showed the same small building three times, and nothing in it
+said "Level 2 ready" or "weather". Desktop names each change with a label,
+but phones hid every label (styles.css §10). hoylu.com could not be fetched
+this run (fetch permission unanswered), so this is a picture fix with no new
+copy or claims.
+- script.js: a phoneLabel flag on the two scenes that share the wide frame
+  (scenes 3 and 4, chapters 5 and 6). Their existing labels also show on
+  phones; every other phone chapter stays label-free because its frame is
+  already close on its subject. On phones the pill keeps clear of the right
+  edge only (there is no chapter picker there) and stays above the fade over
+  the words (72% of the room above them). ?v=v5-28.
+- styles.css §10: on phones the label layer matches the drawing box under
+  the rail, shows only those two pills, at 12px. Landscape phones (height
+  500px or less) keep labels off, as before. ?v=v5-73.
+- Pass 8's shared frame is unchanged: the camera still holds still across
+  chapters 4-6; only the label changes.
+- Checked (screenshots inspected): chapters 4-7 at 390x844, and chapters 5
+  and 6 at 375x667, 360x740, 430x932, 820x1180 and 390x844 with reduced
+  motion: "Level 2 ready" sits on the Level 2 band beside the tablet,
+  "Weather logged" beside the foreman's phone, both readable and above the
+  words; chapters 4 and 7 show no label. 844x390 landscape: labels stay
+  hidden. 1440x900: chapters 1-9 look as before. Wheel-scrolled the journey
+  forward and back at 1440x900, 390x844 (with and without reduced motion),
+  375x667, 360x740, 430x932, 820x1180 and 844x390: every scene activates
+  both ways, no console errors, no horizontal overflow. axe-core: no
+  violations at 1440x900 and 390x844. check-content passes.
+
 ## 2026-12-25 · Walbridge's quote has a name, and says what it replaced
 Principle: a testimonial is believed when it is traceable to a real person
 and says something specific. "Make every quote traceable to a real person who
