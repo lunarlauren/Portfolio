@@ -2,6 +2,16 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-25, arms and elbows
+
+- Her arms were even pipes that broke in a hard corner at the elbow, worst in the swim stroke, where the glide was a stiff diamond. The elbow now bends in a curve, the arm is slimmest just above it, fuller on the forearm and tapers to the wrist, and in the glide her arms reach forward long and nearly straight.
+- How: a helper bone in each elbow (12 and 13) turns half as far as the forearm. The mesh is the same size.
+- Where to adjust it: `tgt_` in `hands/upper.py` is the arm's thickness from shoulder to wrist; `.175` in "a round elbow" how much of the arm shares the bend; `.030` in `drawArm` (`siren/arm2.js`) how far the elbow cuts the corner (more: rounder, too much: rubbery). Do not add back an extra stretch during the reach: longer arms with the hand in the same place is what forced the elbows out.
+- New check: `elbow.py`, her arms up close treading water, singing and through the swim stroke.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3, 5 and 8 at 4/4; board ends 'dive', 3; about 115,300 triangles as before, hair 1.4 ms, game speed 1.0 and frame rate level with the old build when run in turn.
+
+Known weak spots: from the front three-quarter and the side the hair ends can still part into a few narrow points; in the swim stroke the front hair reads as a ribbed helmet from ahead; a step shows on the suit at the hip where tail and torso meet; the inside of a tightly bent elbow has a small notch; the bare shoulder has a soft smudge at its far edge and a small shaded nick at one armpit; the front edge of the long hair is a straight line in profile. The show parts her hair to a sharp point high on the forehead, while the model has a round hairline.
+
 ## 2026-12-25, neck and jaw
 
 - Her whole neck was one dark, smudged tube that ended in a hard collar line on the chest, so the head looked stuck on. Neck, throat and chest are now one skin. As in the show's drawing, the chin throws a small pointed shadow with a crisp edge, and one clean split between light and shade runs down the side of the neck. The jaw line reads from every side, also from below.

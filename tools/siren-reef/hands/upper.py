@@ -109,11 +109,12 @@ for sd in(1,-1):
     t_=(P-Jm)@Dm; r_=P-Jm-np.outer(t_,Dm); rl=np.linalg.norm(r_,axis=1); ts=np.linspace(.10,1.0,31); ms=[]
     for q in ts:
         w_=np.nan_to_num(am*np.exp(-((t_-q)/.04)**2)*(rl<.13)*(P[:,0]*sd>.2)*np.isfinite(rl)); ms.append(np.nansum(w_*np.nan_to_num(rl))/max(w_.sum(),1e-9) or .05)
-    tgt_=np.interp(ts,[.10,.25,.40,.54,.65,.80,.95,1.0],[.084,.075,.068,.063,.060,.052,.043,.041])
+    # her arm's outline: full at the shoulder, slim just above the elbow, fuller again below it, then a long taper to the wrist
+    tgt_=PchipInterpolator([.10,.25,.40,.52,.58,.66,.74,.85,.95,1.0],[.085,.077,.069,.0600,.0605,.0650,.0600,.0490,.0415,.040])(ts)
     k_=np.interp(t_,ts,tgt_/np.array(ms)); w_=np.clip(am*1.2-.2,0,1)*ss(.10,.26,t_)*(rl<.13)
     rn=np.interp(t_,ts,tgt_); r2=r_*(1+(.35*k_+.65*rn/np.maximum(rl,1e-4)-1)*w_)[:,None]; dl=(r2-r_)*(w_>0)[:,None]; dl=np.where(np.isfinite(dl),dl,0); P+=dl; PB+=dl; PS+=dl
     # the wrist: the forearm closes to a rounded end that sits inside the hand, so no cut edge shows (the hand's half is in cut2.py)
-    t_=(P-Jm)@Dm; r_=P-Jm-np.outer(t_,Dm); rl=np.linalg.norm(r_,axis=1); wr=np.interp(t_,[.88,.93,.973,.990,1.005,1.03],[.0455,.0405,.0355,.0315,.0225,.010])
+    t_=(P-Jm)@Dm; r_=P-Jm-np.outer(t_,Dm); rl=np.linalg.norm(r_,axis=1); wr=np.interp(t_,[.88,.93,.973,.990,1.005,1.03],[.0450,.0402,.0355,.0315,.0225,.010])
     u_=ss(.88,.95,t_)*ss(.4,.7,am)*(rl<.13); dl=r_*((wr/np.maximum(rl,1e-4)-1)*u_)[:,None]; dl=np.where(np.isfinite(dl),dl,0); P+=dl; PB+=dl; PS+=dl
 if __name__=='__main__':
     tA=((np.abs(P[:,0])-Jt[0])*D[0]+(P[:,1]-Jt[1])*D[1])
@@ -137,16 +138,16 @@ if __name__=='__main__':
     face=ss(.140,.122,np.abs(b[:,0]))*ss(1.268,1.280,b[:,1])*ss(1.70,1.67,b[:,1])*ss(.06,.09,b[:,2])
     edge=np.where(isarm[idx],ss(1.005,.97,tA[idx]),ss(.375,.42,b[:,1]))
     a[:,2]=(1-face)*edge*np.array([i not in Lq for i in idx])
-    # runtime bones: 0 root 1/2 arms 3/4 forearms 5 head 6 chest 7/8 collarbones 9/10 deltoid helpers 11 neck
-    B=np.zeros((N,12)); y=P[:,1]; ch=ss(.36,.72,y)
+    # runtime bones: 0 root 1/2 arms 3/4 forearms 5 head 6 chest 7/8 collarbones 9/10 deltoid helpers 11 neck 12/13 elbow helpers
+    B=np.zeros((N,14)); y=P[:,1]; ch=ss(.36,.72,y)
     core=body+sum(gC.values())*.0; B[:,0]+=body*(1-ch); B[:,6]+=body*ch
     for k,s in enumerate(('.L','.R')):
         tU=np.clip((np.where(k==0,P[:,0],-P[:,0])-Jt[0])*D[0]+(P[:,1]-Jt[1])*D[1],None,None)
         near=ss(.17,.02,tU)*.45
         B[:,7+k]+=gC[s]*.85+gS[s]*.35; B[:,6]+=gC[s]*.15; B[:,9+k]+=gS[s]*.65+gU[s]*near; B[:,1+k]+=gU[s]*(1-near); B[:,3+k]+=gF[s]
     B[:,6]+=n1*.45; B[:,11]+=n1*.55+n2*.85+n3*.40; B[:,6]+=n2*.0; B[:,5]+=n2*.15+n3*.60+gH
-    for k in(0,1):   # a wide, soft elbow
-        tk=(np.where(k==0,P[:,0],-P[:,0])-Jt[0])*D[0]+(P[:,1]-Jt[1])*D[1]; s_=('.L','.R')[k]; tot_=B[:,1+k]+B[:,3+k]; f_=ss(.54-.115,.54+.115,tk); on=(gU[s_]+gF[s_]>.6)&(tk>.3); B[on,3+k]=tot_[on]*f_[on]; B[on,1+k]=tot_[on]*(1-f_[on])
+    for k in(0,1):   # a round elbow: upper arm, then a helper bone that turns half as far, then forearm (arm2.js poses it)
+        tk=(np.where(k==0,P[:,0],-P[:,0])-Jt[0])*D[0]+(P[:,1]-Jt[1])*D[1]; s_=('.L','.R')[k]; tot_=B[:,1+k]+B[:,3+k]; f_=np.clip((tk-.54)/.175,-1,1); fm_=1-(.65*np.abs(f_)+.35*ss(0,1,np.abs(f_))); on=(gU[s_]+gF[s_]>.6)&(tk>.3); B[on,12+k]=(tot_*fm_)[on]; B[on,3+k]=(tot_*(1-fm_)*(f_>0))[on]; B[on,1+k]=(tot_*(1-fm_)*(f_<=0))[on]
     B/=B.sum(1,keepdims=True); bb=B[idx]
     si=np.argsort(-bb,1)[:,:4]; sw=np.take_along_axis(bb,si,1); sw/=sw.sum(1,keepdims=True)
     F=[[m[i] for i in f] for f in fs+lash]; ef=G['helper-l-eye']+G['helper-r-eye']; ei=vid(ef); em={i:k for k,i in enumerate(ei)}
