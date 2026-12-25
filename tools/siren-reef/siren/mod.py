@@ -248,6 +248,17 @@ r("u=v_*(.70+.30*v_)","u=v_*(.52+.48*v_)");r("w.lay*Math.min(1,.30+u*9)","w.lay*
 r("const wd=hw*","const wr=1-ease((s-.6)/2.1),of=mix(-.012,.002+w.lay*.20,ease(s/.55))+w.lay*.45*ease((s-.8)/1.6),wd=hw*")
 i=s.index("P[k++]=hA.x+hN.x*X");j=s.index("}}}",i)
 s=s[:i]+"let X_=hA.x+hN.x*X+hO.x*Y+hT.x*cut,Y_=hA.y+hN.y*X+hO.y*Y+hT.y*cut,Z_=hA.z+hN.z*X+hO.z*Y+hT.z*cut;if(wr>0){skull(w.g+q*1.36,s,of+(top?.004:-.004),hQ);X_+=(hQ.x-X_)*wr;Y_+=(hQ.y-Y_)*wr;Z_+=(hQ.z-Z_)*wr}P[k++]=X_;P[k++]=Y_;P[k++]=Z_"+s[j:]
+# ---- drawn shade across the long hair, as in the show's art: one crisp darker shape with a wavy top edge and hanging points, running on from panel to panel ----
+r("hairD=flat(0xffffff,'vec3(.82,.88,.93)'","hairD=flat(0xffffff,'vec3(.70,.81,.88)'")
+# aH: where a point sits on the whole head of hair (x: which way round, 5 is the middle of her back; y: how far down, 0 crown, about 14 the tips). Set once, nothing to work out per frame
+r("hairG.setAttribute('uv',new T.BufferAttribute(uv,2))}","hairG.setAttribute('uv',new T.BufferAttribute(uv,2));const aH=new Float32Array(hv*2);let o=0;for(const w of WEFT)for(let r=0;r<=HR;r++)for(let j=0;j<WR;j++){const v_=r/HR,q=(j<WC?j:WR-1-j)/(WC-1)*2-1;aH[o++]=w.g+q*1.36;aH[o++]=v_*(.52+.48*v_)*(HM-1)*w.len}hairG.setAttribute('aH',new T.BufferAttribute(aH,2))}")
+r("q.vertexShader='varying vec2 vH;\\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\\nvH=uv;')","q.vertexShader='attribute vec2 aH;varying vec2 vH,vA;\\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\\nvH=uv;vA=aH;')")
+r("q.fragmentShader='varying vec2 vH;\\n'","q.fragmentShader='varying vec2 vH,vA;\\n'")
+r(" {float e=.80,c2=",""" {float x=vA.x,k1=abs(fract(x*.235+.30)*2.-1.),k2=abs(fract(x*.41+.05)*2.-1.),
+  // tp: the wavy edge the shade starts at. bt: the edge it ends at, with long points between rounded gaps
+  tp=3.7+.95*sin(x*1.05+.6)+.45*sin(x*2.3+1.),bt=6.3+4.4*k1*k1*k1+2.2*k2*k2*k2;
+  if(vA.y>tp&&vA.y<bt)cSh=-3.;}
+ {float e=.80,c2=""")
 open('gfx.js','w').write(s)
 g=open('g_v6.py').read()
 def q(a,b):

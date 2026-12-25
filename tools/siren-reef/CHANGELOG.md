@@ -2,6 +2,16 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-25, drawn shade on the long hair
+
+- From behind, which is how the game shows her, her long hair was one blank mint sheet with thin lines. As in the show's drawing, it now carries one crisp, darker shape: a wavy edge at the shoulders, long points hanging toward the ends, running on from panel to panel, light above and below. It moves with the hair.
+- The shade tone of the long hair is deeper (`.70,.81,.88`), close to the step between light and dark in the drawing. The shape uses the same tone as her normal shadow side, so there is still only one shading step.
+- Where to adjust it: "drawn shade across the long hair" in `mod.py`. `tp` is the upper edge and `bt` the lower one, both counted down from the crown (0) to the tips (about 14); `4.4` and `2.2` are the length of the points, `.235` and `.41` how many there are. More or narrower points start to look like strings.
+- New check: `shade.py`, the long hair from all sides at rest and swimming, and two phone screens as in play.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3 and 5 at 4/4 (level 8 at 3/4); board ends 'dive', 3; same mesh, about 115,200 triangles, hair cost the same as the old build in the same run (2.4 ms on this slower machine), game speed 1.0 and frame rate level with the old build when run in turn.
+
+Known weak spots: for a moment as she sets off from a standstill and lifts her head, the long hair folds at the nape and a bright strip shows across the back of her head (seen in `shade.py`, first swimming picture; it was there before, and the steady stroke is clean); from the front three-quarter and the side the long hair's ends can still part into a few narrow points; in the swim stroke the front hair reads as a ribbed helmet from ahead; the bare shoulder has a soft smudge at its far edge and a small shaded nick at one armpit; a step shows on the suit at the hip where tail and torso meet; the inside of a tightly bent elbow has a small notch; the front edge of the long hair is a straight line in profile.
+
 ## 2026-12-25, pointed hairline
 
 - Her front hair ended in a round arch over the forehead, with a second band of cap below it, so it read as a bowl or a bonnet. As in the show's drawing, it now parts to a sharp point high on the forehead and runs nearly straight down past the ends of the brows, one wide panel a side.
