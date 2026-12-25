@@ -945,31 +945,48 @@ if (closing && "IntersectionObserver" in window) {
    15,000px page can see which part they're in and what the menu leads to.
    The journey and the closing scene have no header link, so nothing is
    marked there.
+   V5 · No layout reads while scrolling: the check used to measure the header
+   and every section on each scroll frame, right after the journey had written
+   its styles, so the browser had to lay out the whole page again mid-frame
+   (a forced reflow, about 3ms a frame on a laptop and 4x that on a slow
+   phone). The sections' page positions are now measured once, and again only
+   when the page or window changes size; on scroll it is arithmetic on scrollY,
+   read in the scroll event itself (browsers fire it once a frame, before the
+   journey's animation-frame writes), so even that read never lands on styles
+   the journey has just changed.
    ============================================================================= */
 (() => {
   const links = [...document.querySelectorAll('#site-nav a[href^="#"]')];
   const pairs = links.map(a => [a, document.querySelector(a.getAttribute("href"))]).filter(([, s]) => s);
   if (!pairs.length) return;
   const header = document.querySelector(".site-header");
-  let current = null, queued = false;
+  const above = document.querySelector(".draft-bar");   // scrolls away; the header then sticks at the top
+  let current = null, spans = [], headTop = 0, headH = 0;
+  const measure = () => {
+    const y = window.scrollY;
+    headH = header ? header.offsetHeight : 0;
+    headTop = above ? above.getBoundingClientRect().bottom + y : 0;
+    spans = pairs.map(([a, s]) => { const r = s.getBoundingClientRect(); return [a, r.top + y, r.bottom + y]; });
+  };
   const update = () => {
-    queued = false;
+    const y = window.scrollY;
     // The section that holds a line a third of the way down the screen below the header.
-    const top = header ? header.getBoundingClientRect().bottom : 0;
-    const probe = top + (innerHeight - top) / 3;
+    const top = header ? Math.max(headH, headTop + headH - y) : 0;
+    const probe = y + top + (innerHeight - top) / 3;
     let hit = null;
-    for (const [a, s] of pairs) {
-      const r = s.getBoundingClientRect();
-      if (r.top <= probe && r.bottom > probe) { hit = a; break; }
+    for (const [a, t, b] of spans) {
+      if (t <= probe && b > probe) { hit = a; break; }
     }
     if (hit === current) return;
     if (current) current.removeAttribute("aria-current");
     if (hit) hit.setAttribute("aria-current", "location");
     current = hit;
   };
-  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
-  window.addEventListener("scroll", queue, { passive: true });
-  window.addEventListener("resize", queue);
+  const remeasure = () => { measure(); update(); };
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", remeasure);
+  if ("ResizeObserver" in window) new ResizeObserver(remeasure).observe(document.body);   // FAQ answers, tabs, fonts
+  measure();
   update();
 })();
 

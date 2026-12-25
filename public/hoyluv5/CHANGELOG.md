@@ -17,6 +17,42 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-25 · Scrolling no longer makes the browser lay the page out twice a frame
+Principle: scrollytelling only persuades if it scrolls smoothly, and Google's
+guidance on avoiding layout thrashing (web.dev, "Avoid large, complex layouts
+and layout thrashing") is to never read layout right after writing styles in
+the same frame. hoylu.com still could not be fetched this run (the permission
+requests went unanswered), so this is a behaviour fix with no copy or claims
+change. Problem shown: a Chrome trace of 60 scroll steps through the journey
+found the header's "which section am I in" check (aria-current on the menu)
+measuring the header and all five sections with getBoundingClientRect on
+every scroll frame, in an animation frame that ran right after the journey
+had written its card fades and chapter classes. That forced a second style
+and layout pass mid-frame: about 85ms of forced style recalculation in the
+trace (each one ~5ms on this machine, so ~20ms on a phone 4x slower, a whole
+frame's budget) at exactly the chapter changes where the drawing animates.
+- script.js: the check measures the sections' page positions once, and again
+  only on resize or when the page's height changes (ResizeObserver on body:
+  FAQ answers, platform tabs, late fonts). On scroll it works from scrollY
+  alone, read in the scroll event (which fires before the journey's
+  animation-frame writes), so it never reads styles the journey has just
+  changed. The probe line, the sticky header's height and which link is
+  marked are unchanged. ?v=v5-24.
+- Measured (same trace, 390x844 and 1440x900, three runs): forced style and
+  layout work inside scripts during scrolling fell from about 145ms to about
+  65ms, and the check no longer appears in the JS profile (it was 135ms of
+  getBoundingClientRect). Overall frame times under 4x CPU throttling were
+  within run-to-run noise, so this removes wasted work rather than visibly
+  changing smoothness on a fast machine; the remaining scroll cost is the
+  drawing's own paint and style work.
+- Checked: compared the new marking with the old algorithm at every 0.7-screen
+  step down and back up the page (after opening every FAQ answer too), at
+  1440x900 and 390x844, normal and reduced motion: 248 checks, 0 differences,
+  all five links marked in turn, none in the hero and journey. Loading
+  /hoyluv5/#faq-security marks FAQ; tapping Customers in the desktop menu and
+  the phone menu marks Customers (screenshots inspected). No console errors,
+  no horizontal overflow. check-content passes.
+
 ## 2026-12-25 · A shared link previews the page it opens
 Principle: message match. When a champion pastes the V5 link into Teams,
 Slack, LinkedIn or an email, the preview card is the first impression of the
