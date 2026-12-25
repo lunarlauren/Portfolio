@@ -34,3 +34,53 @@ body[data-view="story"] footer{margin-top:6px}
 @media(max-width:650px){body[data-view="story"] .shell{padding:8px 8px max(12px,env(safe-area-inset-bottom))}.vn-frame{min-height:0;display:flex;flex-direction:column;border-radius:12px}.vn-stage{min-height:210px;aspect-ratio:1.22}.vn-actor{width:48%;top:9%}.vn-actor.left{left:-2%}.vn-actor.right{right:-2%}.vn-actor-name{font-size:10px;padding:3px 10px}.vn-center{left:34%;right:34%;top:7%;padding:8px 4px}.vn-location{font-size:15px}.vn-episode{font-size:8px}.vn-dialogue{padding:15px 14px 12px}.vn-line{font-size:17px;min-height:0}.vn-choices{grid-template-columns:1fr}.vn-choice{min-height:48px}.studio-layout{grid-template-columns:1fr}.studio-preview{position:relative;top:0}.studio-preview .vn-stage{aspect-ratio:16/9}.studio-heading h1{font-size:26px}}
 @media(max-height:520px) and (orientation:landscape){body[data-view="story"] .shell{padding:6px 12px}.vn-frame{min-height:0;display:block}.vn-stage{height:calc(100dvh - 92px);min-height:240px;aspect-ratio:auto}.vn-dialogue{position:absolute;bottom:0;left:0;right:0;background:#13273ce8;padding:10px 22px 6px}.vn-line{font-size:15px;min-height:0;margin:4px 0 8px}.vn-speaker{font-size:14px;padding:4px 12px}.vn-choice{min-height:40px;font-size:13px;padding:7px}.vn-foot{font-size:9px;margin-top:3px}.vn-actor{bottom:21%}.vn-center{top:4%}.vn-window{aspect-ratio:2.1}}
 @media(prefers-reduced-motion:reduce){.vn-actor,.vn-sprite,.vn-silhouette{animation:none!important;transition:none!important}}
+
+/* V3: viewport-sized player, independent of the authoring studio. */
+body[data-view="story"]:has(.vn-frame){height:100dvh;overflow:hidden;background:#101b32}
+body[data-view="story"] .shell:has(.vn-frame){width:100%;max-width:none;height:100dvh;min-height:0;margin:0;padding:0;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+body[data-view="story"] .shell:has(.vn-frame)>header{padding:8px max(18px,env(safe-area-inset-right)) 8px max(18px,env(safe-area-inset-left));background:#101b32;min-height:50px;border-bottom:1px solid #a3e1eb38;flex-wrap:nowrap;gap:12px;z-index:5}
+body[data-view="story"] .shell:has(.vn-frame)>header strong{font-size:21px;letter-spacing:.2em}
+body[data-view="story"] .shell:has(.vn-frame)>footer{display:none}
+body[data-view="story"] .screen:has(.vn-frame){height:100%;min-height:0;width:100%;padding:0;display:block;overflow:hidden}
+body[data-view="story"] .vn-frame{height:100%;width:100%;min-height:0;max-height:none;border:0;border-radius:0;display:grid;grid-template-rows:minmax(0,1fr) auto;box-shadow:none;overflow:hidden}
+body[data-view="story"] .vn-frame .vn-stage{width:100%;height:100%;min-height:0;aspect-ratio:auto}
+body[data-view="story"] .vn-frame .vn-actor{width:33%;top:3%;bottom:0}
+body[data-view="story"] .vn-frame .vn-actor.left{left:1.5%}
+body[data-view="story"] .vn-frame .vn-actor.right{right:1.5%}
+body[data-view="story"] .vn-frame .vn-actor.fallback .vn-sprite{height:88%;max-width:94%;width:auto;object-fit:contain}
+body[data-view="story"] .vn-frame .vn-actor-name{bottom:8px}
+body[data-view="story"] .vn-frame .vn-center{left:35%;right:35%;top:6%;max-width:460px;margin-inline:auto;padding:10px;max-height:91%;overflow:hidden}
+body[data-view="story"] .vn-frame .vn-window,body[data-view="story"] .vn-frame .vn-cg{aspect-ratio:16/9;max-height:clamp(60px,29dvh,260px);object-fit:cover}
+body[data-view="story"] .vn-frame .vn-dialogue{position:relative;inset:auto;margin:0;width:100%;padding:10px max(4vw,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(4vw,env(safe-area-inset-left));background:linear-gradient(115deg,#102139,#1d3b53 65%,#163048);max-height:55dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 -12px 32px #08132866}
+body[data-view="story"] .vn-frame .vn-speaker{margin:0;padding:4px 15px;font-size:16px}
+body[data-view="story"] .vn-frame .vn-line{font-size:clamp(16px,1.65vw,23px);line-height:1.4;min-height:0;max-width:100%;margin:7px 0 12px}
+body[data-view="story"] .vn-frame .vn-choices{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:8px}
+body[data-view="story"] .vn-frame .vn-choice,body[data-view="story"] .vn-frame .vn-next{font-size:clamp(13px,1.1vw,17px);min-height:44px;padding:10px 14px}
+body[data-view="story"] .vn-frame .vn-foot{margin-top:7px}
+@media(max-width:650px){
+ body[data-view="story"] .shell:has(.vn-frame)>header{padding:6px 8px;flex-wrap:wrap;gap:5px;min-height:0}
+ body[data-view="story"] .shell:has(.vn-frame)>header strong{font-size:17px}
+ body[data-view="story"] .shell:has(.vn-frame)>header nav{gap:4px;flex-wrap:wrap}
+ body[data-view="story"] .shell:has(.vn-frame)>header nav button{min-height:34px;padding:6px 8px;font-size:11px}
+ body[data-view="story"] .vn-frame .vn-actor{width:37%;top:5%}
+ body[data-view="story"] .vn-frame .vn-actor.left{left:0}
+ body[data-view="story"] .vn-frame .vn-actor.right{right:0}
+ body[data-view="story"] .vn-frame .vn-center{left:36%;right:36%;top:4%;padding:6px 3px}
+ body[data-view="story"] .vn-frame .vn-location{font-size:14px;margin:5px 0 6px}
+ body[data-view="story"] .vn-frame .vn-dialogue{padding:9px 12px max(10px,env(safe-area-inset-bottom));max-height:62dvh}
+ body[data-view="story"] .vn-frame .vn-line{font-size:16px;line-height:1.38;margin:6px 0 9px}
+ body[data-view="story"] .vn-frame .vn-choices{grid-template-columns:1fr;gap:6px}
+ body[data-view="story"] .vn-frame .vn-choice,body[data-view="story"] .vn-frame .vn-next{min-height:44px;padding:8px 10px;font-size:14px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ body[data-view="story"] .shell:has(.vn-frame)>header{min-height:0;padding:3px 12px}
+ body[data-view="story"] .shell:has(.vn-frame)>header nav button{min-height:30px;padding:5px 9px;font-size:11px}
+ body[data-view="story"] .vn-frame .vn-dialogue{max-height:60dvh;padding:5px 4vw 5px}
+ body[data-view="story"] .vn-frame .vn-line{font-size:15px;line-height:1.25;margin:3px 0 5px}
+ body[data-view="story"] .vn-frame .vn-speaker{font-size:13px;padding:2px 10px}
+ body[data-view="story"] .vn-frame .vn-choice,body[data-view="story"] .vn-frame .vn-next{min-height:36px;padding:6px;font-size:12px}
+ body[data-view="story"] .vn-frame .vn-foot{margin-top:3px}
+ body[data-view="story"] .vn-frame .vn-location{font-size:15px;margin:4px 0}
+ body[data-view="story"] .vn-frame .vn-center{padding:5px;top:3%}
+ body[data-view="story"] .vn-frame .vn-window,body[data-view="story"] .vn-frame .vn-cg{max-height:22dvh}
+}
