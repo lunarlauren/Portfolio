@@ -240,3 +240,14 @@ Based on a supplied iPhone screenshot, hide the redundant bottom “Scroll to ex
 The shipped Hoylu **Mobile Insights** case study now opens with the design audience/scenario, the designer's UX/UI role, the phone-sized information constraint, and the decision tension. Its process copy explains hierarchy and navigation rationale without claiming a specific explored variant shipped. Evidence notes explicitly mark research, iteration history, collaboration/implementation handoff, and metrics as undocumented; add those details only when verified source material is supplied. Keep the shipped status in both `public/content.js` and the `projectEvidence` overview in `public/script.js`.
 
 `scripts/check-content.mjs` no longer pins an obsolete CSS cache token (the stylesheet version changes across deployments). It now checks the presence of a versioned CSS reference, the Mobile Insights role/audience/evidence boundary, the mobile sticky project-name markup, and the Playground light-theme contrast override after the generic notebook-paper rule. **Validation:** 192 source-level assertions passed in an in-memory V8 runner with Node assertion/VM shims; `public/content.js` and `public/script.js` parsed, and CSS braces balanced. **Not run:** the native Node smoke command, browser/device tests, screen-reader or contrast measurements, or Cloudflare deployment checks.
+
+## Seafoam story game (`/playseafoam/`)
+
+| To change… | Edit |
+| --- | --- |
+| Story, choices, endings, screens | `public/playseafoam/index.html` |
+| Colours, type, layout | `public/playseafoam/vn-stage.css` (lettering and glossy buttons follow watchseafoam.com) |
+| Painted room and sea backdrops | `public/playseafoam/scenery.js` |
+| Character cut-outs, tarot cards, skies, fonts | `public/playseafoam/art/` (from the Seafoam repo). To add someone new, put a trimmed cut-out there and list them in `portraits` and `figures` in `index.html` |
+
+After an edit, bump the `?v=` on the CSS and JS links in `index.html`. Uploaded sprites and backgrounds from the scene studio (`?studio`) still take priority over the built-in art.
