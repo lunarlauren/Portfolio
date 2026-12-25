@@ -19,6 +19,6 @@ python3 site.py                                                  # writes /home/
 
 ## Checks (write `m.png`)
 
-`ph.py` phone-size menu and close view (`ph.py z` for the face), `face2.py` face from all sides, `prof.py` profile up close, `hv.py` long hair from all sides, `handv.py` hands up close, `ear.py` ears up close, `tl.py` swim, turn, stop, idle, dive, song, `t3.py` plays levels 1, 3, 5, 8, `shot3.py` hair cost, `tread.py` idle, `real.py index.html` real speed, `pace.py` how quality adapts, `board.py` boarding scene (serve `public` on port 8125).
+`ph.py` phone-size menu and close view (`ph.py z` for the face), `face2.py` face from all sides, `prof.py` profile up close, `hv.py` long hair from all sides, `tip.py` hair ends under water, `handv.py` hands up close, `ear.py` ears up close, `tl.py` swim, turn, stop, idle, dive, song, `t3.py` plays levels 1, 3, 5, 8, `shot3.py` hair cost, `tread.py` idle, `real.py index.html` real speed, `pace.py` how quality adapts, `board.py` boarding scene (serve `public` on port 8125).
 
 `public/playseafoam/boarding.html` is a fork of the game: carry changes over with `git merge-file -p boarding.html <old sirenreef index> <new sirenreef index>`.

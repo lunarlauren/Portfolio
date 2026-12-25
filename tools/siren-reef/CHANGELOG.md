@@ -2,6 +2,15 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-25, ends of the long hair
+
+- Under water the ends of her long hair crumpled and split into thin strings, worst while treading water. The hair floated up into itself and folded, and each panel waved on its own beat. The panels now hang open, follow the same wave a moment apart so they stay lapped, turn gradually along their length and close in rounded ends that cup toward her.
+- Where to adjust it: "hair ends" at the end of the `gfx.js` part of `mod.py`. The `-1.5` is how gently resting hair sinks: near zero or above, it folds up again. The `w.g*...` phases set how far apart neighbouring panels move: large values bring the strings back, zero makes the hair one stiff sheet.
+- New check: `tip.py`, the hair ends from side, three-quarter back and back, treading water and after a swim, turn and stop.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3, 5 and 8 at 4/4; board ends 'dive', 3; same mesh size, about 115,300 triangles, hair 1.6 ms, game speed 1.0 and frame rate level with the old build when run in turn. The show's art could not be opened in this run either.
+
+Known weak spots: from the front three-quarter the hair ends can still part into a few narrow points at some moments; the elbow is a sharp corner in the swim stroke and the forearm is plain; the crown of the long hair has a straight-edged corner in profile, and its front edge is a straight line; a small shaded nick can show at one armpit; the shadow under the jaw ends in a hard collar line where neck meets chest.
+
 ## 2026-12-25, ears
 
 - Her ears were flat cut-outs: blunt, square-cut tips, ragged edges, and a bare plank from the side. They are now sculpted: a long blade that curves to a fine tip, a rolled rim, a cupped front with a drawn hollow one shade deeper, a rounded back, a smooth notch and a clean second point. They sweep back a little more, so they read as ears in profile too.

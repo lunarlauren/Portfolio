@@ -222,6 +222,20 @@ r("(1-.80*ease((u-.80)/.20))","(1-.66*ease((u-.82)/.18))")
 r("+.16*Math.sin(t*2.1-u*7+w.g*2.3))*fw,ct","+.16*Math.sin(t*2.1-u*7+w.g*2.3))*fw*(1-.65*ease((u-.55)/.4)),ct")
 r("if(i<HM-1)q.lerp(hA,.45);","if(i<HM-1)q.lerp(hA,i>7?.62:.45);else q.lerp(hA.copy(G.s[i-1]).multiplyScalar(2).sub(G.s[i-2]),.55);")
 r("if(g&&g<HG-1)q.lerp(hA,.30*Math.min(1,i/5))","if(g&&g<HG-1)q.lerp(hA,.30*Math.min(1,i/5)+.15*(i>8))")
+# ---- hair ends: one soft body of hair under water instead of crumpled strings ----
+# under water it used to float up into itself and fold; now it sinks very slightly at rest, so every length hangs open (it still floats while she swims)
+r("wet?clamp((U.surf-.25-p.y)*1.6,-1.5,2.2)+","wet?-1.5*(1-fl_)+fl_*clamp((U.surf-.25-p.y)*1.6,-1.5,2.2)+")
+# neighbouring panels follow the same wave a moment apart, so they stay lapped; the phases (w.g*...) set how far apart
+r("Math.sin(t*1.15+w.ph*1.7+w.g-u*4.2)","Math.sin(t*1.15+w.g*.42-u*4.2)");r("Math.sin(t*2.1-u*7+w.g*2.3)","Math.sin(t*2.1-u*7+w.g*.8)")
+r("Math.sin(u*6.0-t*1.35+w.g*.9)","Math.sin(u*6.0-t*1.35+w.g*.38)");r("Math.sin(u*10.5-t*2.0+w.g*2.1)","Math.sin(u*10.5-t*2.0+w.g*.7)")
+r("Math.sin(u*5.4-t*1.2+w.g*1.35)","Math.sin(u*5.4-t*1.2+w.g*.34)")
+# a panel turns gradually along its length: each row keeps some of the direction of the row above
+r("hN.normalize();hB.crossVectors(hN,hT);","hN.normalize();if(r){hN.lerp(hP,.62);hN.addScaledVector(hT,-hN.dot(hT)).normalize()}hP.copy(hN);hB.crossVectors(hN,hT);")
+r("const backM=new T.Matrix4(),","const hP=new T.Vector3(),backM=new T.Matrix4(),")
+# rounded ends that cup toward her, so they keep their body when seen edge-on
+r("(1-.66*ease((u-.82)/.18))","(1-.50*Math.pow(clamp((u-.80)/.20,0,1),2.2))")
+r("cut=-Math.abs(q)*.10*ease((u-.86)/.14)","cut=-q*q*.17*ease((u-.80)/.20)")
+r("(1-ease(u*5)))*q*q*wd","(1-ease(u*5))+.30*ease((u-.45)/.5))*q*q*wd")
 open('gfx.js','w').write(s)
 g=open('g_v6.py').read()
 def q(a,b):
