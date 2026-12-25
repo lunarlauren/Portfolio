@@ -2,6 +2,15 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-25, long hair and tail fins (Lauren's feedback)
+
+- Long hair no longer fans out into a cape: the panels fall in a straight column about as wide as her shoulders, stay side by side while they waft, and are drawn back to the middle of her back after a turn. Asked for by Lauren: do not widen it again.
+- New rule in the hair physics (`backM` in `mod.py`): long hair can't sink through her waist and hips or come out in front of her.
+- Tail fins rebuilt from two leaf shapes into wide fans: five soft pleats each, the outer ray longest, and a scalloped edge that echoes her suit. Lauren sent a wireframe of another mermaid to study; only the general idea of a pleated fan was taken from it.
+- Checked: rest, swim, turn, stop, dive, song and phone size; t3 levels 1, 3 and 5 at 4/4 (level 8 was 3/4 this time); board ends 'dive', 3; hair 1 to 2 ms a frame.
+
+Known weak spots: small shading patches in front of the armpits; bare skin behind the ear in profile; faint broken ink at the far temple in three-quarter view.
+
 ## 2026-12-25, treading water, and speed
 
 - Idle is now strictly treading water, at Lauren's request: both hands scull just under the surface, the tail kicks slowly, water at her ribs. No idle gestures (no hair combing, looking around, stretching or hand on chest). She rises out of the water to sing.

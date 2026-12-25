@@ -110,7 +110,9 @@ s=s[:i]+"""const P=hp,L_={g:0},hE=new T.Vector3(),hF=new T.Vector3();let k=0;for
     P[k++]=hA.x+hN.x*X+hO.x*Y+hT.x*cut;P[k++]=hA.y+hN.y*X+hO.y*Y+hT.y*cut;P[k++]=hA.z+hN.z*X+hO.z*Y+hT.z*cut}}}
  """+s[j:]
 s=s.replace("(d-mn)/d*.25","(d-mn)/d*.42")
-r("mn=.07+i*.013","mn=.105+i*.012")
+r("mn=.07+i*.013","mn=.100-i*.0015");r("mx=.2+i*.034","mx=.160-i*.002");r("(d-mx)/d*.12","(d-mx)/d*.34")   # neighbours stay side by side all the way down
+# the length lies along her back: it may trail in a turn, but is always drawn home instead of sliding off one side
+r("  for(let k=0;k<5;k++)for(let g=0;g<HG;g++){const G=guides[g];for(let i=1;i<HM;i++){","  hO.setFromMatrixColumn(mer.matrixWorld,0).normalize();hT.setFromMatrixPosition(mer.matrixWorld);for(let i=3;i<HM;i++){let m=0;for(const G of guides)m+=hA.subVectors(G.p[i],hT).dot(hO)/HG;m*=-.085*Math.min(1,i/6);for(const G of guides)G.p[i].addScaledVector(hO,m)}\n  for(let k=0;k<5;k++)for(let g=0;g<HG;g++){const G=guides[g];for(let i=1;i<HM;i++){")
 r("inkM('.0085','normal')","inkM('.0060','normal')")
 
 # a strip resists sharp folding, and is drawn through smoothed bones so it curls instead of crumpling
@@ -119,7 +121,7 @@ r(" const at=(l,s,out)=>{const g=l.g|0,f=l.g-g,A=guides[g].p,B=guides[g+1].p,","
  for(let n=0;n<3;n++){for(let g=0;g<HG;g++){const G=guides[g],L=guides[Math.max(0,g-1)].s,R=guides[Math.min(HG-1,g+1)].s;for(let i=0;i<HM;i++){const q=G.w[i].copy(G.s[i]);if(i>1){hA.copy(G.s[i-1]).add(G.s[Math.min(HM-1,i+1)]).multiplyScalar(.5);if(i<HM-1)q.lerp(hA,.45);hA.copy(L[i]).add(R[i]).multiplyScalar(.5);if(g&&g<HG-1)q.lerp(hA,.30*Math.min(1,i/5))}}}for(const G of guides){const x=G.s;G.s=G.w;G.w=x}}
  const at=(l,s,out)=>{const g=l.g|0,f=l.g-g,A=guides[g].s,B=guides[g+1].s,""")
 
-r(".165+.085*q+.16*s+",".165+.085*q+.205*s+")   # the length flares out like the drawings
+r(".165+.085*q+.16*s+",".165+.060*q-.015*s+")   # the length falls straight in a column, no wider than her shoulders
 
 # cel shading: one crisp step, no airbrushed bands on her
 r("cw=.15;","cw=.030;")
@@ -142,6 +144,8 @@ r("U={nt:{value:noiseT},","U={lo:{value:0},nt:{value:noiseT},")
 r("varying vec3 w;uniform vec3 eye;","varying vec3 w;uniform float lo;uniform vec3 eye;")
 r("vec2 rp=vec2(ns(","vec2 rp=vec2(0.);if(lo<.5)rp=vec2(ns(")
 r(" {float ln=ns(p*.55"," if(lo<.5&&d<48.){float ln=ns(p*.55")
+# long hair always lies over her back: it can never sink through the waist or hips and come out in front
+r("if(d<r)p.copy(hC).addScaledVector(hB,r/d)}}}}\nfunction drawHair","if(d<r)p.copy(hC).addScaledVector(hB,r/d)}}}\n  backM.copy(body.matrixWorld).invert();for(const G of guides)for(let i=3;i<HM;i++){const p=hC.copy(G.p[i]).applyMatrix4(backM),w=ease((p.y+.85)/.45)*ease((1.35-p.y)/.25);if(w<=0)continue;const x=clamp(p.x/.36,-1,1),lim=-(p.y>.45?.135+.05*clamp((p.y-.45)/.4,0,1):.135+.150*ease((.45-p.y)/.45))*(1-.35*x*x);if(p.z>lim){p.z+=(lim-p.z)*.45*w;G.p[i].copy(p.applyMatrix4(body.matrixWorld))}}}\nconst backM=new T.Matrix4();\nfunction drawHair")
 
 open('gfx.js','w').write(s)
 g=open('g_v6.py').read()

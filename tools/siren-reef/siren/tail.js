@@ -31,4 +31,6 @@ function drawTail(dt,ph,up,go,turn,kick){mer.updateMatrixWorld(true);const M=mer
  fluke.position.set(0,0,0);fluke.rotation.set(0,0,0);const e=rings[TR-1];
  ribs.forEach(({s,o},k)=>{const F=tl.f[k].l,C=[];for(let i=0;i<=RN;i++){const u=i/RN;at(F,u,tC);at(F,u+.03,tA);at(F,u-.03,tB);tT.subVectors(tA,tB).normalize();
    tS.set(e[3]*s*1.05-e[9]*.70,e[4]*s*1.05-e[10]*.70,e[5]*s*1.05-e[11]*.70);tS.addScaledVector(tT,-tS.dot(tT)*.55);tN.crossVectors(tS,tT).normalize();C.push([tC.x,tC.y,tC.z,tS.x,tS.y,tS.z,tN.x,tN.y,tN.z])}
-  o.set((u,v)=>{const q=C[Math.round(u*RN)],w=(.05+.60*Math.pow(Math.sin(Math.min(1,u*2.1)*1.571),1.3))*Math.pow(clamp(1-Math.max(0,u-.50)/.50,0,1),.85)+.004,d=(v-.5)*w,c=Math.cos((v-.5)*3.14)*w*.10;return[q[0]+q[3]*d+q[6]*c,q[1]+q[4]*d+q[7]*c,q[2]+q[5]*d+q[8]*c]})})}
+  // a wide fan: the outer ray runs longest, each web between rays ends in a rounded scallop like the edge of her suit, and the skin is pleated along the rays
+  const q=[];o.set((u,v)=>{const x=v*FP,f=x-Math.floor(Math.min(x,FP-1e-4)),U=u*(1-.40*Math.pow(1-v,1.25)-.085*(1-Math.pow(Math.max(0,Math.sin(Math.min(1,f)*3.1416)),.6))),g=U*RN,i=Math.min(RN-1,g|0),m=g-i;for(let k=0;k<9;k++)q[k]=mix(C[i][k],C[i+1][k],m);
+   const w=.05+FW*Math.pow(Math.sin(Math.min(1,U*1.55)*1.571),1.35)*(1-.45*ease((U-.62)/.38)),d=(v-.5)*w,c=Math.cos((v-.5)*3.14)*w*.10+w*.045*(Math.abs(f*2-1)-.5)*Math.min(1,U*3);return[q[0]+q[3]*d+q[6]*c,q[1]+q[4]*d+q[7]*c,q[2]+q[5]*d+q[8]*c]})})}

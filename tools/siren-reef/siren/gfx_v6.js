@@ -205,7 +205,8 @@ tail.tint(k=>k.set(0xf4b0e0));
 const spine=Array.from({length:TR+1},()=>[0,0,0,0]);
 // Tail fins: two long ribbons, each point trailing the one before
 const fluke=new T.Group();mer.add(fluke);
-const RN=44,VS=[0,.035,.0351,.3,.5,.7,.9649,.965,1],ribs=[-1,1].map(s=>{const o=sheet(RN,8,null,C.rib,fluke,null,VS);o.tint((k,u,v)=>k.set(v<.18||v>.82||u>.985?INK:0xfad6ef));return{s,o}});
+const RN=44,FP=5,FW=.98,VS=[0,.022],FT=[-1,-1];for(let k=0;k<FP;k++)for(const f of[k?.0:.115,.13,.3,.5,.7,.87,k<FP-1?1:.885]){VS.push((k+f)/FP);FT.push(k)}VS.push(.978,1);FT.push(-1,-1);
+const ribs=[-1,1].map(s=>{const n=VS.length-1,o=sheet(RN,n,null,C.rib,fluke,null,VS);o.tint((k,u,v)=>{const p=FT[Math.round(v*n)];k.set(p<0||u>.985?INK:p%2?0xf6c6e8:0xfcdcf2)});return{s,o}});
 const tailR=u=>{const P=[[0,.20],[.045,.322],[.09,.352],[.17,.338],[.30,.272],[.46,.195],[.58,.165],[.68,.142],[.82,.085],[.94,.045],[1,.034]];let i=0;while(i<P.length-2&&P[i+1][0]<u)i++;const a=P[i],b=P[i+1],m=j=>{const p=P[Math.max(0,j-1)],q=P[Math.min(P.length-1,j+1)];return(q[1]-p[1])/(q[0]-p[0])},d=b[0]-a[0],q=(u-a[0])/d,q2=q*q,q3=q2*q;return a[1]*(2*q3-3*q2+1)+m(i)*d*(q3-2*q2+q)+b[1]*(3*q2-2*q3)+m(i+1)*d*(q3-q2)};
 function drawTail(ph,up,go,turn){let y=-.03,z=0,x=0;const L=3.9,ds=L/TR,k=(.13+go*.2)*(.72+.28*Math.sin(ph*.31));for(let i=0;i<=TR;i++){const u=i/TR,th=-up*1.42*(1-ease(u*1.05)*.92)+Math.sin(ph-u*3.7)*k*(.1+u*1.55),r=tailR(u);spine[i]=[x,y,z,th,r];y+=Math.sin(th)*ds;z-=Math.cos(th)*ds;x+=turn*u*ds*1.1}
  tail.set((u,v)=>{const q=spine[Math.round(u*TR)],a=v*6.28319+Math.PI,c=Math.cos(a)*q[4]*mix(.66,.86,clamp(u*2.5,0,1)),s=Math.sin(a)*q[4];return[q[0]+s,q[1]+Math.cos(q[3])*c,q[2]+Math.sin(q[3])*c]});
