@@ -71,7 +71,7 @@ const CHAPTERS = [
     labels: [["sketch", "Concept sketches", "yellow", [-150, -60]]],
   },
   { // 2 · One set of tasks, every way you plan — four boards, same six tasks
-    camera: { desktop: [-50, -70, 790, 590], phone: [22, 280, 330, 140] },         // phones: the tender package and its bidders (pass 6)
+    camera: { desktop: [-50, -70, 790, 590], phone: [12, 292, 258, 170] },         // phones: the tender package and its three bidders, close enough that "Bidder A-C" read, with room under Bidder C so the fade above the words leaves it alone
     beats: { 2: { desktop: [-50, -70, 790, 590], phone: [10, 26, 360, 290] } },
     cards: "pull", status: { c1: "committed", c2: "committed" }, links: false,
     labels: [

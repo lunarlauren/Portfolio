@@ -17,6 +17,36 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-25 · Phones: the tender chapter names all three bidders
+Principle: in scrollytelling the picture must show what the words claim, and
+on phones each chapter is framed on its one subject, close enough to read
+(TRAJECTORY.md pass 6). Problem shown: the schematic-design chapter says
+"the owner can share the tender package with approved bidders", but at
+390x844 the phone frame [22, 280, 330, 140] drew the 7.6-unit bidder titles
+at about 9px, under the 9.5px floor (script.js, MIN_TEXT_PX), so they were
+hidden: the picture read "Tender package" fanning out to three blank cards,
+with the package's left edge touching the screen edge and Bidder C in the
+fade above the words. Measured in the browser: the package and bidders span
+drawing x 24-258, y 302-410. hoylu.com could not be fetched this run
+(permission requests went unanswered), so this is a framing fix with no new
+copy or claims.
+- script.js, CHAPTERS[2] phone camera: [22, 280, 330, 140] becomes
+  [12, 292, 258, 170], fitted to the package and its bidders with a margin,
+  and tall enough that the cluster sits above the fade (the fade starts at
+  72% of the drawing box). Bidder titles now land at about 11px at 390 wide
+  and 12px at 430. Desktop frame and beat 2 (detailed design) unchanged.
+  ?v=v5-27.
+- Checked (screenshots inspected): chapter 2 at 390x844 (normal and reduced
+  motion) and 430x932: "Tender package", "Bidder A", "Bidder B" and "Bidder
+  C" all read, the package clears the left edge. 375x667 and 360x740 (short
+  phones, where the words take most of the screen) still show the bidders as
+  shapes, as before. 1440x900 unchanged. Wheel-scrolled the journey forward
+  and back at 1440x900 and 390x844 (with and without reduced motion): every
+  scene activates both ways, no console errors, no horizontal overflow.
+  check-content passes. Also looked at 961-1180px desktop widths, where a
+  label pill's box touches the text column's box by 1-11px but no glyphs
+  overlap; left as is.
+
 ## 2026-12-25 · Phones: the handover drawing shows the three closed issues, not a small faded board
 Principle: in scrollytelling the picture must show what the words claim, and
 on phones it has to read in the room the text leaves it (the reason for
