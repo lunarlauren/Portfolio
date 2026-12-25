@@ -1050,3 +1050,35 @@ if (closing && "IntersectionObserver" in window) {
   });
   addEventListener("afterprint", () => { opened.forEach(d => { d.open = false; }); opened = []; });
 })();
+
+/* =============================================================================
+   FAQ: EVERY ANSWER HAS ITS OWN LINK
+   Each question (details#faq-…) can be linked to: a link or address ending in
+   its id opens that answer, and opening a question puts its id in the address
+   bar (replaceState: no history entry, no jump), so a visitor or a sales rep
+   can copy the address and share exactly that answer. Closing it puts #faq
+   back if the address still names it.
+   ============================================================================= */
+(() => {
+  const list = document.querySelector(".faq-list");
+  if (!list) return;
+  const items = [...list.querySelectorAll("details[id]")];
+  const openFromHash = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const item = id && items.find(d => d.id === id);
+    if (!item) return;
+    items.forEach(d => d.classList.toggle("is-linked", d === item));   // marks the answer the link pointed to
+    item.open = true;
+  };
+  openFromHash();
+  addEventListener("hashchange", openFromHash);
+  const setHash = hash => {
+    try { history.replaceState(history.state, "", hash); } catch (e) { /* sandboxed or file:// */ }
+  };
+  items.forEach(d => d.addEventListener("toggle", () => {
+    if (!d.classList.contains("is-linked")) items.forEach(o => o.classList.remove("is-linked"));
+    if (!d.open) d.classList.remove("is-linked");
+    if (d.open) { if (location.hash !== "#" + d.id) setHash("#" + d.id); }
+    else if (location.hash === "#" + d.id) setHash("#faq");
+  }));
+})();

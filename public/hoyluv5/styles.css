@@ -1297,6 +1297,8 @@ html { scroll-snap-type: none !important; }
 .resources { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .faq-list details { border-bottom: 1px solid var(--line); }
 .faq-list details:first-child { border-top: 1px solid var(--line); }
+.faq-list details { scroll-margin-top: 24px; }  /* a linked answer (#faq-…) lands clear of the header */
+.faq-list details.is-linked summary { color: #fff; box-shadow: inset 3px 0 0 var(--blue-soft); padding-left: 12px; }
 .faq-list summary { display: flex; justify-content: space-between; gap: 16px; padding: 20px 4px; cursor: pointer; list-style: none; color: #fff; font-size: 18px; font-weight: 600; }
 .faq-list summary::-webkit-details-marker { display: none; }
 /* V5: a caret, not a "+" that turns into an "x" (an x reads as "close"). NN/g

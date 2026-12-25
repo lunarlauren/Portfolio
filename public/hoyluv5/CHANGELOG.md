@@ -17,6 +17,40 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-25 · Every FAQ answer has its own link
+Principle: the FAQ answers the buying objections (master schedule, adoption,
+pricing, security, integrations), and those answers travel: a champion
+forwards the security answer to IT, a sales rep sends the pricing answer to
+a prospect. An answer that can only be reached as "scroll to the FAQ and
+open the seventh question" is lost in that hand-off; one that has its own
+address opens straight to the right words. No outside page could be read
+this run (the hoylu.com fetch went unanswered again), so this is a
+behaviour change with no copy or claims change. Problem shown: the ten FAQ
+questions had no ids, so no link could point at one, and visiting
+/hoyluv5/#faq only showed ten closed questions.
+- index.html: each question gets an id (#faq-master-schedule,
+  #faq-why-switch, #faq-adoption, #faq-field, #faq-safety, #faq-pricing,
+  #faq-security, #faq-integrations, #faq-lean, #faq-ppc). Wording unchanged;
+  the FAQPage JSON-LD is rebuilt and identical.
+- script.js: a link or address ending in one of those ids opens that answer
+  (on load and on in-page hash changes) and marks it with a blue bar beside
+  the question; opening a question puts its id in the address bar
+  (history.replaceState: no extra history entry, no jump) so it can be
+  copied and shared; closing it puts #faq back. ?v=v5-23.
+- styles.css: the linked answer lands 24px below the header (as the team
+  cards do) and its question carries the bar until another is toggled.
+  ?v=v5-71.
+- scripts/hoyluv5-site.py: the FAQ schema reader accepts details with an id.
+- Checked: /hoyluv5/#faq-security loaded at 1440x900, 390x844 and 390x844
+  with reduced motion: the answer is open, its question 23px (desktop) and
+  39px (phone) below the header, screenshots inspected; opening pricing
+  changed the address to #faq-pricing and closing it to #faq with no new
+  history entries; an in-page link to #faq-field opened that answer. Wheel-
+  scrolled the whole page forward and back at 1440x900 and 390x844, normal
+  and reduced motion: chapters 0-9 activate, back at scrollY 0 with the hero
+  active, no console errors, no horizontal overflow; chapter 4 (desktop) and
+  9 (phone) screenshots unchanged. check-content passes.
+
 ## 2026-12-25 · Phones: who said each journey quote is as readable as the quote cards
 Principle: a testimonial earns trust through its attribution (the person's
 name, role and company, and a way to check it), so that line should not be
