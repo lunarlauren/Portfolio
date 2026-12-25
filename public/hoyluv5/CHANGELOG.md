@@ -48,8 +48,9 @@ project for the client, the Swedish Transport Administration.
 - Looked at, not changed: chapter 7's settled picture (flagged in the
   previous entry) now shows "Electrical · L2" in full at 1440x900 and
   390x844, so there is nothing to fix there. Lighthouse (mobile, local
-  server) still flags the late meta charset; the live site's Content-Type
-  header carries the charset, so it is left alone.
+  server) still flags the late meta charset, as on 2026-12-24; the live
+  site's headers couldn't be checked from here, so it is left for a run
+  that can show a real problem.
 
 ## 2026-12-25 · "Why switch?" speaks to sticky-note teams, not only Excel teams
 Principle: an FAQ should name the objection in the words of the biggest
