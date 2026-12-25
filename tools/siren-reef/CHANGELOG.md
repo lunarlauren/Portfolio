@@ -2,6 +2,17 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-25, long hair from the side
+
+- In profile the long hair was a thick, blank slab: it stuck out behind her skull, bent in a hard corner at the crown and hung well clear of her back. It now follows the round of the skull, comes in at the nape and lies down her back. It starts behind the ear and leaves the notch and lower ear point clear.
+- Each panel has one drawn strand line, like her front hair, so front and back match. Keep it at one: two made the hair look like strings.
+- Tips keep more of their width, twist less and bend through smoother bones, so they fray less.
+- Where to adjust it (end of `mod.py`): `RX` and `RZ` set how far the hair sits out to the side and behind at each bone. Second bone below about .14: the cap shows as a bowl edge over the panels. Sides further forward: the panel covers the ear.
+- New check: `hv.py`, the long hair from all sides, at rest, swimming and singing.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3 and 5 at 4/4 (level 8 at 3/4); board ends 'dive', 3; about 113,600 triangles (440 more than before), hair 1.1 ms, game speed 1.0 and frame rate level with the old build. The show's art could not be opened in this run either.
+
+Known weak spots: seen edge-on under water the hair tips still thin to points at some moments; the front edge of the hair is a rather straight line in profile; the ear edges are jagged up close; a small shaded nick can show at one armpit; fingers are long and thin.
+
 ## 2026-12-25, her profile
 
 - From the side her face was nearly flat: hardly any nose, lips and chin on one line, a boxy jaw, and a bumpy ledge above the brows. It now has a rounded forehead, a dip at the bridge, a small upturned nose, lips that sit behind the line from nose to chin, a smaller chin, and a jaw that climbs to the throat.

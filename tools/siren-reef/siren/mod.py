@@ -207,6 +207,21 @@ r(" // moon, with a soft ring"," {vec3 s2="+MOON2+";float d=dot(n,s2);c+=vec3(.5
 i=s.index("col=mix(col,vec3(.62,.80,.96),smoothstep(5.,38.,d)");j=s.index(";",s.index("shade)",i))+1
 s=s[:j]+"{float g2=dot(normalize(vec3(Rf.x,Rf.y*.55,Rf.z)),normalize(vec3(-.25,.19,-.88)));col=mix(col,vec3(.62,.48,.92),smoothstep(8.,44.,d)*smoothstep(.9905-ga*.3,.9905+ga*.3,g2+(n3-.5)*.026)*.62*(1.-step(.5,shade)));}"+s[j:]
 
+# ---- back hair, seen from the side: it follows the round of the skull, comes in at the nape and lies down her back, instead of hanging off the crown like a slab ----
+# rest shape: first bone hidden in the crown, second high on the back of the skull, the rest down the back. RX, RZ: how far out to the side and behind at each bone
+i=s.index("rest:Array.from({length:HM}");j=s.index(",p:Array.from({length:HM}",i)
+s=s[:i]+"""rest:Array.from({length:HM},(_,i)=>{const RX=[.04,.154,.197,.206,.212],RZ=[.04,.146,.204,.204,.200],k=Math.min(i,4),s=Math.max(0,i-1)*HSEG*l/1.35;return new T.Vector3(...HX(x*RX[k],i?1.662-s-x*x*(i<2?.036:.018):1.768,z*RZ[k]-.044-x*x*(i?.072+.040*ease(s/.45):0)-.018*Math.max(0,s-.5)))})"""+s[j:]
+# one fine strand line, like those on her front hair, runs down every panel, and rows sit closer together where the hair rounds the skull
+r("hairG.setAttribute('color',new T.BufferAttribute(c,3));hairG.setIndex(ix)}","hairG.setAttribute('color',new T.BufferAttribute(c,3));{const uv=new Float32Array(hv*2);for(let n=0,o=0;n<WEFT.length;n++)for(let r=0;r<=HR;r++)for(let j=0;j<WR;j++){uv[o++]=j<WC?j/(WC-1):-1;uv[o++]=r/HR}hairG.setAttribute('uv',new T.BufferAttribute(uv,2))}hairG.setIndex(ix)}")
+r("hairD=flat(0xffffff,'vec3(.82,.88,.93)',{vertexColors:true})","""hairD=flat(0xffffff,'vec3(.82,.88,.93)',{vertexColors:true},q=>{q.vertexShader='varying vec2 vH;\\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\\nvH=uv;');q.fragmentShader='varying vec2 vH;\\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ {float e=.80,c2=.40+.09*sin(vH.y*6.),l=abs(vH.x-c2)-.013*smoothstep(.06,.25,vH.y)*smoothstep(e,e-.45,vH.y),w2=fwidth(vH.x)*.8+.0004;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.74,.80),(1.-smoothstep(-w2,w2,l))*step(.06,vH.y)*step(vH.y,e)*step(0.,vH.x));}`)},'back')""")
+r("HR=26,","HR=28,");r("const u=r/HR,s=u*S;at(w.c","const v_=r/HR,u=v_*(.70+.30*v_),s=u*S;at(w.c")
+# tips stay broad: panels keep their width almost to the end, twist less there and bend through smoother bones, so they close like cut lengths of hair and do not fray into strings
+r("lay:n%2?.050:.074","lay:n%2?.044:.084");r("y=-.07*q*q*wd","y=-(.07+.34*(1-ease(u*5)))*q*q*wd");r("w.lay*Math.min(1,.35+u*3)","w.lay*Math.min(1,.30+u*9)")
+r("(1-.80*ease((u-.80)/.20))","(1-.66*ease((u-.82)/.18))")
+r("+.16*Math.sin(t*2.1-u*7+w.g*2.3))*fw,ct","+.16*Math.sin(t*2.1-u*7+w.g*2.3))*fw*(1-.65*ease((u-.55)/.4)),ct")
+r("if(i<HM-1)q.lerp(hA,.45);","if(i<HM-1)q.lerp(hA,i>7?.62:.45);else q.lerp(hA.copy(G.s[i-1]).multiplyScalar(2).sub(G.s[i-2]),.55);")
+r("if(g&&g<HG-1)q.lerp(hA,.30*Math.min(1,i/5))","if(g&&g<HG-1)q.lerp(hA,.30*Math.min(1,i/5)+.15*(i>8))")
 open('gfx.js','w').write(s)
 g=open('g_v6.py').read()
 def q(a,b):
