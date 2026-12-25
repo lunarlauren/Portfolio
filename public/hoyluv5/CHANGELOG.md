@@ -17,6 +17,32 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-25 · Portrait tablets see all four platform tabs, not three and a half
+Principle: tabs only work when every tab label can be seen; NN/g's tab
+guidelines (nngroup.com/articles/tabs-used-right/) ask designers to show all
+tabs at once rather than hiding some off the edge, and a sideways strip with
+no scrollbar gives no sign there is more. Problem shown: between 701 and
+960px wide (portrait iPads at 768, 810, 820 and 834px) the platform tabs ran
+in one row 871px wide inside a 720-786px column, with the scrollbar hidden,
+so the fourth capability read "Underst" and was cut off at the edge: the one
+that holds automatic PPC and Project Insights. Phones (stacked panels) and
+desktop (vertical tabs) were not affected. hoylu.com could not be fetched
+this run (permission requests went unanswered), so no copy or claims change.
+- styles.css: at 701-960px the four tabs sit in four equal columns and their
+  labels wrap to two lines, so all four are visible with no sideways
+  scrolling. The selected tab keeps its green underline. ?v=v5-69. No
+  index.html content or script.js change.
+- Checked: tab row measured at 701, 768, 820, 834, 900 and 960px: it fits its
+  column at every width (was 871px wide in a 653-912px column); screenshots
+  at 701x1024, 834x1024 and 820x1180, the last with "Understand performance"
+  tapped (panel shows, underline moves); ArrowLeft still moves focus and
+  selection to "Coordinate execution". Desktop platform screenshot at
+  1440x900 and the stacked phone layout at 390x844 unchanged. Wheel-scrolled
+  the whole page forward and back at 1440x900 and 390x844 (normal and
+  reduced motion) and 820x1180: chapters 0-9 activate, back at scrollY 0 with
+  the hero active, no console errors, no horizontal overflow.
+  check-content passes.
+
 ## 2026-12-25 · The phone menu reads as a layer you can close
 Principle: a disclosure menu should show its state and its way out; the
 GOV.UK Design System's header and service navigation give the menu button a
