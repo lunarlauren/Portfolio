@@ -2,6 +2,16 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-25, long hair in dives and turns of pose
+
+- Whenever she changed pose her long hair crumpled. Starting a dive, it stayed behind in the water and was thrown over the back of her head; coming up, its lower half folded like a dropped towel; as her head lifted in the swim stroke it sank into her neck and left a ledge across the back of the head; and treading water it could buckle into a zigzag. It now goes with her in one long curve and trails out behind.
+- How: the hair takes part in her rise and fall (`CARRY`), can only turn so far from one bone to the next (`BEND`), stays behind the nape (`NAPE`), and its rest shape is about as long as the hair itself (`REST`; it was a quarter shorter, which is what made it buckle).
+- Where to adjust it: "diving, coming up, setting off" at the end of the `gfx.js` part of `mod.py`. `CARRY` lower: it is left behind again. Third value of `BEND` above 0: lumps at the nape in the stroke. `REST` back to 1.35: the zigzag returns.
+- New checks: `setoff.py`, setting off, slowing down, diving and coming up step by step, with the sharpest bend printed (was up to 167 degrees, now about 55); `nape.py`, back of the head through one stroke; `zig.py`, how straight the hair hangs at rest (worst length 40 degrees a joint before, 6 now).
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3, 5 and 8 at 4/4; board ends 'dive', 3; same mesh, about 115,250 triangles, hair cost level with the old build (1.0 ms, alternating runs), game speed 1.0 and frame rate level with the old build when run in turn. Only hair motion changed.
+
+Known weak spots: from the front three-quarter and the side the long hair's ends can still part into a few narrow points; a faint lighter band can still show below the crown for a moment as she lifts her head; in the swim stroke the front hair reads as a ribbed helmet from ahead; the bare shoulder has a soft smudge at its far edge and a small shaded nick at one armpit; a step shows on the suit at the hip where tail and torso meet; the inside of a tightly bent elbow has a small notch; the front edge of the long hair is a straight line in profile. `face2.py` ends in a Python error after saving its picture: the script, not the game.
+
 ## 2026-12-25, drawn shade on the long hair
 
 - From behind, which is how the game shows her, her long hair was one blank mint sheet with thin lines. As in the show's drawing, it now carries one crisp, darker shape: a wavy edge at the shoulders, long points hanging toward the ends, running on from panel to panel, light above and below. It moves with the hair.

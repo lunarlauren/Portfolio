@@ -259,6 +259,22 @@ r(" {float e=.80,c2=",""" {float x=vA.x,k1=abs(fract(x*.235+.30)*2.-1.),k2=abs(f
   tp=3.7+.95*sin(x*1.05+.6)+.45*sin(x*2.3+1.),bt=6.3+4.4*k1*k1*k1+2.2*k2*k2*k2;
   if(vA.y>tp&&vA.y<bt)cSh=-3.;}
  {float e=.80,c2=""")
+# ---- diving, coming up, setting off: her long hair goes with her instead of being left behind and folding over ----
+# CARRY: share of her rise and fall the hair takes part in at once (0: it stays where it was in the water and folds; 1: stiff). It streams back while she swims exactly as before
+r(" hairAcc=Math.min(.07,hairAcc+dt);"," {const y=headM.elements[13]-hY;if(!jump&&Math.abs(y)<2)for(const G of guides)for(let i=2;i<HM;i++){const c=y*CARRY;G.p[i].y+=c;G.o[i].y+=c}hY=headM.elements[13]}\n hairAcc=Math.min(.07,hairAcc+dt);")
+# BEND: how far a length may turn from one bone to the next (cosine), so it always bends in a curve and can never fold. First entries: crown and nape
+r("  backM.copy(body.matrixWorld).invert();for(const G of guides)","""  for(const G of guides){const P=G.p;let ax=P[1].x-P[0].x,ay=P[1].y-P[0].y,az=P[1].z-P[0].z,al=ax*ax+ay*ay+az*az;for(let i=2;i<HM;i++){const a=P[i-1],b=P[i],c=BEND[i<4?i:4];let x=b.x-a.x,y=b.y-a.y,z=b.z-a.z;const l=x*x+y*y+z*z,q=Math.sqrt(al*l)||1e-6,d=(x*ax+y*ay+z*az)/q;
+   if(d<c&&d>-.9999){const L=Math.sqrt(l),k=L/Math.sqrt(al),f=Math.sqrt((1-c*c)/(1-d*d)),g=k*(c-d*f),o=G.o[i],X=x*f+ax*g,Y=y*f+ay*g,Z=z*f+az*g;o.x+=(X-x)*.9;o.y+=(Y-y)*.9;o.z+=(Z-z)*.9;b.set(a.x+X,a.y+Y,a.z+Z);x=X;y=Y;z=Z}ax=x;ay=y;az=z;al=l}}
+  {const e=M.elements,s2=e[8]*e[8]+e[9]*e[9]+e[10]*e[10];for(const G of guides)for(let i=2;i<5;i++){const p=G.p[i],o=G.o[i],q=G.rest[i].z+NAPE[i]-((p.x-e[12])*e[8]+(p.y-e[13])*e[9]+(p.z-e[14])*e[10])/s2;if(q<0){p.x+=e[8]*q;p.y+=e[9]*q;p.z+=e[10]*q;o.x+=e[8]*q*.9;o.y+=e[9]*q*.9;o.z+=e[10]*q*.9}}}
+  backM.copy(body.matrixWorld).invert();for(const G of guides)""")
+# lengths well behind her back need no push out of it: skip them before the full sum (same picture, less work)
+r("for(const G of guides)for(let i=3;i<HM;i++){const p=hC.copy(G.p[i]).applyMatrix4(backM),","const bE=backM.elements;for(const G of guides)for(let i=3;i<HM;i++){const g_=G.p[i];if(bE[2]*g_.x+bE[6]*g_.y+bE[10]*g_.z+bE[14]<-.286)continue;const p=hC.copy(g_).applyMatrix4(backM),")
+r("for(let i=1;i<HM;i++){const a=G.p[i-1],b=G.p[i];hB.subVectors(b,a);const d=hB.length()||.001,e=(d-G.seg)/d;if(i<2)continue;if(i===2)","for(let i=2;i<HM;i++){const a=G.p[i-1],b=G.p[i];hB.subVectors(b,a);const d=hB.length()||.001,e=(d-G.seg)/d;if(i===2)")
+r("hB.subVectors(b,a);const d=hB.length()||.001,mn=G.seg*1.80;if(d<mn){","hB.subVectors(b,a);const mn=G.seg*1.80,d2=hB.lengthSq();if(d2<mn*mn){const d=Math.sqrt(d2)||.001;")
+# the rest shape is as long as the hair itself. It used to be a quarter shorter, so every current that lifted the hair made it buckle into a zigzag
+r("Math.max(0,i-1)*HSEG*l/1.35","Math.max(0,i-1)*HSEG*l/REST");r("const HG=11,","const REST=1.1,HG=11,")
+# NAPE: how far the first lengths may come forward of where they rest behind her neck. Without it they sink into the neck as her head lifts in the stroke, and a ledge shows across the back of the head
+r("const hP=new T.Vector3(),hQ=","const CARRY=.8,BEND=[0,0,-.35,.55,.85],NAPE=[0,0,.04,.05,.09];let hY=0;const hP=new T.Vector3(),hQ=")
 open('gfx.js','w').write(s)
 g=open('g_v6.py').read()
 def q(a,b):
@@ -299,7 +315,7 @@ const loop=n=>{const ms=last?n-last:0;last=n;if(!window.__stop&&ms)watchPace(ms)
  // slow frames move the game further instead of slowing it down
  let d=Math.min(.2,ms/1000);const k=Math.max(1,Math.ceil(d/.05-1e-6));for(let i=0;i<k;i++)step(d/k);draw(Math.min(.066,d));if(!window.__stop)requestAnimationFrame(loop)};'''+s[j:]
 r("const size=()=>{R.setSize(","const size=()=>{PR=Math.max(minPR(),maxPR()*qual);R.setPixelRatio(PR);R.setSize(")
-r("window.game={","window.game={pace,setQ,watchPace,shadow:()=>key.castShadow,pr:()=>PR,")
+r("window.game={","window.game={guides,pace,setQ,watchPace,shadow:()=>key.castShadow,pr:()=>PR,")
 open('index.html','w').write(s)""")
 g=g.replace("open('index.html','w').write(s)",r"""
 # ---- idle is treading water: no gestures, a steady scull and kick, water at her ribs; she rises out of it to sing
