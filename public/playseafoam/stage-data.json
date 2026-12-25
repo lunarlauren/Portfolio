@@ -1,0 +1,118 @@
+{
+  "version": 2,
+  "sprites": {},
+  "backgrounds": {},
+  "scenes": {
+    "jackRoom": {
+      "beats": [
+        {
+          "speaker": "Alex",
+          "text": "Hi, I’m your new roommate Alex!",
+          "left": "Alex",
+          "right": "Jack",
+          "leftEmotion": "happy",
+          "rightEmotion": "neutral",
+          "background": "cabin",
+          "motion": "rise"
+        },
+        {
+          "speaker": "Jack",
+          "text": "Okay.",
+          "left": "Alex",
+          "right": "Jack",
+          "leftEmotion": "surprised",
+          "rightEmotion": "neutral",
+          "background": "cabin",
+          "motion": "none"
+        }
+      ]
+    },
+    "deck": {
+      "beats": [
+        {
+          "speaker": "Apollo",
+          "text": "Can’t sleep?",
+          "left": "Alex",
+          "right": "Apollo",
+          "leftEmotion": "worried",
+          "rightEmotion": "neutral",
+          "background": "ocean",
+          "motion": "rise"
+        },
+        {
+          "speaker": "Alex",
+          "text": "Yea.",
+          "left": "Alex",
+          "right": "Apollo",
+          "leftEmotion": "neutral",
+          "rightEmotion": "neutral",
+          "background": "ocean",
+          "motion": "none"
+        },
+        {
+          "speaker": "Apollo",
+          "text": "You cant see all these stars from Myria with all the light pollution.",
+          "left": "Alex",
+          "right": "Apollo",
+          "leftEmotion": "thinking",
+          "rightEmotion": "happy",
+          "background": "ocean",
+          "motion": "none"
+        },
+        {
+          "speaker": "Apollo",
+          "text": "Your sketches look great. I'd like to meet up in the library tomorrow. But get some rest for now.",
+          "left": "Alex",
+          "right": "Apollo",
+          "leftEmotion": "happy",
+          "rightEmotion": "happy",
+          "background": "ocean",
+          "motion": "none"
+        }
+      ]
+    },
+    "library": {
+      "beats": [
+        {
+          "speaker": "Alex",
+          "text": "Apollo?",
+          "left": "Alex",
+          "right": "",
+          "leftEmotion": "surprised",
+          "background": "library",
+          "motion": "rise"
+        },
+        {
+          "speaker": "Alex",
+          "text": "oh um, uh… hi!",
+          "left": "Alex",
+          "right": "Yunoire",
+          "leftEmotion": "surprised",
+          "rightEmotion": "worried",
+          "background": "library",
+          "motion": "rise"
+        },
+        {
+          "speaker": "Yunoire",
+          "text": "Shh! Keep it down….",
+          "left": "Alex",
+          "right": "Yunoire",
+          "leftEmotion": "worried",
+          "rightEmotion": "angry",
+          "background": "library",
+          "motion": "shake"
+        },
+        {
+          "speaker": "Yunoire",
+          "text": "Please don't tell anyone I'm here. I'm looking for someone.",
+          "left": "Alex",
+          "right": "Yunoire",
+          "leftEmotion": "thinking",
+          "rightEmotion": "worried",
+          "background": "library",
+          "motion": "none"
+        }
+      ]
+    }
+  }
+}
