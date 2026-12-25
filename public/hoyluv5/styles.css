@@ -1837,3 +1837,15 @@ body:not(.show-review) .int-groups li { display: block; }
   .faq-list details p .faq-more a { padding: 12px 0; line-height: 20px; }
   .faq-list details p .faq-sep { display: none; }
 }
+
+/* V5 · A steady stage rail on phones (Dec 24 2026). Phones show the rail as
+   dots with only the current stage named, and each stage's width followed
+   its name, so every stage change re-centred the row and the dots jumped
+   20-46px sideways (and Chrome logged it as layout shift while scrolling).
+   Each stage now takes one equal column and its name is centred under its
+   dot, spilling evenly past the column on both sides, so only the lit dot
+   and the name change. */
+@media (max-width: 960px) {
+  .lc-rail li { flex: none; width: min(17vw, 88px); min-width: 0; display: flex; justify-content: center; padding-inline: 0; }
+  .lc-rail li::after { left: calc(50% + 6px); right: calc(-50% + 6px); }
+}

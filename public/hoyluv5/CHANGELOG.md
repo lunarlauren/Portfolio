@@ -17,6 +17,37 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-24 · Phones: the stage rail above the drawing holds still
+Principle: in scrollytelling, the progress cue should be the steadiest thing
+on screen; motion that doesn't carry meaning competes with the story, and
+content that jumps sideways counts against Cumulative Layout Shift (Core Web
+Vitals: CLS "good" is 0.1 or less; known practice, not fetched this run).
+hoylu.com could not be fetched this run (permission prompts unanswered), so
+this change adds no Hoylu claims. Problem shown: on phones the rail shows
+five dots with only the current stage named, and each stage's width followed
+its name, so every stage change re-centred the row: measured at 390x844 the
+first dot moved 39 → 85 → 67 → 71 → 77px and the row's width 310 → 218 →
+254 → 246 → 235px. Chrome's layout-shift log named the rail's list as a
+source while scrolling.
+- styles.css (max-width 960px, portrait and landscape phones): each stage is
+  one equal column (min(17vw, 88px)) and its name is centred under its dot,
+  spilling evenly past the column (flex centring), so only the lit dot and
+  the name change. Desktop is untouched. styles.css ?v=v5-63.
+- Also tried, not shipped: caching the header scroll spy's section edges
+  instead of calling getBoundingClientRect each frame. A trace showed it
+  only moved the chapter-change style recalculation to another point in the
+  frame (total style time 425 → 402ms over 40 wheel steps, long tasks at 4x
+  CPU throttle unchanged), so it wasn't clearly better.
+- Checked: dot centres identical across all six rail states at 390x844,
+  320x640, 844x390 and 768x1024; every stage name inside the screen (390:
+  33-374px; 320: 22-315px); rail crops screenshotted in every state at 390,
+  320 and 844x390. Full-page wheel scroll forward and back at 1440x900 and
+  390x844 (touch), normal and reduced motion: no console errors, no
+  horizontal overflow (scrollWidth 1440 / 390), back at scrollY 0. Phone
+  CLS over that scroll 0.109 → 0.064 (reduced motion 0.098 → 0.060);
+  desktop 0 before and after. Phone hero, schematic design and construction
+  chapters and the 1440 hero screenshotted. check-content passes.
+
 ## 2026-12-24 · The header reaches the integrations section, and "Resources" says FAQ
 Principle: a navigation label should name what it leads to, and the
 questions buyers check first (here "does it work with our P6 schedule?")
