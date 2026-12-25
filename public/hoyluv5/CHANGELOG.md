@@ -17,6 +17,35 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-25 · Phones: who said each journey quote is as readable as the quote cards
+Principle: a testimonial earns trust through its attribution (the person's
+name, role and company, and a way to check it), so that line should not be
+the smallest live text on the page; and type for the same job should be one
+size (the quote cards and team cards already set attributions at 13px on
+phones). Problem shown: a measured audit of every text size on the page at
+390x844 found the journey's quote attributions ("Shawn Mongold, Senior
+superintendent, DAVIS Construction") and their "Read the story" / "Supported
+browsers" links at 12px, below the 13px used for the same kind of line in
+Customers and Solutions; on desktop they are already 13px. hoylu.com and its
+/meet/ and /success-stories/ pages could not be fetched this run (permission
+requests went unanswered), so no copy or claims change.
+- styles.css: on phones (960px and narrower, taller than 500px) the journey
+  attributions and their source links go from 12px to 13px (line-height 1.45),
+  the same as the quote and team cards. Desktop unchanged. ?v=v5-70.
+  No index.html content or script.js change.
+- Checked: screenshots of chapters 4, 5 and 8 at 390x844 (chapter 4 also
+  with reduced motion) and chapter 4 at 1440x900; chapters 3 and 7 at
+  360x740 and 320x568. Measured each chapter's last proof line at 320x568,
+  360x740, 375x667, 390x844, 414x896 and 768x1024 against the old version:
+  it moves down 2-3px, or 21px where chapter 7's attribution now wraps to a
+  second line (375x667, 360x740); with the chapter scrolled into place the
+  whole card, link included, still fits under the drawing at 360x740 and up
+  (at 320x568 the words still scroll over the drawing as they did before).
+  Wheel-scrolled the whole page forward and back at 1440x900 and 390x844,
+  normal and reduced motion: chapters 0-9 activate, back at scrollY 0 with
+  the hero active, no console errors, no horizontal overflow. axe-core: no
+  violations at 1440 or 390. check-content passes.
+
 ## 2026-12-25 · Portrait tablets see all four platform tabs, not three and a half
 Principle: tabs only work when every tab label can be seen; NN/g's tab
 guidelines (nngroup.com/articles/tabs-used-right/) ask designers to show all
