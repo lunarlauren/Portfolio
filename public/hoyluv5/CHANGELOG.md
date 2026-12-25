@@ -17,6 +17,40 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-25 · Customer results lead with Swinerton's 20-40%, not "Since 2020"
+Principle: a results row persuades through specific, measured outcomes;
+B2B proof works best as "hard numbers" with a link to the full story
+(Inkbot Design's social-proof guidance, cited in the 2026-12-21 entry), and
+the 2026-12-25 Sweco entry noted the row still had a card that was a fact
+about tenure, not a result. Problem shown: the page's biggest published
+figure, Swinerton's 20 to 40 percent schedule improvement, sat in a quote
+below the result cards, while the third card's headline figure was
+"Since 2020" (Walbridge's start date). hoylu.com could not be fetched this
+run (the success-stories fetch went unanswered), so nothing new is claimed:
+both pieces are moved, not rewritten, from what earlier runs read on
+hoylu.com (Swinerton story, 2026-12-21; Walbridge story and its project
+director's quote, already in chapter 7).
+- index.html: the third result card is now "20–40%": schedule improvement on
+  every one of six to eight hospital MEP retrofit projects planned in
+  Hoylu, worded as Brian Brodsky's high-level estimate, "Swinerton ·
+  healthcare division", with the Swinerton story link. The quote beside
+  Gilbane's is now Walbridge's project director ("The predecessor/successor
+  links have been very helpful."), and its context line keeps every
+  Walbridge fact the card had (since 2020, enterprise-wide, Scout Motors,
+  owner and trades, linked tasks), with the Walbridge story link. Walbridge
+  stays in the hero names and the closing list.
+- No styles.css or script.js change, so no ?v= bump.
+- Checked: results and quotes screenshotted at 1440x900, 390x844 and
+  390x844 reduced motion: all four figures on one line (47px tall at 1440,
+  33px on the phone), quotes read in full, nothing clipped. Scrolled the
+  whole page forward and back at 1440x900 and 390x844 (touch), normal and
+  reduced motion: back at scrollY 0 with the hero active, no console errors,
+  no horizontal overflow. check-content passes.
+- Looked at, not changed: Lighthouse (mobile, local) flags a ~99ms forced
+  reflow at script.js's first scrollHeight read, but the journey measures
+  layout synchronously at start-up too, so moving one read would only move
+  the cost; left alone.
+
 ## 2026-12-25 · The FAQ offers a next step when the question isn't listed
 Principle: an FAQ should never be a dead end; NN/g's "FAQs Still Deliver
 Great Value" (nngroup.com/articles/faqs-deliver-value/, read this run) warns
