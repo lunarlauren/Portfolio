@@ -236,6 +236,18 @@ r("const backM=new T.Matrix4(),","const hP=new T.Vector3(),backM=new T.Matrix4()
 r("(1-.66*ease((u-.82)/.18))","(1-.50*Math.pow(clamp((u-.80)/.20,0,1),2.2))")
 r("cut=-Math.abs(q)*.10*ease((u-.86)/.14)","cut=-q*q*.17*ease((u-.80)/.20)")
 r("(1-ease(u*5)))*q*q*wd","(1-ease(u*5))+.30*ease((u-.45)/.5))*q*q*wd")
+# ---- crown: the first two bones are too few to round a skull, so the top of every panel is wrapped over it and hands over to the bones at the nape ----
+# skull(): a point on the back of the head. g: which way round, s: how far along the panel, off: how far above the skull. EX, EY, EZ: size of the skull the hair lies on
+r("hW.setFromMatrixColumn(body.matrixWorld,0).normalize();const ax=","""const EX=.194,EY=.217,EZ=.220,skull=(g,s,off,out)=>{const a=(g/(HG-1)-.5)*3.16,x=Math.sin(a),th=.40+Math.max(0,s)*.92,tc=Math.min(th,1.62),sn=Math.sin(tc);return out.set(...HX(x*(EX+off)*sn,1.578+(EY+off)*Math.cos(tc)-Math.max(0,th-1.62)*.21,-Math.cos(a)*(EZ+off)*sn-.030-x*x*.090*ease(th/1.5))).applyMatrix4(headM)},at0=(l,s,out)=>{at(l,s,out);return s<2.2?out.lerp(skull(l.g,s,0,hQ),1-ease((s-.9)/1.3)):out};
+ hW.setFromMatrixColumn(body.matrixWorld,0).normalize();const ax=""")
+for a in ("at(w.c||(w.c={g:clamp(w.g,0,HG-1.001)}),s,hA)","at(w.c,Math.min(HM-1,s+.4),hB)","at(w.c,Math.max(0,s-.4),hC)","at(L_,s,hE)","at(L_,s,hF)"): r(a,a.replace("at(","at0(",1))
+r("const hP=new T.Vector3(),","const hP=new T.Vector3(),hQ=new T.Vector3(),")
+# rows sit closer together over the crown, and the lap between panels opens gradually, so there is no step where they start
+r("u=v_*(.70+.30*v_)","u=v_*(.52+.48*v_)");r("w.lay*Math.min(1,.30+u*9)","w.lay*(.30+.70*ease((s-.3)/1.9))")
+# every point of a panel, not just its middle, lies on the skull there; roots tuck in under the front hair
+r("const wd=hw*","const wr=1-ease((s-.6)/2.1),of=mix(-.012,.002+w.lay*.20,ease(s/.55))+w.lay*.45*ease((s-.8)/1.6),wd=hw*")
+i=s.index("P[k++]=hA.x+hN.x*X");j=s.index("}}}",i)
+s=s[:i]+"let X_=hA.x+hN.x*X+hO.x*Y+hT.x*cut,Y_=hA.y+hN.y*X+hO.y*Y+hT.y*cut,Z_=hA.z+hN.z*X+hO.z*Y+hT.z*cut;if(wr>0){skull(w.g+q*1.36,s,of+(top?.004:-.004),hQ);X_+=(hQ.x-X_)*wr;Y_+=(hQ.y-Y_)*wr;Z_+=(hQ.z-Z_)*wr}P[k++]=X_;P[k++]=Y_;P[k++]=Z_"+s[j:]
 open('gfx.js','w').write(s)
 g=open('g_v6.py').read()
 def q(a,b):

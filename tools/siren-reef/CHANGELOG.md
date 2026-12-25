@@ -2,6 +2,15 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-25, crown and back of the head
+
+- The long hair started as a flat slab on the back of her head: a hard corner at the crown in profile, a ragged step from above, and panels meeting in kinks. The top of every panel is now wrapped over the skull as a true arc, tucked in under the front hair, and handed over to the hair bones at the nape. The head reads as one round shape and the drawn strands run cleanly from crown to back.
+- Where to adjust it: "crown" at the end of the `gfx.js` part of `mod.py`. `EX`, `EY`, `EZ` are the skull the hair lies on (smaller: the cap shows through), `wr` where the wrap lets go, `of` how far panels sit apart. If `of` or the lap opens too slowly, panels cut into each other at the nape.
+- New check: `crown.py`, crown and nape up close from both sides, back and above, at rest and swimming.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; board ends 'dive', 3; same mesh size, about 115,300 triangles, hair 1.5 ms, game speed 1.0 and frame rate level with the old build when run in turn. t3 levels 1 and 3 always 4/4; level 5 was 2/4 in the first run, so both builds were run six more times: 24 of 24 with this change, 22 of 24 without. Only drawing code changed; `t3.py` varies by luck. The show's art could not be opened in this run either.
+
+Known weak spots: the elbow is a sharp corner in the swim stroke and the forearm is plain; the shadow under the jaw ends in a hard collar line where neck meets chest; the front edge of the long hair is a straight line in profile; from the front three-quarter the hair ends can still part into a few narrow points; a small shaded nick can show at one armpit.
+
 ## 2026-12-25, ends of the long hair
 
 - Under water the ends of her long hair crumpled and split into thin strings, worst while treading water. The hair floated up into itself and folded, and each panel waved on its own beat. The panels now hang open, follow the same wave a moment apart so they stay lapped, turn gradually along their length and close in rounded ends that cup toward her.
