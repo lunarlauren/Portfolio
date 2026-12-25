@@ -75,7 +75,7 @@ const CHAPTERS = [
     beats: { 2: { desktop: [-50, -70, 790, 590], phone: [10, 26, 360, 290] } },
     cards: "pull", status: { c1: "committed", c2: "committed" }, links: false,
     labels: [
-      ["tender", "Tender: one package, every bidder", "blue", [40, -18], 0],   // schematic design (beat 0)
+      ["tender", "Tender: one package, every bidder", "blue", [65, 119], 0],  // schematic design (beat 0): a caption under the package and its bidders, clear of "Bidder A"
       ["mep", "Detailed design model", "blue", [110, 0], 2],                  // detailed design
     ],
   },

@@ -17,6 +17,30 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-25 · The tender label no longer hides "Bidder A"
+Principle: in scrollytelling, the picture has to show what the words claim,
+and a label must never cover the thing it names (the rule behind pass 4 of
+TRAJECTORY.md: one label per chapter, naming the one thing that changed). Problem shown: in the schematic-design
+chapter ("the owner can share the tender package with approved bidders"),
+the desktop pill "Tender: one package, every bidder" was pinned 18 drawing
+units above the package's corner, which put it squarely on the first
+bidder card's header. At 1440x900 (settled, normal and reduced motion) the
+picture read "Tender package → ?, Bidder B, Bidder C": the one-package-to-
+every-bidder story lost its first bidder. No new claims; no hoylu.com fetch
+needed for a layout fix.
+- script.js, CHAPTERS[2] labels: the tender pill's offset goes from
+  [40, -18] to [65, 119], so it sits as a caption centred under the package
+  and its three bidders, in empty space, instead of on top of them. Phones
+  and short landscape screens show no pills (unchanged). ?v=v5-25.
+- Checked (screenshots inspected): chapter 2 settled at 1440x900 (normal and
+  reduced motion), 1280x720 and 1920x1080: "Bidder A" reads, the pill sits
+  below the cluster, clear of the board above, the base plane and the
+  chapter picker, and isn't clamped back onto the cards. 844x390 and 390x844
+  show no pill, as before. Wheel-scrolled the journey forward and back at
+  1440x900 and 390x844, with and without reduced motion: every chapter
+  activates both ways, no console errors, no horizontal overflow.
+  check-content passes.
+
 ## 2026-12-25 · The handover chapter ends on a delivered result, right above the demo ask
 Principle: put proof next to the ask. The journey's last chapter, "Deliver
 what you planned.", is where the page makes its main in-story demo request,
