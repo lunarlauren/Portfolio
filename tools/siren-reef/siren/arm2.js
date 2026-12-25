@@ -13,15 +13,12 @@ const cE=new T.Euler(),aS=new T.Vector3(),aH=new T.Vector3(),aD=new T.Vector3(),
 const STROKE=[[0,-.17,1.00,.14, 0,0,1],[.24,-.15,1.00,.13, .1,0,1],[.38,.40,.88,.14, .7,-.35,.6],[.50,.76,.36,.26, .25,-1,.25],[.61,.56,-.20,.40, -.35,-1,.1],[.70,.06,-.16,.42, -.8,-.2,.55],[.79,-.15,.36,.30, -.4,.1,.9],[.90,-.18,.90,.17, 0,0,1]];
 const strokeAt=(p,o)=>{const n=STROKE.length;p-=Math.floor(p);let i=n-1;while(i>0&&STROKE[i][0]>p)i--;const K=j=>STROKE[(j+n)%n],T0=j=>K(j)[0]+Math.floor(j/n),a=T0(i),b=T0(i+1),d=b-a,u=(p-a)/d,u2=u*u,u3=u2*u;for(let k=1;k<7;k++){const m0=(K(i+1)[k]-K(i-1)[k])/(T0(i+1)-T0(i-1)),m1=(K(i+2)[k]-K(i)[k])/(T0(i+2)-T0(i));o[k-1]=K(i)[k]*(2*u3-3*u2+1)+m0*d*(u3-2*u2+u)*.8+K(i+1)[k]*(3*u2-2*u3)+m1*d*(u3-u2)*.8}return o};
 const beat=(p,c,w)=>{let d=p-c;d-=Math.round(d);return Math.exp(-d*d/(w*w))}, sk=[0,0,0,0,0,0];
-// Floating: hands scull small figure-eights under the surface, with three gestures that drift in and out
+// At rest she treads water and nothing else: both hands scull a flat figure-eight just under the surface while the tail kicks slowly below
 const idle={t:0,k:0,look:0,hair:0,hu:0,reach:0,H:[0,0,0],P:[0,0,0],N:[0,0,0]}, bell=(t,a,b,f)=>ease((t-a)/f)*ease((b-t)/f);
-function idleArm(s,t){const w=t*1.45+(s>0?.35:0),c=Math.cos(w),q=Math.sin(w),I=idle,m=(o,k,x,y,z)=>{o[0]=mix(o[0],x,k);o[1]=mix(o[1],y,k);o[2]=mix(o[2],z,k)};
-// She never holds a T: one arm hangs long and loose, sculling; the other is folded with its hand near her collarbone, and drifts out now and then
- {const f=s<0?ease(clamp(.62+1.5*Math.sin(t*.31+.6),0,1)):0;I.fold=s<0?f:I.fold;
-  const w_=s>0?1:.0;I.H[0]=s*mix(.24+.10*c,.30+.11*c,1-w_);I.H[1]=mix(-.70,-.80,w_)+.040*Math.sin(2*w)+.03*q;I.H[2]=mix(.36,.17,w_)+.10*q;I.P[0]=s*.70;I.P[1]=-.10;I.P[2]=-.95;I.N[0]=-s*.35+s*.35*q;I.N[1]=-.55;I.N[2]=-.45+.25*q;
-  if(f>0){m(I.H,f,s*(-.125+.012*q),-.235+.018*Math.sin(t*1.45-1.2),.345+.012*c);m(I.P,f,s*.95,-.62,-.15);m(I.N,f,s*.10,.10,-1)}}
- if(s<0&&I.hair>.001){const u=I.hu,a=ease(u*1.05);m(I.H,I.hair,s*mix(.175,.10,a),mix(.34,-.22,a),mix(.06,.30,ease(a*1.5)));m(I.P,I.hair,s*.25,-1,mix(-.1,-.55,a));m(I.N,I.hair,-s,-.1,-.35)}
- if(I.reach>.001){const y=1.0+.02*q;m(I.H,I.reach,-s*.13,y,.06);m(I.P,I.reach,s,0,-.25);m(I.N,I.reach,-s*.35,0,1)}
+function idleArm(s,t){const w=t*2.55+(s>0?.22:0),c=Math.cos(w),q=Math.sin(w),I=idle;
+ // sweep out with the thumb edge low, turn the hand over, sweep in; the palm always presses down on the water
+ I.H[0]=s*(.49+.175*c);I.H[1]=-.43+.040*Math.sin(2*w)+.012*Math.sin(t*1.3);I.H[2]=.285-.060*c+.075*q;
+ I.P[0]=s*.50;I.P[1]=-.85;I.P[2]=-.55;I.N[0]=-s*.50*q;I.N[1]=-1;I.N[2]=.16+.12*c;
  return I}
 function drawArm(A,t,go,sg,p,turn){const s=A.s,wi=(1-go)*(1-sg),ws=go*(1-sg),b=Math.sin(t*.9+s*.5),b2=Math.sin(t*.9+s*.5-.8);strokeAt(p-(s>0?.012:0),sk);const I=idleArm(s,t),br=Math.sin(t*1.45-.9);
  // shoulders roll forward into the reach and back through the pull; the outside arm sweeps wider in a turn
@@ -38,4 +35,4 @@ function drawArm(A,t,go,sg,p,turn){const s=A.s,wi=(1-go)*(1-sg),ws=go*(1-sg),b=M
  A.up.position.copy(aS);A.up.quaternion.setFromUnitVectors(A.d0,aU);A.delt.position.copy(aS);A.delt.quaternion.copy(A.cq).slerp(A.up.quaternion,.52);A.lo.position.copy(aE);A.lo.quaternion.copy(aQ.setFromUnitVectors(aU,aW)).multiply(A.up.quaternion);{const w=1/Math.sqrt(A.st);for(const b of[A.up,A.lo]){b.quaternion.multiply(A.q0);b.scale.set(w,A.st,w)}}
  // the palm faces wherever it is pushing water
  aC.set(s*(I.N[0]*s*wi+sk[3]*ws-.15*sg),sk[4]*ws+.85*sg+I.N[1]*wi,I.N[2]*wi+sk[5]*ws+.45*sg);aC.addScaledVector(aW,-aC.dot(aW));if(aC.lengthSq()<.02)aC.set(0,0,1).addScaledVector(aW,-aW.z);aC.normalize();aT.copy(aW).negate();aN.crossVectors(aT,aC).normalize();aM.makeBasis(aN,aT,aC);aQ.setFromRotationMatrix(aM);if(A.q)A.q.slerp(aQ,.35);else A.q=aQ.clone();
- A.hand.pose(clamp(ws*1.0+.25*sg,0,1),(.55*b2+.2*s*Math.sin(t*1.45))*(1-ws)*(1-.6*sg)+(-1.1*beat(p,.52,.13)+.5*beat(p,.80,.12))*ws);A.hand.quaternion.copy(A.q);A.hand.rotateX(-.16-.10*b2*(1-ws)-(.30*beat(p,.54,.12)-.22*beat(p,.02,.16))*ws);A.hand.position.copy(aH).addScaledVector(aW,.010)}
+ A.hand.pose(clamp(ws*1.0+.25*sg+.45*wi,0,1),(.45*Math.sin(t*2.55-1.1+(s>0?.22:0))*wi+.55*b2*sg)*(1-ws)*(1-.6*sg)+(-1.1*beat(p,.52,.13)+.5*beat(p,.80,.12))*ws);A.hand.quaternion.copy(A.q);A.hand.rotateX(-.16-.10*b2*(1-ws)-(.30*beat(p,.54,.12)-.22*beat(p,.02,.16))*ws);A.hand.position.copy(aH).addScaledVector(aW,.010)}

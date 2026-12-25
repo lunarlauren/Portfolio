@@ -128,6 +128,21 @@ r("i?.190+.05*q:.05)-.040-.05*s","i?.190+.05*q:.05)-.062-.05*s")
 r("0x74dad8)","0x7be6de)")
 r("vec3(.78,.82,.90)',{vertexColors:true}), hairI","vec3(.82,.88,.93)',{vertexColors:true}), hairI")
 
+# ---- speed ----
+# the same painted noise, read from a small table: one lookup instead of four computed hashes, for every pixel of sea and sky
+i=s.index("const NOISE=`");j=s.index("`;",i)+2
+s=s[:i]+"""const noiseT=(()=>{const n=256,a=new Uint8Array(n*n),d=new Uint8Array(n*n*4);let q=1234567;for(let i=0;i<n*n;i++){q=(Math.imul(q,1664525)+1013904223)>>>0;a[i]=q>>>24}for(let y=0;y<n;y++)for(let x=0;x<n;x++){const k=(y*n+x)*4,X=(x+1)%n,Y=(y+1)%n;d[k]=a[y*n+x];d[k+1]=a[y*n+X];d[k+2]=a[Y*n+x];d[k+3]=a[Y*n+X]}const t=new T.DataTexture(d,n,n,T.RGBAFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=t.minFilter=T.NearestFilter;t.needsUpdate=true;return t})();
+const NOISE=`uniform sampler2D nt;float ns(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);vec4 c=texture2D(nt,(i+.5)*.00390625);vec2 m=mix(c.xz,c.yw,f.x);return mix(m.x,m.y,f.y);}`;"""+s[j:]
+r("U={s:{value:sunDir},","U={nt:{value:noiseT},s:{value:sunDir},")
+r("uniforms:{s:U.s,t:U.t}","uniforms:{nt:U.nt,s:U.s,t:U.t}")
+# the sky is painted last, so only where nothing covers it
+r("sky.renderOrder=-2;","sky.renderOrder=5;")
+# very slow machines: the same sea without its finest ripples
+r("U={nt:{value:noiseT},","U={lo:{value:0},nt:{value:noiseT},")
+r("varying vec3 w;uniform vec3 eye;","varying vec3 w;uniform float lo;uniform vec3 eye;")
+r("vec2 rp=vec2(ns(","vec2 rp=vec2(0.);if(lo<.5)rp=vec2(ns(")
+r(" {float ln=ns(p*.55"," if(lo<.5&&d<48.){float ln=ns(p*.55")
+
 open('gfx.js','w').write(s)
 g=open('g_v6.py').read()
 def q(a,b):
@@ -151,4 +166,36 @@ open('index.html','w').write(s)""")
 assert g.count("linear-gradient(#07363f00 42%,#07363ff2 60%)")==1
 g=g.replace("linear-gradient(#07363f00 42%,#07363ff2 60%)","linear-gradient(#07363f00 45%,#07363fb0 52%,#07363ff5 60%)")
 g=g.replace("open('index.html','w').write(s)","r('title?(tall?-3.3:-1.3)','title?(tall?-3.75:-1.3)')\nopen('index.html','w').write(s)")
+g=g.replace("open('index.html','w').write(s)",r"""
+# sharpness fits the screen: full detail on phones, a sensible number of pixels on big displays
+r("let PR=Math.min(devicePixelRatio||1,2.5); R.setPixelRatio(PR);","const DPR=devicePixelRatio||1,maxPR=()=>Math.min(DPR,2.5,Math.max(1,Math.sqrt(3.4e6/(innerWidth*innerHeight)))),minPR=()=>Math.min(DPR,(innerWidth<700?1.6:1)*(pace.low?.75:1));const pace={n:-25,t:0,was:0,undo:null,done:false,low:false};let qual=1,PR=maxPR();R.setPixelRatio(PR);")
+i=s.index("if(dt>0){frames++;slow+=dt;");j=s.index("\n",i);s=s[:i]+"key.shadow.autoUpdate=false;if(key.castShadow&&(shT=!shT))key.shadow.needsUpdate=true;"+s[j:]
+r("let slow=0,frames=0;","let shT=false;")
+i=s.index("let last=0;const loop=n=>");j=s.index("requestAnimationFrame(loop)};",i)+len("requestAnimationFrame(loop)};")
+s=s[:i]+'''// Speed: watch the real time between frames and give up a little sharpness, then shadows, only while that actually helps
+let last=0;
+function setQ(q){qual=q;PR=Math.max(minPR(),maxPR()*q);R.setPixelRatio(PR);R.setSize(innerWidth,innerHeight,false)}
+function watchPace(ms){if(ms>1500)return;if(++pace.n<=0)return;pace.t+=ms;if(pace.n<40&&pace.t<2500)return;const a=pace.t/pace.n;pace.n=-4;pace.t=0;if(pace.done){if(a>50&&!pace.low)pace.done=false;else return}
+ if(pace.undo&&a>pace.was*.93&&a<45){pace.undo();pace.done=true;return}   // no faster: the limit is the screen or battery saver, so put the detail back
+ pace.undo=null;if(a<21)return;pace.was=a;
+ if(PR>minPR()+.01){const q=qual;setQ(qual*(a>40?.68:.82));pace.undo=()=>setQ(q)}else if(key.castShadow){key.castShadow=false;pace.undo=()=>{key.castShadow=true}}else if(a>32&&!pace.low){pace.low=true;U.lo.value=1;setQ(qual*.75)}else pace.done=true}
+const loop=n=>{const ms=last?n-last:0;last=n;if(!window.__stop&&ms)watchPace(ms);
+ // slow frames move the game further instead of slowing it down
+ let d=Math.min(.2,ms/1000);const k=Math.max(1,Math.ceil(d/.05-1e-6));for(let i=0;i<k;i++)step(d/k);draw(Math.min(.066,d));if(!window.__stop)requestAnimationFrame(loop)};'''+s[j:]
+r("const size=()=>{R.setSize(","const size=()=>{PR=Math.max(minPR(),maxPR()*qual);R.setPixelRatio(PR);R.setSize(")
+r("window.game={","window.game={pace,setQ,watchPace,shadow:()=>key.castShadow,pr:()=>PR,")
+open('index.html','w').write(s)""")
+g=g.replace("open('index.html','w').write(s)",r"""
+# ---- idle is treading water: no gestures, a steady scull and kick, water at her ribs; she rises out of it to sing
+r("on=calm_&&idle.t>3;","on=false;")
+r("clamp(1.15+1.9*Math.sin(t*.23+.9),-1,1)","(.34*Math.sin(t*.62)*(1-.5*me.sing))")
+r("ph+=dt*(1.7*(1-mv)","ph+=dt*(3.3*(1-mv)")
+r("(title?.5:.15+up*.12)","(title?-.84:.15+up*(-1.08+1.24*me.sing))")
+r("body.rotation.x-=tl.rec*(.10*up+.05);","body.rotation.x-=tl.rec*(.10*up+.05);{const tr=up*(1-me.sing);body.rotation.x+=tr*(.035+.045*Math.sin(ph-.6));mer.position.y+=tr*(.045*Math.sin(t*5.1-.9)+.03*Math.sin(ph))}")
+r("{ripT=t+1.15;ripple(me.x,me.z,1.7)}","{ripT=t+1.23;ripple(me.x,me.z,1.7);if(me.sing<.3)for(const h of hands){h.getWorldPosition(tmpV);ripple(tmpV.x,tmpV.z,.7)}}")
+# smoothing edges doubles the work without a graphics chip, and dense screens on built-in graphics do not need it
+r("const R=new T.WebGLRenderer({canvas:$('c'),antialias:true,","const gpu=(()=>{try{const g=document.createElement('canvas').getContext('webgl'),e=g&&g.getExtension('WEBGL_debug_renderer_info'),n=g?String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)):'';g&&g.getExtension('WEBGL_lose_context')?.loseContext();return n}catch(_){return''}})(),softGL=/swiftshader|llvmpipe|software|basic render/i.test(gpu),weakGL=softGL||/intel/i.test(gpu)&&(devicePixelRatio||1)>=1.75;\nconst R=new T.WebGLRenderer({canvas:$('c'),antialias:!weakGL,")
+r("done:false,low:false};let qual=1,","done:false,low:softGL};let qual=softGL?.8:1,")
+r("U.rng.value)r.z+=dt*.62;","U.rng.value)r.z+=dt*.62;U.lo.value=pace.low?1:0;")
+open('index.html','w').write(s)""")
 open('g.py','w').write(g)

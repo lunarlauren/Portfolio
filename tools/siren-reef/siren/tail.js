@@ -8,7 +8,7 @@ const tA=new T.Vector3(),tB=new T.Vector3(),tC=new T.Vector3(),tT=new T.Vector3(
 function wet_(p,o,ax,h,cn,ct){tA.subVectors(p,o).divideScalar(h);const w=p.y<tl.surf,k=w?1:.04,al=tA.dot(ax);tB.copy(ax).multiplyScalar(al);tA.sub(tB);tB.multiplyScalar(1/(1+ct*k*Math.abs(al)*h));tA.multiplyScalar(1/(1+cn*k*tA.length()*h));o.copy(p);p.addScaledVector(tB,h).addScaledVector(tA,h);p.y+=(w?.5:-8)*h*h}
 function links(p,len){for(let k=0;k<5;k++)for(let i=1;i<p.length;i++){tA.subVectors(p[i],p[i-1]);const d=tA.length()||1e-4,e=(d-len)/d;if(i===1)p[i].addScaledVector(tA,-e);else{p[i].addScaledVector(tA,-e*.62);p[i-1].addScaledVector(tA,e*.38)}}}
 function tailPose(ph,up,go,turn,kick,len){ // where the muscles want each point, in her own space
- const w=ph+.28*Math.sin(ph),amp=mix(.150,.215+.135*kick,go)*(1-.35*me.dive*(1-go)),n=48,ds=TL*len/n;let y=-.03,z=0,x=0,j=0;for(let i=0;i<=n;i++){const u=i/n;if(i%(n/(TN-1))<1e-6||Math.abs(i/n*(TN-1)-j)<.5/n*(TN-1)&&j<TN){tl.g[j].set(x,y,z);j++}
+ const w=ph+.28*Math.sin(ph),amp=mix(.235,.215+.135*kick,go)*(1-.35*me.dive*(1-go)),n=48,ds=TL*len/n;let y=-.03,z=0,x=0,j=0;for(let i=0;i<=n;i++){const u=i/n;if(i%(n/(TN-1))<1e-6||Math.abs(i/n*(TN-1)-j)<.5/n*(TN-1)&&j<TN){tl.g[j].set(x,y,z);j++}
   const env=.06+.55*u+1.05*u*u,th=-up*1.42*(1-ease(u*1.05)*.92)+Math.sin(w-u*4.1)*amp*env-.10*me.dive*go;y+=Math.sin(th)*ds;z-=Math.cos(th)*ds;x+=turn*(.35+u*1.1)*ds}
  while(j<TN)tl.g[j++].set(x,y,z)}
 function drawTail(dt,ph,up,go,turn,kick){mer.updateMatrixWorld(true);const M=mer.matrixWorld,sc=1.35,len=1+go*(.10*beat(swP,.93,.13)-.07*beat(swP,.72,.12));tailPose(ph,up,go,turn,kick,len);for(const q of tl.g)q.applyMatrix4(M);tl.surf=wave(me.x,me.z)+.1;
