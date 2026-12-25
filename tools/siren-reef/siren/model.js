@@ -100,8 +100,14 @@ const FACE={p:"iPwKWxgItfwBWykIt/wxWykI8vwpWzwI1vxQWzQIGv1IW0kIWvwJWwYIffwuWxMIk
  {vec3 N=vec3(vL.x,(vL.y-1.475)*(vL.y>1.475?.50:.16),(vL.z+.03)*.72);float ch=smoothstep(.035,.075,p.x),cl=1.305+1.25*(p.x-.055);
  float hol=ch*(1.-smoothstep(cl-.030,cl+.010,p.y))*smoothstep(1.265,1.290,p.y);N=normalize(N);N.x+=sign(vL.x)*.34*hol;N.y-=.30*hol;
  fW=smoothstep(1.262,1.275,vL.y);fQ=dot(normalize(N),lH);
- // under the jaw and down the throat
- float ju=1.277+clamp(.15-vL.z,0.,.19)*.40-vL.y,jw=fwidth(ju)*.7+.0004;cSh=-1.5*smoothstep(1.165,1.18,vL.y+vL.z*.35)*step(p.x,.12)*smoothstep(-jw,jw,ju);}
+ // her neck, drawn the same way: one clean split between light and shade down a simple column, which hands over to the chest at the collar,
+ // and the shadow her jaw throws on it. jb is a narrow band that follows the jaw line; js follows the light, as a ray against an egg for the jaw.
+ float ju=1.277+clamp(.15-vL.z,0.,.19)*.40-vL.y,jw=fwidth(ju)*.7+.0004,un=smoothstep(-jw,jw,ju),jb=un*(1.-smoothstep(-jw,jw,ju-mix(.034,.105,smoothstep(.002,.030,vL.z))));
+ float nk=un*smoothstep(1.105,1.165,vL.y)*(1.-smoothstep(.090,.125,p.x));
+ fQ=mix(fQ,dot(normalize(vec3(vL.x,.012,vL.z+.045)),lH),un);
+ vec3 jo=(vec3(vL.x,vL.y+.40*vL.z,vL.z)-vec3(0.,1.440,.035))/vec3(.120,.128,.120),jd=vec3(lH.x,min(lH.y*.62,.38)+.40*lH.z,lH.z)/vec3(.120,.128,.120);
+ float js=1.-length(jo+jd*max(0.,-dot(jo,jd)/dot(jd,jd))),je=fwidth(js)*.7+.0004;js=smoothstep(-je,je,js)*un;
+ cSh=-1.5*max(jb,js)*step(p.x,.12)*smoothstep(1.10,1.12,vL.y);fW=mix(fW,nk,un);fB=1.-nk;}
  fR=1.-fW;}`)},'head');
  const lineM=inkM('.0050*mk.z','inkn',q=>{U_(q);q.vertexShader=q.vertexShader.replace(/(vec3 transformed=position[^;]*;)/,'$1'+MOVE+'vL=position;vM=mk;');q.fragmentShader='varying vec3 vM;\n'+q.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nif(vM.z<.12)discard;')},'head');
  const h=new T.SkinnedMesh(g,skinM),l=new T.SkinnedMesh(g,lineM),iM=new T.Matrix4();h.castShadow=true;

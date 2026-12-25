@@ -10,7 +10,7 @@ cut("// Hair: many fine tapered locks","// Arms: two bones of fixed length",open
 cut("// Arms: two bones of fixed length","// Tail: one smooth skin",open('arm2.js').read())
 # her own light, fixed to the view, like a key animator would place it
 i=s.index("const flat=(c,shade"); j=s.index("\n",i)
-s=s[:i]+"""const flat=(c,shade,o={},pre,key='')=>{const m=new T.MeshLambertMaterial({color:c,side:2,...o});m.onBeforeCompile=q=>{q.fragmentShader='float cSh=0.,fQ=0.,fW=0.,fR=1.;\\n'+q.fragmentShader.replace('#include <output_fragment>','float cq=mix(dot(normalize(normal),vec3(-.50,.60,.62)),fQ,fW)+cSh,cw=fwidth(cq)*.6+.004;outgoingLight=diffuseColor.rgb*mix('+shade+',vec3(1.),smoothstep(.12-cw,.12+cw,cq));\\n#include <output_fragment>');pre&&pre(q)};m.customProgramCacheKey=()=>'hero'+shade+key;return m};"""+s[j:]
+s=s[:i]+"""const flat=(c,shade,o={},pre,key='')=>{const m=new T.MeshLambertMaterial({color:c,side:2,...o});m.onBeforeCompile=q=>{q.fragmentShader='float cSh=0.,fQ=0.,fW=0.,fR=1.,fB=1.;\\n'+q.fragmentShader.replace('#include <output_fragment>','float cq=mix(dot(normalize(normal),vec3(-.50,.60,.62)),fQ,fW)+cSh,cw=fwidth(cq)*.6+.004;outgoingLight=diffuseColor.rgb*mix('+shade+',vec3(1.),smoothstep(.12-cw,.12+cw,cq));\\n#include <output_fragment>');pre&&pre(q)};m.customProgramCacheKey=()=>'hero'+shade+key;return m};"""+s[j:]
 # long hair: fewer, bigger clumps
 r("HL=44","HL=17");r("HR=22","HR=26")
 r("w:.066+.05*h(4)","w:.150");r("len:.70+.3*h(3)-(i%3===0?.1:0)","len:(i%2?.98:.84)-.012*Math.abs(i-(HL-1)/2),sd:Math.sign((HL-1)/2-i)");r("off:(i%3-1)*.034+(h(2)-.5)*.02","off:(i%2?.018:-.022)");r("ph:Math.floor(i/4)*1.35+h(5)*.7","ph:Math.abs(i-(HL-1)/2)*.38")
@@ -196,7 +196,7 @@ r("col=mix(col,vec3(1.,.985,.95),foam*.96);","""
 r("col=mix(col,vec3(.93,1.,.98),(1.-smoothstep(w2*.6","col=mix(col,vec3(.38,1.,.93),(1.-smoothstep(w2*.6")
 # moonlight on the world; she keeps her own colours, lit a little from the water below
 r("smoothstep(.27,.30,cq))+emissive*.35;","smoothstep(.27,.30,cq))*vec3(.46,.56,.86)+emissive*.30;")
-i=s.index("{float rm=1.-abs(normalize(normal).z);");s=s[:i]+"outgoingLight*=vec3(.90,.94,1.);outgoingLight+=vec3(.0,.13,.15)*smoothstep(.15,-.75,normalize(normal).y);"+s[i:]
+i=s.index("{float rm=1.-abs(normalize(normal).z);");s=s[:i]+"outgoingLight*=vec3(.90,.94,1.);outgoingLight+=vec3(.0,.13,.15)*fB*smoothstep(.15,-.75,normalize(normal).y);"+s[i:]
 
 r("pearl:gloss(0xfff3da,{emissive:0x8a7050,","pearl:gloss(0xffffff,{emissive:0xffffff,")
 

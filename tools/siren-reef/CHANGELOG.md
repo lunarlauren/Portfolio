@@ -2,6 +2,15 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-25, neck and jaw
+
+- Her whole neck was one dark, smudged tube that ended in a hard collar line on the chest, so the head looked stuck on. Neck, throat and chest are now one skin. As in the show's drawing, the chin throws a small pointed shadow with a crisp edge, and one clean split between light and shade runs down the side of the neck. The jaw line reads from every side, also from below.
+- Where to adjust it: "her neck, drawn the same way" in `siren/model.js`. `.034` and `.105` are the depth of the shadow under the jaw at the side and under the chin, `js` the part that moves with the light, `.38` how far down it may fall. `fB` in `flat` (`mod.py`) keeps the light from below off the neck; without it a seam shows in profile.
+- New check: `neck.py`, neck and jaw up close from the front, both sides, above and below, singing and swimming.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3 and 5 at 4/4 (level 8 at 3/4); board ends 'dive', 3; same mesh, about 115,300 triangles, hair 1.6 ms, game speed 1.0 and frame rate level with the old build when run in turn. Only drawing code changed.
+
+Known weak spots: the elbow is a sharp corner in the swim stroke and the forearm is plain; from the front three-quarter the hair ends can still part into a few narrow points; the bare shoulder has a soft smudge at its far edge and a small shaded nick at one armpit; the front edge of the long hair is a straight line in profile. The show parts her hair to a sharp point high on the forehead, while the model has a round hairline.
+
 ## 2026-12-25, eyes
 
 - **The show's drawing of Yunoire is in this repo:** `public/playseafoam/art/yunoire.webp`. Compare against it. Earlier runs could not open the copy in the other repo and worked from the written description.
