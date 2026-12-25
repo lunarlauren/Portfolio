@@ -17,6 +17,40 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-25 · Customer results add an owner-side figure: Sweco's 15 hours a week
+Principle: a results section persuades each buyer most when it carries a
+measured outcome from someone in their own role (similarity; Cialdini,
+"Influence"), and B2B proof rows work best as specific figures rather than
+facts about tenure. Problem shown: the Customers results row had three
+cards, all from general contractors, and only one of them (Chandos, 2
+months) is an outcome; owners and developers, one of the page's four named
+audiences, had no result there. hoylu.com could not be fetched this run
+(fetch permission prompts went unanswered), so the new card reuses only the
+Sweco result the owners card already states and links to, as read on
+hoylu.com on 2026-12-23 (hoylu.com/sweco-keeps-the-east-link-project-on-
+track-with-hoylu/): Henrik Karlsson's estimate that it saves his team 15
+hours of meeting time a week, checking construction on the East Link rail
+project for the client, the Swedish Transport Administration.
+- index.html: a fourth result card, "15 hours", worded as his estimate,
+  with "Sweco · for the Swedish Transport Administration" and a "Read the
+  Sweco story" link. The three existing cards are unchanged.
+- styles.css: the results grid goes from three columns to two on desktop
+  (one column at 960px and below, as before), so the four big figures each
+  stay on one line ("20+ pull plans" would wrap in four columns).
+  styles.css ?v=v5-66. No script.js change.
+- Checked: the results screenshotted at 1440x900 and 390x844 (also 390x844
+  with reduced motion): two rows of two, every figure on one line (47px tall
+  at 1440, 42px at 1280, 33px on the phone), nothing clipped. Wheel scroll
+  through the whole page forward and back at 1440x900 and 390x844 (touch),
+  normal and reduced motion: chapters 0-9 all activate, back at scrollY 0
+  with the hero active, no console errors, no horizontal overflow.
+  check-content passes.
+- Looked at, not changed: chapter 7's settled picture (flagged in the
+  previous entry) now shows "Electrical · L2" in full at 1440x900 and
+  390x844, so there is nothing to fix there. Lighthouse (mobile, local
+  server) still flags the late meta charset; the live site's Content-Type
+  header carries the charset, so it is left alone.
+
 ## 2026-12-25 · "Why switch?" speaks to sticky-note teams, not only Excel teams
 Principle: an FAQ should name the objection in the words of the biggest
 group of buyers; Hoylu's own paid landing pages lead with paper and sticky

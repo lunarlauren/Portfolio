@@ -1223,7 +1223,9 @@ html { scroll-snap-type: none !important; }
 }
 
 /* --- Customer results ------------------------------------------------------ */
-.results { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(20px, 3vw, 48px); margin: 0; padding: 0; list-style: none; }
+/* Four results: two per row on desktop, so the big figures stay on one line
+   and the owner-side result (Sweco) sits beside the contractors' ones. */
+.results { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(20px, 3vw, 48px); margin: 0; padding: 0; list-style: none; }
 .results li { display: flex; flex-direction: column; gap: 10px; padding-top: 22px; border-top: 2px solid var(--green); }
 .res-big { font-size: clamp(2rem, 3.2vw, 3.1rem); font-weight: 700; line-height: 1.02; letter-spacing: -.02em; color: #fff; }
 .results p { margin: 0; color: var(--muted); font-size: 17px; line-height: 1.55; }
