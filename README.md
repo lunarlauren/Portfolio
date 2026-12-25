@@ -47,7 +47,7 @@ In V2, V3 and V5, script.js `SCENES` maps each chapter to a state of the shared 
 
 ## Siren reef game (`/sirenreef/`)
 
-`public/sirenreef/` is a self-contained browser game (left thumb swims, right thumb looks, Sing and Dive buttons). `index.html` holds the page, styles and game code; `three.min.js` is the 3D library (three.js r149). It loads no portfolio styles or scripts. Yunoire's body is one edge-loop cage (`ROWS`, `HEAD`, `ARMROW`) smoothed at load; her hands come from the MakeHuman base mesh (CC0). Difficulty lives in `rules` and movement speeds in `TUNE`, both near the top of the script.
+`public/sirenreef/` is a self-contained browser game (left thumb swims, right thumb looks, Sing and Dive buttons). `index.html` holds the page, styles and game code; `three.min.js` is the 3D library (three.js r149). It loads no portfolio styles or scripts. Yunoire's hips are a small edge-loop cage (`ROWS`); her head, torso, arms (`FACE`) and hands (`HAND`) are reshaped from the MakeHuman base mesh (CC0), with ears (`ears`) and proportions traced from her character sheet. The tail (`drawTail`) and hair (`drawHair`) are simulated. Difficulty lives in `rules` and movement speeds in `TUNE`, both near the top of the script.
 
 ## Project map
 
