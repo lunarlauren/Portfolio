@@ -2,6 +2,16 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-25, hands and wrists
+
+- Her fingers were stretched by a third, thinned almost to points and spread, so they read as rakes. They now have natural length and thickness, taper gently and stay close together, with the little finger tucked in.
+- The forearm ended in a ragged cut edge wider than the hand, like a torn cuff. The wrist is now one smooth, narrower shape: the forearm closes inside the hand.
+- Where to adjust it: `LEN`, `THK`, `TAPER` and the two pose lines (finger directions in degrees) in `hands/cut2.py`; "the wrist" in both `cut2.py` and `upper.py`, which belong together.
+- New check: `handv.py`, both hands up close treading water, singing and swimming.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3 and 5 at 4/4 (level 8 at 3/4); board ends 'dive', 3; same mesh size, about 113,600 triangles, hair 1.5 ms, game speed 1.0 and frame rate level with the old build when run in turn. The show's art could not be opened in this run either.
+
+Known weak spots: ears are flat blades with blunt tips and jagged edges up close; the underwater hair tips still fray into points edge-on; the elbow is a sharp corner in the swim stroke; the front edge of the long hair is a straight line in profile; a small shaded nick can show at one armpit.
+
 ## 2026-12-25, long hair from the side
 
 - In profile the long hair was a thick, blank slab: it stuck out behind her skull, bent in a hard corner at the crown and hung well clear of her back. It now follows the round of the skull, comes in at the nape and lies down her back. It starts behind the ear and leaves the notch and lower ear point clear.

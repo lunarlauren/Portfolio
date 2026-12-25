@@ -30,6 +30,8 @@ def rot(ax,a):
 curl={2:(10,12,8),3:(14,16,10),4:(18,20,12),5:(22,22,14),1:(4,8,8)}
 sm=lambda u:np.clip(u,0,1)**2*(3-2*np.clip(u,0,1))
 ln_tot=lambda k:sum(np.linalg.norm(fl[k][i+1]-fl[k][i]) for i in range(3))
+LEN={1:1.05,2:1.12,3:1.10,4:1.10,5:1.18};THK={1:.92,2:.96,3:.97,4:.97,5:.98};TAPER=.30
+# sp_: where each finger points, in degrees from straight ahead (+ is toward the thumb). Keep them close: spread fingers read as a rake
 def pose(cv,sp_):
     out=P.copy()
     for n,p in enumerate(P):
@@ -38,9 +40,9 @@ def pose(cv,sp_):
         along=(p-v[0])@dirn/ln
         if k!=1 and along<-.015 or k==1 and along<-.01: continue
         spread=np.arctan2(dirn[0],-dirn[1]); q=p.copy(); jp=v.copy()
-        # longer, slimmer fingers
-        u=dirn/ln; w0=sm((along+.02)/.05); st,th=(1.30,.86) if k!=1 else (1.20,.88)
-        al_=(p-v[0])@u; tip=np.clip(al_/ln_tot(k),0,1); th=th*(1-.40*tip**1.6)
+        # her finger length and thickness: LEN and THK against the base hand; TAPER is how much a fingertip slims
+        u=dirn/ln; w0=sm((along+.02)/.05); st,th=LEN[k],THK[k]
+        al_=(p-v[0])@u; tip=np.clip(al_/ln_tot(k),0,1); th=th*(1-TAPER*tip**2)
         r=p-v[0]; al=r@u; q=v[0]+u*al*(1+(st-1)*(w0 if al>0 else 0))+(r-u*al)*(1+(th-1)*w0)
         jp=np.array([v[0]+(h-v[0])*st for h in v])
         for i in range(3):
@@ -48,7 +50,7 @@ def pose(cv,sp_):
             if w<=0: continue
             ax=np.array([1.,0,0]) if k!=1 else np.array([.75,.0,.3])
             full=rot(ax,np.radians(-cv[k][i])); fw=rot(ax,np.radians(-cv[k][i])*w)
-            if i==0 and k!=1: full=full@rot(np.array([0,0,1.]),-spread*sp_); fw=fw@rot(np.array([0,0,1.]),-spread*sp_*w)
+            if i==0 and k!=1: full=full@rot(np.array([0,0,1.]),-(spread-np.radians(sp_[k]))); fw=fw@rot(np.array([0,0,1.]),-(spread-np.radians(sp_[k]))*w)
             if i==0 and k==1: full=full@rot(np.array([0,0,1.]),-.22); fw=fw@rot(np.array([0,0,1.]),-.22*w)
             q=jp[i]+fw@(q-jp[i]); jn=jp.copy()
             for h in range(i+1,4): jn[h]=jp[i]+full@(jp[h]-jp[i])
@@ -59,10 +61,16 @@ def pose(cv,sp_):
     t=sm((out[:,1]+.02)/.06); c=out[out[:,1]>.02].mean(0)
     out[:,0]=out[:,0]*(1-t)+(c[0]*0+(out[:,0]-c[0])*.80)*t; out[:,2]=out[:,2]*(1-t)+((out[:,2]-c[2])*.72)*t
 
+    # the wrist: rounded, centred on the forearm and narrowing into it, so hand and arm read as one shape
+    y=out[:,1].copy(); u=sm((y+.050)/.050); ys=np.linspace(-.06,.054,20)
+    for ax,R in((0,[.041,.035,.0335,.024]),(2,[.032,.0275,.028,.020])):
+        lo=np.array([out[abs(y-q)<.012,ax].min() for q in ys]); hi=np.array([out[abs(y-q)<.012,ax].max() for q in ys])
+        mid=np.interp(y,ys,(lo+hi)/2); half=np.interp(y,ys,(hi-lo)/2); want=np.interp(y,[-.03,0,.025,.053],R)
+        out[:,ax]+=u*((out[:,ax]-mid)*want/half-out[:,ax])
     return out
 # two hands: at rest, fingers fall into a graceful fan (index long, little finger tucked), and a flat paddle for swimming
-soft=pose({2:(6,16,10),3:(20,26,14),4:(28,32,18),5:(20,28,16),1:(10,14,12)},.75)
-flat=pose({2:(3,6,4),3:(5,7,5),4:(5,8,5),5:(3,8,6),1:(2,4,4)},.70)
+soft=pose({2:(6,16,10),3:(20,26,14),4:(28,32,18),5:(24,28,16),1:(10,14,12)},{2:4,3:0,4:-1.5,5:-4})
+flat=pose({2:(3,6,4),3:(5,7,5),4:(5,8,5),5:(3,8,6),1:(2,4,4)},{2:2,3:0,4:-1,5:-2.5})
 import base64
 e=lambda q:base64.b64encode((q*8e4).round().astype('<i2').tobytes()).decode()
 open('hand.js','w').write('const HAND=["'+e(soft)+'","'+base64.b64encode(np.array(F,'<u2').tobytes()).decode()+'","'+e(flat)+'"];')

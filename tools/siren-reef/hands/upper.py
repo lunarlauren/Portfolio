@@ -112,6 +112,9 @@ for sd in(1,-1):
     tgt_=np.interp(ts,[.10,.25,.40,.54,.65,.80,.95,1.0],[.084,.075,.068,.063,.060,.052,.043,.041])
     k_=np.interp(t_,ts,tgt_/np.array(ms)); w_=np.clip(am*1.2-.2,0,1)*ss(.10,.26,t_)*(rl<.13)
     rn=np.interp(t_,ts,tgt_); r2=r_*(1+(.35*k_+.65*rn/np.maximum(rl,1e-4)-1)*w_)[:,None]; dl=(r2-r_)*(w_>0)[:,None]; dl=np.where(np.isfinite(dl),dl,0); P+=dl; PB+=dl; PS+=dl
+    # the wrist: the forearm closes to a rounded end that sits inside the hand, so no cut edge shows (the hand's half is in cut2.py)
+    t_=(P-Jm)@Dm; r_=P-Jm-np.outer(t_,Dm); rl=np.linalg.norm(r_,axis=1); wr=np.interp(t_,[.88,.93,.973,.990,1.005,1.03],[.0455,.0405,.0355,.0315,.0225,.010])
+    u_=ss(.88,.95,t_)*ss(.4,.7,am)*(rl<.13); dl=r_*((wr/np.maximum(rl,1e-4)-1)*u_)[:,None]; dl=np.where(np.isfinite(dl),dl,0); P+=dl; PB+=dl; PS+=dl
 if __name__=='__main__':
     tA=((np.abs(P[:,0])-Jt[0])*D[0]+(P[:,1]-Jt[1])*D[1])
     isarm=(gU['.L']+gU['.R']+gF['.L']+gF['.R'])>.5
