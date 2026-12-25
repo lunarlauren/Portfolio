@@ -2,6 +2,11 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-25, Aeterra's two moons
+
+- Story facts from Lauren: the world is Aeterra; it is tidally locked to its star, so this side is always dark, and it has two moons. Never add daylight or a sun, and never remove a moon.
+- A second, smaller violet moon with its own path of light on the sea. Both moons sit low enough to be in view during play, on phones too.
+
 ## 2026-12-25, starry night, glowing water, softer back hair (Lauren's requests)
 
 - The game is now set at night: stars, Milky Way and moon; dark sea with bioluminescence around her, in wakes, on shores and ripples, plus drifting sparks; lanterns on the ships. Keep it night.

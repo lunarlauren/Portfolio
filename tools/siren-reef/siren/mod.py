@@ -178,7 +178,7 @@ void main(){vec3 n=normalize(p);vec3 c=skyCol(n);
   float g=fb(n.xz/(n.y+.13)*.8+vec2(t*.004,0.)),m=smoothstep(.560,.572,g-(1.-smoothstep(.02,.12,n.y))*.4);c=mix(c,mix(vec3(.12,.17,.38),vec3(.22,.29,.52),smoothstep(.60,.612,g)),m*.62);}
  // moon, with a soft ring
  float d=dot(n,s);c+=vec3(.45,.60,.85)*smoothstep(.975,1.,d)*.35;vec2 mp=(n-s*d).xy*22.;c=mix(c,mix(vec3(.97,.98,.93),vec3(.80,.86,.90),smoothstep(.52,.56,ns(mp*2.1+4.))),smoothstep(.9960,.9964,d));"""+s[j:]
-r("soft('rgba(255,236,190,.6)','rgba(255,190,110,.12)')","soft('rgba(200,225,255,.45)','rgba(120,170,255,.10)')")
+r("soft('rgba(255,236,190,.6)','rgba(255,190,110,.12)')","soft('rgba(200,225,255,.16)','rgba(120,170,255,.07)')")
 r("new T.Color(0xf6cbbd).lerp(new T.Color(0x86b9cc)","new T.Color(0x35507c).lerp(new T.Color(0x1c2d58)")
 r("color:0x2a7f9e","color:0x0a2c4d")
 # sea
@@ -199,6 +199,13 @@ r("smoothstep(.27,.30,cq))+emissive*.35;","smoothstep(.27,.30,cq))*vec3(.46,.56,
 i=s.index("{float rm=1.-abs(normalize(normal).z);");s=s[:i]+"outgoingLight*=vec3(.90,.94,1.);outgoingLight+=vec3(.0,.13,.15)*smoothstep(.15,-.75,normalize(normal).y);"+s[i:]
 
 r("pearl:gloss(0xfff3da,{emissive:0x8a7050,","pearl:gloss(0xffffff,{emissive:0xffffff,")
+
+# Aeterra has two moons: the big silver one, and a smaller violet one higher up, each with its own path of light on the sea
+r("sunDir=new T.Vector3(.35,.24,-.88)","sunDir=new T.Vector3(.33,.185,-.88)")
+MOON2="normalize(vec3(-.25,.225,-.88))"
+r(" // moon, with a soft ring"," {vec3 s2="+MOON2+";float d=dot(n,s2);c+=vec3(.52,.34,.80)*smoothstep(.985,1.,d)*.32;vec2 mp=(n-s2*d).xy*40.;c=mix(c,mix(vec3(.86,.74,.98),vec3(.68,.55,.88),smoothstep(.50,.54,ns(mp*1.9+21.))),smoothstep(.9984,.9986,d));}\n // moon, with a soft ring")
+i=s.index("col=mix(col,vec3(.62,.80,.96),smoothstep(5.,38.,d)");j=s.index(";",s.index("shade)",i))+1
+s=s[:j]+"{float g2=dot(normalize(vec3(Rf.x,Rf.y*.55,Rf.z)),normalize(vec3(-.25,.19,-.88)));col=mix(col,vec3(.62,.48,.92),smoothstep(8.,44.,d)*smoothstep(.9905-ga*.3,.9905+ga*.3,g2+(n3-.5)*.026)*.62*(1.-step(.5,shade)));}"+s[j:]
 
 open('gfx.js','w').write(s)
 g=open('g_v6.py').read()
