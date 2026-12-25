@@ -17,6 +17,38 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-25 · Phones: the handover drawing shows the three closed issues, not a small faded board
+Principle: in scrollytelling the picture must show what the words claim, and
+on phones it has to read in the room the text leaves it (the reason for
+TRAJECTORY.md pass 6, which framed each phone chapter on its one subject).
+Problem shown: today's Walbridge fact made the last chapter's card taller
+(fact + demo ask + two links), so the phone camera's room above the pinned
+card (script.js, roomFor) fell from the full 249px to 142px at 390x844, and
+from 148px to 96px at 375x667 (measured with and without the fact). The
+handover frame was still the wide desktop-style view of board and building,
+so "Deliver what you planned" sat under a small, mostly faded board whose
+issue titles were hidden as too small, right where the page asks for a
+demo. hoylu.com could not be fetched this run (permission requests went
+unanswered), so this is a layout fix with no new copy or claims.
+- script.js, CHAPTERS[6] beat 2: the phone frame goes from the whole scene
+  [0, 0, 720, 600] to the issue board's Done column [244, 98, 112, 186],
+  with the three cards in the frame's top part, clear of the fade. Desktop
+  frame unchanged. ?v=v5-26.
+- styles.css: the handover chapter's "In Hoylu" line was already hidden on
+  short phones (to make room for the ask); it is now hidden on every phone
+  up to 960px tall, which gives the drawing 200px at 390x844. Portrait
+  tablets and desktop keep it. ?v=v5-72.
+- Checked (screenshots inspected): chapter 9 at 390x844 (normal and reduced
+  motion), 430x932, 375x667 and 360x740, and at 1440x900. At 390x844 and
+  430x932, "Fire alarm test", "Commissioning" and "Lift inspection" read on
+  their green done stripes above the card, and the demo button stays on
+  screen with the Walbridge fact. On 375x667 and 360x740 the room is still
+  the 96-101px minimum, so the cards show as shapes (as before). Desktop
+  looks as it did. Wheel-scrolled the journey forward and back at 1440x900
+  and 390x844 (with and without reduced motion), 375x667 and 844x390: every
+  chapter activates both ways, chapter 8's Insights frame comes back on the
+  way up, no console errors, no horizontal overflow. check-content passes.
+
 ## 2026-12-25 · The tender label no longer hides "Bidder A"
 Principle: in scrollytelling, the picture has to show what the words claim,
 and a label must never cover the thing it names (the rule behind pass 4 of
