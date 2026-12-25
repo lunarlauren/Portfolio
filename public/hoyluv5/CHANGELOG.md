@@ -17,6 +17,37 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-24 · The methods FAQ answers "is Hoylu built for lean construction?"
+Principle: buyers recognise a tool by the name of the practice they already
+run, and an FAQ should answer in the buyer's words (B2B objection handling;
+known practice, not fetched this run). Problem shown: the page listed pull
+planning, look-ahead, weekly work plans, takt and PPC, but the word "lean"
+appeared only once, inside a quote, and the methods answer had no source
+link and no next step. hoylu.com's own pages lead with lean. Sources, read
+this run: https://www.hoylu.com/hoylu-for-general-contractors/ ("Hoylu for
+construction was built with the principles of Lean construction deeply
+engrained in our product vision and roadmap"; "Lean construction methods
+like pull planning, lookahead planning, weekly work planning, takt
+planning"; its FAQ "Is Hoylu the best digital tool for Lean construction?")
+and https://www.hoylu.com/hoylu-for-construction/ ("general construction
+planning, Lean, Pull Planning, Flowcharts, Kanban"). "Last Planner System"
+is not named on those pages, so the answer doesn't name it; the page's
+"best digital tool" claim isn't repeated either.
+- index.html: "What planning methods does Hoylu support?" becomes "Is Hoylu
+  built for lean construction planning?", opening "Yes. Hoylu says it was
+  built with the principles of lean construction in its product vision",
+  keeping the methods list, and ending with "Hoylu on lean construction"
+  (the GC page) and "Bring your lean routine to a demo" (hoylu.com/meet/)
+  in span.faq-more. FAQPage JSON-LD rebuilt with --faq-only. No styles.css
+  or script.js change, so no ?v= bump.
+- Checked: 1440x900 and 390x844 (390 with touch), normal and reduced
+  motion: wheel scroll through the whole page and back to the top (scrollY
+  0), no console errors, no horizontal overflow (scrollWidth 1440 / 390);
+  the answer opened and screenshotted at both sizes (nothing clipped; on
+  touch both links are 44px tall on their own rows; on desktop the first
+  link wraps between words like the other inline FAQ links).
+  check-content passes.
+
 ## 2026-12-24 · FAQ answers "can we plan safety alongside the work?"
 Principle: a general contractor's superintendents and safety leads weigh any
 planning tool against safety, and an FAQ should answer the questions buyers
