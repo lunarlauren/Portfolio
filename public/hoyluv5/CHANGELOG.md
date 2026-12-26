@@ -17,6 +17,48 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-26 · Customer quotes stop repeating the journey; Veidekke's Excel switch takes the slot
+Principle: social proof persuades through variety, more distinct voices and
+companies, and the same testimonial shown twice reads as filler (Nielsen
+Norman Group, "Social proof in the user experience",
+https://www.nngroup.com/articles/social-proof-ux/; and heuristic 8, cut what
+repeats). hoylu.com could not be fetched this run (the homepage fetch's
+permission prompt went unanswered), so nothing new is claimed: the quote and
+its context come from hoylu.com's "Veidekke Sweden takes on Stockholm's
+largest environmental project with Hoylu"
+(https://www.hoylu.com/veidekke-sweden-takes-on-stockholms-largest-environmental-project-with-hoylu/),
+read and used in the FAQ by the 2026-12-24 run.
+Problem shown: a quote count over the page found Scott Ashe's "The
+predecessor/successor links have been very helpful..." twice, in chapter 7
+(one floor, many trades) and again as the first quote under Customers (put
+there by the 2026-12-25 "20-40%" entry). Meanwhile Veidekke, the one
+published story about leaving Excel, Hoylu's commonest rival, only appeared
+inside a closed FAQ answer.
+- index.html, customers quotes: the first quote is now Niklas Nyström,
+  groundwork construction manager, Veidekke Sweden: "It's a better-used
+  Excel. You can follow up about things a lot easier with this one.", with
+  one context line (Excel short-interval planning until the Sickla
+  wastewater project's size made it unworkable) and "Read the Veidekke
+  story". Chapter 7 keeps Walbridge's quote; Walbridge stays in the hero
+  names, chapter 9's review and the closing list. Dropped with the card:
+  "since 2020, now enterprise-wide".
+- index.html, FAQ "We plan on sticky notes or in Excel today. Why switch?":
+  the Nyström quote sentence is removed so it shows once; the rest of the
+  answer and its Veidekke link stay. FAQ structured data rebuilt with
+  `python3 scripts/hoyluv5-site.py --faq-only`.
+- Every quote on the page now appears once (16 quotes, counted). No
+  styles.css or script.js change, so no ?v= bump. The two quote cards are
+  now the same height on desktop (168px each at 1440x900; before 210px with
+  the right one half empty), the section 42px shorter at 1440x900 and 84px
+  at 390x844.
+- Checked: quotes and the opened FAQ answer screenshotted and inspected at
+  1440x900 and 390x844, normal and reduced motion; nothing clipped, no card
+  overflow. Wheel-scrolled the whole page to the bottom and back to scrollY 0
+  at both sizes, normal and reduced motion: no console errors, page width
+  stayed 1440 / 390 (no horizontal overflow). axe-core (before the change,
+  1440x900 and 390x844 at three scroll points and with the phone menu
+  open): no violations. check-content passes.
+
 ## 2026-12-26 · Integrations: the demo ask sits beside its words, and the fine print stops contradicting the list
 Principle: keep repeated patterns consistent so readers recognise them (Nielsen
 Norman Group, "Consistency and standards", heuristic 4,
