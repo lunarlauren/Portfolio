@@ -17,6 +17,39 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-26 · The owners card stops repeating Sweco's 15 hours from the results above
+Principle: cut what repeats; a figure shown twice reads as filler and pushes
+the next decision further down (Nielsen Norman Group heuristic 8, "Aesthetic
+and minimalist design", https://www.nngroup.com/articles/ten-usability-heuristics/,
+not re-read this run). hoylu.com could not be fetched this run (both fetches
+stopped on an unanswered permission prompt), so nothing new is claimed; the
+quote, role and story link stay as taken from hoylu.com's Sweco story
+(https://www.hoylu.com/sweco-keeps-the-east-link-project-on-track-with-hoylu/)
+by earlier runs.
+Problem shown: the Customers results card already says "15 hours of meeting
+time a week saved for his team, Henrik Karlsson of Sweco estimates. Sweco
+checks construction on the East Link rail project for the client, the
+Swedish Transport Administration." One screen further down, the owners card
+caption said both things again ("checking construction on a rail project for
+the client, the Swedish Transport Administration. He estimates it saves his
+team 15 hours of meeting time a week."). Its four-line caption made the
+owners card the tallest team card and set the height of its row.
+- index.html, Solutions, owners card: the caption reads "Henrik Karlsson,
+  Coordinating building controller, Sweco, checking construction for the
+  Swedish Transport Administration." with "Read the story" as before. The
+  quote, demo button and "Hoylu for owners" link are unchanged. The figure
+  stays once, in the Customers results with its source link.
+- Measured: caption 139px to 80px at 1440x900 and 1024x768 (119px to 80px at
+  390x844); owners and design cards 454px to 400px at desktop; Solutions
+  section 54px shorter at 1440x900 and 1024x768, 39px at 390x844. No
+  styles.css or script.js change, so no ?v= bump; the team copy is not in
+  the generator.
+- Checked: owners card screenshotted and inspected at 1440x900 and 390x844
+  (normal and reduced motion); caption lines up with AFRY's beside it,
+  nothing clipped. Wheel-scrolled the whole page to the bottom and back to
+  scrollY 0 at both sizes, normal and reduced motion: no console errors, page
+  width stayed 1440 / 390. check-content passes.
+
 ## 2026-12-26 · Customer quotes stop repeating the journey; Veidekke's Excel switch takes the slot
 Principle: proof persuades through more distinct voices and companies, and
 the same testimonial shown twice reads as filler; cut what repeats (Nielsen
