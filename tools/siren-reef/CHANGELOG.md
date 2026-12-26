@@ -2,6 +2,15 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-25, eyes: plain yellow, rainbow when she sings, new shape (Lauren's requests)
+
+- **No pupils.** Lauren: her irises are just yellow. No black slit, no pupil and no glint. Do not add them back, even where an older note says "slit".
+- **Rainbow when she sings.** The iris opens wider and rainbow colours run down through it, then it goes back to yellow. Her lids now stay open while she sings, or the colours would be hidden.
+- **Shape**, from the show's drawing: a flat, heavy upper lid, a deep half-moon of black below it, and a slim iris that hangs from the lid and narrows downward. This replaces the pointed almond.
+- Where to adjust it: "eyes, drawn like the show" in `siren/model.js`. `base` is the lid, `.0430` the depth of the black, `hw` and `hu` the iris (first number at rest, second singing), `.45` how fast the colours run. `dreamy` in `mod.py` is how far the lids sit lowered.
+- New check: `eyes.py`, eyes up close at rest, shut and singing.
+- Checked: front, three-quarter and side, at rest, singing, eyes shut and at phone size; t3 levels 1, 3, 5 and 8 at 4/4; board ends 'dive', 3; about 114,100 triangles, hair 1.2 ms, game speed 1.0, frame rate level with the old build.
+
 ## 2026-12-25, front hair sweeps behind the ear
 
 - From the side and three-quarter her front hair read as a swim cap: a flap that ended in a short spike on the cheek and saw-teeth in front of the ear, cut off from the long hair behind. As in the show's drawing, it now runs from the parting past the end of the brow, turns back at the temple, passes behind the ear and ends under the long hair. The strand lines follow the sweep.

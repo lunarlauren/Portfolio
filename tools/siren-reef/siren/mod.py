@@ -365,7 +365,7 @@ r("+idle.look*.16*Math.sin((idle.t-4)*1.45))*up","+idle.look*.16*Math.sin((idle.
 r("x_=(-.05*br","x_=(-.075-.05*br")
 r("N_.z=(Math.sin(t*.57)*.05)*ti","N_.z=(Math.sin(t*.57)*.04+(idle.lean||0)*.15*(1-.6*me.sing))*ti")
 r("N_.x=(.03*br","N_.x=(.05+.03*br")
-r("dreamy=.34*me.sing","dreamy=.06+.36*me.sing")
+r("dreamy=.34*me.sing","dreamy=.06")
 # ears: up when she is alert, soft at rest, swept back by the water when she swims, and a flick now and then
 r("bones[5].rotation.set(N_.x*.55,N_.y*.58,N_.z*.5)}","bones[5].rotation.set(N_.x*.55,N_.y*.58,N_.z*.5);ears.forEach((o,i)=>{const s=i?1:-1,fl=Math.exp(-Math.pow(((t+i*1.7)%7.3)-1,2)*90)*.22,d=(-.04-.035*br-.22*idle.hair-.20*idle.reach-.16*me.sing)*up-.20*(1-up)-.15*me.dive+fl;o.userData.d=(o.userData.d||0)+(d-(o.userData.d||0))*(1-Math.exp(-dt*9));o.rotation.set(0,s*(.55*(1-up)+.25*me.dive),s*o.userData.d)})}")
 open('index.html','w').write(s)""")
