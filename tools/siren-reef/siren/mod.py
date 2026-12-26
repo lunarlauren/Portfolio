@@ -292,6 +292,27 @@ r("C={skin:","""SCALES=q=>{q.vertexShader='varying vec2 vT;\\n'+q.vertexShader.r
  diffuseColor.rgb*=mix(vec3(1.),vec3(.86,.76,.93),m);}`)},C={skin:""")
 r("tail:flat(0xffffff,'vec3(.84,.78,.93)',{vertexColors:true})","tail:flat(0xffffff,'vec3(.84,.78,.93)',{vertexColors:true},SCALES,'tail')")
 r("diffuseColor.rgb=mix(vec3(.373,.804,.988),vec3(.957,.69,.878),smoothstep(-w,w,e));\n cSh","if(vL.y<-.335)discard;diffuseColor.rgb=mix(vec3(.373,.804,.988),vec3(.957,.69,.878),smoothstep(-w,w,e));\n cSh")
+# ---- the long hair holds together. The bend rule turned one length and left the next where it was, which stretched it, which made the next turn bigger: each stroke the ends were torn apart, and against a rock the hair burst across the whole screen ----
+# now everything below a turned length moves along with it (qx,qy,qz), and no length can be drawn out further than STRETCH times its own size, whatever pushes her
+r("const l=x*x+y*y+z*z,q=Math.sqrt(al*l)||1e-6,d=(x*ax+y*ay+z*az)/q;","let l=x*x+y*y+z*z;const mxl=G.seg*STRETCH;if(l>mxl*mxl){const f=mxl/Math.sqrt(l);move(G,i,x*(f-1),y*(f-1),z*(f-1));x*=f;y*=f;z*=f;l=mxl*mxl}const q=Math.sqrt(al*l)||1e-6,d=(x*ax+y*ay+z*az)/q;")
+r("o.x+=(X-x)*.9;o.y+=(Y-y)*.9;o.z+=(Z-z)*.9;b.set(a.x+X,a.y+Y,a.z+Z);x=X;y=Y;z=Z}","move(G,i,X-x,Y-y,Z-z);x=X;y=Y;z=Z}")
+r("L=Math.sqrt(l),k=L/Math.sqrt(al),f=Math.sqrt((1-c*c)/(1-d*d)),g=k*(c-d*f),o=G.o[i],","L=Math.sqrt(l),k=L/Math.sqrt(al),f=Math.sqrt((1-c*c)/(1-d*d)),g=k*(c-d*f),")
+r("const CARRY=.8,","const STRETCH=1.12,move=(G,i,x,y,z)=>{for(;i<HM;i++){const p=G.p[i],o=G.o[i];p.x+=x;p.y+=y;p.z+=z;o.x+=x*.9;o.y+=y*.9;o.z+=z*.9}};\nconst CARRY=.8,")
+# head, waist and tail push the hair out in a set direction: waist and tail toward her back, the head along each length's own way round (G.d). Pushed out to the nearest side instead, a kick of the tail or a nod split it down the middle
+r("for(const[a,b,r]of caps){hB.subVectors(b,a);","for(const[a,b,r,n_]of caps){const n=n_||G.d;hB.subVectors(b,a);")
+r("const d=hB.length()||.001;if(d<r)p.copy(hC).addScaledVector(hB,r/d)}}}","const d2=hB.lengthSq();if(d2<r*r){const c=hB.dot(n),e=Math.sqrt(c*c+r*r-d2)-c;p.addScaledVector(n,e);G.o[i].addScaledVector(n,e*.8)}}}}")
+r(" hA.copy(guides[0].rest[0]).applyMatrix4(headM);const jump="," hO.setFromMatrixColumn(mer.matrixWorld,0).normalize();for(let i=1;i<3;i++){const c=caps[i],n=c[3]||(c[3]=new T.Vector3());n.subVectors(c[0],c[1]).cross(hO).normalize()}\n hO.setFromMatrixColumn(headM,0).normalize();hN.subVectors(caps[0][0],caps[0][1]).cross(hO).normalize();for(const G of guides)(G.d||(G.d=new T.Vector3())).copy(hO).multiplyScalar(Math.sin(G.a)).addScaledVector(hN,Math.cos(G.a));\n hA.copy(guides[0].rest[0]).applyMatrix4(headM);const jump=")
+# HOME: how firmly the hair is drawn back over the middle of her back after a turn. SIDE: the least room between neighbouring lengths, counted across her back, so they lie side by side as one sheet and never bunch into a rope
+r("m*=-.060*Math.min(1,i/6);for(const G of guides)G.p[i].addScaledVector(hO,m)}","m*=-HOME*Math.min(1,i/6);for(const G of guides)G.p[i].addScaledVector(hO,m);for(let g=1;g<HG;g++){const a=guides[g-1].p[i],b=guides[g].p[i],e=SIDE-((b.x-a.x)*hO.x+(b.y-a.y)*hO.y+(b.z-a.z)*hO.z);if(e>0){a.addScaledVector(hO,-e*.14);b.addScaledVector(hO,e*.14)}}}")
+r("const STRETCH=1.12,","const STRETCH=1.12,HOME=.12,SIDE=.085,")
+# slow frames: she moves far between two pictures, and the hair used to take all of it in one yank. Now her way across the water (hM) is spread evenly over the hair's own small steps, never more than .26 a step
+# EASY: how much faster or slower than her a length may move, in one step. A rock or the edge of the sea stops her dead; without this limit her hair flew on over her head
+r(" hairAcc=Math.min(.07,hairAcc+dt);while(hairAcc>=1/60){hairStep(1/60,t);hairAcc-=1/60}",""" hairAcc=Math.min(.07,hairAcc+dt);{const mx=mer.position.x,mz=mer.position.z;let x=jump?0:mx-hM.x,z=jump?0:mz-hM.y;hM.x=mx;hM.y=mz;if(jump)hM.z=hM.w=0;hM.z+=x;hM.w+=z;
+  const n=Math.floor(hairAcc*60+1e-6);if(n){const f=Math.min(1/n,.26/(Math.hypot(hM.z,hM.w)||1));hM.z*=f;hM.w*=f}
+  for(const G of guides)for(let i=2;i<HM;i++){const p=G.p[i],o=G.o[i];p.x+=x;p.z+=z;o.x+=x;o.z+=z}
+  for(let k=0;k<n;k++){const X=hM.z,Z=hM.w;for(const G of guides)for(let i=2;i<HM;i++){const p=G.p[i],o=G.o[i],a=p.x-o.x-X,c=p.z-o.z-Z,l=Math.sqrt(a*a+c*c);p.x-=X;p.z-=Z;o.x-=X;o.z-=Z;if(l>EASY){const q=1-EASY/l;o.x+=a*q;o.z+=c*q}}hairStep(1/60,t);hairAcc-=1/60}
+  if(n)hM.z=hM.w=0}""")
+r("const STRETCH=1.12,","const hM=new T.Vector4(),EASY=.08,STRETCH=1.12,")
 open('gfx.js','w').write(s)
 g=open('g_v6.py').read()
 def q(a,b):

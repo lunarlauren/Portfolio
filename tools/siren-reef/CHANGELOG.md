@@ -2,6 +2,16 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-25, long hair holds together
+
+- Her long hair broke apart while she swam. On slow devices (about 15 frames a second or less), and whenever a rock or the edge of the sea stopped her, it burst into long strands across the whole screen. At normal speed its ends were torn apart once a stroke. It now stays one sheet of panels at every speed, also against rocks and in hard turns.
+- Why it happened: the bend rule turned one length and left the next where it was, so every turn stretched the one below (`BEND`, from "long hair in dives" below); at slow frame rates the hair took a whole frame of her movement in one yank; a dead stop left it flying on over her head; and head and tail pushed it out to whichever side was nearest, which split it down the middle.
+- Where to adjust it: "the long hair holds together" and the parts after it at the end of the `gfx.js` part of `mod.py`. `STRETCH` is how far a length may be drawn out, `HOME` how firmly the hair returns to the middle of her back, `SIDE` the least room between neighbours across her back (more: wider, stiffer sheet), `EASY` how much faster or slower than her it may move (more: it flies forward again when she is stopped).
+- New checks: `fan.py`, how far neighbouring lengths part while she swims, turns, dives and sings, with pictures of the worst moments; `stress.py`, the same with random steering at four frame rates (furthest apart, old and new: 0.69 and 0.32 at 60 frames a second, 0.85 and 0.49 at 30, 28,711 and 0.34 at 15, 82,147 and 0.41 at 7; the sheet is about .15). Run `stress.py` after any change to the hair's motion: the other checks swim in open water at a steady pace and did not show this. `fins.py`, tail fins up close.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving, against rocks and at phone size; t3 levels 1, 3, 5 and 8 at 4/4; board ends 'dive', 3; same mesh, about 115,300 triangles, hair cost level with the old build (1.0 ms, alternating runs), game speed 1.0, 17.5 frames a second new and 17.2 old without a graphics chip, three alternating runs. Only hair motion changed.
+
+Known weak spots: seen from the side the tail fins are thin blades, and foreshortened they read as separate leaves with blunt ends; seen from the front three-quarter and the side the long hair's ends can still part into a few narrow points; in the swim stroke the front hair reads as a ribbed helmet from ahead; singing, seen from the front, a small ragged bit of shade can show at the neckline by her left armpit; a hairline of shade can still show at her right armpit on the menu, and the outline of the shoulder is slightly angular up close; the inside of a tightly bent elbow has a small notch; the front edge of the long hair is a straight line in profile; a faint change of tone can show across the hips and at the belt very close up.
+
 ## 2026-12-25, bodice
 
 - Her chest ended in a hard, pointed corner in profile and at three-quarter, and the shade on the suit broke into separate chips below the neckline. The bodice is now one soft, rounded form that runs into the waist, and the split between light and shade that starts at her neck runs on down it to the belt in one line, as in the show's drawing.
