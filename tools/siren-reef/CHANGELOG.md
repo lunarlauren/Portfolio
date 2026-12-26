@@ -2,6 +2,17 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-26, ends of the long hair are one clean edge
+
+- The ends of her long hair parted into a fringe of thin points, seen from the front three-quarter and the side, worst under water on the menu, and slits could open along the edge at her shoulder. Every panel twisted, narrowed and ended by itself. From the nape down the panels now run together into one flat sheet with one smooth, softly pointed edge. It still wafts, and width, colour and partings are the same.
+- How: each panel reads its place from the same surface through the guide strands (`w.k`), so neighbours meet exactly, and its length from one line across her back. No added mesh. `at()`, the curve through the guide strands, is written out per axis, which more than pays for it: same result, less time.
+- Where to adjust it: "long hair ends" at the end of the `gfx.js` part of `mod.py`. `hem` is the edge: `.965` the length, `.0036` how much shorter the sides are, `.016` the depth of the soft points (`.050` turned them into needles). `(u-.13)/.24` is where the panels join (later: slits open at the shoulder again).
+- New check: `ends.py`, the ends up close from eight sides at four moments, and swimming.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; `stress.py` 0.32 to 0.52, as the strands themselves are unchanged; board ends 'dive', 3; about 114,100 triangles; hair 1.06 ms new and 1.41 old, four alternating runs; game speed 1.0, 12.7 frames a second new and 11.6 old. t3 on the final build, three runs: levels 1 and 3 always 4/4, level 5 4/4, 4/4 and 3/4, level 8 1/4, 3/4 and 4/4. The old build does the same (level 5 4/4 and 3/4, level 8 1/4 and 4/4): luck, only drawing changed.
+- The show's drawing is also in this repo, `public/playseafoam/art/yunoire.webp`, for runs that cannot open the other one.
+
+Known weak spots: a small notch can still show at the tip of the long hair, and from exactly the side it is a thin blade; seen from below in the swim stroke the shade under the arm is still a hard-edged patch; a small nick of shade can show at the edge of the far sleeve, whose scallops are ragged up close; the shade on the chest closes quickly as she turns toward the light; swimming, a bit of hair overlaps the root of the ear; the inner end of the brow is slightly stepped very close up.
+
 ## 2026-12-26, chest and shoulder shade
 
 - Seen from the front, as on the menu, the shade on her chest was a loose, ragged patch by her left shoulder that came away from the neck and changed shape with every small turn. As in the show's drawing, it is now one clean shape: the split between light and shade leaves the side of her neck, runs down across the chest and on down the bodice to the belt. The bare shoulder beyond it stays in the light behind one smooth curve.

@@ -349,6 +349,24 @@ i=s.index("const P=hp,L_=");s=s[:i]+"const hAt=hairG.attributes.aH,hU=hAt.array,
 r("P[k++]=X_;P[k++]=Y_;P[k++]=Z_}}}","if(!j){const e=Math.min(HM-1.001,s),i0=e|0,f0=e-i0,A0=mid[i0],B0=mid[i0+1];hB.set(A0.x+(B0.x-A0.x)*f0,A0.y+(B0.y-A0.y)*f0,A0.z+(B0.z-A0.z)*f0)}hU[kh++]=(X_-hB.x)*hW.x+(Y_-hB.y)*hW.y+(Z_-hB.z)*hW.z;hU[kh++]=s;P[k++]=X_;P[k++]=Y_;P[k++]=Z_}}}")
 r("hairG.attributes.position.needsUpdate=true;","hairG.attributes.position.needsUpdate=true;hAt.needsUpdate=true;")
 
+# ---- long hair ends: from the waist down the panels run together into one sheet, with one cut edge in a few broad, soft points, as in the show's drawing. ----
+# Each panel used to twist, narrow and end by itself, so from the side and three-quarter the ends parted into a fringe of thin points.
+# hem(): how long the hair is (1: full length) counted across her back, g from 0 to 10. ws: where the panels turn into the sheet
+r("const at=(l,s,out)=>{const g=l.g|0","const hem=g=>.965-.0036*(g-5)*(g-5)+.016*Math.cos((g-4.4)*1.75),drift=(p,g,u,fw,sw_)=>p.addScaledVector(hN,(Math.sin(u*6.0-t*1.35+g*.38)*.095+Math.sin(u*10.5-t*2.0+g*.7)*.030)*Math.pow(u,1.1)*fw).addScaledVector(hW,sw_).addScaledVector(hO,(.026+.042*Math.sin(u*5.4-t*1.2+g*.34))*u*fw);\n const at=(l,s,out)=>{const g=l.g|0")
+i=s.index("hA.addScaledVector(hO,w.lay*(.30");j=s.index("\n",i)
+s=s[:i]+"""const sw_=(Math.sin(u*4.6-t*1.05)*.150+Math.sin(u*2.4-t*.62)*.060)*u*(.55+.45*fw),lay_=w.lay*(.30+.70*ease((s-.3)/1.9));drift(hA,w.g,u,fw,sw_).addScaledVector(hO,lay_);if(ws>0){drift(hE,w.g-gl,u,fw,sw_).addScaledVector(hO,lay_);drift(hF,w.g+gr,u,fw,sw_).addScaledVector(hO,lay_)}"""+s[j:]
+r("*(1-.50*Math.pow(clamp((u-.80)/.20,0,1),2.2));",",ke=ease((u-.50)/.50)*(HM-1)*HSEG*.93;")
+r("cut=-q*q*.17*ease((u-.80)/.20);","cut=ke*w.h[top?j:WR-1-j];")
+r("if(wr>0){skull(w.g+q","if(ws>0){const W=w.k[top?j:WR-1-j],A=W[0],B=W[1],D=W[2],o_=top?.0055:-.0055,mx_=hw*W[3];X_+=(hE.x*A+hA.x*B+hF.x*D+hN.x*mx_+hO.x*o_+hT.x*cut-X_)*ws;Y_+=(hE.y*A+hA.y*B+hF.y*D+hN.y*mx_+hO.y*o_+hT.y*cut-Y_)*ws;Z_+=(hE.z*A+hA.z*B+hF.z*D+hN.z*mx_+hO.z*o_+hT.z*cut-Z_)*ws}if(wr>0){skull(w.g+q")
+r("sp:1.02,","sp:1.36,");r("sp:1.05,","sp:1.36,");r("*.5*(2*w.sp/Math.max(.6,gl+gr))","*(1.03/Math.max(.6,gl+gr))")
+# where the sheet has taken over completely the panel's own shape is not worked out at all
+r("const S=(HM-1)*w.len;for(let r=0","w.h||(w.h=Array.from({length:WC},(_,j)=>hem(w.g+(j/(WC-1)*2-1)*1.36)-(w.top?0:.07)-w.len),w.k=w.h.map((_,j)=>{const e=(j/(WC-1)*2-1)*1.36,L=w.g-clamp(w.g-w.sp,0,HG-1.001),R=clamp(w.g+w.sp,0,HG-1.001)-w.g,a=clamp(e,-L,R);return[(a-R)*a/(L*(L+R)),(a+L)*(R-a)/(L*R),(a+L)*a/(R*(L+R)),(e-a)*.8]}));const S=(HM-1)*w.len;for(let r=0")
+r("tw=u*(.46*Math.sin","tw=ws>=1?0:u*(.46*Math.sin");r("const fw=1-.45","const ws=ease((u-.13)/.24),fw=1-.45")
+i=s.index("let X_=hA.x+hN.x*X");j=s.index("if(ws>0){const W=",i);s=s[:i]+"let X_=0,Y_=0,Z_=0;if(ws<1){"+s[i+4:j].rstrip().rstrip(';').replace(',Y_=',';Y_=').replace(',Z_=',';Z_=')+"}"+s[j:]
+# same curve as before, written out per axis instead of looping over names: it runs 1,600 times a frame and pays for the sheet
+i=s.index("for(const k of['x','y','z']){const a=A[a0][k]*w0");j=s.index("return out};",i)
+s=s[:i]+"const f1=1-f,w0_=w0*f1,w1_=w1*f1,w2_=w2*f1,w3_=w3*f1,v0=w0*f,v1=w1*f,v2=w2*f,v3=w3*f,a=A[a0],b=A[i],c=A[i+1],d=A[a3],e=B[a0],p=B[i],q=B[i+1],r=B[a3];"+"".join("out.%s=a.%s*w0_+b.%s*w1_+c.%s*w2_+d.%s*w3_+e.%s*v0+p.%s*v1+q.%s*v2+r.%s*v3;"%((k,)*9) for k in"xyz")+s[j:]
+
 open('gfx.js','w').write(s)
 g=open('g_v6.py').read()
 def q(a,b):
