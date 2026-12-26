@@ -17,6 +17,38 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-26 · Small phones: the header's Demo and Menu buttons stay inside the page margin
+Principle: on a compact screen, content and controls share one consistent
+side margin (Material Design 3, "Layout basics": compact windows use 16dp
+margins, https://m3.material.io/foundations/layout/applying-layout/compact,
+from general practice, not fetched this run), and the header's Demo button
+is the one demo ask that is always on screen. Problem shown: below 360px
+wide (iPhone SE 1st gen, small Androids, zoomed-in phones) logo + Demo +
+Menu needed 328px at the existing 14px gaps. Measured: at 320px Menu ended
+at x=312, 12px into the 20px page margin (8px from the screen edge against
+the logo's 20px); at 340px it touched the screen edge; at 341px it ran 7px
+into the margin. 360px and wider already fitted. hoylu.com could not be
+fetched this run (fetch permission unanswered), so no copy or claims change.
+A search for a published pre-design or handover customer story was repeated
+and again found nothing to quote, so chapters 1 and 9 stay as they are.
+- styles.css: at 359px and narrower the header gap is 10px (was 14), the
+  Demo button's side padding 12px (was 14) and Menu's 10px (was 12). Demo
+  91px wide (was 95), Menu 70px / 85px with its caret (was 74 / 89); tap
+  targets stay 44px tall. Now Menu ends at x=300 (320px), 320 (340px), 321
+  (341px), 339 (359px): each exactly or within 20px of the edge, matching
+  the logo. 360px and wider are unchanged (measured identical at 360, 375,
+  390 and 414px). styles.css ?v=v5-78. No HTML text or JS change.
+- Checked: measured header positions at 320, 340, 341, 350, 359, 360, 375,
+  390 and 414px. Screenshots inspected: 320x568 hero header before and
+  after and with the menu open (all seven links readable, panel full
+  width), 390x844 and 1440x900 hero (unchanged). Scrolled the whole page
+  forward and back at 1440x900, 390x844 and 320x568 (touch), plus 390x844
+  and 1440x900 with reduced motion: chapters 0-9 activate both ways, back at
+  scrollY 0, no console errors, no horizontal overflow. axe-core 4 found no
+  violations at 1440x900 or 390x844. check-content passes.
+- Noticed, not changed: at 320px the stage rail's "Client handover" label
+  sits close to the right edge; it is fully visible, so left for now.
+
 ## 2026-12-25 · Desktop platform tabs keep each capability's name on one line
 Principle: the four platform tabs are the page's list of what Hoylu does,
 and tab labels work when they read at a glance (Nielsen Norman Group, "Tabs

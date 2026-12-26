@@ -1402,6 +1402,15 @@ html { scroll-snap-type: none !important; }
   .header-demo .hd-short { display: inline; }
   .header-demo { padding-inline: 14px; }
 }
+/* Phones under 360px: logo, Demo and Menu need 328px at the gaps above, so
+   at 320px Menu ran 12px into the page margin (8px from the edge against the
+   logo's 20px). Tighter gaps and button padding keep all three inside the
+   same 20px margins as the content below. */
+@media (max-width: 359px) {
+  .header-inner { gap: 10px; }
+  .header-demo { padding-inline: 12px; }
+  .nav-toggle { padding-inline: 10px; }
+}
 
 /* --- Hero: methods named, trust right under the buttons, role chips ---------- */
 /* The methods line is plain text, so it no longer wears the link style (blue,
