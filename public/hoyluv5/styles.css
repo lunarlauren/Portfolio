@@ -1569,6 +1569,12 @@ body:not(.show-review) .int-groups li { display: block; }
 .j-proof blockquote { margin: 0 0 6px; color: #fff; font-size: clamp(16px, 1.25vw, 18px); font-weight: 500; line-height: 1.45; }
 .j-proof figcaption { color: var(--muted); font-size: 13px; line-height: 1.5; }
 .j-proof figcaption a { display: block; width: fit-content; margin-top: 2px; color: var(--blue-soft); font-weight: 600; white-space: nowrap; }
+/* p.j-ask: one quiet demo ask mid-journey (chapter 6), right after Swinerton's result, so a reader convinced
+   halfway doesn't have to scroll three more chapters to act (2026-12-25). A text link, not a button: the
+   button-weight ask stays at the end of the journey. */
+.j-ask { margin: 14px 0 0; }
+.j-ask .text-link { display: inline-block; min-height: 44px; padding-block: 13px; line-height: 1.4; text-wrap: balance; }   /* on 375px phones it takes two lines; the arrow follows "demo" */
+@media (max-width: 960px) { .j-ask { margin-top: 6px; } }
 .j-proof-note { color: #fff; font-size: 15px; font-weight: 500; line-height: 1.5; }
 .j-proof-note a { display: block; width: fit-content; margin-top: 4px; color: var(--blue-soft); font-size: 13px; font-weight: 600; white-space: nowrap; }
 .js .j-step:not(.j-hero):not(.is-active) .j-proof :is(blockquote, figcaption),

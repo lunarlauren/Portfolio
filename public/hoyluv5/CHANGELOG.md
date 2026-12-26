@@ -17,6 +17,39 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-25 · A quiet demo ask halfway through the journey, right after Swinerton's result
+Principle: on a long page, repeat the main ask between sections so a reader
+can act where they are convinced, not only at the end (Unbounce, "Where's
+the best place to put your CTA?": "Use multiple CTAs on a long page to chunk
+it up into mini sections", as long as they "have the same core purpose",
+https://unbounce.com/conversion-rate-optimization/landing-page-cta-placement/),
+and place it after proof, once the reader has reached certainty (Smart
+Insights, "Where is the 'best' place to put your CTA?",
+https://www.smartinsights.com/conversion-optimisation/landing-page-optimisation/where-is-the-best-place-to-put-your-cta/;
+SaaSHero, "A CTA placed immediately after ... testimonials uses the trust
+peak", https://www.saashero.net/strategy/b2b-saas-landing-cta-practices/).
+Problem shown: the nine journey chapters carried story links but no demo
+ask until the end of chapter 9; from Swinerton's result in chapter 6 (the
+look-ahead and variance moment most buyers recognise) a reader had three
+more chapters to scroll, or the small header button, to act on it.
+hoylu.com could not be fetched this run (fetch permission unanswered), so
+no claims change; the link goes to the same hoylu.com/meet page as every
+other demo ask.
+- index.html: chapter 6 ("Rain stops the pour") ends with one text link,
+  "Bring your look-ahead to a demo ↗ (opens in a new tab)", after the
+  Swinerton quote. A text link, not a button: the button-weight ask stays at
+  the end of the journey, and the wording follows the page's other
+  contextual asks ("Bring your current plan to a demo").
+- styles.css: .j-ask (44px tap target; on 375px phones it wraps as
+  "Bring your look- / ahead to a demo ↗" with the arrow after the last
+  word). styles.css ?v=v5-75. No JS change.
+- Checked: screenshots inspected of chapter 6 at 1440x900, 390x844 and
+  375x667 (link fully visible and opaque while chapter 6 is the active one,
+  nothing clipped), and 390x844 with reduced motion. Scrolled the journey
+  forward and back at 1440x900 and 390x844 (touch), with and without
+  reduced motion: chapters 0-9 activate both ways, back at scrollY 0, no
+  console errors, no horizontal overflow. check-content passes.
+
 ## 2026-12-25 · Mid-height desktop screens see all four "Built for" links in the first screen
 Principle: the hero should let each visitor pick their role in the first
 screen (the 2026-12-21 entry's sources: Exit Five, "Help each persona
