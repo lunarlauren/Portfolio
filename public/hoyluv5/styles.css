@@ -1553,6 +1553,7 @@ body:not(.show-review) .int-groups li { display: block; }
 .foot-end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--line); color: #8f9cc9; font-size: 13px; }
 .foot-end p { margin: 0; }
 .review-switch { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; }
+.nowrap { white-space: nowrap; }
 @media (max-width: 700px) { .foot-grid { grid-template-columns: 1fr 1fr; } }
 
 /* --- Below the story: rendered normally ---------------------------------------- */

@@ -17,6 +17,31 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-26 · The footer offers the 5-minute demo video beside "Request a demo"
+Principle: people who reach the footer have usually read the page without
+finding what they wanted, and use it as a "second chance to be convinced"
+(Nielsen Norman Group, "Web Page Footers 101",
+https://nngroup.com/articles/footers, read this run). A visitor who got that
+far and still hasn't asked for a demo is likely not ready to talk to sales.
+Problem shown: the footer's "Get started" column offered only "Request a
+demo", "Log in" and "Getting started" (the last two are for existing users),
+so the not-yet-ready visitor had no low-commitment next step there. Hoylu's
+5-minute demo video was linked once, in the platform section, 6,000px
+(desktop) to 10,000px (phone) above. hoylu.com could not be fetched this run
+(fetch permission unanswered), so no copy or claims change; the video link
+is the same hoylu.com URL the platform section already uses.
+- index.html: "Watch the 5-minute demo ↗" added under "Request a demo" in
+  "Get started", so the column now has four links like the other three.
+  "5-minute" is kept on one line (new .nowrap rule) so narrow footers don't
+  break it as "5-" / "minute". styles.css ?v=v5-81. No JS or drawing change.
+- Checked: screenshots inspected of the footer at 1440x900 (one line),
+  768x1024 and 390x844 (normal and reduced motion; wraps as "Watch the /
+  5-minute demo"). Wheel-scrolled the whole page forward and back at
+  1440x900, 390x844 (touch, normal and reduced motion), 768x1024 and
+  1280x720 (reduced motion): back at scrollY 0, no console errors, no
+  horizontal overflow. axe-core (WCAG 2.1 AA + best practice) reports no
+  violations at 1440 and 390. check-content passes.
+
 ## 2026-12-26 · Phones: the handover chapter's three closed issues read again
 Principle: in scrollytelling the picture must show what the words claim
 (the reason for TRAJECTORY.md pass 6 and the 2026-12-25 handover framing),
