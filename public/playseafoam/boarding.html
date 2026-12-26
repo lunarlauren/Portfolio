@@ -249,13 +249,18 @@ const hairU={value:0}, lagU={value:new T.Vector3()};
 const SW='#include <begin_vertex>\nfloat hk=max(0.,1.46-position.y);float h2=hk*hk;transformed.x+=lag.x*h2+(sin(ht*1.25-hk*2.1+position.x*1.6)*.075+sin(ht*.8-hk*1.3+position.z*3.)*.05)*hk;transformed.z+=lag.z*h2+sin(ht*1.05-hk*1.9+position.x*2.4)*.07*hk;';
 const sway=q=>{q.uniforms.ht=hairU;q.uniforms.lag=lagU;q.vertexShader='uniform float ht;uniform vec3 lag;\n'+(q.vertexShader.includes('vec3 transformed=position')?q.vertexShader.replace(/(vec3 transformed=position[^;]*;)/,'$1'+SW.slice(SW.indexOf('float hk'))):q.vertexShader.replace('#include <begin_vertex>',SW))};
 const flat=(c,shade,o={},pre,key='')=>{const m=new T.MeshLambertMaterial({color:c,side:2,...o});m.onBeforeCompile=q=>{q.fragmentShader='float cSh=0.,fQ=0.,fW=0.,fR=1.,fB=1.;\n'+q.fragmentShader.replace('#include <output_fragment>','float cq=mix(dot(normalize(normal),vec3(-.50,.60,.62)),fQ,fW)+cSh,cw=.030;outgoingLight=diffuseColor.rgb*mix('+shade+',vec3(1.),smoothstep(.12-cw,.12+cw,cq));outgoingLight*=vec3(.90,.94,1.);outgoingLight+=vec3(.0,.13,.15)*fB*smoothstep(.15,-.75,normalize(normal).y);{float rm=1.-abs(normalize(normal).z);outgoingLight*=mix(vec3(1.),vec3(.80,.84,.94),smoothstep(.58,.80,rm)*.75*fR);}\n#include <output_fragment>');pre&&pre(q)};m.customProgramCacheKey=()=>'hero'+shade+key;return m};
+const WEB=q=>{q.vertexShader='varying vec2 vT;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvT=uv;');q.fragmentShader='varying vec2 vT;\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ {const vec2 FPT=vec2(.24,.34);float x=vT.x*5.,f=abs(fract(x+.5)-.5),e=min(x,5.-x),y=vT.y,w=fwidth(y)+.002,k=1.-smoothstep(0.,.5,f);
+ float m=1.-smoothstep(-w,w,y-FPT.x-FPT.y*k*k);
+ float t=.040*(1.-smoothstep(.45,.93,y)),wx=fwidth(x)+.002;m=max(m,(1.-smoothstep(t-wx*.7,t+wx*.7,f))*step(.5,e)*min(1.,t/wx*1.4));
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.957,.69,.878),m);}`)};
 const SCALES=q=>{q.vertexShader='varying vec2 vT;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvT=uv;');q.fragmentShader='varying vec2 vT;\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  {const float SC=11.,SL=1.2,SK=.15;vec2 p=vec2(vT.x*SC,vT.y*SC/SL);float w=fwidth(p.y)*.7+.001,k=floor(p.y*2.),f=p.y-k*.5,x=fract(p.x+.5*mod(k,2.))-.5,x2=.5-abs(x),s1=SK*clamp((k-3.)/4.,0.,1.),s2=SK*clamp((k-4.)/4.,0.,1.);
  // in a crescent: past the rim of the scale above, but not past the same rim moved down by SK
  float a=length(vec2(x,f)),b=length(vec2(x,f-s1)),c=length(vec2(x2,f+.5)),d=length(vec2(x2,f+.5-s2));
  float m=max(step(.001,s1)*smoothstep(.5-w,.5+w,a)*(1.-smoothstep(.5-w,.5+w,b)),step(.001,s2)*smoothstep(.5-w,.5+w,c)*(1.-smoothstep(.5-w,.5+w,d)));
- m*=(1.-smoothstep(.16,.34,w));
- diffuseColor.rgb*=mix(vec3(1.),vec3(.86,.76,.93),m);}`)},C={skin:flat(0x5fcdfc,'vec3(.74,.76,.90)'),suit:flat(0xf4b0e0,'vec3(.86,.78,.92)'),hair:flat(0xffffff,'vec3(.78,.82,.90)',{vertexColors:true},sway,'h'),tail:flat(0xffffff,'vec3(.84,.78,.93)',{vertexColors:true},SCALES,'tail'),rib:flat(0xffffff,'vec3(.93,.88,.97)',{vertexColors:true})};
+ m*=(1.-smoothstep(.16,.34,w))*(1.-smoothstep(3.7,4.3,vT.y));
+ diffuseColor.rgb*=mix(vec3(1.),vec3(.86,.76,.93),m);}`)},C={skin:flat(0x5fcdfc,'vec3(.74,.76,.90)'),suit:flat(0xf4b0e0,'vec3(.86,.78,.92)'),hair:flat(0xffffff,'vec3(.78,.82,.90)',{vertexColors:true},sway,'h'),tail:flat(0xffffff,'vec3(.84,.78,.93)',{vertexColors:true},SCALES,'tail'),rib:flat(0xf9d6ee,'vec3(.86,.80,.95)',{},WEB,'rib')};
 const inkB=inkM('.0125','normal'), inkF=inkM('.007','normal'), inkH=inkM('.0075','normal',sway,'h');
 // A smooth grid surface: f(u,v) gives a point; call set() again to reshape it
 function sheet(nu,nv,f,m,p,line=inkB,vs){const g=new T.BufferGeometry(),a=new Float32Array((nu+1)*(nv+1)*3),uv=[],ix=[];for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){uv.push(j/nv,i/nu);if(i<nu&&j<nv){const q=i*(nv+1)+j,b=q+nv+1;ix.push(q,q+1,b,b,q+1,b+1)}}
@@ -500,12 +505,12 @@ tail.tint(k=>k.set(0xf4b0e0));
 const spine=Array.from({length:TR+1},()=>[0,0,0,0]);
 // Tail fins: two long ribbons, each point trailing the one before
 const fluke=new T.Group();mer.add(fluke);
-const RN=44,FP=5,FW=.98,VS=[0,.022],FT=[-1,-1];for(let k=0;k<FP;k++)for(const f of[k?.0:.115,.13,.3,.5,.7,.87,k<FP-1?1:.885]){VS.push((k+f)/FP);FT.push(k)}VS.push(.978,1);FT.push(-1,-1);
-const ribs=[-1,1].map(s=>{const n=VS.length-1,o=sheet(RN,n,null,C.rib,fluke,null,VS);o.tint((k,u,v)=>{const p=FT[Math.round(v*n)];k.set(p<0||u>.985?0xffeefa:p%2?0xf6c6e8:0xfcdcf2)});return{s,o}});
+const RN=34,FP=5,FW=.98,FE=.36,FS=.075,FB=.20,FR=.17,VS=[];for(let k=0;k<FP;k++)for(const f of[0,.03,.12,.29,.5,.71,.88,.97])VS.push((k+f)/FP);VS.push(1);
+const ribs=[-1,1].map(s=>{const n=VS.length-1,o=sheet(RN,n,null,C.rib,fluke,null,VS),uv=o.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,VS[i%(n+1)]);return{s,o}});
 // ---------- Tail: a simulated spine, for every animation ----------
 // Muscles drive a wave that travels from hip to fluke and grows on the way, as in dolphins; the tail beats faster, not wider, at speed.
 // Water does the rest: it resists sideways motion far more than sliding, so the tail lags in turns, trails, recoils and settles by itself.
-const tailR=u=>{const P=[[0,.19],[.030,.285],[.062,.312],[.083,.321],[.15,.319],[.30,.268],[.46,.192],[.58,.160],[.68,.136],[.82,.085],[.94,.045],[1,.034]];let i=0;while(i<P.length-2&&P[i+1][0]<u)i++;const a=P[i],b=P[i+1],m=j=>{const p=P[Math.max(0,j-1)],q=P[Math.min(P.length-1,j+1)];return(q[1]-p[1])/(q[0]-p[0])},d=b[0]-a[0],q=(u-a[0])/d,q2=q*q,q3=q2*q;return a[1]*(2*q3-3*q2+1)+m(i)*d*(q3-2*q2+q)+b[1]*(3*q2-2*q3)+m(i+1)*d*(q3-q2)};
+const tailR=u=>{const P=[[0,.19],[.030,.285],[.062,.312],[.083,.321],[.15,.319],[.30,.268],[.46,.192],[.58,.160],[.68,.136],[.82,.085],[.94,.052],[1,.044]];let i=0;while(i<P.length-2&&P[i+1][0]<u)i++;const a=P[i],b=P[i+1],m=j=>{const p=P[Math.max(0,j-1)],q=P[Math.min(P.length-1,j+1)];return(q[1]-p[1])/(q[0]-p[0])},d=b[0]-a[0],q=(u-a[0])/d,q2=q*q,q3=q2*q;return a[1]*(2*q3-3*q2+1)+m(i)*d*(q3-2*q2+q)+b[1]*(3*q2-2*q3)+m(i+1)*d*(q3-q2)};
 const TN=16,FN=9,TL=3.55,FL=2.35,v3a=n=>Array.from({length:n},()=>new T.Vector3()),tl={p:v3a(TN),o:v3a(TN),g:v3a(TN),l:v3a(TN),f:[-1,1].map(s=>({s,p:v3a(FN),o:v3a(FN),g:v3a(FN),l:v3a(FN)})),acc:0,ok:false,roll:0,rec:0,surf:0};
 const tA=new T.Vector3(),tB=new T.Vector3(),tC=new T.Vector3(),tT=new T.Vector3(),tS=new T.Vector3(),tN=new T.Vector3(),tM=new T.Matrix4();
 // water on one point: quadratic drag, split along and across the body; solved so it can never overshoot
@@ -533,13 +538,14 @@ function drawTail(dt,ph,up,go,turn,kick){mer.updateMatrixWorld(true);const M=mer
  const at=(P,u,o)=>{const s=clamp(u,0,1)*(P.length-1),i=Math.min(P.length-2,s|0),f=s-i,a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],d=P[Math.min(P.length-1,i+2)],f2=f*f,f3=f2*f;for(const k of['x','y','z'])o[k]=.5*(2*b[k]+(c[k]-a[k])*f+(2*a[k]-5*b[k]+4*c[k]-d[k])*f2+(3*b[k]-a[k]-3*c[k]+d[k])*f3);return o};
  const rings=[];for(let i=0;i<=TR;i++){const u=i/TR;at(tl.l,u,tC);at(tl.l,u+.02,tA);at(tl.l,u-.02,tB);tT.subVectors(tA,tB).normalize();tS.set(1,0,0).addScaledVector(tT,-tT.x).normalize();tN.crossVectors(tS,tT);const r=tl.roll*u*u,c=Math.cos(r),s=Math.sin(r);rings.push([tC.x,tC.y,tC.z,tS.x*c+tN.x*s,tS.y*c+tN.y*s,tS.z*c+tN.z*s,tN.x*c-tS.x*s,tN.y*c-tS.y*s,tN.z*c-tS.z*s,tT.x,tT.y,tT.z]);spine[i]=[tC.x,tC.y,tC.z,0,tailR(u)*(2-len)]}
  {const q=spine[5];hipB.value.set(q[0],q[1],q[2]).applyMatrix4(M).applyMatrix4(tM.copy(body.matrixWorld).invert());hipB.value.z+=.01}
- tail.set((u,v)=>{const i=Math.round(u*TR),q=rings[i],R=spine[i][4],a=v*6.28319+Math.PI,c=Math.cos(a)*R*mix(.60,.86,clamp(u*2.2,0,1)),s=Math.sin(a)*R;return[q[0]+q[3]*s+q[6]*c,q[1]+q[4]*s+q[7]*c,q[2]+q[5]*s+q[8]*c]});
+ tail.set((u,v)=>{const i=Math.round(u*TR),q=rings[i],R=spine[i][4],a=v*6.28319+Math.PI,e=ease((u-.86)/.14),c=Math.cos(a)*R*mix(.60,.86,clamp(u*2.2,0,1))*(1-.45*e),s=Math.sin(a)*R*(1+1.6*e*e);return[q[0]+q[3]*s+q[6]*c,q[1]+q[4]*s+q[7]*c,q[2]+q[5]*s+q[8]*c]});
  fluke.position.set(0,0,0);fluke.rotation.set(0,0,0);const e=rings[TR-1];
  ribs.forEach(({s,o},k)=>{const F=tl.f[k].l,C=[];for(let i=0;i<=RN;i++){const u=i/RN;at(F,u,tC);at(F,u+.03,tA);at(F,u-.03,tB);tT.subVectors(tA,tB).normalize();
    tS.set(e[3]*s*1.05-e[9]*.70,e[4]*s*1.05-e[10]*.70,e[5]*s*1.05-e[11]*.70);tS.addScaledVector(tT,-tS.dot(tT)*.55);tN.crossVectors(tS,tT).normalize();C.push([tC.x,tC.y,tC.z,tS.x,tS.y,tS.z,tN.x,tN.y,tN.z])}
-  // a wide fan: the outer ray runs longest, each web between rays ends in a rounded scallop like the edge of her suit, and the skin is pleated along the rays
-  const q=[];o.set((u,v)=>{const x=v*FP,f=x-Math.floor(Math.min(x,FP-1e-4)),U=u*(1-.40*Math.pow(1-v,1.25)-.085*(1-Math.pow(Math.max(0,Math.sin(Math.min(1,f)*3.1416)),.6))),g=U*RN,i=Math.min(RN-1,g|0),m=g-i;for(let k=0;k<9;k++)q[k]=mix(C[i][k],C[i+1][k],m);
-   const w=.05+FW*Math.pow(Math.sin(Math.min(1,U*1.55)*1.571),1.35)*(1-.45*ease((U-.62)/.38)),d=(v-.5)*w,c=Math.cos((v-.5)*3.14)*w*.10+w*.045*(Math.abs(f*2-1)-.5)*Math.min(1,U*3);return[q[0]+q[3]*d+q[6]*c,q[1]+q[4]*d+q[7]*c,q[2]+q[5]*d+q[8]*c]})})}
+  // a wide fan: the outer ray runs longest and ends in a long tip, the trailing edge is one sweep of round scallops like the edge of her suit.
+  // FE: how much shorter the inner ray is; FS: depth of the scallops; FB: how far the fan is hollowed like a hand; FR: height of the slow wave that runs round its edge
+  const q=[];o.set((u,v)=>{const x=v*FP,f=x-Math.floor(Math.min(x,FP-1e-4)),r=x>FP-.5?0:1-Math.sqrt(Math.max(0,1-(2*f-1)*(2*f-1))),U=u*(1-FE*Math.pow(1-v,.8)-FS*(1.25-.6*v)*r),g=U*RN,i=Math.min(RN-1,g|0),m=g-i;for(let k=0;k<9;k++)q[k]=mix(C[i][k],C[i+1][k],m);
+   const w=.085+FW*Math.pow(Math.sin(Math.min(1,U*1.55)*1.571),1.35)*(1-.45*ease((U-.62)/.38)),d=(v-.5)*w,c=Math.cos((v-.5)*3.14)*w*FB-w*.03*Math.min(1,U*3)*r+Math.sin(v*6.2+U*2.4-ph*.8+k*.7)*FR*U*U*(1-v*v*.95);return[q[0]+q[3]*d+q[6]*c,q[1]+q[4]*d+q[7]*c,q[2]+q[5]*d+q[8]*c]})})}
 mer.scale.setScalar(1.35);
 // Hair physics: guide strands simulated in the world (weight, water drag, currents, collisions with her body), with fine locks drawn between them
 const REST=1.1,HG=11,HM=15,HL=17,HR=28,HS=6,HSEG=.285, hairD=flat(0xffffff,'vec3(.70,.81,.88)',{vertexColors:true},q=>{q.vertexShader='attribute vec2 aH;varying vec2 vH,vA;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvH=uv;vA=aH;');q.fragmentShader='varying vec2 vH,vA;\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>

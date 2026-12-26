@@ -6,7 +6,7 @@ src+='''
     o=Image.new('RGB',(3000,1840));n=0
     J="k=>{for(let i=0;i<k;i++){game.step(.033);game.draw(.033)}}"
     pg.add_style_tag(content='#start,#hud,#vig,#tags,#mark,#ban{display:none!important}')
-    pg.evaluate("()=>{game.S.mode='play';Object.assign(game.me,{x:-2,z:-40})}")
+    pg.evaluate("()=>{game.S.mode='play';Object.assign(game.me,{x:-2,z:-40});for(const q of game.rocks.concat(game.ships))q.g.visible=false}")
     def look(a,h,d,up=0):
         global n
         pg.evaluate("([a,h,d,up])=>{const c=FIN(),b=game.mer.rotation.y+a;game.look3(c.x+Math.sin(b)*d,Math.max(c.y+h,up?.35:-99),c.z+Math.cos(b)*d,c.x,c.y,c.z)}",[a,h,d,up])

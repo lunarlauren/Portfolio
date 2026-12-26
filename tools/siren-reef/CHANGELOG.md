@@ -2,6 +2,16 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-25, tail fins
+
+- Her tail fins were striped leaves with chopped, blunt ends, flat as a board from the side, and stuck to the tail at a single pinched point. Each is now one wide pale web: the end of the tail widens and flattens into it, her tail's pink runs out over it in long points along the folds, the edge is a row of round scallops like her suit, and the outer end is a long, fine tip. The web is hollowed like a hand and a slow wave runs round its edge, so it no longer reads as a board from the side.
+- How: the pink and the fold lines are drawn in the shader; the mesh is slightly smaller than before. The tail's scales fade out just before the fins.
+- Where to adjust it: "tail fins, drawn like the rest of her" at the end of the `gfx.js` part of `mod.py`. `FE` is how much shorter the inner side is, `FS` the depth of the scallops, `FB` how hollow the fan is, `FR` the height of the wave (`.17` across the whole width folded the tips over into blunt ends, so the wave dies out toward the outer tip), `FPT` how far the pink runs out. The widening of the tail is `e` in `tail.set` in `tail.js`.
+- Checks: `fins.py` now hides rocks and ships, which used to stand in the way. New: `cost.py`, the cost of a frame for two builds in turn.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3, 5 and 8 at 4/4; board ends 'dive', 3; about 114,000 triangles (1,250 fewer), hair cost level with the old build (1.5 ms); game speed 1.0; frame rate in `real.py` level within its spread (13.1 new, 13.4 old, seven alternating runs), and `cost.py` gives 95.7 ms a frame new and 99.5 old without a graphics chip.
+
+Known weak spots: exactly edge-on the fins are still thin, and very close up a pinprick of shade can show in the fork between them; seen from the front three-quarter and the side the long hair's ends can still part into a few narrow points, worst under water on the menu; in the swim stroke the front hair reads as a ribbed helmet from ahead; singing, seen from the front, a small ragged bit of shade can show at the neckline by her left armpit; a hairline of shade can still show at her right armpit on the menu, and the outline of the shoulder is slightly angular up close; the inside of a tightly bent elbow has a small notch; the front edge of the long hair is a straight line in profile; a faint change of tone can show across the hips and at the belt very close up.
+
 ## 2026-12-25, long hair holds together
 
 - Her long hair broke apart while she swam. On slow devices (about 15 frames a second or less), and whenever a rock or the edge of the sea stopped her, it burst into long strands across the whole screen. At normal speed its ends were torn apart once a stroke. It now stays one sheet of panels at every speed, also against rocks and in hard turns.

@@ -288,7 +288,7 @@ r("C={skin:","""SCALES=q=>{q.vertexShader='varying vec2 vT;\\n'+q.vertexShader.r
  // in a crescent: past the rim of the scale above, but not past the same rim moved down by SK
  float a=length(vec2(x,f)),b=length(vec2(x,f-s1)),c=length(vec2(x2,f+.5)),d=length(vec2(x2,f+.5-s2));
  float m=max(step(.001,s1)*smoothstep(.5-w,.5+w,a)*(1.-smoothstep(.5-w,.5+w,b)),step(.001,s2)*smoothstep(.5-w,.5+w,c)*(1.-smoothstep(.5-w,.5+w,d)));
- m*=(1.-smoothstep(.16,.34,w));
+ m*=(1.-smoothstep(.16,.34,w))*(1.-smoothstep(3.7,4.3,vT.y));
  diffuseColor.rgb*=mix(vec3(1.),vec3(.86,.76,.93),m);}`)},C={skin:""")
 r("tail:flat(0xffffff,'vec3(.84,.78,.93)',{vertexColors:true})","tail:flat(0xffffff,'vec3(.84,.78,.93)',{vertexColors:true},SCALES,'tail')")
 r("diffuseColor.rgb=mix(vec3(.373,.804,.988),vec3(.957,.69,.878),smoothstep(-w,w,e));\n cSh","if(vL.y<-.335)discard;diffuseColor.rgb=mix(vec3(.373,.804,.988),vec3(.957,.69,.878),smoothstep(-w,w,e));\n cSh")
@@ -313,6 +313,19 @@ r(" hairAcc=Math.min(.07,hairAcc+dt);while(hairAcc>=1/60){hairStep(1/60,t);hairA
   for(let k=0;k<n;k++){const X=hM.z,Z=hM.w;for(const G of guides)for(let i=2;i<HM;i++){const p=G.p[i],o=G.o[i],a=p.x-o.x-X,c=p.z-o.z-Z,l=Math.sqrt(a*a+c*c);p.x-=X;p.z-=Z;o.x-=X;o.z-=Z;if(l>EASY){const q=1-EASY/l;o.x+=a*q;o.z+=c*q}}hairStep(1/60,t);hairAcc-=1/60}
   if(n)hM.z=hM.w=0}""")
 r("const STRETCH=1.12,","const hM=new T.Vector4(),EASY=.08,STRETCH=1.12,")
+# ---- tail fins, drawn like the rest of her: one wide pale web instead of striped leaves. Her tail's pink runs out into it in long points, one along each fold, and a fine line follows the fold toward the edge ----
+# FPT: where the pink ends between the folds and how much further its points reach (0 root, 1 edge)
+i=s.index("const RN=44,FP=5");j=s.index("// ---------- Tail: a simulated spine")
+s=s[:i]+"""const RN=34,FP=5,FW=.98,FE=.36,FS=.075,FB=.20,FR=.17,VS=[];for(let k=0;k<FP;k++)for(const f of[0,.03,.12,.29,.5,.71,.88,.97])VS.push((k+f)/FP);VS.push(1);
+const ribs=[-1,1].map(s=>{const n=VS.length-1,o=sheet(RN,n,null,C.rib,fluke,null,VS),uv=o.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,VS[i%(n+1)]);return{s,o}});
+"""+s[j:]
+r("rib:flat(0xffffff,'vec3(.93,.88,.97)',{vertexColors:true})","rib:flat(0xf9d6ee,'vec3(.86,.80,.95)',{},WEB,'rib')")
+r("const SCALES=q=>","""const WEB=q=>{q.vertexShader='varying vec2 vT;\\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\\nvT=uv;');q.fragmentShader='varying vec2 vT;\\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ {const vec2 FPT=vec2(.24,.34);float x=vT.x*5.,f=abs(fract(x+.5)-.5),e=min(x,5.-x),y=vT.y,w=fwidth(y)+.002,k=1.-smoothstep(0.,.5,f);
+ float m=1.-smoothstep(-w,w,y-FPT.x-FPT.y*k*k);
+ float t=.040*(1.-smoothstep(.45,.93,y)),wx=fwidth(x)+.002;m=max(m,(1.-smoothstep(t-wx*.7,t+wx*.7,f))*step(.5,e)*min(1.,t/wx*1.4));
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.957,.69,.878),m);}`)};
+const SCALES=q=>""")
 open('gfx.js','w').write(s)
 g=open('g_v6.py').read()
 def q(a,b):
