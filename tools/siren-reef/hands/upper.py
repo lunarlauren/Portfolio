@@ -128,6 +128,15 @@ _n=[i for i in _m if P[i,1]>1.2745 and P[i,1]<1.4284]; _n.sort(key=lambda i:P[i,
 _wL=PchipInterpolator([1.27,1.30,1.315,1.335,1.355,1.375,1.39,1.41,1.43],[.036,.034,.029,.027,.026,.022,.017,.016,.016])
 x_,y_,z_=P.T; yc=np.clip(np.nan_to_num(y_),1.27,1.43); dz=np.nan_to_num(np.interp(yc,_ny,_nd,left=0,right=0)*np.exp(-(x_/_wL(yc))**2)*ss(.07,.11,z_)*(gH>.4))
 for Q_ in (P,PB,PS): Q_[:,2]+=dz
+# Her nose is one plain, clean form: a ridge (depth zL on the midline) that falls to the cheek on either side. The scan's nostrils and the folds beside them
+# are laid flat onto it: they tore the drawn shadow into splinters. NW: half its width at each height; cheek: the surface it stands on.
+_c=(gH>.5)&(~lining)&(~inn)&(np.abs(P[:,0])>.031)&(np.abs(P[:,0])<.075)&(P[:,1]>1.365)&(P[:,1]<1.455)&(P[:,2]>.08); _f=lambda x,y:np.stack([np.ones_like(x),x*x*100,(y-1.41)*10,x*x*(y-1.41)*1000,(y-1.41)**2*100,x**4*1e4],1)
+_cc=np.linalg.lstsq(_f(P[_c,0],P[_c,1]),P[_c,2],rcond=None)[0]; cheek=lambda x,y:_f(x,y)@_cc
+NW=PchipInterpolator([1.355,1.378,1.390,1.402,1.415,1.430,1.445,1.460],[.036,.031,.0275,.0255,.0225,.0200,.0185,.018])
+x_,y_,z_=np.nan_to_num(P).T; yc=np.clip(y_,1.355,1.4283); hN=np.clip(1-(x_/NW(np.clip(y_,1.355,1.46)))**2,0,1)**1.6
+zN=cheek(x_,yc)+(zL(yc)-cheek(0*x_,yc))*hN+cheek(0*x_,y_)-cheek(0*x_,yc); lw=.007*ss(.006,.014,np.abs(x_)); wN=ss(1.364-lw,1.374-lw,y_)*ss(1.436,1.420,y_)*ss(.046,.034,np.abs(x_))*((gH>.5)&(~inn)&(z_>.135)); dz=np.nan_to_num((zN-z_)*wN)
+print('nose',(wN>0).sum(),'cheek',cheek(np.array([0,.03]),np.array([1.39,1.39])).round(4),'moved',round(float(abs(dz).max()),4))
+for Q_ in (P,PB,PS): Q_[:,2]+=dz
 # the lips meet: the rim of the lower lip tucks up behind the upper one (a slit was left, seen as a stray line through the mouth and past its corners),
 # and the lining of the mouth keeps well inside the cheeks (it came through at the jaw). gum: all that lies inside the mouth; it turns dark when she sings
 used0=np.array([bool(q) for q in nb]); _lo=(PS-P)[:,1]<np.where(np.abs(P[:,0])>.027,-.0008,-.004); dy=(.0030+.0015*ss(.026,.032,np.abs(P[:,0])))*_lo*ss(1.3295,1.3350,P[:,1])*ss(1.345,1.340,P[:,1])*ss(.075,.055,np.abs(P[:,0]))*ss(.09,.12,P[:,2])*(gH>.4); dy=np.nan_to_num(dy)

@@ -2,6 +2,19 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-26, a real nose
+
+- From the front and the three-quarter, as on the menu, she had hardly any nose: a flat face with a torn little dash above the lips. As in the show's drawing, the side of the nose away from the light is now one slim wedge of shade from the bridge down to the wing, with a small flat shadow under the tip. It turns with the light, and it joins the shade on her cheek instead of lying darker on top of it. Eyes, brows, lips, jaw, profile line, colours and every movement are the same.
+- Why it happened: only a short mark under the tip was drawn, and it was torn to splinters by the folds of the scanned nostrils.
+- How: in `hands/upper.py` the nose is laid onto one plain surface, a ridge that falls to the cheek on either side, nostrils flattened onto it; in the skin shader in `siren/model.js` the shade is drawn (`nS`) and goes through her light (`cSh`). No added mesh.
+- Where to adjust it: in `model.js`, `.0215` and `.0050` are how far the wedge reaches to the side at the wing and at the bridge, `.0620` how high it climbs, `.02,.20` in `nk` how far the light has to stand to the side before it shows. `n2` is the shadow under the tip. In `upper.py`, `NW` is half the width of the nose at each height. `zL`, the depth of the midline, is unchanged.
+- New check: `nose.py index.html old.html`, the nose from eleven sides, singing, and the face small.
+- Tried and dropped: tucking the lower lip further behind the upper at the corner of the mouth, against the tiny dash there. The dash stayed and the singing mouth got nicked corners. The dash is the far inside of the mouth seen through a slit.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; board ends 'dive', 3; 116,498 triangles; hair 1.46 ms; game speed 1.0; `real.py`, six runs each in turn, 10.8 frames a second new and 10.9 old on average (single runs 9.6 to 12.0, so level); `cost.py` 130.0 ms a frame new and 132.9 old. t3 levels 1, 3 and 5 at 4/4 in two of three runs, level 8 at 3/4 or 4/4; the first run lost one ship on level 5. `t3seed.py` gives the same result in old and new for all six seeds, 4/4 each, so that was luck.
+- The show's drawing in lunarlauren/lunarlauren could not be read from this run; compared with `public/playseafoam/art/yunoire.webp`.
+
+Known weak spots: a tiny dash can still show just outside the corner of the closed mouth; singing, from exactly ahead and very close, a hair-thin pale slit can show inside the mouth (it was there before); the edge of the shade on her cheek is slightly wavy very close up; a small loose patch of shade still shows on her right sleeve at the armpit from exactly the side; the far sleeve's scallops are ragged up close; from straight ahead in the stroke her face points down into the water, so mostly hair shows; the shade on the chest closes quickly as she turns toward the light; exactly edge-on the long hair is still a thin ribbon.
+
 ## 2026-12-26, clean shade on her neck
 
 - On the menu a torn pale chip sat where her neck meets her left shoulder, and from the three-quarter the shadow under her jaw hung down in zigzag drips and ended in a blob at the nape. Her chin now throws one soft, rounded shadow with a crisp edge that rises to the ear, and the shade on the side of her neck runs on into the chest, or thins out to a point as she turns toward the light. The smudge at the back of the shoulder in profile is gone too. Face, shape, colours and every movement are the same.
