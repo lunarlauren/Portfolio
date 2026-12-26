@@ -2,6 +2,18 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-26, a parted crown instead of ribs
+
+- Seen from ahead or above, most of all in the swim stroke, the top of her head was a stack of cross stripes, like a ribbed shell or a turban. It is now plain, flat mint with one fine parting that runs from the point over her brow back over the crown, and only the front sweep keeps its strand lines, as in the show's drawing, where the hair is big flat shapes. Shape, hairline, shine, colour, long hair and every movement are the same.
+- Why it happened: each of the four panels on either side of her head carried two strand lines, and nothing showed where they part.
+- How: only drawing, in the hair shader in `siren/hairs.js`. The panel number now sits in the texture coordinate (`u+2*pn`), and the lines are drawn on the front panel only (`vH.y<1.5`). No added mesh.
+- Where to adjust it: "her parting" in `siren/hairs.js`. `.0575*smoothstep(-.125,.008,vL.z)` is where the panels of both sides meet; it follows `PART`, so move the two together. `.0021` is half its width. It has to run out before the point (`.128,.085`): further forward the two front flaps overlap and the line gets a step. Drawn by panel instead of by place, it breaks up where panels lap.
+- New check: `dome.py index.html old.html`, the crown from ahead, the sides, above and behind through a stroke, two builds under each other.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3, 5 and 8 at 4/4; board ends 'dive', 3; 116,496 triangles; hair 0.97 ms new and 1.00 old (`hc.py`); game speed 1.0; `real.py` 11.1 and 11.4 frames a second new, 11.2 and 9.9 old; `cost.py` 132.4 ms a frame new and 135.7 old (level).
+- The show's drawing in lunarlauren/lunarlauren could not be read from this run; compared with `public/playseafoam/art/yunoire.webp`.
+
+Known weak spots: from straight ahead in the stroke her face points down into the water, so mostly hair shows; very close up a small step is left in the parting just above the point; singing, a tiny dark dash shows under her chin when seen from level or below; the shade on the chest closes quickly as she turns toward the light, and from one angle while singing a small chip shows at the waist; exactly edge-on the long hair is still a thin ribbon; a small chip can show at the armpit where sleeve and bodice meet.
+
 ## 2026-12-26, one line of shade from bodice to tail
 
 - The line between light and shade down her side broke in two places, in view on the menu: it jumped sideways with a loose patch at the pearl belt, and again, with a notch or a stray chip, where the suit ends on the tail. It now runs as one clean line from the ribs over the hips into the scales, treading water, singing and swimming. The faint darker rim along hips and tail is gone, so they are the same flat pink as the bodice. Shape, scales, belt, colours and every movement are the same.
