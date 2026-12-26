@@ -881,15 +881,20 @@ if (stage && site && chapters.length) {
 
 
 /* =============================================================================
-   4. CLOSING — the Hoylu mark builds itself above the call to action once a
-   third of the section is on screen (styles.css §14 animates it).
+   4. CLOSING — the finished building and the Hoylu mark build themselves
+   above the call to action (styles.css §14 animates them).
+   V5: they start as soon as the drawing's top edge is a little way onto the
+   screen. Waiting for a third of the (very tall) section left the drawing's
+   slot as a blank band of 330-480px, which reads like the end of the page.
    ============================================================================= */
 const closing = document.querySelector(".closing-hoylu");
 if (closing && "IntersectionObserver" in window) {
+  const art = closing.querySelector(".close-site");
+  const target = art && art.getClientRects().length ? art : closing;   // drawing hidden? watch the section
   const watcher = new IntersectionObserver(([entry]) => {
     if (entry.isIntersecting) { closing.classList.add("is-in"); watcher.disconnect(); }
-  }, { threshold: 0.35 });
-  watcher.observe(closing);
+  }, { rootMargin: "0px 0px -12% 0px" });
+  watcher.observe(target);
 } else if (closing) closing.classList.add("is-in");
 
 

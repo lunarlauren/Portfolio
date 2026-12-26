@@ -17,6 +17,30 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-26 · The closing drawing appears as it scrolls in, not after a blank band
+Principle: large empty bands mid-page read as the end of the page, so people
+stop scrolling before the content below ("false floor" / illusion of
+completeness, Nielsen Norman Group). Here the band sat right above the
+closing demo ask.
+Problem shown: the closing section only started its reveal once 35% of it
+was on screen, and the section is very tall (about 1,300px on desktop,
+1,600px on phones). Until then the finished-building drawing and the Hoylu
+mark were invisible, so their space showed as a blank band. Measured at the
+moment it appeared: 380px of the drawing's space was already on screen at
+1440x900, 326px at 1280x800, 480px at 390x844 and 453px at 375x667. On
+phones that is more than half the screen empty below the FAQ links.
+- script.js: the closing observer watches the drawing itself and starts
+  once its top edge is 12% of the screen up from the bottom (it falls back
+  to the section if the drawing is hidden). The same fade and rise as
+  before, nothing else changes. Now 90-120px of the drawing is on screen when
+  it starts, at all four sizes. ?v=v5-85 on script.js.
+- Checked: screenshots at the same scroll positions as before at 1440x900
+  and 390x844 (normal and reduced motion) show the building where there
+  was blank space; wheel-scrolled the whole page forward and back at
+  1440x900 and 390x844 (normal and reduced motion): back at scrollY 0, no
+  console errors, no horizontal overflow. Full-page screenshot sets at
+  1440x900 and 390x844 (reduced motion) inspected. check-content passes.
+
 ## 2026-12-26 · Phones: the closing section's two small links get a full-size tap target
 Principle: touch targets of at least 44px (Apple HIG; WCAG 2.5.5) so a
 thumb hits the link it means; the page already grows every small source
