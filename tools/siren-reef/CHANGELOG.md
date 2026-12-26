@@ -2,6 +2,16 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-26, one big sweep of front hair
+
+- From the front, as on the menu, her front hair read as a cap or a tiara: two mirrored flaps with a row of white saw-teeth across them and an airbrushed glow at the bottom. As in the show's drawing, the parting now lies off the middle, over her left eye: one big flat sweep bows down across the forehead to her right temple, and a narrow, straight one falls on her left. The colour is flat, and the shine is one slim glint on each side.
+- Length, width, crown, ears, face and long hair are the same. No added mesh.
+- Where to adjust it: `siren/hairs.js`. `PART` is how far the parting lies off the middle and `shift` how that fades out toward ears and crown; fading out higher up (`(y-.25)/.45`) puts an S-bend in the hairline and the strand lines. `SWEEP` and `NEAR` are the hairline on the big and the small side, before `shift` moves them. The notch in the cap has to follow the parting (`-.42` inside the `exp`), or a blunt strip fills the point. The glint is `b`, `y0` and `hi` in the shader; `.056` there centres it on the parting. `fB=0.` switches the glow off.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3 and 5 at 4/4, level 8 at 3/4; board ends 'dive', 3; 114,002 triangles, hair 1.1 ms, game speed 1.0, `real.py` 13.2 and 13.5 frames a second new, 13.3 and 13.4 old, `cost.py` 107.0 ms a frame new and 106.1 old (within its spread).
+- `face2.py` prints an error about `close` after it has saved its picture; harmless.
+
+Known weak spots: her front hair still ends in a corner in front of the ear, with the long hair starting behind it; from exactly the side the long hair is a thin blade, and a small notch can show at its tip; seen from below in the swim stroke the shade under the arm is still a hard-edged patch, and a soft pale glow shows on the bodice there; the hands still have a faint glow from below; the shade on the chest closes quickly as she turns toward the light; swimming, a bit of hair overlaps the root of the ear.
+
 ## 2026-12-26, sleeves and neckline
 
 - Her sleeves were the one airbrushed part of her: a soft lilac glow over the pink, a jagged shade that broke up toward the shoulder, a loose chip of shade by the armpit, and scallops that shrank to ragged spikes in the fold, most of it in plain view on the menu. The arms are now flat pink with one crisp edge of shade from shoulder to wrist, and the scallops run round sleeve, bodice and sleeve in one row of about even size.
