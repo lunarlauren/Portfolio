@@ -17,6 +17,39 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-25 · Narrow desktops and landscape tablets keep the hero's proof and names in the first screen
+Principle: what sits in the first screen gets most of the attention, so the
+demo button, its proof and the customer names belong there together (Nielsen
+Norman Group, "Scrolling and Attention": content above the fold gets the
+majority of viewing time, https://www.nngroup.com/articles/scrolling-and-attention/),
+and the page's earlier laptop and mid-height fixes (2026-12-25) already did
+this for 1180px and wider. Problem shown: between 961 and 1179px wide (small
+laptops, landscape iPads, a snapped half-screen window) the words column was
+only 380-420px, so "Follow a project" dropped under the demo button, the
+eyebrow took two lines and, measured at 1024x700 and 1100x760, the six
+customer names ran past the bottom edge (672-799px and 651-778px).
+hoylu.com could not be fetched this run (fetch permission unanswered), so no
+copy or claims change.
+- styles.css: at 961-1179px the journey grid splits evenly (1fr / 1fr), and
+  a new --art-start property (default .38, here .47) moves the drawing, its
+  labels and the stage rail right to match, so nothing overlaps the wider
+  words. The rail's five stages share its width with two-line labels
+  ("Client handover" was cut at the screen edge otherwise), and the drawing's
+  labels drop a size and sit 6px higher so "One handover plan" no longer
+  covers the handover board's title. styles.css ?v=v5-76. No HTML text or JS
+  change.
+- Now: words column 433px at 961, 464 at 1024, 500 at 1100; button and
+  "Follow a project" on one line; names end at 691px (1024x700) and 735px
+  (1024x768), inside the first screen. Unchanged: 1180px and wider (hero
+  measured identical at 1180x760 and 1440x900), phones and tablets in portrait.
+- Checked: screenshots inspected of the hero and every chapter at 1024x768,
+  961x700 and 1100x760 (no text under the drawing, rail or labels; rail fully
+  on screen), the 1024x768 hero with reduced motion, and chapter screens at
+  1440x900 and 390x844 (unchanged). Scrolled the journey forward and back at
+  1440x900, 390x844 (touch) and 1024x768, with and without reduced motion:
+  chapters 0-9 activate both ways, back at scrollY 0 with the hero active, no
+  console errors, no horizontal overflow. check-content passes.
+
 ## 2026-12-25 · A quiet demo ask halfway through the journey, right after Swinerton's result
 Principle: on a long page, repeat the main ask between sections so a reader
 can act where they are convinced, not only at the end (Unbounce, "Where's

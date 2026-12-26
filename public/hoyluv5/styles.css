@@ -432,6 +432,25 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
   column-gap: clamp(24px, 4vw, 56px);
 }
+/* Narrow desktops and landscape tablets, 961-1179px wide (Dec 25 2026): at
+   .82fr the words column was only 380-420px, so "Follow a project" dropped
+   under the demo button, the eyebrow took two lines, and the six customer
+   names were cut off at the bottom of the first screen (1024×700, 1100×760).
+   An even split gives the words the ~430px they have on wider screens, and
+   the drawing, its tags and the stage rail start further right to match
+   (--art-start, the share of the content width left of the drawing). */
+@media (min-width: 961px) and (max-width: 1179px) {
+  .journey-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); --art-start: .47; }
+  /* The stage rail starts past the words and its five stages share the width
+     evenly, two-line labels where needed, so "Client handover" stays on screen. */
+  .journey-grid .lc-rail { left: calc(var(--edge, 0px) + var(--content, 100vw) * .5); right: 2%; letter-spacing: .06em; }
+  .journey-grid .lc-rail ol { width: 100%; }
+  .journey-grid .lc-rail li { flex: 1 1 0; min-width: 0; padding-inline: 4px; white-space: normal; text-align: center; line-height: 1.25; }
+  /* The drawing is drawn a step smaller here, so its labels shrink a step and
+     sit a little higher, clear of the board titles they point at. */
+  .journey-grid .art-tags .art-tag { padding: 5px 10px 5px 9px; font-size: 12px; }
+  .journey-grid .art-tags .art-tag.is-on { transform: translate(-50%, calc(-50% - 6px)); }
+}
 @media (max-width: 960px) and (min-height: 501px) {
   .journey-grid {
     display: flex; flex-direction: column;
@@ -562,7 +581,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    the top part of the screen, fading into the page at its edges. */
 .stage-art {
   position: absolute; z-index: 1;
-  inset: 1% 0 3% calc(var(--edge) + var(--content) * .38);
+  inset: 1% 0 3% calc(var(--edge) + var(--content) * var(--art-start, .38));
   overflow: hidden;
   -webkit-mask-image: radial-gradient(closest-side, #000 74%, transparent 100%);   /* fully faded before the box edge */
   mask-image: radial-gradient(closest-side, #000 74%, transparent 100%);
@@ -717,7 +736,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    ============================================================================= */
 /* The pills sit over the drawing's box but outside it in the markup, so the
    drawing's soft faded edge never fades or clips them; they always read. */
-.art-tags { position: absolute; z-index: 3; inset: 1% 0 3% calc(var(--edge, 0px) + var(--content, 100vw) * .38); pointer-events: none; }
+.art-tags { position: absolute; z-index: 3; inset: 1% 0 3% calc(var(--edge, 0px) + var(--content, 100vw) * var(--art-start, .38)); pointer-events: none; }
 /* Phones: the pinned text explains each chapter, so labels stay off, except
    on the two chapters that share the wide site frame ("mark it done", "rain
    stops the pour"; script.js, phoneLabel), whose one change is too small to
@@ -1086,7 +1105,7 @@ html { scroll-snap-type: none !important; }
    one position cue, five stages.) */
 .lc-rail {
   position: absolute; z-index: 4; top: 14px; right: 4%;
-  left: calc(var(--edge, 0px) + var(--content, 100vw) * .38);
+  left: calc(var(--edge, 0px) + var(--content, 100vw) * var(--art-start, .38));
   display: grid; justify-items: center; gap: 4px;
   font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
   color: #6f7ca8; pointer-events: none;
