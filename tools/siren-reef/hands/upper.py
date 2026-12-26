@@ -222,7 +222,38 @@ if __name__=='__main__':
                 w=w*(v_:=ss(0,1,(h+1)/3))+bb[m[lp[j]]]*(1-v_); nb_.append(w); na_.append([0,0,ss(1.005,.97,tt[j])])
             F+=[[prev[j],prev[(j+1)%n],cur[(j+1)%n],cur[j]] for j in range(n)]; prev=cur
         print('arm tube',n,'round,',len(RT)*n,'faces for',len(cutf))
-    F=[f for j,f in enumerate(F) if j not in gone]; b=np.vstack([b,np_]); a=np.vstack([a,na_]); bb=np.vstack([bb,nb_])
+    b=np.vstack([b,np_]); a=np.vstack([a,na_]); bb=np.vstack([bb,nb_])
+    # Her shoulders: the scanned mesh has only four or five long faces from neck to sleeve, so their outline was a row of straight pieces, and square like a coat hanger.
+    # First the line is lowered into one slope from neck to arm (SLOPE: how far down, where along x, how wide; TRAP the same, up, at the root of the neck),
+    # then the faces over the top are split in four and rounded off, weights and all. Faces next to them take the new edge points, so nothing opens.
+    SLOPE,TRAP=(.036,.245,.090),(.012,.110,.040)
+    ax_=np.abs(b[:,0]); tq=(ax_-Jt[0])*D[0]+(b[:,1]-Jt[1])*D[1]; pq=(ax_-Jt[0])*-D[1]+(b[:,1]-Jt[1])*D[0]; top=ss(-.03,.06,pq)*ss(.32,.12,tq)*ss(.070,.10,ax_)
+    b[:,1]+=top*(TRAP[0]*np.exp(-((ax_-TRAP[1])/TRAP[2])**2)-SLOPE[0]*np.exp(-((ax_-SLOPE[1])/SLOPE[2])**2))
+    fc=np.array([b[f].mean(0) for f in F]); fx=np.abs(fc[:,0]); ft=(fx-Jt[0])*D[0]+(fc[:,1]-Jt[1])*D[1]; fp_=(fx-Jt[0])*-D[1]+(fc[:,1]-Jt[1])*D[0]
+    S={j for j in range(len(F)) if len(set(F[j]))==4 and fx[j]>.088 and fc[j,1]<1.20 and ft[j]<.335 and fp_[j]>(-.012 if ft[j]>-.02 else .0)}
+    X=np.hstack([b,a,bb]); E_={}; vf,ve={},{}
+    for j in S:
+        for q in range(4): E_.setdefault(tuple(sorted((F[j][q],F[j][(q+1)%4]))),[]).append(j); vf.setdefault(F[j][q],[]).append(j)
+    use=Counter(i for f in F for i in f); inner={i for i in vf if len(vf[i])==use[i]}; new=[]; nid=lambda x:(new.append(x),len(X)+len(new)-1)[1]
+    fpt={j:X[F[j]].mean(0) for j in S}; ei_={}
+    for e,js in E_.items():
+        for i in e: ve.setdefault(i,[]).append(e)
+        m_=X[list(e)].mean(0); ei_[e]=nid(m_ if len(js)<2 else (m_+(fpt[js[0]]+fpt[js[1]])/2)/2)
+    X2=X.copy()
+    for i in inner: k=len(vf[i]); X2[i]=(np.mean([fpt[j] for j in vf[i]],0)+2*np.mean([X[list(e)].mean(0) for e in ve[i]],0)+(k-3)*X[i])/k
+    G_=[]; ek=lambda u,v:ei_.get(tuple(sorted((u,v))))
+    for j,f in enumerate(F):
+        if j in S:
+            c_=nid(fpt[j]); G_+=[[f[q],ek(f[q],f[(q+1)%4]),c_,ek(f[q-1],f[q])] for q in range(4)]; continue
+        if j in gone: continue
+        pl=[]; 
+        for q in range(len(f)):
+            pl.append(f[q]); h=ek(f[q],f[(q+1)%len(f)])
+            if h is not None: pl.append(h)
+        if len(pl)==len(f): G_.append(f); continue
+        s0=next(q for q,i in enumerate(pl) if i>=len(X)); pl=pl[s0:]+pl[:s0]
+        for q in range(1,len(pl)-1,2): G_.append([pl[0],pl[q],pl[q+1],pl[min(q+2,len(pl)-1)]])
+    print('shoulders',len(S),'faces split,',len(F)-len(gone),'to',len(G_)); X=np.vstack([X2,new]); b,a,bb=X[:,:3],X[:,3:6],X[:,6:]; F=G_
     live=sorted({i for f in F for i in f}); rn_={i:j for j,i in enumerate(live)}; F=[[rn_[i] for i in f] for f in F]; full=len(idx); keep=np.array(live); src=np.array(idx)[keep[keep<full]]; b,a,bb=b[keep],a[keep],bb[keep]
     si=np.argsort(-bb,1)[:,:4]; sw=np.take_along_axis(bb,si,1); sw/=sw.sum(1,keepdims=True)
     pad=lambda q:np.vstack([q[src],np.zeros((len(b)-len(src),3))])   # the new points never move with lids or mouth

@@ -2,6 +2,17 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-26, sloping, rounded shoulders
+
+- Her shoulders ran out level from the neck and dropped off at a corner, square like a coat hanger, and their outline was a row of straight pieces, in plain view on the menu. They now fall in one soft slope from neck to arm with a round turn at the end, so she reads as slimmer and her neck as longer. A loose chip of shade on the outer edge of her left shoulder is down to a hairline. Arms, sleeves, neckline, chest and every movement are the same.
+- How: the top of the shoulder is lowered and the root of the neck raised a little; then only the faces over the top of the shoulder are split in four and rounded off, weights included. About 2,000 more triangles in the whole scene.
+- Where to adjust it: "Her shoulders" in `hands/upper.py`. `SLOPE` is how far down, where, how wide; `TRAP` the same, up, at the neck. The peak of `SLOPE` nearer the neck than about .22 leaves a bump at the end of the shoulder. In `siren/model.js` the `.3` in `qb` keeps the outside of the shoulder in the light; at 1 the chip returns. Starting the arm's own shade later (`av`) makes the chip bigger, not smaller.
+- New check: `shv.py index.html old.html`, shoulders treading water, singing and in the stroke, two builds under each other.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3 and 5 at 4/4, level 8 at 3/4; board ends 'dive', 3; 116,594 triangles, hair 1.35 ms, game speed 1.0, `real.py` 13.0 and 13.5 frames a second new, 12.7 and 13.3 old, `cost.py` 114.5 ms a frame new and 113.2 old (within its spread).
+- The show's drawing in lunarlauren/lunarlauren could not be read from this run; compared with the written description.
+
+Known weak spots: singing, a tiny dark dash shows under her chin when seen from level or below (the lining of the mouth coming through; it was there before); a notch or a few fine points can still show at the tip of the long hair, most from the three-quarter under water on the menu; from straight ahead in the swim stroke the crown still reads as ribbed; the shade line down the side of her hips has small steps in it; the shade on the chest closes quickly as she turns toward the light; a small chip can show at the armpit where sleeve and bodice meet.
+
 ## 2026-12-26, arms bend in one curve
 
 - Her arms, in plain view on the menu and in the swim stroke, were made of straight pieces with corners: a kink above and below each elbow, a dented crook, and an edge of shade that broke with them. Upper arm, elbow and forearm are now one smooth line that bends in a round curve, and the shade follows it. Length, sleeves, shoulders, hands and every movement are the same; width as before, a touch slimmer right at the elbow.
