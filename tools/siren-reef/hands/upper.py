@@ -39,7 +39,9 @@ def mapall(Q,H):
     wu=gU['.L']+gU['.R']; wf=gF['.L']+gF['.R']; wh=np.clip(gH+n3*.75+n2*.25,0,1)
     wu=wu+.35*(gS['.L']+gS['.R']); rest=np.clip(1-wu-wf-wh,0,1); s=wu+wf+wh+rest
     return (T*rest[:,None]+U*wu[:,None]+A*wf[:,None]+H*wh[:,None])/s[:,None]
-inn=((np.abs(F0[:,0])<.30)&(F0[:,2]<1.16)&(F0[:,2]>.35)&(F0[:,1]>5.55)&(F0[:,1]<5.96)); sh=np.zeros_like(F0); sh[inn,2]=-.12; sh[inn,1]=.03
+inn=((np.abs(F0[:,0])<.30)&(F0[:,2]<1.16)&(F0[:,2]>.35)&(F0[:,1]>5.55)&(F0[:,1]<5.96))
+LONE=[i for i in np.where(inn)[0] if not any(inn[j] for f in G['body'] if i in f for j in f if j!=i)]; inn[LONE]=False   # skin of the jaw, not mouth: pulled inward it left a dark nick there
+sh=np.zeros_like(F0); sh[inn,2]=-.12; sh[inn,1]=.03
 P0=F0-.30*(cL+cR)+.40*sm+sh
 Q0=P0; P=mapall(P0,warp(P0)); PB=mapall(P0+1.31*(cL+cR),warp(P0+1.31*(cL+cR))); PS=mapall(P0+.34*mo-.30*sm,warp(P0+.34*mo-.30*sm))
 PS=PS+PB-P; P=PB.copy()   # lids stay closed: the eyes are drawn on the smooth surface, like a cel
@@ -88,7 +90,7 @@ A_,B_,C_=P[tr[:,0]],P[tr[:,1]],P[tr[:,2]]; e1,e2=B_-A_,C_-A_
 for i in cand:
     d_=np.array([P[i,0],0,P[i,2]-Z0]); d_/=np.linalg.norm(d_); h_=np.cross(d_,e2); det=(e1*h_).sum(1); ok_=np.abs(det)>1e-12; iv=np.where(ok_,1/np.where(ok_,det,1),0); s_=P[i]-A_; u_=(s_*h_).sum(1)*iv; q_=np.cross(s_,e1); v_=q_@d_*iv; t2=(e2*q_).sum(1)*iv
     lining[i]=bool((ok_&(u_>=0)&(v_>=0)&(u_+v_<=1)&(t2>.006)).any())
-print('lining',lining.sum()); w_=w_*(~inn)*(~lining); shrink=lining
+lining[LONE]=False; print('lining',lining.sum(),'lone',[i for i in LONE if i<13380]); w_=w_*(~inn)*(~lining); shrink=lining
 for Q_ in (P,PB,PS): Q_[shrink,2]-=.018; Q_[shrink,0]*=.86
 T_=P.copy(); T_[:,0]=np.sign(P[:,0])*R_*np.sin(th_); T_[:,2]=Z0+R_*np.cos(th_)
 dl=np.where(np.isfinite(T_),(T_-P)*w_[:,None],0); P=P+dl; PB+=dl; PS+=dl
@@ -118,6 +120,22 @@ for _ in range(10):
         nn=[k for k in nb[i] if not lining[k] and not inn[k]]
         if len(nn)>2: Q_[i,2]=P[i,2]*(1-.6*wl[i])+.6*wl[i]*P[nn,2].mean()
     dl=np.nan_to_num(Q_-P); P=P+dl; PB+=dl; PS+=dl
+# lips, chin and the underside of the nose: the smoothing above melts them into one slope, which read as a beak from the side. zL lists the
+# depth of the midline once more, from chin to nose tip; what is missing is added along the whole mouth, so lips, seam and lining move together.
+zL=PchipInterpolator([1.262,1.274,1.279,1.284,1.292,1.300,1.308,1.3133,1.3175,1.320,1.3242,1.3277,1.3307,1.3336,1.3357,1.3388,1.3417,1.344,1.3477,1.3516,1.355,1.360,1.3666,1.372,1.377,1.382,1.387,1.394,1.3994,1.404,1.4106,1.418,1.4283],
+                     [.116, .1385,.1500,.1573,.1618,.1610,.1577,.1573, .1602, .1632,.1668, .1682, .1682, .1668, .1645,.1678, .1710, .1727,.1732, .1718, .1696,.1672,.1655, .1650,.1656,.1677,.1738,.1878,.1957, .1996,.2002, .1980,.1905])
+_n=[i for i in _m if P[i,1]>1.2745 and P[i,1]<1.4284]; _n.sort(key=lambda i:P[i,1]); _ny=P[_n,1]; _nd=zL(_ny)-P[_n,2]
+_wL=PchipInterpolator([1.27,1.30,1.315,1.335,1.355,1.375,1.39,1.41,1.43],[.036,.034,.029,.027,.026,.022,.017,.016,.016])
+x_,y_,z_=P.T; yc=np.clip(np.nan_to_num(y_),1.27,1.43); dz=np.nan_to_num(np.interp(yc,_ny,_nd,left=0,right=0)*np.exp(-(x_/_wL(yc))**2)*ss(.07,.11,z_)*(gH>.4))
+for Q_ in (P,PB,PS): Q_[:,2]+=dz
+# the lips meet: the rim of the lower lip tucks up behind the upper one (a slit was left, seen as a stray line through the mouth and past its corners),
+# and the lining of the mouth keeps well inside the cheeks (it came through at the jaw). gum: all that lies inside the mouth; it turns dark when she sings
+used0=np.array([bool(q) for q in nb]); _lo=(PS-P)[:,1]<np.where(np.abs(P[:,0])>.027,-.0008,-.004); dy=(.0030+.0015*ss(.026,.032,np.abs(P[:,0])))*_lo*ss(1.3295,1.3350,P[:,1])*ss(1.345,1.340,P[:,1])*ss(.075,.055,np.abs(P[:,0]))*ss(.09,.12,P[:,2])*(gH>.4); dy=np.nan_to_num(dy)
+for Q_ in (P,PB,PS): Q_[:,1]+=dy
+gum=inn|(lining&(np.abs(P[:,0])<.075)&(P[:,1]>1.275)&(P[:,1]<1.372)&(P[:,2]>.0)); gum|=np.array([bool(used0[i] and abs(P[i,1]-1.337)<.012 and abs(P[i,0])<.045 and any(gum[j] for j in nb[i])) for i in range(N)])   # and the inner rim of the lips
+_in=(inn|lining)*ss(.030,.050,np.abs(P[:,0]))*ss(1.42,1.39,P[:,1])
+for Q_ in (P,PB,PS): Q_[:,0]*=1-.25*_in; Q_[:,2]-=.010*_in
+_dn=(inn|lining)*ss(.115,.085,P[:,2])*ss(1.40,1.37,P[:,1]); PS[:,1]=P[:,1]+(PS[:,1]-P[:,1])*(1-.75*_dn)   # and it does not drop through her chin when she sings
 # clean tapering arms, one smooth line from shoulder to wrist
 for sd in(1,-1):
     Dm=np.array([sd*D[0],D[1],0]); Jm=np.array([sd*Jt[0],Jt[1],Jt[2]]); am=((gU['.L']+gF['.L']) if sd>0 else (gU['.R']+gF['.R']))
@@ -163,7 +181,7 @@ if __name__=='__main__':
     big=Counter(find(f[0]) for f in fs).most_common(1)[0][0]; fs=[f for f in fs if find(f[0])==big]
     idx=vid(fs+lash); m={i:k for k,i in enumerate(idx)}; Lq=set(vid(lash)); b=P[idx]
     c=np.abs(cL+cR).sum(1); up=(cL+cR)[:,1]<0; c=c/c.max()
-    a=np.zeros((len(idx),3)); a[:,1]=inn[idx]
+    a=np.zeros((len(idx),3)); a[:,1]=gum[idx]
     face=ss(.140,.122,np.abs(b[:,0]))*ss(1.268,1.280,b[:,1])*ss(1.70,1.67,b[:,1])*ss(.06,.09,b[:,2])
     edge=np.where(isarm[idx],ss(1.005,.97,tA[idx]),ss(.375,.42,b[:,1]))
     a[:,2]=(1-face)*edge*np.array([i not in Lq for i in idx])

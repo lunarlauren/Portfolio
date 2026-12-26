@@ -2,6 +2,16 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-26, nose, lips and chin from the side, and a clean mouth
+
+- From the side and three-quarter her nose ran in one slope down to a tiny notch of a mouth, like a beak. The nose now turns in under its tip, both lips stand out with a small dip below them, and the chin comes forward under them. At rest the lips close: a stray thin line used to cut through them and run past the corners. Singing, the open mouth is one dark shape; a skin-coloured wedge used to fill half of it. A small dark nick at the jaw is gone. Eyes, brows, jaw line and the width and height of the mouth are the same.
+- How: the smoothing between nose, lips and cheek had melted the profile away. `zL` in `hands/upper.py` adds the missing depth after it. The nick was one skin point on each side taken for the lining of the mouth (`LONE`). No added mesh.
+- Where to adjust it: `zL` (height, depth on the midline, chin to nose tip) and `_wL`, how far to the sides it reaches. Lips deeper than about .1745 make her pout like a duck when she sings. `gum` is what turns dark when she sings: picked by depth instead of by neighbours, it spilled onto the lips in spikes. `fz` in `siren/model.js` gives what lies between the lips the shade of the lips.
+- New checks: `muz.py [page.html]`, nose, lips and chin very close from six sides, at rest and singing; `hands/mid.py`, her midline in numbers.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3 and 5 at 4/4, level 8 at 3/4; board ends 'dive', 3; same mesh, 114,002 triangles, hair 1.15 ms, game speed 1.0, `real.py` 12.5, 12.7, 12.8 and 12.0 frames a second new, 12.6, 13.1, 12.0 and 11.9 old, `cost.py` 109.0 ms a frame new and 109.2 old.
+
+Known weak spots: a small notch or a few fine points can still show at the tip of the long hair, most from the three-quarter under water on the menu; from straight ahead in the swim stroke the crown still reads as ribbed; the outline of shoulder and elbow is slightly angular up close; the shade on the chest closes quickly as she turns toward the light; very close up a tiny dash can still show just outside the corner of the mouth, and the drawn shadow under the nose has ragged ends.
+
 ## 2026-12-26, bodice and flank in flat colour, one line of shade
 
 - In the swim stroke a hard-edged square of shade sat in her armpit, and bodice, hips and tail had a pale lilac haze from below, as if airbrushed; a softer version of both showed at rest. She is now flat pink with one crisp line of shade that runs the length of her side and on into the arm. The shade is the same purple from sleeve to tail: below the belt it used to be a different one. The haze is gone from the hands too, and with it a salmon patch where hips meet tail.
