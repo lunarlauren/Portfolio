@@ -17,6 +17,33 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-26 · The FAQ stops repeating the integrations list right above it
+Principle: an FAQ should answer what buyers still wonder after the page, not
+repeat it (NN/g, "FAQs: Still Useful After All These Years",
+https://www.nngroup.com/articles/faqs-still-useful/, as applied in the
+2026-12-23 entry; not re-read this run). hoylu.com could not be fetched this
+run (the fetch permission prompt went unanswered), so nothing new is claimed.
+Problem shown: "Can Hoylu connect to our existing tools?" listed P6 and
+Microsoft Project imports, CSV, Office, Power BI and map embeds, Teams and
+Webex, then said "See the integrations page for current details". The
+Integrations section directly above the FAQ shows the same eight items, each
+with a line on what it does, plus a demo ask for P6 and Project users and the
+"All integrations" link. The 2026-12-23 pass dropped the other questions that
+restate the page; this one was left behind.
+- index.html: the question is removed (nine remain, buying questions first as
+  before); the FAQPage JSON-LD rebuilt with `hoyluv5-site.py --faq-only`
+  (nine questions). Nothing linked to #faq-integrations. No styles.css or
+  script.js change, so no ?v= bump.
+- Measured: FAQ section 897px to 828px at 1440x900, 1,669px to 1,570px at
+  390x844; the closing demo ask arrives that much sooner.
+- Checked: FAQ screenshots at 1440x900 and 390x844 inspected (list, open PPC
+  answer, the "Question not on the list?" box and the closing scene below).
+  Wheel-scrolled the whole page to the bottom and back to scrollY 0 at both
+  sizes, normal and reduced motion: chapters 0-9 all activated, hero active
+  again at the top, no console errors, page width stayed 1440 / 390.
+  axe-core: no violations at either size (before the change). check-content
+  passes.
+
 ## 2026-12-26 · Phones held sideways: the stage rail no longer cuts off "Client handover"
 Principle: content has to fit the screen it's shown on, including a phone
 turned sideways and a laptop zoomed to 200% (WCAG 2.2 success criterion
