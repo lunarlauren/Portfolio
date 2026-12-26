@@ -197,14 +197,43 @@ if __name__=='__main__':
         tk=(np.where(k==0,P[:,0],-P[:,0])-Jt[0])*D[0]+(P[:,1]-Jt[1])*D[1]; s_=('.L','.R')[k]; tot_=B[:,1+k]+B[:,3+k]; f_=np.clip((tk-.54)/.175,-1,1); fm_=1-(.65*np.abs(f_)+.35*ss(0,1,np.abs(f_))); on=(gU[s_]+gF[s_]>.6)&(tk>.3); B[on,12+k]=(tot_*fm_)[on]; B[on,3+k]=(tot_*(1-fm_)*(f_>0))[on]; B[on,1+k]=(tot_*(1-fm_)*(f_<=0))[on]
     B/=B.sum(1,keepdims=True); bb=B[idx]
     si=np.argsort(-bb,1)[:,:4]; sw=np.take_along_axis(bb,si,1); sw/=sw.sum(1,keepdims=True)
-    F=[[m[i] for i in f] for f in fs+lash]; ef=G['helper-l-eye']+G['helper-r-eye']; ei=vid(ef); em={i:k for k,i in enumerate(ei)}
+    F=[[m[i] for i in f] for f in fs+lash]
+    # Her arms from below the shoulder to the wrist: the scanned mesh bunches dozens of points at the elbow and leaves long bare stretches beside it, so a bent
+    # arm had corners. Its last part is swapped for a plain tube of even rings, sewn onto the edge loop at CUT, with weights that turn steadily through the elbow.
+    CUT=.26; BEND_=.19;   # BEND_: how far above and below the elbow the bend spreads (more: rubbery)
+    RT=[.305,.340,.372,.404,.434,.462,.488,.514,.540,.566,.592,.618,.646,.676,.708,.750,.805,.865,.925,.973,.990,1.005,1.020]
+    RAD=PchipInterpolator([.20,.25,.40,.50,.56,.62,.68,.76,.85,.93,.973,.990,1.005,1.03],[.0795,.0770,.0675,.0600,.0580,.0600,.0615,.0575,.0490,.0402,.0355,.0315,.0225,.010])
+    np_,na_,nb_,gone=[],[],[],set()
+    for k,sd in enumerate((1,-1)):
+        tq=lambda p:(p[0]*sd-Jt[0])*D[0]+(p[1]-Jt[1])*D[1]
+        cutf=[j for j,f in enumerate(fs) if P[f].mean(0)[0]*sd>0 and isarm[f].mean()>.5 and tq(P[f].mean(0))>CUT]; ce={(f[q],f[(q+1)%4]) for j in cutf for f in [fs[j]] for q in range(4)}
+        nx={u:v for u,v in ce if (v,u) not in ce and min(tq(P[u]),tq(P[v]))<.8}; lp=[next(iter(nx))]
+        while nx[lp[-1]]!=lp[0]: lp.append(nx[lp[-1]])
+        assert len(lp)==len(nx); gone|=set(cutf); n=len(lp)
+        Dm=np.array([sd*D[0],D[1],0]); Jm=np.array([sd*Jt[0],Jt[1],Jt[2]]); e1=np.array([sd*-D[1],D[0],0]); e2=np.array([0,0,1.])
+        r0=P[lp]-Jm; t0=r0@Dm; a0=np.unwrap(np.arctan2(r0@e2,r0@e1)); l0=np.hypot(r0@e1,r0@e2); dr=np.sign(a0[-1]-a0[0]); au=a0.mean()+dr*(np.arange(n)-(n-1)/2)*2*np.pi/n
+        prev=[m[i] for i in lp]
+        for h,tr in enumerate(RT):
+            u=ss(0,1,(h+1)/4); tt=tr+(t0-t0.mean())*(1-u)*(1-ss(0,.5,(h+1)/4)); an=a0+(au-a0)*u; rr=RAD(tt)+(l0-RAD(t0))*(1-u)
+            cur=[]
+            for j in range(n):
+                np_.append(Jm+Dm*tt[j]+rr[j]*(np.cos(an[j])*e1+np.sin(an[j])*e2)); cur.append(len(idx)+len(np_)-1)
+                f_=np.clip((tt[j]-.54)/BEND_,-1,1); g_=abs(f_); fm_=1-(.75*g_+.25*ss(0,1,g_)); w=np.zeros(14); w[12+k]=fm_; w[(3 if f_>0 else 1)+k]+=1-fm_
+                w=w*(v_:=ss(0,1,(h+1)/3))+bb[m[lp[j]]]*(1-v_); nb_.append(w); na_.append([0,0,ss(1.005,.97,tt[j])])
+            F+=[[prev[j],prev[(j+1)%n],cur[(j+1)%n],cur[j]] for j in range(n)]; prev=cur
+        print('arm tube',n,'round,',len(RT)*n,'faces for',len(cutf))
+    F=[f for j,f in enumerate(F) if j not in gone]; b=np.vstack([b,np_]); a=np.vstack([a,na_]); bb=np.vstack([bb,nb_])
+    live=sorted({i for f in F for i in f}); rn_={i:j for j,i in enumerate(live)}; F=[[rn_[i] for i in f] for f in F]; full=len(idx); keep=np.array(live); src=np.array(idx)[keep[keep<full]]; b,a,bb=b[keep],a[keep],bb[keep]
+    si=np.argsort(-bb,1)[:,:4]; sw=np.take_along_axis(bb,si,1); sw/=sw.sum(1,keepdims=True)
+    pad=lambda q:np.vstack([q[src],np.zeros((len(b)-len(src),3))])   # the new points never move with lids or mouth
+    ef=G['helper-l-eye']+G['helper-r-eye']; ei=vid(ef); em={i:k for k,i in enumerate(ei)}
     # eyeballs use the head map directly
     EP=warp(F0)[ei]
     b64=lambda q:base64.b64encode(q.tobytes()).decode(); i16=lambda q:(q*16000).round().astype('<i2')
-    mv=np.nonzero((np.abs(PB-P)+np.abs(PS-P)).sum(1)[idx]>1e-5)[0]
-    o='const FACE={p:"%s",mi:"%s",b:"%s",s:"%s",a:"%s",f:"%s",si:"%s",sw:"%s",ep:"%s",ef:"%s"};'%(b64(i16(b)),b64(mv.astype('<u2')),b64(i16((PB-P)[idx][mv])),b64(i16((PS-P)[idx][mv])),b64((a*255).round().astype('u1')),b64(np.array(F,'<u2')),b64(si.astype('u1')),b64((sw*255).round().astype('u1')),b64(i16(EP)),b64(np.array([[em[i] for i in f] for f in ef],'<u2')))
+    dB_,dS_=pad(PB-P),pad(PS-P); mv=np.nonzero((np.abs(dB_)+np.abs(dS_)).sum(1)>1e-5)[0]
+    o='const FACE={p:"%s",mi:"%s",b:"%s",s:"%s",a:"%s",f:"%s",si:"%s",sw:"%s",ep:"%s",ef:"%s"};'%(b64(i16(b)),b64(mv.astype('<u2')),b64(i16(dB_[mv])),b64(i16(dS_[mv])),b64((a*255).round().astype('u1')),b64(np.array(F,'<u2')),b64(si.astype('u1')),b64((sw*255).round().astype('u1')),b64(i16(EP)),b64(np.array([[em[i] for i in f] for f in ef],'<u2')))
     open('face.js','w').write(o)
-    print('verts',len(idx),'faces',len(F),'moving',len(mv),'KB',len(o)//1024,'lids',P[[i for i in vid(fs) if c[i]>.5 and P[i,0]>0]].min(0).round(3),P[[i for i in vid(fs) if c[i]>.5 and P[i,0]>0]].max(0).round(3))
+    print('verts',len(b),'faces',len(F),'moving',len(mv),'KB',len(o)//1024,'lids',P[[i for i in vid(fs) if c[i]>.5 and P[i,0]>0]].min(0).round(3),P[[i for i in vid(fs) if c[i]>.5 and P[i,0]>0]].max(0).round(3))
     for t0 in(.1,.25,.4,.54,.65,.8,.95):
         q=[i for i in idx if isarm[i] and P[i,0]>0 and abs(tA[i]-t0)<.02]; r=P[q]-(Jt+D*t0); r=r-np.outer(r@D,D); print('arm',t0,len(q),np.linalg.norm(r,axis=1).mean().round(3) if len(q) else '-')
     for y0 in(.40,.53,.66,.82,.95,1.05,1.12,1.2,1.25):

@@ -2,6 +2,16 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-26, arms bend in one curve
+
+- Her arms, in plain view on the menu and in the swim stroke, were made of straight pieces with corners: a kink above and below each elbow, a dented crook, and an edge of shade that broke with them. Upper arm, elbow and forearm are now one smooth line that bends in a round curve, and the shade follows it. Length, sleeves, shoulders, hands and every movement are the same; width as before, a touch slimmer right at the elbow.
+- How: the scanned mesh bunches dozens of points at the elbow and leaves long bare stretches beside it. From a little below the shoulder to the wrist it is swapped for a plain tube of even rings, sewn onto the edge loop that was there. 460 more triangles in the whole scene.
+- Where to adjust it: "Her arms from below the shoulder" in `hands/upper.py`. `RAD` is the thickness from shoulder to wrist, `RT` where the rings lie, `BEND_` how far the bend spreads (`.26` is smoothest but looks like rubber). In `siren/arm2.js` the elbow helper sits `.010` inside the corner; at the old `.030` the crook gets a dent on either side. `smoothstep(.37,.71,at)` in `siren/model.js` turns the light over the same stretch; keep it in step with `BEND_`.
+- New check: `arms.py index.html old.html`, arms from seven sides treading water, singing and in the stroke, two builds under each other.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3, 5 and 8 at 4/4; board ends 'dive', 3; 114,560 triangles, hair 1.16 ms, game speed 1.0, `real.py` 12.1 and 12.5 frames a second new, 12.6 and 12.3 old, `cost.py` 119.5 ms a frame new and 120.0 old.
+
+Known weak spots: a notch or a few fine points can still show at the tip of the long hair, most from the three-quarter under water on the menu; from straight ahead in the swim stroke the crown still reads as ribbed; the outline of the shoulder is slightly angular up close; the shade on the chest closes quickly as she turns toward the light; a small pink chip can show at the armpit where sleeve and bodice meet; very close up a tiny dash can still show just outside the corner of the mouth, and the drawn shadow under the nose has ragged ends.
+
 ## 2026-12-26, nose, lips and chin from the side, and a clean mouth
 
 - From the side and three-quarter her nose ran in one slope down to a tiny notch of a mouth, like a beak. The nose now turns in under its tip, both lips stand out with a small dip below them, and the chin comes forward under them. At rest the lips close: a stray thin line used to cut through them and run past the corners. Singing, the open mouth is one dark shape; a skin-coloured wedge used to fill half of it. A small dark nick at the jaw is gone. Eyes, brows, jaw line and the width and height of the mouth are the same.
