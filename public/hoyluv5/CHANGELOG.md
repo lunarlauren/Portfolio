@@ -17,6 +17,40 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-26 · Very short phones: chapter words no longer sit on the stage rail or the drawing
+Principle: text laid over a busy picture loses legibility, and on a phone
+the words must win (the reason for the 2026-12-24 "words sit below the
+drawing" entry and TRAJECTORY.md pass 6). hoylu.com and outside articles
+could not be fetched this run (fetch permission unanswered), so this is a
+measured layout fix, not a copy change.
+Problem shown: when the page is about 600px tall or less (an iPhone SE in
+Safari with its bars showing, roughly 375x548; small Androids such as
+360x560), six chapters' pinned words were taller than the room under the
+stage rail. Measured at 375x548: chapters 2, 3, 6, 7, 8 and 9 reached 34-109px
+above the rail's bottom, so "Construction · when plans change" sat on the
+rail's "Construction", headlines ran through the look-ahead bars and the
+"Weather logged" label, and chapter 6 and 9's eyebrows went under the header.
+Taller phones (390x844, 375x667, 390x664) were already clear of the rail.
+- styles.css: at 600px tall or less (portrait phones only) the chapter
+  eyebrow is kept for screen readers only (the rail above already names the
+  stage), and the room under the words for Safari's toolbar is 40px, not
+  64px (at that height the bars sit below the page). New .j-card.is-tall:
+  the page colour fades in behind a card's words over its top padding.
+  ?v=v5-82.
+- script.js, measureLayout: a card is .is-tall (phones only) when its words
+  would leave less than 72px of drawing under the rail's dots and stage name
+  (measured on the small viewport, so Safari's bars sliding don't flip it).
+  At 375x548 and 360x560 that is chapters 3, 6, 7, 8 and 9; at 375x667 and
+  390x664 only the closing chapter 9, whose handover board showed as a faded
+  sliver there anyway; none at 390x844 or on desktop and tablets. ?v=v5-30.
+- Checked: screenshots inspected of every pinned chapter at 375x548 (normal
+  and reduced motion) and 360x560, chapter 9 at 375x667 and 390x664: words
+  start under the rail, no label or bars behind a headline, demo button and
+  "Read the story" links in view. Wheel-scrolled the whole page forward and
+  back at 1440x900, 768x1024, 390x844 (touch, normal and reduced motion) and
+  375x548 (touch, normal and reduced motion): back at scrollY 0, no console
+  errors, no horizontal overflow. check-content passes.
+
 ## 2026-12-26 · The footer offers the 5-minute demo video beside "Request a demo"
 Principle: people who reach the footer have usually read the page without
 finding what they wanted, and use it as a "second chance to be convinced"

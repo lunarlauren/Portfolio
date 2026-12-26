@@ -670,6 +670,23 @@ if (stage && site && chapters.length) {
     L.artTop = stickyTop + art.offsetTop;                  // the drawing box's top on screen, while pinned
     L.stageBottom = stickyTop + stage.offsetHeight;        // the screen's bottom with Safari's bars showing (the stage is svh tall)
     L.stories = stories ? pageTop(stories) : Infinity;
+    // V5 · Short phones (an iPhone SE in Safari with its bars showing, a small
+    // Android): a chapter whose words are taller than the room under the stage
+    // rail (or nearly so) reaches up over the drawing while it is pinned, so its
+    // headline sat on the drawing's lines and labels, or on the rail's stage name.
+    // Such a card (.is-tall) gets the page colour behind its words instead
+    // (styles.css, §9), so they read as a clean text screen. Measured against
+    // the small viewport (L.stageBottom), so Safari's bars sliding don't flip it.
+    // Also a card that leaves the drawing less than TALL_ROOM px under the rail:
+    // there the drawing's subject can't show, only lines and a label behind the headline.
+    const TALL_ROOM = 72;
+    const stageRect = stage.getBoundingClientRect();
+    const railLis = rail ? [...rail.querySelectorAll("li")] : [];   // the dots and stage name, not the rail's taller box
+    L.railBottom = railLis.length ? stickyTop + Math.max(...railLis.map(li => li.getBoundingClientRect().bottom)) - stageRect.top : 0;
+    for (const st of L.steps) {
+      if (!st.card) continue;
+      st.card.classList.toggle("is-tall", isPhone.matches && st.cardH - st.pad > L.stageBottom - L.railBottom - TALL_ROOM);
+    }
   };
 
   const CARD_FADE = 110;   // px of scroll over which a leaving phone card fades out
