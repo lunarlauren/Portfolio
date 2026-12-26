@@ -2,6 +2,18 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-26, a clean mouth when she sings
+
+- Singing, her mouth was a torn black bar with a ragged edge and square ends, and seen from the water, looking up at her, it was almost empty: a broken black line around pale patches. It is now one clean dark shape between her lips that opens and closes with the song, from every side, above and below. The tiny dash under her chin while singing is gone, and so is the one beside the corner of her closed mouth. At rest lips, seam, nose and profile are the same, and so is every movement.
+- Why it happened: only the inside of the mouth was coloured, point by point in the mesh, whose rim is coarse; and roof, throat and cheeks behind it had the colour of skin.
+- How: only drawing, in the skin shader in `siren/model.js`. The mouth is drawn where the skin has moved to (`vM.xz`), as the eyes are drawn, and covers the rim of the lips. No added mesh.
+- Where to adjust it: "The mouth is drawn where the skin has moved to". `MW` is half its width, `yu` and `yl` the edges of the opening. They must stay outside the rim of the lips in the mesh, also half open (`sing` swings between .5 and 1 in play), or the torn edge returns. The long `step` line below it darkens throat, roof and cheeks by place: wider than `.056`, or `.043` below 1.340, black specks show on the jaw; darkening whatever faces backwards instead puts specks under the eyes.
+- New check: `mouth.py index.html old.html`, the singing mouth very close from eight directions and half open, two builds under each other.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3 and 5 at 4/4, level 8 at 2/4 (it varies from run to run, only drawing changed); board ends 'dive', 3; 116,500 triangles; hair 0.76 ms; game speed 1.0; `real.py` 16.0 and 16.0 frames a second new, 16.2 and 15.4 old; `cost.py` 97.8 ms a frame new and 97.3 old (within its spread).
+- The show's drawing in lunarlauren/lunarlauren could not be read from this run; compared with `public/playseafoam/art/yunoire.webp`.
+
+Known weak spots: very close up the drawn shadow under the nose has ragged ends from the three-quarter; from straight ahead in the stroke her face points down into the water, so mostly hair shows; a small step is left in the parting just above the point; the shade on the chest closes quickly as she turns toward the light, and from one angle while singing a small chip shows at the waist; exactly edge-on the long hair is still a thin ribbon; a small chip can show at the armpit where sleeve and bodice meet.
+
 ## 2026-12-26, a parted crown instead of ribs
 
 - Seen from ahead or above, most of all in the swim stroke, the top of her head was a stack of cross stripes, like a ribbed shell or a turban. It is now plain, flat mint with one fine parting that runs from the point over her brow back over the crown, and only the front sweep keeps its strand lines, as in the show's drawing, where the hair is big flat shapes. Shape, hairline, shine, colour, long hair and every movement are the same.

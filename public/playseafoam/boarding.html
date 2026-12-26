@@ -358,7 +358,7 @@ const FACE={p:"iPwKW7wItfwBW8QIt/wxW88I8vwpW9oI1vxQW90IGv1IW+sIWvwJW7MIffwuW8MIk
    a.fromBufferAttribute(n,i);const t_=Math.max(tt,0);const zc=clamp((z+.045)/.045,-1,1);b.set(sx*(ax-J[0]-D[0]*t_),y-J[1]-D[1]*t_,z-J[2]).normalize();
    const pit=ease((-(sx*b.x*-D[1]+b.y*D[0])+.15)/.45)*(1-ease((tt-.09)/.12)),up=ease((y-.62)/.30),m_=mix(.20,.115,pit),s_=clamp(ax/hw(y),0,.985),low=1-ease((y-.85)/.10),cap=mix(1.44,7,Math.pow(clamp((.94-y)/.30,0,1),1.5)),rd=mix(WAIST,2.5,up)*s_/Math.sqrt(1-s_*s_),e=new T.Vector3(mix(clamp(x,-m_,m_)*12.5,sx*rd*cap/Math.hypot(cap,rd),low),.25*up+1.1*(1-Math.abs(zc))*ease((y-.80)/.12),zc).normalize();e.lerp(b,ease((q[i]-.15)/.7)*(1-pit)).normalize();a.lerp(e,f*Math.max(ease((z+.10)/.05),ease((q[i]-.3)/.4))).normalize();n.setXYZ(i,a.x,a.y,a.z)}}
  const MOVE='transformed+=dB*blink+dS*sing;',U_=q=>{Object.assign(q.uniforms,{blink:faceU.blink,sing:faceU.sing});q.vertexShader='attribute vec3 dB,dS,mk;uniform float blink,sing;varying vec3 vL,vM;\n'+q.vertexShader};
- const skinM=flat(0x5fcdfc,'vec3(.70,.76,.93)',{},q=>{U_(q);q.vertexShader=q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+MOVE+'vL=position;vM=mk;');Object.assign(q.uniforms,{gaze:faceU.gaze,lH:faceU.lH,lC:faceU.lC,lA:faceU.lA,rb:faceU.rb},hipL);q.fragmentShader='varying vec3 vL,vM;uniform vec3 lH,lC,lA[4];'+GIRTH+'uniform float blink,sing,rb;uniform vec2 gaze;float seg(vec2 p,vec2 a,vec2 b,float r0,float r1){vec2 d=b-a;float h=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*h)-mix(r0,r1,h);}\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ const skinM=flat(0x5fcdfc,'vec3(.70,.76,.93)',{},q=>{U_(q);q.vertexShader=q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+MOVE+'vL=position;vM=vec3(position.x+dS.x*sing,mk.y,position.y+dS.y*sing);');Object.assign(q.uniforms,{gaze:faceU.gaze,lH:faceU.lH,lC:faceU.lC,lA:faceU.lA,rb:faceU.rb},hipL);q.fragmentShader='varying vec3 vL,vM;uniform vec3 lH,lC,lA[4];'+GIRTH+'uniform float blink,sing,rb;uniform vec2 gaze;float seg(vec2 p,vec2 a,vec2 b,float r0,float r1){vec2 d=b-a;float h=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*h)-mix(r0,r1,h);}\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  {float ax=abs(vL.x),tt=dot(vec3(ax,vL.yz)-vec3(.252,1.030,-.030),vec3(.7660,-.6428,0.)),e;
  // One scalloped edge from sleeve to bodice to sleeve: e1 is the bodice, e2 the sleeve, and the scallops are counted along the edge itself (u, .0748 each),
  // across the chest and on round the arm, so they stay the same size through the fold of the armpit.
@@ -387,11 +387,16 @@ const FACE={p:"iPwKW7wItfwBW8QIt/wxW88I8vwpW9oI1vxQW90IGv1IW+sIWvwJW7MIffwuW8MIk
  float bs=(p.x-.0290)/.1020,bc=clamp(bs,0.,1.),br=abs(p.y-(1.5085+.0275*sin(1.95*bc)))-.0052*sqrt(max(0.,1.-pow(bc,2.4)))*mix(.72,1.,smoothstep(0.,.18,bc));br=max(br,max(-bs,bs-1.)*.102);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.08,.20,.42),f*(1.-smoothstep(-w,w,br)));}
  // nose: one short angled line and its shadow; mouth: a quiet line with the corners just lifted
  {float x2=p.x*p.x,n=max(p.y-(1.3890+12.*x2),1.3828+48.*x2-p.y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.25,.60,.90),f*(1.-smoothstep(-w,w,n)));
- float mx=p.x/.0290,bx=clamp(1.-mx*mx,0.,1.),lt=1.3362+.0042*mx*mx,ml=max(abs(p.y-lt)-.0015*(1.-.7*mx*mx),(mx-1.)*.029);
- float ub=lt+(.0085+.0025*smoothstep(.0,.35,mx)-.0030*smoothstep(.35,1.,mx))*sqrt(bx),lb=lt-.0140*pow(bx,.62),lp=max(max(p.y-ub,lb-p.y),(mx-1.)*.029);
- diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.315,.700,.955),vec3(.285,.640,.925),step(lt,p.y)),f*(1.-smoothstep(-w,w,lp)));
- diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.12,.31,.58),f*(1.-smoothstep(-w,w,ml))*(1.-smoothstep(.05,.25,sing)));}}
- diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.08,.24),smoothstep(.55,.85,vM.y)*smoothstep(.02,.2,sing));
+ // The mouth is drawn where the skin has moved to (vM.xz), not where it lies at rest, so lips and opening are one clean drawing at every stage of the song.
+ // MW half its width, lt the closed seam, yu and yl the upper and lower edge of the opening; at rest both lie on the seam. The opening has to cover the
+ // rim of the lips in the mesh (hands/upper.py), whose edges are coarse: smaller than this, they show as a torn edge.
+ vec2 u=vec2(abs(vM.x),vM.z);float so=smoothstep(0.,.20,sing),MW=mix(.0290,.0442-.0077*sing,so),mx=u.x/MW,bx=clamp(1.-mx*mx,0.,1.),lt=1.3362+.0042*mx*mx,
+ yu=mix(lt,1.3300+.0092*sqrt(clamp(1.-mx*mx*mx*mx,0.,1.)),sing)+.0040*so*(1.-sing)*(1.-bx),yl=mix(lt,1.3300-.0128*sqrt(bx),sing),ls=1.-.30*sing,ml=max(abs(u.y-lt)-.0015*(1.-.7*mx*mx),(mx-1.)*.029);
+ float ub=yu+ls*(.0085+.0025*smoothstep(.0,.35,mx)-.0030*smoothstep(.35,1.,mx))*sqrt(bx),lb=yl-ls*.0140*pow(bx,.62),lp=max(max(u.y-ub,lb-u.y),(mx-1.)*MW);
+ diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.315,.700,.955),vec3(.285,.640,.925),step(mix(lt,1.3300,sing),u.y)),f*step(.143,vL.z)*(1.-smoothstep(-w,w,lp)));
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.12,.31,.58),f*step(.148,vL.z)*(1.-smoothstep(-w,w,ml))*(1.-smoothstep(.02,.12,sing)));
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.08,.24),f*(1.-smoothstep(-w,w,max(max(u.y-yu,yl-u.y),(mx-1.)*MW)))*smoothstep(.02,.12,sing));}}
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.08,.24),max(smoothstep(.55,.85,vM.y)*step(1.297,vL.y),step(1.310,vL.y)*step(vL.y,1.45)*step(abs(vL.x),vL.y>1.340?.056:.043)*step(vL.z,vL.y>1.355&&vL.y<1.402&&abs(vL.x)<.045?.132:.112)*step(-.08,vL.z))*smoothstep(.02,.2,sing));   // all that lies inside the mouth, its roof and the throat as well (seen from the water, or far into the corner, they were pale patches). Its floor, where it comes through under the chin, is skin
  // Shadow on the face is one drawn shape, worked out per pixel from a simple sculpted head instead of the mesh, so its edge is always clean:
  // brow and temple round gently, the cheek turns in below the cheekbone, the front of the chin stays in the light.
  // fz: depth, except between her lips, where what lies inside takes the shade of the lips in front of it (else a stray dash shows at the corner of the mouth).
