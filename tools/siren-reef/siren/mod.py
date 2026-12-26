@@ -404,6 +404,22 @@ s=s[:i]+"""let X_=0,Y_=0,Z_=0;if(ws<1){X_=hA.x+hN.x*X+hO.x*Y;Y_=hA.y+hN.y*X+hO.y
     if(ws>0){const y=clamp((s+cut)*2,2,hsR-1.001),i=y|0,f=y-i,v=y/2/(HM-1),e=(w.g+q*1.36-5)*(1-LEAF*ease((v-.62)/.36)),a=clamp(e+5,0,HG-1.001),g=a|0,h=a-g,A=(i*HG+g)*3,B=A+HG*3,m0=(1-f)*(1-h),m1=(1-f)*h,m2=f*(1-h),m3=f*h,m=(e+5-a)*(.09+.01*v),o=lay_+(top?.0055:-.0055),n=i*3;
      X_+=(hsP[A]*m0+hsP[A+3]*m1+hsP[B]*m2+hsP[B+3]*m3+hsT[n]*m+hsN[n]*o-X_)*ws;Y_+=(hsP[A+1]*m0+hsP[A+4]*m1+hsP[B+1]*m2+hsP[B+4]*m3+hsT[n+1]*m+hsN[n+1]*o-Y_)*ws;Z_+=(hsP[A+2]*m0+hsP[A+5]*m1+hsP[B+2]*m2+hsP[B+5]*m3+hsT[n+2]*m+hsN[n+2]*o-Z_)*ws}"""+s[j:]
 
+# ---- long hair cups round her back and turns a little: hanging flat and square to her back it was a thin cord from exactly the side. A sheet that is only turned is a cord from some other angle; a cupped one is from none. ----
+# CUP: how far the sheet bends round from edge to edge (radians), how far down that starts, over what length, how much more toward the ends. TURN: how far the whole sheet turns on its length, how much that comes and goes, turns per length, speed, how much of the turn it takes from her sway is taken out again (without: at some moments the two cancel and the tip is a cord)
+# OFF: how far it steps away from her back for either, so that its edges stay clear of her. It gets no wider or thicker
+r("const FIT=.9,","const CUP=[2.1,.16,.34,.4],TURN=[.28,.10,3.2,.8,.8],OFF=[.55,.7],FIT=.9,")
+r("+hB.z*u_+hW.z*sw+hZ.z*e}}}","""+hB.z*u_+hW.z*sw+hZ.z*e}
+   const gw=Math.sqrt(bx*bx+by*by+bz*bz),kr=ease((v-CUP[1])/CUP[2]);hsW[i]=gw;hsK[i*2]=hsK[i*2+1]=0;
+   if(kr>0){const lo=ease((v-.5)/.5),tn=kr*((TURN[0]*(1+.4*lo)+TURN[1]*Math.sin(v*TURN[2]-t*TURN[3]))*fz*fz+Math.asin(clamp(hT.x*zx+hT.y*zy+hT.z*zz,-.7,.7))*TURN[4]),ka=CUP[0]*(1+CUP[3]*lo)*kr*fz/10,rr=gw/ka,sg=rr*(1-Math.cos(ka*5)),c=Math.cos(tn),q=Math.sin(tn),E_=-gw*5*q*OFF[1]-sg*OFF[0],n=i*3;
+    let mx=0,my=0,mz=0;for(let j=o;j<o+HG*3;j+=3){mx+=hsP[j];my+=hsP[j+1];mz+=hsP[j+2]}mx/=HG;my/=HG;mz/=HG;
+    for(let g=0;g<HG;g++){const j=o+g*3,x=g-5,X=hsP[j]-mx,Y=hsP[j+1]-my,Z=hsP[j+2]-mz,a0=X*hT.x+Y*hT.y+Z*hT.z,b0=X*hB.x+Y*hB.y+Z*hB.z,a=a0+rr*Math.sin(ka*x)-gw*x,b=b0*(1-kr)+rr*(Math.cos(ka*x)-1)+sg*.36,d=a*c-b*q-a0,f=a*q+b*c-b0;hsP[j]+=hT.x*d+hB.x*f+zx*E_;hsP[j+1]+=hT.y*d+hB.y*f+zy*E_;hsP[j+2]+=hT.z*d+hB.z*f+zz*E_}
+    hsT[n]=hT.x*c+hB.x*q;hsT[n+1]=hT.y*c+hB.y*q;hsT[n+2]=hT.z*c+hB.z*q;hsN[n]=hB.x*c-hT.x*q;hsN[n+1]=hB.y*c-hT.y*q;hsN[n+2]=hB.z*c-hT.z*q;hsK[i*2]=ka;hsK[i*2+1]=kr}}}""")
+r("hsM=new T.Vector3();","hsM=new T.Vector3(),hsW=new Float64Array(hsR),hsK=new Float64Array(hsR*2);")
+# its partings are painted by place across the sheet itself, so they bend and turn with it. The panels are layered along the bend (C_, S_): layered straight back, the dark lining broke through in scribbles
+r("let X_=0,Y_=0,Z_=0;if(ws<1){","let X_=0,Y_=0,Z_=0,U_=0;if(ws<1){")
+r("m=(e+5-a)*(.09+.01*v),o=lay_+(top?.0055:-.0055),n=i*3;","m_=(e+5-a)*(.09+.01*v),n=i*3,w_=hsK[i*2]*(a-5),C_=Math.cos(w_),S_=Math.sin(w_),o_=lay_+(top?.0055+.003*hsK[i*2+1]:-.0055-.003*hsK[i*2+1]),m=m_*C_+o_*S_,o=o_*C_-m_*S_;U_=(a-5)*hsW[i]+m_;")
+r("hU[kh++]=(X_-hB.x)*hW.x+(Y_-hB.y)*hW.y+(Z_-hB.z)*hW.z;","hU[kh++]=ws<1?((X_-hB.x)*hW.x+(Y_-hB.y)*hW.y+(Z_-hB.z)*hW.z)*(1-ws)+U_*ws:U_;")
+
 # ---- one line of shade from bodice over the hips into the tail. Bodice, hips and tail are three meshes, each with its own light, and at the belt and at the lower edge of the suit the shade jumped sideways in a step ----
 # girth: how far a point of her waist or hips is turned to the light, from one plain column (GA half as wide, GB half as deep, GC its middle, front to back) that takes over the tail's own section and
 # direction (tX, tZ: the ring of the tail that lies under the edge of the suit) on the way down. lB is her key light as seen from her hips, lC from her chest
