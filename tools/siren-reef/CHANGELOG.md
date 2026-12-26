@@ -2,6 +2,16 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-25, face, slimmer long hair, open water in the intro (Lauren's requests)
+
+- Lauren said her body looks fine now: leave body and tail alone unless something is broken.
+- Face ("still wonky"): eyes are clean almonds with a rounder yellow iris, slit and small glint; one smooth tapered curve per brow; a small centred nose shadow; mouth line exactly on the seam, lips one quiet shade; no glow from below on the face. In `hands/upper.py` the folded lid layers lie on one smooth curve (they cut the iris) and the steps between nose, lips and cheek are softened.
+- Long hair ("too much volume"): about a third slimmer, lies close to skull, nape and back. Do not widen or thicken it (`RX`, `RZ`, `SIDE`, `mx`, `hw`).
+- Long hair colour ("the texture on the back of her hair is odd"): replaces the drawn shade shape. It is painted as one sheet by position across her back, with four slim partings. Do not add patches, bands or more strands.
+- Intro: she could sit inside a reef the player had placed at her starting spot. `clearSpot` now finds open water for her and the camera. Rocks know their outline (`w`), so she stops at the stone while swimming too.
+- New checks: `fz.py` face large, `fh.py` face and back hair, `intro.py` intro with reefs on her spot (first picture: before), and swimming at a rock.
+- Checked: t3 levels 1, 3 and 5 at 4/4, level 8 at 3/4; `stress.py` 0.32 to 0.45; hair 1.2 ms; about 114,100 triangles; game speed 1.0.
+
 ## 2026-12-25, tail fins
 
 - Her tail fins were striped leaves with chopped, blunt ends, flat as a board from the side, and stuck to the tail at a single pinched point. Each is now one wide pale web: the end of the tail widens and flattens into it, her tail's pink runs out over it in long points along the folds, the edge is a row of round scallops like her suit, and the outer end is a long, fine tip. The web is hollowed like a hand and a slow wave runs round its edge, so it no longer reads as a board from the side.

@@ -95,7 +95,7 @@ dl=np.where(np.isfinite(T_),(T_-P)*w_[:,None],0); P=P+dl; PB+=dl; PS+=dl
 # her profile, drawn as one line: smooth forehead, a dip at the bridge, a small upturned nose, lips behind the line from nose to chin,
 # a soft hollow, a small chin and a jaw that climbs to the throat. Depth only (z), so the face drawn on from the front never moves.
 zT=PchipInterpolator([1.262,1.272,1.280,1.290,1.300,1.311,1.320,1.328,1.337,1.346,1.353,1.362,1.372,1.381,1.389,1.397,1.405,1.414,1.426,1.440,1.455,1.468,1.485,1.510,1.540,1.570,1.600,1.640],
-                     [.100, .134, .1500,.1565,.1555,.1525,.1595,.1650,.1600,.1705,.1700,.1665,.1665,.1700,.1820,.1965,.2025,.2015,.1925,.1810,.1695,.1650,.1665,.1710,.1700,.1620,.1470,.1110])
+                     [.100, .134, .1500,.1565,.1555,.1530,.1575,.1612,.1585,.1655,.1668,.1655,.1660,.1700,.1820,.1965,.2025,.2015,.1925,.1810,.1695,.1650,.1665,.1710,.1700,.1620,.1470,.1110])
 _m=sorted([i for i in set(vid(G['body'])) if abs(P[i,0])<.0005 and 1.27<P[i,1]<1.66 and P[i,2]>.105 and not lining[i] and i not in(540,537,520)],key=lambda i:P[i,1])
 _my=np.array([P[i,1] for i in _m]); _k=np.r_[True,np.diff(_my)>1e-4]; zM=PchipInterpolator(_my[_k],np.array([P[i,2] for i in _m])[_k])
 _w=PchipInterpolator([1.27,1.30,1.335,1.36,1.385,1.41,1.44,1.47,1.50],[.036,.038,.036,.028,.019,.017,.015,.018,.030])
@@ -104,6 +104,20 @@ x_,y_,z_=P.T; yc=np.clip(y_,1.2725,1.64); dz=(zT(yc)-zM(yc))*np.exp(-(x_/_w(np.c
 ff=ss(1.469,1.518,y_)*ss(1.66,1.60,y_)*ss(.03,.08,z_)*(gH>.5)*ss(.135,.110,np.abs(x_)); zF=Z0+(zT(np.clip(y_,1.262,1.64))-Z0)*np.clip(1-(np.abs(x_)/rx(np.clip(y_,1.25,1.72)))**2.25,0,1)**(1/2.25)
 dz=dz*(1-ff)+(zF-z_)*ff; dy=.013*ss(.140,.075,z_)*ss(.022,.055,z_)*ss(1.310,1.285,y_)*ss(1.245,1.262,y_)*ss(.110,.060,np.abs(x_))*(gH+n3>.4)
 for Q_ in (P,PB,PS): Q_[:,2]+=np.nan_to_num(dz); Q_[:,1]+=np.nan_to_num(dy)
+# the closed lids fold in on themselves; lay every layer of the eye area on one smooth curve, so nothing breaks the drawn iris
+for sd in(1,-1):
+    X=P[:,0]*sd; zo=(gH>.5)&(P[:,2]>.02); rg=zo&(((X-.072)/.074)**2+((P[:,1]-1.462)/.056)**2>1)&(((X-.072)/.105)**2+((P[:,1]-1.462)/.085)**2<1)&(X>.004)
+    A_=lambda x,y:np.stack([np.ones_like(x),x,y,x*x,x*y,y*y,x**3,x*x*y,x*y*y,y**3],1); c0=np.linalg.lstsq(A_(X[rg]*10,(P[rg,1]-1.462)*10),P[rg,2],rcond=None)[0]
+    d_=np.sqrt(((X-.072)/.074)**2+((P[:,1]-1.462)/.056)**2); we=zo*ss(1.12,.80,d_); dl=(A_(X*10,(P[:,1]-1.462)*10)@c0-P[:,2])*we; print('eye',rg.sum(),round(float(abs(dl).max()),4))
+    for Q_ in(P,PB,PS): Q_[:,2]+=dl
+# soften the small steps between nose, lips and cheek, which showed as nicks at three-quarter view
+wl=(gH>.5)*(P[:,2]>.06)*(~lining)*(~inn)*ss(1.312,1.330,P[:,1])*ss(1.402,1.384,P[:,1])*ss(.075,.050,np.abs(P[:,0])); L_i=[i for i in range(N) if wl[i]>.02 and nb[i]]
+for _ in range(10):
+    Q_=P.copy()
+    for i in L_i:
+        nn=[k for k in nb[i] if not lining[k] and not inn[k]]
+        if len(nn)>2: Q_[i,2]=P[i,2]*(1-.6*wl[i])+.6*wl[i]*P[nn,2].mean()
+    dl=np.nan_to_num(Q_-P); P=P+dl; PB+=dl; PS+=dl
 # clean tapering arms, one smooth line from shoulder to wrist
 for sd in(1,-1):
     Dm=np.array([sd*D[0],D[1],0]); Jm=np.array([sd*Jt[0],Jt[1],Jt[2]]); am=((gU['.L']+gF['.L']) if sd>0 else (gU['.R']+gF['.R']))

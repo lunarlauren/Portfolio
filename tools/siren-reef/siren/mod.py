@@ -326,6 +326,29 @@ r("const SCALES=q=>","""const WEB=q=>{q.vertexShader='varying vec2 vT;\\n'+q.ver
  float t=.040*(1.-smoothstep(.45,.93,y)),wx=fwidth(x)+.002;m=max(m,(1.-smoothstep(t-wx*.7,t+wx*.7,f))*step(.5,e)*min(1.,t/wx*1.4));
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.957,.69,.878),m);}`)};
 const SCALES=q=>""")
+# ---- long hair: slim, close to skull, nape and back (Lauren: too much volume behind) ----
+r("RX=[.04,.154,.197,.206,.212],RZ=[.04,.146,.204,.204,.200]","RX=[.04,.150,.182,.170,.158],RZ=[.04,.140,.182,.160,.146]")
+r("lay:n%2?.044:.084,","lay:n%2?.020:.042,");r("SIDE=.085","SIDE=.056")
+r("mx=.160-i*.002,mn=.100-i*.0015","mx=.112-i*.002,mn=.064-i*.0012")
+r("hw=clamp(hw,.150+.03*u,.30)","hw=clamp(hw,.112+.012*u,.205)")
+r("(.052+.070*Math.sin(u*5.4","(.026+.042*Math.sin(u*5.4")
+r("new T.Vector3(),.335]","new T.Vector3(),.270]")
+# rocks know their outline, so she stops at the stone and not inside it
+r("const q={x,z,r,g};rocks.push(q);return q}","const q={x,z,r,g,w:new Float32Array(32)};{const p=g.children[0].geometry.attributes.position,c=Math.cos(g.rotation.y),s=Math.sin(g.rotation.y);for(let i=0;i<p.count;i++){const y=p.getY(i);if(y<-2.6||y>3)continue;const X=p.getX(i)*c+p.getZ(i)*s,Z=-p.getX(i)*s+p.getZ(i)*c,k=Math.round((Math.atan2(X,Z)/6.28319+1)*32)%32,d=Math.hypot(X,Z);for(const e of[-1,0,1]){const n=(k+e+32)%32;if(d>q.w[n])q.w[n]=d}}}rocks.push(q);return q}")
+
+# ---- long hair colour: calm and even (Lauren: the texture on the back looked odd). Coloured as one sheet: every point is painted by where it
+# lies across her back, not by which panel it belongs to, so crossing panels never show ragged seams. Four slim, tapering partings, nothing else
+i=s.index(" {float x=vA.x,k1=abs(fract(");j=s.index("`)},'back')",i)
+s=s[:i]+""" fW=1.;fQ=1.;fR=0.;fB=0.;
+ {float x=vA.x,y=vA.y,w=fwidth(x)*.8+.0006,g=0.;
+ for(int i=0;i<4;i++){float f=float(i),x0=(f-1.5)*.118+(mod(f,2.)-.5)*.022,wd=.0125*smoothstep(1.2+f*.35,4.5,y)*(1.-smoothstep(8.6+mod(f*2.,3.)*1.2,13.2,y));g=max(g,(1.-smoothstep(wd-w,wd+w,abs(x-x0-.018*sin(y*.55+f*1.9))))*step(.0012,wd));}
+ diffuseColor.rgb*=mix(vec3(1.),vec3(.79,.91,.94),max(step(vH.x,-.001),g));}"""+s[j:]
+r("k.set(w.top?(n%2?0x83f3e1:0x8dfde9):0x7be6de)","k.set(0x8dfde9)")
+r("hairG.setAttribute('aH',new T.BufferAttribute(aH,2))","hairG.setAttribute('aH',new T.BufferAttribute(aH,2).setUsage(T.DynamicDrawUsage))")
+i=s.index("const P=hp,L_=");s=s[:i]+"const hAt=hairG.attributes.aH,hU=hAt.array,mid=guides[5].s;let kh=0;"+s[i:]
+r("P[k++]=X_;P[k++]=Y_;P[k++]=Z_}}}","if(!j){const e=Math.min(HM-1.001,s),i0=e|0,f0=e-i0,A0=mid[i0],B0=mid[i0+1];hB.set(A0.x+(B0.x-A0.x)*f0,A0.y+(B0.y-A0.y)*f0,A0.z+(B0.z-A0.z)*f0)}hU[kh++]=(X_-hB.x)*hW.x+(Y_-hB.y)*hW.y+(Z_-hB.z)*hW.z;hU[kh++]=s;P[k++]=X_;P[k++]=Y_;P[k++]=Z_}}}")
+r("hairG.attributes.position.needsUpdate=true;","hairG.attributes.position.needsUpdate=true;hAt.needsUpdate=true;")
+
 open('gfx.js','w').write(s)
 g=open('g_v6.py').read()
 def q(a,b):
@@ -419,5 +442,15 @@ r("soft('rgba(255,255,250,.95)','rgba(244,255,250,.6)')","soft('rgba(190,255,245
 # warm lanterns so ships read against the night
 r("g.userData.f=f;","g.userData.f=f;for(const[x,y,z,k]of[[0,3.1,-6.1,6.5],[0,3.4,5.6,4.2],[0,4.6,-3.4,4.6]]){const l=new T.Sprite(lampGlow);l.position.set(x,y,z);l.scale.setScalar(k);g.add(l)}")
 r("function hull(l,w,h){","const lampGlow=new T.SpriteMaterial({map:soft('rgba(255,226,150,.95)','rgba(255,170,70,.28)'),blending:2,depthWrite:false,transparent:true,fog:false});\nfunction hull(l,w,h){")
+open('index.html','w').write(s)""")
+g=g.replace("open('index.html','w').write(s)",r"""
+r("for(const r of rocks)push(me,r.x,r.z,r.r+1.1);","for(const r of rocks){const a=(Math.atan2(me.x-r.x,me.z-r.z)/6.28319+1)*32,k=Math.floor(a),f=a-k,w=r.w[k%32]*(1-f)+r.w[(k+1)%32]*f;push(me,r.x,r.z,Math.max(r.r+1.1,w+.95))}")
+# the intro always finds open water: no rock, placed reef or beach near her or between her and the camera
+r("function play(){","""+'"""'+r"""function clearSpot(){const ok=(x,z)=>{if(Math.hypot(x,z)<22||Math.hypot(x,z+6)<20)return false;for(const r of rocks){const w=Math.max(...r.w);if(Math.hypot(r.x-x,r.z-z)<w+5.5)return false;for(let k=1;k<=4;k++)if(Math.hypot(r.x-x,r.z-(z+k*1.7))<w+2.6)return false}return true};
+ for(let d=0;d<70;d+=2)for(let i=0;i<(d?20:1);i++){const a=i/20*6.28319,x=-2+Math.sin(a)*d,z=-32+Math.cos(a)*d;if(Math.hypot(x,z)<112&&ok(x,z)){me.x=x;me.z=z;return}}}
+function play(){"""+'"""'+r""")
+r("Object.assign(me,{x:-2,z:-32,a:Math.PI,v:0});camYaw=Math.PI;","Object.assign(me,{x:-2,z:-32,a:Math.PI,v:0});clearSpot();camYaw=Math.PI;")
+r(" restock();first();$('tags').hidden=true;"," clearSpot();restock();first();$('tags').hidden=true;")
+r("window.game={","window.game={clearSpot,addRock,")
 open('index.html','w').write(s)""")
 open('g.py','w').write(g)
