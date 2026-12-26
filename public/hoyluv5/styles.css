@@ -2091,3 +2091,19 @@ body:not(.show-review) .int-groups li { display: block; }
 @media (max-width: 480px) {
   .lc-rail li:last-child { justify-content: flex-end; }   /* "Client handover" ends under its dot instead of running off a 320-375px screen */
 }
+
+/* V5 · Phones held sideways: the stage rail fits beside the words (Dec 26
+   2026). In landscape on small phones (568-720px wide, under 500px tall:
+   iPhone SE 667x375, many Androids 640x360, and a 1280x720 laptop at 200%
+   zoom) the rail sits over the drawing, right of the chapter words, but its
+   five columns kept their 88px phone width, 440px in a 330-400px space, so
+   the row ran off the screen and "Client handover" was cut to "Client h"
+   in the hero and in the handover chapter. In that space the five columns
+   now share the rail's own width (still equal, so the dots hold still), and
+   the first and last names stay inside its ends. */
+@media (max-width: 960px) and (max-height: 500px) {
+  .lc-rail ol { width: 100%; }
+  .lc-rail li { flex: 1 1 0; width: auto; }
+  .lc-rail li:first-child { justify-content: flex-start; }
+  .lc-rail li:last-child { justify-content: flex-end; }
+}

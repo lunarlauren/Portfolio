@@ -17,6 +17,35 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-26 · Phones held sideways: the stage rail no longer cuts off "Client handover"
+Principle: content has to fit the screen it's shown on, including a phone
+turned sideways and a laptop zoomed to 200% (WCAG 2.2 success criterion
+1.4.10 "Reflow", https://www.w3.org/WAI/WCAG22/Understanding/reflow.html,
+not re-read this run). No copy or claim changed; hoylu.com could not be
+fetched this run (the fetch permission prompt went unanswered).
+Problem shown: measuring the rail above the drawing at 19 screen sizes found
+it running off the right edge at every landscape size 720px wide or less
+(568x320, 640x360, 667x375, 683x384, 640x400, 640x480). There the rail sits
+right of the chapter words in a 330-400px space, but its five columns kept
+their 88px phone width (440px), so "Client handover" read "Client h" in the
+hero and in the handover chapter, the one chapter where it is the stage name.
+- styles.css, new block at the end: under 961px wide and 500px tall, the
+  five columns share the rail's own width (still equal, so the dots don't
+  shift between chapters), the first name starts at the rail's left end and
+  the last ends at its right end. Portrait phones, tablets and desktop are
+  untouched. ?v=v5-89 (styles.css only).
+- Measured: at 640x360 the rail now spans 243-614px (was 243-683px on a
+  640px screen); "Client handover" 496-614px, "Pre-design" from 243px; at
+  568x320 the rail ends at 545px. 740-932px landscape sizes, which already
+  fit, now spread over the rail's width (812x375: 309-780px, was 324-764px).
+- Checked: screenshots of the hero, construction and handover chapters at
+  640x360, 667x375, 568x320 and 812x375 inspected: every stage name whole
+  and inside the screen, clear of the chapter words. 1440x900 and 390x844
+  hero screenshots (normal and reduced motion) look as before. Wheel-scrolled
+  the whole page to the bottom and back to scrollY 0 at 1440x900, 390x844 and
+  667x375, normal and reduced motion: no console errors, page width stayed
+  1440 / 390 / 667. check-content passes.
+
 ## 2026-12-26 · The owners card stops repeating Sweco's 15 hours from the results above
 Principle: cut what repeats; a figure shown twice reads as filler and pushes
 the next decision further down (Nielsen Norman Group heuristic 8, "Aesthetic
