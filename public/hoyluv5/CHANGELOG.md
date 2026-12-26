@@ -17,6 +17,39 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-26 · Phones: the handover chapter's three closed issues read again
+Principle: in scrollytelling the picture must show what the words claim
+(the reason for TRAJECTORY.md pass 6 and the 2026-12-25 handover framing),
+and this is the frame that sits right above the journey's closing demo ask.
+Problem shown: the 2026-12-25 entry framed the Done column so "Fire alarm
+test", "Commissioning" and "Lift inspection" read at 390x844 with 200px of
+room. Re-measured this run, the final card is now taller (two rows of
+links under the demo ask), the room is 166px, the cards land at 0.89x and
+all three titles fall under the 9.5px floor (script.js, MIN_TEXT_PX), so
+"Deliver what you planned" sat under three blank white cards, the last one
+in the fade. hoylu.com could not be fetched this run (fetch permission
+unanswered), so no copy or claims change.
+- styles.css: on portrait phones (600px wide or less, over 500px tall) the
+  last chapter drops "See the platform ↓" under its demo button. The
+  platform section is the next thing on the page and the header menu
+  reaches it; the demo button stays. The card's 64px bottom room for
+  Safari's toolbar is kept. Tablets and desktop keep the link (checked at
+  768x1024 and 1440x900). Room 166 → 214px at 390x844. ?v=v5-80.
+- script.js, CHAPTERS[6] beat 2 phone frame [244, 98, 112, 186] →
+  [244, 102, 112, 186]: the first card starts ~8px under the stage rail
+  instead of 11px of empty drawing, so the third card sits higher in the
+  fade. Desktop frame unchanged. ?v=v5-29.
+- Measured: at 390x844 the three titles are visible (were 0 of 3), cards at
+  y 108-250 under the rail's 99; 430x932 and 412x915 unchanged in effect
+  (titles visible, cards 4-6px lower). 375x667, 390x664 and 360x740 still
+  show the cards as shapes (room 96-115px), as before.
+- Checked: screenshots inspected of chapter 9 at 390x844 (normal and
+  reduced motion, and scrolling back up from the platform), 430x932,
+  360x740, 768x1024 and 1440x900. Wheel-scrolled the whole page forward and
+  back at 1440x900, 390x844 (touch), both with reduced motion, and 768x1024:
+  chapters 0-9 activate both ways, back at scrollY 0, no console errors, no
+  horizontal overflow. check-content passes.
+
 ## 2026-12-26 · Phones: the platform section stops repeating the same board three times
 Principle: a long mobile page costs attention with every screen, so each
 screen should add something new; repeated material is the kind of filler

@@ -2002,3 +2002,16 @@ body:not(.show-review) .int-groups li { display: block; }
   .lc-rail li { flex: none; width: min(17vw, 88px); min-width: 0; display: flex; justify-content: center; padding-inline: 0; }
   .lc-rail li::after { left: calc(50% + 6px); right: calc(-50% + 6px); }
 }
+
+/* V5 · Phones: the handover chapter's closed issues read again (Dec 26 2026).
+   The last chapter's pinned card (Walbridge's result, the demo ask, and two
+   links on two rows) left the camera 166px at 390x844, so the Done column's
+   three cards landed at 0.89x and their 10-unit titles fell under the 9.5px
+   floor (script.js, MIN_TEXT_PX): "Deliver what you planned" sat under three
+   blank cards. On portrait phones "See the platform ↓" goes (the platform is
+   the next thing on the page, and the header menu reaches it), which gives
+   the drawing 52px more, and script.js frames the three cards just under the
+   stage rail. Tablets and desktop keep the link. */
+@media (max-width: 600px) and (min-height: 501px) {
+  .j-cta-actions a[href="#platform"] { display: none; }
+}

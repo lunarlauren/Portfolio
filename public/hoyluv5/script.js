@@ -104,7 +104,7 @@ const CHAPTERS = [
   },
   { // 6 · Daily planning becomes clear reporting — the board becomes reports
     camera: { desktop: [-60, -40, 640, 500], phone: [182, 76, 196, 230] },   // close on the board so the reports are readable; phones: Insights only (pass 6)
-    beats: { 2: { desktop: [-150, -70, 1000, 800], phone: [244, 98, 112, 186] } },   // handover: the finished building and the issue board; phones: the board's Done column, its three closed issues in the frame's top part, clear of the fade above the tall final card
+    beats: { 2: { desktop: [-150, -70, 1000, 800], phone: [244, 102, 112, 186] } },   // handover: the finished building and the issue board; phones: the board's Done column, its three closed issues just under the stage rail, clear of the fade above the tall final card (Dec 26: y 98 → 102, so the first card starts ~8px under the rail)
     cards: "reports", status: { c1: "complete", c2: "complete", c3: "complete", c4: "complete", c5: "committed", c6: "incomplete" }, links: false,
     labels: [["handover", "One handover plan", "green", [0, -16], 2]],     // handover
   },
