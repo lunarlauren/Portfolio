@@ -1782,6 +1782,12 @@ body:not(.show-review) .int-groups li { display: block; }
   .j-proof figcaption a, .j-proof-note a, .team-list .team-proof a, .quotes .q-source, .skip-journey { position: relative; }
   .j-proof figcaption a::after, .j-proof-note a::after, .team-list .team-proof a::after,
   .quotes .q-source::after, .skip-journey::after { content: ""; position: absolute; inset: -13px -8px; }
+  /* Dec 26 2026: the two links added to the closing section since then (the
+     demo panel's "How Hoylu describes it", 19px tall, and "See their results",
+     35px) get the same invisible hit area. */
+  .demo-prep .prep-lede a, .close-proof a { position: relative; }
+  .demo-prep .prep-lede a::after { content: ""; position: absolute; inset: -13px -8px; }
+  .close-proof a::after { content: ""; position: absolute; inset: -5px -8px; }
 }
 
 /* V5 · The closing scene and its demo button share one screen (Dec 21 2026).

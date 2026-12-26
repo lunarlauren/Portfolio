@@ -17,6 +17,29 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-26 · Phones: the closing section's two small links get a full-size tap target
+Principle: touch targets of at least 44px (Apple HIG; WCAG 2.5.5) so a
+thumb hits the link it means; the page already grows every small source
+link this way (the 2026-12-21 "Proof links get a full-size tap target" and
+2026-12-24 "FAQ source and demo links are easy to tap" entries). hoylu.com
+pages could not be fetched this run (fetch permission unanswered), so no
+new claim or copy; this is a measured fix.
+Problem shown: two links added to the closing section after that rule were
+left out of it. Measured at 390x844 and 375x667 (touch): "How Hoylu
+describes it" under "Get more from your demo" was a 19px-tall target, and
+"See their results" 35px. Tapping 10px above or below the first missed it.
+- styles.css: under @media (pointer: coarse) both links get the invisible
+  ::after hit area the other source links use (inset -13px for the 19px
+  link, -5px for the 35px one), so each is 45px tall. Nothing moves or
+  changes colour; mouse and trackpad screens are unchanged. ?v=v5-84.
+- Checked: elementFromPoint 10px above and below "How Hoylu describes it"
+  now lands on the link at 390x844 (normal and reduced motion) and 375x667;
+  "See their results" 3px outside its old box. Screenshots of the closing
+  section inspected at 1440x900 and 390x844: identical layout. Wheel-scrolled
+  the whole page forward and back at 1440x900, 390x844 (normal and reduced
+  motion) and 375x667: back at scrollY 0, no console errors, no horizontal
+  overflow. check-content passes.
+
 ## 2026-12-26 · "Get more from your demo" says who the demo is with
 Principle: uncertainty about what happens after the click is a main reason
 B2B visitors don't request a demo; saying plainly what the demo is (and who
