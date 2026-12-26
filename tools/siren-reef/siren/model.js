@@ -47,7 +47,7 @@ bones[6].position.set(...SPINE);bones[6].add(chestG);chestG.position.set(-SPINE[
 // The suit is painted on in the shader, so its scalloped edge and ink line stay crisp at any size
 // Her face, drawn in the shader: half-moon eyes under a flat lid (black, slim yellow iris, slit pupil), strong brows, a quiet mouth line
 const faceU={lH:{value:new T.Vector3(-.5,.6,.62)},lC:{value:new T.Vector3(-.5,.6,.62)},blink:{value:0},gaze:{value:new T.Vector2()},sing:{value:0},rb:{value:0},lA:{value:[0,1,2,3].map(()=>new T.Vector3(-.5,.6,.62))}};
-const suitM=flat(0xffffff,'vec3(.84,.78,.93)',{},q=>{Object.assign(q.uniforms,{blink:faceU.blink,gaze:faceU.gaze,sing:faceU.sing});q.vertexShader='varying vec3 vL;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvL=position;');q.fragmentShader='varying vec3 vL;uniform float blink,sing;uniform vec2 gaze;float seg(vec2 p,vec2 a,vec2 b,float r0,float r1){vec2 d=b-a;float h=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*h)-mix(r0,r1,h);}\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+const suitM=flat(0xffffff,'vec3(.70,.76,.93)',{},q=>{Object.assign(q.uniforms,{blink:faceU.blink,gaze:faceU.gaze,sing:faceU.sing});q.vertexShader='varying vec3 vL;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvL=position;');q.fragmentShader='varying vec3 vL;uniform float blink,sing;uniform vec2 gaze;float seg(vec2 p,vec2 a,vec2 b,float r0,float r1){vec2 d=b-a;float h=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*h)-mix(r0,r1,h);}\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  {float ax=abs(vL.x),tt=dot(vec3(ax,vL.yz)-vec3(.252,1.030,-.030),vec3(.7660,-.6428,0.)),e;
  e=.925+.022*abs(sin(atan(vL.x,vL.z+.03)*8.))-.03*smoothstep(0.,.2,-vL.z)-vL.y;if(vL.y>.45||ax>.5){float an=atan(vL.z+.03,dot(vec2(ax-.252,vL.y-1.030),vec2(.6428,.7660))),e2=min(tt-.175+.020*abs(sin(an*3.)),0.955+.018*abs(sin(an*3.))-tt);e=mix(e,e2,smoothstep(.232,.285,ax));}
  float w=fwidth(e)*.7+.0003;diffuseColor.rgb=mix(vec3(.373,.804,.988),vec3(.957,.69,.878),smoothstep(-w,w,e));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.169,.137,.322),1.-smoothstep(.0028,.0028+w,abs(e)));
@@ -77,13 +77,13 @@ const FACE={p:"iPwKW7wItfwBW8QIt/wxW88I8vwpW9oI1vxQW90IGv1IW+sIWvwJW7MIffwuW8MIk
    a.fromBufferAttribute(n,i);const t_=Math.max(tt,0);const zc=clamp((z+.045)/.045,-1,1);b.set(sx*(ax-J[0]-D[0]*t_),y-J[1]-D[1]*t_,z-J[2]).normalize();
    const pit=ease((-(sx*b.x*-D[1]+b.y*D[0])+.15)/.45)*(1-ease((tt-.09)/.12)),up=ease((y-.62)/.30),m_=mix(.20,.115,pit),s_=clamp(ax/hw(y),0,.985),low=1-ease((y-.85)/.10),cap=mix(1.44,7,Math.pow(clamp((.94-y)/.30,0,1),1.5)),rd=mix(WAIST,2.5,up)*s_/Math.sqrt(1-s_*s_),e=new T.Vector3(mix(clamp(x,-m_,m_)*12.5,sx*rd*cap/Math.hypot(cap,rd),low),.25*up+1.1*(1-Math.abs(zc))*ease((y-.80)/.12),zc).normalize();e.lerp(b,ease((q[i]-.15)/.7)*(1-pit)).normalize();a.lerp(e,f*Math.max(ease((z+.10)/.05),ease((q[i]-.3)/.4))).normalize();n.setXYZ(i,a.x,a.y,a.z)}}
  const MOVE='transformed+=dB*blink+dS*sing;',U_=q=>{Object.assign(q.uniforms,{blink:faceU.blink,sing:faceU.sing});q.vertexShader='attribute vec3 dB,dS,mk;uniform float blink,sing;varying vec3 vL,vM;\n'+q.vertexShader};
- const skinM=flat(0x5fcdfc,'vec3(.70,.76,.93)',{},q=>{U_(q);q.vertexShader=q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+MOVE+'vL=position;vM=mk;');Object.assign(q.uniforms,{gaze:faceU.gaze,lH:faceU.lH,lC:faceU.lC,lA:faceU.lA,rb:faceU.rb});q.fragmentShader='float bS=0.;varying vec3 vL,vM;uniform vec3 lH,lC,lA[4];uniform float blink,sing,rb;uniform vec2 gaze;float seg(vec2 p,vec2 a,vec2 b,float r0,float r1){vec2 d=b-a;float h=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*h)-mix(r0,r1,h);}\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ const skinM=flat(0x5fcdfc,'vec3(.70,.76,.93)',{},q=>{U_(q);q.vertexShader=q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+MOVE+'vL=position;vM=mk;');Object.assign(q.uniforms,{gaze:faceU.gaze,lH:faceU.lH,lC:faceU.lC,lA:faceU.lA,rb:faceU.rb});q.fragmentShader='varying vec3 vL,vM;uniform vec3 lH,lC,lA[4];uniform float blink,sing,rb;uniform vec2 gaze;float seg(vec2 p,vec2 a,vec2 b,float r0,float r1){vec2 d=b-a;float h=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*h)-mix(r0,r1,h);}\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  {float ax=abs(vL.x),tt=dot(vec3(ax,vL.yz)-vec3(.252,1.030,-.030),vec3(.7660,-.6428,0.)),e;
  // One scalloped edge from sleeve to bodice to sleeve: e1 is the bodice, e2 the sleeve, and the scallops are counted along the edge itself (u, .0748 each),
  // across the chest and on round the arm, so they stay the same size through the fold of the armpit.
  e=.946-.03*smoothstep(0.,.2,-vL.z)-vL.y;if(vL.y>.45||ax>.5){float an=atan(vL.z+.03,dot(vec2(ax-.252,vL.y-1.030),vec2(.6428,.7660)));
  if(tt>.70)e=min(tt-.175,.955+.018*abs(sin(an*3.))-tt);else{float e2=tt-.154,k=smoothstep(-.035,.035,e2-e),h=max(.07-abs(e-e2),0.)/.07,u=mix(ax,.390+.085*(1.5708-abs(an)),k);e=max(e,e2)+h*h*.0175-.022*(1.-abs(sin(u*42.)));}}
- float w=fwidth(e)*.7+.0003;diffuseColor.rgb=mix(vec3(.373,.804,.988),vec3(.957,.69,.878),smoothstep(-w,w,e));bS=1.-smoothstep(-w,w,e);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.169,.137,.322),1.-smoothstep(.0028,.0028+w,abs(e)));}
+ float w=fwidth(e)*.7+.0003;diffuseColor.rgb=mix(vec3(.373,.804,.988),vec3(.957,.69,.878),smoothstep(-w,w,e));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.169,.137,.322),1.-smoothstep(.0028,.0028+w,abs(e)));}
  {vec2 p=vec2(abs(vL.x),vL.y);float f=step(.03,vL.z)*step(1.27,vL.y),w=fwidth(p.y)*.8+.0003;
  float col=seg(p,vec2(.0360,1.0585),vec2(.1500,1.0800),.0016,.0006);col=min(col,seg(p,vec2(.0125,1.0720),vec2(.0050,1.0600),.0014,.0006));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.62,.90),step(-.02,vL.z)*(1.-smoothstep(-w,w,col))*.85);
  vec3 ink=vec3(.085,.055,.17),line=vec3(.10,.27,.52);
@@ -123,10 +123,9 @@ const FACE={p:"iPwKW7wItfwBW8QIt/wxW88I8vwpW9oI1vxQW90IGv1IW+sIWvwJW7MIffwuW8MIk
  fQ=mix(fQ,dot(normalize(vec3(vL.x,.012,vL.z+.045)),normalize(mix(lC,lH,smoothstep(1.13,1.27,vL.y)))),un);
  vec3 jo=(vec3(vL.x,vL.y+.40*vL.z,vL.z)-vec3(0.,1.440,.035))/vec3(.120,.128,.120),jd=vec3(lH.x,min(lH.y*.62,.38)+.40*lH.z,lH.z)/vec3(.120,.128,.120);
  float js=1.-length(jo+jd*max(0.,-dot(jo,jd)/dot(jd,jd))),je=fwidth(js)*.7+.0004;js=smoothstep(-je,je,js)*un;
- cSh=-1.5*max(jb,js)*step(p.x,.12)*smoothstep(1.10,1.12,vL.y);fW=mix(fW,nk,un);fB=(1.-nk)*(1.-fW);}
- fR=1.-fW;
- // bare shoulders stay flat colour: no glow from below (bS is bare skin), and no rim there or on the top of the sleeves; both smudge where arm meets chest
- float az=smoothstep(.80,.90,vL.y)*(1.-smoothstep(1.14,1.22,vL.y))*(1.-smoothstep(.24,.44,dot(vec2(p.x,vL.y)-vec2(.252,1.030),vec2(.7660,-.6428))));fB*=1.-az*bS;fR*=1.-az;
+ cSh=-1.5*max(jb,js)*step(p.x,.12)*smoothstep(1.10,1.12,vL.y);fW=mix(fW,nk,un);}
+ fR=0.;   // flat colour all over: no darker rim, which smudged where arm meets chest and down the side of the bodice
+ float az=smoothstep(.80,.90,vL.y)*(1.-smoothstep(1.14,1.22,vL.y))*(1.-smoothstep(.24,.44,dot(vec2(p.x,vL.y)-vec2(.252,1.030),vec2(.7660,-.6428))));
  // Chest and shoulder, worked out per pixel like the neck above them, so the shade is one clean shape at every angle and never a loose chip:
  // the split between light and shade fans out from the side of her neck (cx narrows toward it), and ends at one curve (cd) from the neck to the armpit;
  // past that curve the shoulder is a ball, which hands over to the arm's own shading. lC is her key light as seen from her chest.
@@ -135,11 +134,16 @@ const FACE={p:"iPwKW7wItfwBW8QIt/wxW88I8vwpW9oI1vxQW90IGv1IW+sIWvwJW7MIffwuW8MIk
  at=dot(vec2(p.x,cy)-vec2(.252,1.030),vec2(.7660,-.6428)),pp=dot(vec2(p.x,cy)-vec2(.252,1.030),vec2(.6428,.7660)),sg=vL.x<0.?-1.:1.,cv=smoothstep(.74,.86,cy)*(1.-smoothstep(1.17,1.21,cy))*smoothstep(-.05,.20,lC.z)*smoothstep(-.07,-.03,vL.z);
  if(cv>0.){float qc=dot(normalize(vec3(sg*cx*12.5,.25,zc)),lC)+.5*smoothstep(-.34,-.04,sg*lC.x)+.12*smoothstep(-.03,0.,cd)+.5*smoothstep(0.,.05,-vL.x),qb=dot(normalize(vec3(sg*max(p.x-.265,0.),max(cy-1.030,-.02)+.045,vL.z+.030)),lC),so=smoothstep(-cw,cw,cd);
  fQ=mix(.12+(mix(qc,qb,so)-.12)*4.,fQ,fW);fW=max(fW,cv);}
+  // Seen from the sides, the back and in the swim stroke, where that drawn shape no longer applies (lC.z), she is one plain round column from belt to armpit:
+  // one crisp line of shade runs the length of her flank and on into the arm, whatever the armpit's stretched mesh does.
+  float cb=smoothstep(.62,.76,cy)*(1.-smoothstep(1.12,1.20,cy))*(1.-fW)*(1.-smoothstep(-.05,.20,lC.z));
+  if(cb>0.){vec3 nb=normalize(vec3(vL.x/mix(.171,.225,smoothstep(.66,.83,cy)),.55*smoothstep(.98,1.14,cy),(vL.z+.035)/.120));
+  fQ=mix(.12+(dot(nb,lC)-.12)*4.,fQ,fW/max(fW+cb,.001));fW+=cb;}
  // Her arms: a plain round limb from shoulder to wrist, lit in flat colour with one crisp edge that runs down its whole length.
  // lA is her key light as seen from each upper arm and forearm; the elbow blends the two.
  float av=smoothstep(.02,.14,at+1.5*min(pp+.04,0.))*smoothstep(-.16,-.13,pp);
  if(av>0.){vec3 la=normalize(sg>0.?mix(lA[0],lA[2],smoothstep(.45,.63,at)):mix(lA[1],lA[3],smoothstep(.45,.63,at))),na=normalize(vec3(sg*.6428*pp,.7660*pp,vL.z+.030));
- fQ=mix(fQ,.12+(dot(na,la)-.12)*4.,av);fW=mix(fW,1.,av);fB*=1.-av;fR*=1.-av;}}
+ fQ=mix(fQ,.12+(dot(na,la)-.12)*4.,av);fW=mix(fW,1.,av);}}
  // and a crisp edge on their shade
  cSh+=az*(1.-fW)*5.*(dot(normalize(vNormal),vec3(-.50,.60,.62))-.12);}`)},'head');
  const lineM=inkM('.0050*mk.z','inkn',q=>{U_(q);q.vertexShader=q.vertexShader.replace(/(vec3 transformed=position[^;]*;)/,'$1'+MOVE+'vL=position;vM=mk;');q.fragmentShader='varying vec3 vM;\n'+q.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nif(vM.z<.12)discard;')},'head');

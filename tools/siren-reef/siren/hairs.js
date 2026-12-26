@@ -4,8 +4,6 @@
  // drawn hair: a crisp jagged shine across the crown and a few strand lines that follow the sweep
  float b=vL.x-.056*(1.-smoothstep(-.05,.10,-vL.z)),q=(abs(b)-.075)/.058,e=max(0.,1.-q*q)*smoothstep(.02,.07,vL.z),sw=b<0.?1.:.72,y0=1.690-.75*b*b,wv=.5+.5*sin(b*105.+.9),hi=abs(vL.y-y0+.004*wv*e)-.0135*sw*e*(.62+.38*wv);
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,1.,.975),(1.-smoothstep(-w,w,hi))*step(.001,e)*(inn?0.:1.));
- // flat colour: no glow from below
- fB=0.;
  // the inside of the hair is one flat shade: no shine and no darker rim in there
  if(inn){cSh=-3.;fR=0.;}
  // where it passes behind the ear it lies in the ear's shadow, one shape with the shaded long hair next to it

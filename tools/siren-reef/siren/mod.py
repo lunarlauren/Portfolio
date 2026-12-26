@@ -10,7 +10,7 @@ cut("// Hair: many fine tapered locks","// Arms: two bones of fixed length",open
 cut("// Arms: two bones of fixed length","// Tail: one smooth skin",open('arm2.js').read())
 # her own light, fixed to the view, like a key animator would place it
 i=s.index("const flat=(c,shade"); j=s.index("\n",i)
-s=s[:i]+"""const flat=(c,shade,o={},pre,key='')=>{const m=new T.MeshLambertMaterial({color:c,side:2,...o});m.onBeforeCompile=q=>{q.fragmentShader='float cSh=0.,fQ=0.,fW=0.,fR=1.,fB=1.;\\n'+q.fragmentShader.replace('#include <output_fragment>','float cq=mix(dot(normalize(normal),vec3(-.50,.60,.62)),fQ,fW)+cSh,cw=fwidth(cq)*.6+.004;outgoingLight=diffuseColor.rgb*mix('+shade+',vec3(1.),smoothstep(.12-cw,.12+cw,cq));\\n#include <output_fragment>');pre&&pre(q)};m.customProgramCacheKey=()=>'hero'+shade+key;return m};"""+s[j:]
+s=s[:i]+"""const flat=(c,shade,o={},pre,key='')=>{const m=new T.MeshLambertMaterial({color:c,side:2,...o});m.onBeforeCompile=q=>{q.fragmentShader='float cSh=0.,fQ=0.,fW=0.,fR=1.;\\n'+q.fragmentShader.replace('#include <output_fragment>','float cq=mix(dot(normalize(normal),vec3(-.50,.60,.62)),fQ,fW)+cSh,cw=fwidth(cq)*.6+.004;outgoingLight=diffuseColor.rgb*mix('+shade+',vec3(1.),smoothstep(.12-cw,.12+cw,cq));\\n#include <output_fragment>');pre&&pre(q)};m.customProgramCacheKey=()=>'hero'+shade+key;return m};"""+s[j:]
 # long hair: fewer, bigger clumps
 r("HL=44","HL=17");r("HR=22","HR=26")
 r("w:.066+.05*h(4)","w:.150");r("len:.70+.3*h(3)-(i%3===0?.1:0)","len:(i%2?.98:.84)-.012*Math.abs(i-(HL-1)/2),sd:Math.sign((HL-1)/2-i)");r("off:(i%3-1)*.034+(h(2)-.5)*.02","off:(i%2?.018:-.022)");r("ph:Math.floor(i/4)*1.35+h(5)*.7","ph:Math.abs(i-(HL-1)/2)*.38")
@@ -196,7 +196,7 @@ r("col=mix(col,vec3(1.,.985,.95),foam*.96);","""
 r("col=mix(col,vec3(.93,1.,.98),(1.-smoothstep(w2*.6","col=mix(col,vec3(.38,1.,.93),(1.-smoothstep(w2*.6")
 # moonlight on the world; she keeps her own colours, lit a little from the water below
 r("smoothstep(.27,.30,cq))+emissive*.35;","smoothstep(.27,.30,cq))*vec3(.46,.56,.86)+emissive*.30;")
-i=s.index("{float rm=1.-abs(normalize(normal).z);");s=s[:i]+"outgoingLight*=vec3(.90,.94,1.);outgoingLight+=vec3(.0,.13,.15)*fB*smoothstep(.15,-.75,normalize(normal).y);"+s[i:]
+i=s.index("{float rm=1.-abs(normalize(normal).z);");s=s[:i]+"outgoingLight*=vec3(.90,.94,1.);"+s[i:]
 
 r("pearl:gloss(0xfff3da,{emissive:0x8a7050,","pearl:gloss(0xffffff,{emissive:0xffffff,")
 
@@ -290,7 +290,7 @@ r("C={skin:","""SCALES=q=>{q.vertexShader='varying vec2 vT;\\n'+q.vertexShader.r
  float m=max(step(.001,s1)*smoothstep(.5-w,.5+w,a)*(1.-smoothstep(.5-w,.5+w,b)),step(.001,s2)*smoothstep(.5-w,.5+w,c)*(1.-smoothstep(.5-w,.5+w,d)));
  m*=(1.-smoothstep(.16,.34,w))*(1.-smoothstep(3.7,4.3,vT.y));
  diffuseColor.rgb*=mix(vec3(1.),vec3(.86,.76,.93),m);}`)},C={skin:""")
-r("tail:flat(0xffffff,'vec3(.84,.78,.93)',{vertexColors:true})","tail:flat(0xffffff,'vec3(.84,.78,.93)',{vertexColors:true},SCALES,'tail')")
+r("tail:flat(0xffffff,'vec3(.84,.78,.93)',{vertexColors:true})","tail:flat(0xffffff,'vec3(.70,.76,.93)',{vertexColors:true},SCALES,'tail')")
 r("diffuseColor.rgb=mix(vec3(.373,.804,.988),vec3(.957,.69,.878),smoothstep(-w,w,e));\n cSh","if(vL.y<-.335)discard;diffuseColor.rgb=mix(vec3(.373,.804,.988),vec3(.957,.69,.878),smoothstep(-w,w,e));\n cSh")
 # ---- the long hair holds together. The bend rule turned one length and left the next where it was, which stretched it, which made the next turn bigger: each stroke the ends were torn apart, and against a rock the hair burst across the whole screen ----
 # now everything below a turned length moves along with it (qx,qy,qz), and no length can be drawn out further than STRETCH times its own size, whatever pushes her
@@ -339,7 +339,7 @@ r("const q={x,z,r,g};rocks.push(q);return q}","const q={x,z,r,g,w:new Float32Arr
 # ---- long hair colour: calm and even (Lauren: the texture on the back looked odd). Coloured as one sheet: every point is painted by where it
 # lies across her back, not by which panel it belongs to, so crossing panels never show ragged seams. Four slim, tapering partings, nothing else
 i=s.index(" {float x=vA.x,k1=abs(fract(");j=s.index("`)},'back')",i)
-s=s[:i]+""" fW=1.;fQ=1.;fR=0.;fB=0.;
+s=s[:i]+""" fW=1.;fQ=1.;fR=0.;
  {float x=vA.x,y=vA.y,w=fwidth(x)*.8+.0006,g=0.;
  for(int i=0;i<4;i++){float f=float(i),x0=(f-1.5)*.118+(mod(f,2.)-.5)*.022,wd=.0125*smoothstep(1.2+f*.35,4.5,y)*(1.-smoothstep(8.6+mod(f*2.,3.)*1.2,13.2,y));g=max(g,(1.-smoothstep(wd-w,wd+w,abs(x-x0-.018*sin(y*.55+f*1.9))))*step(.0012,wd));}
  diffuseColor.rgb*=mix(vec3(1.),vec3(.79,.91,.94),max(step(vH.x,-.001),g));}"""+s[j:]

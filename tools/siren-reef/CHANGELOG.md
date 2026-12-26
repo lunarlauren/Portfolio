@@ -2,6 +2,16 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-26, bodice and flank in flat colour, one line of shade
+
+- In the swim stroke a hard-edged square of shade sat in her armpit, and bodice, hips and tail had a pale lilac haze from below, as if airbrushed; a softer version of both showed at rest. She is now flat pink with one crisp line of shade that runs the length of her side and on into the arm. The shade is the same purple from sleeve to tail: below the belt it used to be a different one. The haze is gone from the hands too, and with it a salmon patch where hips meet tail.
+- How: from the side, the back and in the swim stroke, where the drawn chest shape switches off (`lC.z`), the torso fell back on the mesh, which is stretched there. It is now worked out per pixel as a plain round column (`cb`, `nb` in `siren/model.js`). The glow from below (`fB`) is deleted everywhere, and the soft darker rim (`fR`) is off on skin and bodice. No added mesh.
+- Where to adjust it: `nb` in `siren/model.js` (width by height, `.120` the depth, `.55` how far the top turns up). `cb` must keep its `1.-smoothstep(-.05,.20,lC.z)`: without it the front gets a step in the shade on the bodice. The shade colour is `vec3(.70,.76,.93)` in `skinM`, `suitM` and, in `mod.py`, `tail`; keep the three the same.
+- New check: `pit.py`, flank and armpit through one stroke, from both sides and from below.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3 and 5 at 4/4, level 8 at 2/4 (it varies from run to run, only drawing changed); board ends 'dive', 3; same mesh, 114,084 triangles, hair 1.1 ms, game speed 1.0, `real.py` 13.4 and 13.8 frames a second new, 13.4 and 12.9 old, `cost.py` 105.9 ms a frame new and 106.1 old.
+
+Known weak spots: a small notch or a few fine points can still show at the tip of the long hair, most from the three-quarter under water on the menu; from straight ahead in the swim stroke the crown still reads as ribbed; the outline of shoulder and elbow is slightly angular up close; the shade on the chest closes quickly as she turns toward the light; from exactly the side the mouth looks slightly notched.
+
 ## 2026-12-26, long hair curves in profile
 
 - From the side her long hair was a stiff, straight blade from nape to tip, treading water and swimming. As in the show's drawing, where it bows out and swings back in, it now hangs in a slow S: it follows the small of her back, curves away and comes in again, and that curve travels down to the ends. Swimming, it ripples gently over her back. Width, thickness, length, colour and the view from the front are the same.
