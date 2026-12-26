@@ -17,6 +17,39 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-26 · Chapter changes restyle a quarter of the drawing, so scrolling the journey drops fewer frames
+Principle: a scroll story only holds people if it stays smooth on the
+mid-range phones and tablets field teams use. Main-thread tasks over 50ms are
+"long tasks" that drop frames and delay taps (web.dev on long tasks and
+Interaction to Next Paint; general practice, not re-read this run). The
+fix: keep style invalidation narrow (avoid selectors whose last part is
+`*` under a state attribute). hoylu.com could not be fetched this run (the
+fetch permission prompt went unanswered again), so no copy or claim changed.
+Problem shown: a Chrome trace of 30 wheel scrolls through the journey (CPU
+slowed 4x to stand in for a mid-range phone) showed every scene change
+restyling all ~1,920 elements of the drawing, 33-94ms each. The cause was
+three pointer-events rules ending in `#cards *`, `#sheet *` and
+`.reports *` under `[data-step]`: Chrome can't tell which descendants a
+`*` matches, so it restyles the whole subtree whenever data-step changes.
+The drawing has had nothing to hover or click since trajectory pass 4.
+- styles.css: those three rules are replaced by one inherited
+  `.stage-art { pointer-events: none; }`. Nothing inside the drawing sets
+  pointer-events back. ?v=v5-92 (styles.css only).
+- Measured (two runs each, 4x CPU): scene changes now restyle ~500
+  elements, median 22-27ms (was ~1,920 elements, median about 58ms); total
+  style recalculation over the scroll 960-990ms down to 600-670ms; long
+  tasks 13-14 down to 7-9 at 1440x900 and 10 down to 5-6 at 390x844. One
+  whole-drawing restyle remains, when the drawing scrolls off screen
+  (`.is-offscreen .site *` pauses looping motion). It runs once each way and
+  was left alone.
+- Checked: wheel-scrolled the whole page to the bottom and back to scrollY 0
+  at 1440x900 and 390x844, normal and reduced motion: chapters 0-9 all
+  activated, hero active again at the top, no console errors, page width
+  stayed 1440 / 390. The reporting chapter screenshot (1440, both motion
+  settings) and the phone scroll screenshots inspected; they render as
+  before. Every chapter's story link is still the element under the pointer
+  at its centre at both sizes. check-content passes.
+
 ## 2026-12-26 · The smallest phones see "Request a demo" in the first screen
 Principle: the primary call to action belongs in the first screen on every
 device (the "Phones keep the headline, chapters and demo button in reach"

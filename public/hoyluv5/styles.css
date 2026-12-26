@@ -841,10 +841,12 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    boards, 5 the clash, 6 the reports). */
 :is([data-step="0"], [data-step="1"], [data-step="3"], [data-step="4"]) .site #sheet { opacity: 0; }
 :is([data-step="0"], [data-step="2"], [data-step="3"], [data-step="4"]) .site #cards { opacity: 0; }
-/* Hidden layers mustn't catch the pointer: opacity 0 still does. */
-:is([data-step="0"], [data-step="2"], [data-step="3"], [data-step="4"]) .site #cards *,
-:is([data-step="0"], [data-step="1"], [data-step="3"], [data-step="4"]) .site #sheet *,
-:not([data-step="6"]) > .stage-art .site .reports *, :not([data-step="6"]) > .stage-art .site .reports { pointer-events: none !important; }
+/* The drawing has nothing to hover or click (hover tips went in trajectory
+   pass 4), so none of it catches the pointer, hidden layers included
+   (opacity 0 still would). One inherited rule on the container: the old
+   per-chapter "#cards *" / "#sheet *" / ".reports *" rules made every scene
+   change restyle all ~1,900 elements of the drawing (2026-12-26 entry). */
+.stage-art { pointer-events: none; }
 
 /* Looping motion (rain, the pulse) pauses while the drawing is off screen. */
 .is-offscreen .site * { animation-play-state: paused !important; }
