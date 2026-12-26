@@ -2,6 +2,16 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-26, chest and shoulder shade
+
+- Seen from the front, as on the menu, the shade on her chest was a loose, ragged patch by her left shoulder that came away from the neck and changed shape with every small turn. As in the show's drawing, it is now one clean shape: the split between light and shade leaves the side of her neck, runs down across the chest and on down the bodice to the belt. The bare shoulder beyond it stays in the light behind one smooth curve.
+- How: chest and shoulder are worked out per pixel, like the neck, instead of from the mesh. The neck's light turns gradually from head to chest, so the two stay joined when she turns her head. From far round her right side the mesh shading still takes over (`lC.z`). No added mesh; to pay for it, eyes, mouth and face shadow are no longer worked out for pixels that are not on her face (same picture).
+- Where to adjust it: "Chest and shoulder, worked out per pixel" in `siren/model.js`. `.40` is how close to the neck the split starts, `12.5` how far in it lies, `.220` and `2.2` the curve along the shoulder, `smoothstep(-.34,-.04` how soon the shade closes as she turns toward the light. The part of `cd` with `.070-p.x` lets the shade run up into the neck's; without it a pale strip shows there.
+- New checks: `chest.py`, chest and shoulders from ten angles in a row, and `side.py`, the same from both sides.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3 and 5 at 4/4, level 8 at 3/4; board ends 'dive', 3; same mesh, about 114,000 triangles, hair 1.4 ms, game speed 1.0, `cost.py` 97.7 ms a frame new and 97.8 old, `real.py` 15.0 and 14.9 frames a second new, 14.9 and 14.8 old.
+
+Known weak spots: under water on the menu the long hair's ends can part into a few narrow points from the three-quarter; seen from below in the swim stroke the shade under the arm is still a hard-edged patch; a small nick of shade can show at the edge of the far sleeve, whose scallops are ragged up close; the shade on the chest closes quickly as she turns toward the light; swimming, a bit of hair overlaps the root of the ear; the inner end of the brow is slightly stepped very close up.
+
 ## 2026-12-25, eyes: plain yellow, rainbow when she sings, new shape (Lauren's requests)
 
 - **No pupils.** Lauren: her irises are just yellow. No black slit, no pupil and no glint. Do not add them back, even where an older note says "slit".
