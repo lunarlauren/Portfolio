@@ -17,6 +17,34 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-25 · Mid-height desktop screens see all four "Built for" links in the first screen
+Principle: the hero should let each visitor pick their role in the first
+screen (the 2026-12-21 entry's sources: Exit Five, "Help each persona
+self-select"; Aeroleads, "Help visitors self-select"). Problem shown: when
+the six customer names moved up (2026-12-24), the "Built for" role links
+were pushed down across the bottom edge of the first screen at desktop
+heights between about 820 and 980px: measured at 1440x900 they ran from
+872 to 952px, so the second row (Owners, Design teams) was below the fold
+and the first row cut through. The same happens on 1680x1050 and 1920x1080
+monitors once the browser's tabs and address bar leave ~920-980px. The
+2026-12-25 laptop step only covers 820px and shorter. hoylu.com could not be
+fetched this run (fetch permission unanswered), so no copy or claims change.
+- styles.css: a desktop-only step (min-width 961px, height 821-980px) that
+  tightens spacing only, no type size changes: hero top padding 40 to 24,
+  and the gaps under the eyebrow, headline, lede, buttons, proof and names.
+  styles.css ?v=v5-74. No HTML text or JS change.
+- Now (role links, top-bottom): 814-894px at 1440x900, 1440x960, 1920x950
+  and 1920x980; 813-893 at 1680x920. Untouched: 1920x1000 and taller
+  (872-952, already in), 1440x820 and 1366x768 (785-865), phones.
+  Still below the fold, as before: 1024-wide screens, where the buttons wrap.
+- Checked: hero screenshots inspected at 1440x900 and 1920x950 (all four
+  links and the names row read, nothing clipped) and the phone hero at
+  390x844 (unchanged). Wheel-scrolled the journey forward and back at
+  1440x900 and 390x844 (touch), with and without reduced motion: chapters
+  0-9 activate both ways, back at scrollY 0, no console errors, no
+  horizontal overflow. axe-core (WCAG 2.2 AA + best practice) reports no
+  violations at 1440x900 or 390x844. check-content passes.
+
 ## 2026-12-25 · Each "Read the story" link says whose story it opens
 Principle: a link's name should say where it goes, because screen-reader
 users often move through a page by its list of links, out of context (WCAG

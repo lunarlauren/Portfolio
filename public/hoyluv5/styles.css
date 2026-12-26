@@ -1610,6 +1610,21 @@ body:not(.show-review) .int-groups li { display: block; }
   .hero-copy .hero-trust .hero-proof { margin-bottom: 4px; }
   .hero-logos-label { margin-bottom: 6px; }
 }
+/* Mid-height desktop screens (Dec 25 2026): between about 820 and 980px tall
+   (1440×900, or a 1680×1050 or 1920×1080 monitor once the browser's tabs and
+   address bar take their share) the "Built for" role links sat across the
+   bottom edge of the first screen, cut in half. Spacing only tightens here
+   (type sizes stay), so the four role links come fully into the first screen. */
+@media (min-width: 961px) and (min-height: 821px) and (max-height: 980px) {
+  .j-hero { padding-top: 24px; }
+  .hero .eyebrow { margin-bottom: 12px; }
+  .hero h1 { margin-bottom: 14px; }
+  .hero .lede { margin-bottom: 22px; }
+  .hero-copy .hero-actions { margin-bottom: 14px; }
+  .hero-copy .hero-trust { margin-bottom: 18px; padding-top: 12px; }
+  .hero-logos-label { margin-bottom: 6px; }
+  .hero-copy .hero-logos { margin-bottom: 14px; }
+}
 @media (min-width: 961px) and (max-height: 760px) {
   .j-hero { padding-top: 16px; }
   .hero .eyebrow { margin-bottom: 8px; }
