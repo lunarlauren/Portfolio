@@ -17,6 +17,38 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-26 · Phones: the proof sits straight under the demo button, "Follow a project" after it
+Principle: put the evidence next to the ask; a visitor deciding whether to
+tap "Request a demo" should see the customer result without scrolling (the
+"Hero proof moved up beside the demo button" entry, 2026-12-21, applied it
+on desktop; Nielsen Norman Group on social proof near calls to action, not
+re-read this run). hoylu.com could not be fetched this run (the fetch
+permission prompt went unanswered again), so no copy or claim changed.
+Problem shown: up to 700px wide the demo button fills the row, so "Follow a
+project" took a 54px row of its own between the button and the Chandos
+result. Measured at nine phone sizes: the Chandos result started at 744px on
+a 360x740 screen (fully below the first screen), and the "130,000+ users"
+line was cut off at 360x800, 390x844, 393x852 and 414x896.
+- index.html: a second "Follow a project" link at the end of .hero-trust,
+  under the user count; the original link gets .hero-follow.
+- styles.css, new block at the end: up to 700px the original link is
+  display:none and the copy shows (44px tap target); above 700px nothing
+  changes (link beside the button, copy hidden), so it's never announced
+  twice. ?v=v5-90 (styles.css only).
+- Measured: the Chandos result moves up 54px on every phone (390x844:
+  730-772px, was 784-826px; 360x740: starts at 690px, first two lines in
+  the first screen); the user count now ends inside the first screen at
+  360x800, 390x844, 393x852, 412x915, 414x896 and 430x932 (was 412x915 and
+  430x932 only). 360x640 and 375x667 still show the button but not the proof.
+- Checked: hero screenshots at 360x740 and 390x844 (normal and reduced
+  motion), 390x844 scrolled to the link, 768x1024 and 1440x900 (unchanged,
+  link beside the button) inspected. Wheel-scrolled the whole page to the
+  bottom and back to scrollY 0 at 1440x900, 390x844 and 360x740, normal and
+  reduced motion: chapters 0-9 all activated, hero active again at the top,
+  no console errors, page width stayed 1440 / 390 / 360. Clicking the
+  visible "Follow a project" lands on chapter 1 at every size. check-content
+  passes.
+
 ## 2026-12-26 · The FAQ stops repeating the integrations list right above it
 Principle: an FAQ should answer what buyers still wonder after the page, not
 repeat it (NN/g, "FAQs: Still Useful After All These Years",

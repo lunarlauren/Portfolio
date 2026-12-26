@@ -2107,3 +2107,16 @@ body:not(.show-review) .int-groups li { display: block; }
   .lc-rail li:first-child { justify-content: flex-start; }
   .lc-rail li:last-child { justify-content: flex-end; }
 }
+
+/* --- Phones: the Chandos result sits straight under the demo button (Dec 26 2026)
+   Up to 700px wide the demo button takes the full width, so "Follow a project"
+   took a 54px row of its own between the button and the proof, and on a 360×740
+   or 375×667 phone the Chandos result fell below the first screen. There the
+   story link moves under the proof (a second copy of the link, so the first one
+   is display:none and nothing is announced twice); wider screens keep it beside
+   the button. */
+.hero-follow-phone { display: none; }
+@media (max-width: 700px) {
+  .hero-actions .hero-follow { display: none; }
+  .hero-trust .hero-follow-phone { display: inline-block; min-height: 44px; margin-top: 4px; padding-block: 13px 0; line-height: 1.4; }
+}
