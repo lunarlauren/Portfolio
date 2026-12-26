@@ -17,6 +17,39 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-25 · Desktop platform tabs keep each capability's name on one line
+Principle: the four platform tabs are the page's list of what Hoylu does,
+and tab labels work when they read at a glance (Nielsen Norman Group, "Tabs
+Used Right": "Tab labels should usually be 1-2 words" and "Short labels are
+more scannable", https://www.nngroup.com/articles/tabs-used-right/). The
+labels are already two words; the layout was splitting them. Problem shown:
+at every desktop width from 1180 to 1920px the tab column left the names
+~173px, so "Collaborate / visually" (needs 180px), "Coordinate / execution"
+(199px) and "Understand / performance" (235px) each broke over two lines;
+only "Plan together" stayed whole. hoylu.com could not be fetched this run
+(fetch permission unanswered), so no copy or claims change.
+- styles.css: from 1180px the tab column is a fixed 294px (was ~245px),
+  tab names drop a step to 17px with 14px side padding and a 10px gap, and
+  the name keeps to one line (its one-line summary still wraps). Longest
+  name 222px in 234px. The panel beside it is ~45px narrower (816 → 767px at
+  1440); its illustration and copy were checked readable. Tabs are 102px
+  tall each instead of 104-152px, so the list is tidier and shorter.
+  961-1179px (where the column stays 220px) and tablets and phones are
+  unchanged. styles.css ?v=v5-77. No HTML text or JS change.
+- Checked: measured names on one line, no overflow, at 1180, 1280, 1440 and
+  1920px (961 and 1024 unchanged, as intended). Screenshots inspected of the
+  platform section at 1440x900 (tab 1), 1180x760 (tab 4), 1920x1080 (tab 1)
+  and 1440x900 with reduced motion (tab 3); arrow keys still move between
+  tabs. Phone platform at 390x844 inspected, panel heights identical to
+  before. Scrolled the whole page forward and back at 1440x900 and 390x844
+  (touch), with and without reduced motion: chapters 0-9 activate both
+  ways, back at scrollY 0 with the hero active, no console errors, no
+  horizontal overflow. check-content passes.
+- Considered, not shipped: on phones in a real browser viewport (390x664,
+  360x660) the hero's Chandos result sits just below the first screen; the
+  fixes found (hiding "Follow a project", shrinking the drawing further)
+  only brought its first line into view, so not clearly better.
+
 ## 2026-12-25 · Narrow desktops and landscape tablets keep the hero's proof and names in the first screen
 Principle: what sits in the first screen gets most of the attention, so the
 demo button, its proof and the customer names belong there together (Nielsen
