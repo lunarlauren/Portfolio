@@ -177,10 +177,10 @@ const earM=flat(0x5fcdfc,'vec3(.70,.76,.93)',{},q=>{q.vertexShader='varying vec2
  // the hollow is a drawn shape, one shade deeper: it follows the rim and runs out before the tips
  q.fragmentShader='varying vec2 vE;\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  {float d=vE.x-(.42+.58*pow(max(vE.y,0.),2.5)),w=fwidth(d)*.7+.0004;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.262,.610,.915),smoothstep(-w,w,d));}`)},'ear');
-const ears=[-1,1].map(s=>{const K=.00128,crv=(...q)=>new T.CatmullRomCurve3(q.map(p=>new T.Vector3(p[0]*1.22*K,p[1]*K,0)),false,'centripetal'),
- TIP=[150,174],LOW=[92,4],TOP=[-14,46],BOT=[-16,-40],up=crv(TOP,[30,74],[78,107],[120,140],TIP),dn=crv(TIP,[133,128],[108,84],[78,47],[52,20],[42,2],[54,-9],[72,-7],LOW),un=crv(LOW,[74,-25],[44,-47],[8,-54],BOT),
- A1=crv([10,8],[34,32],[66,66],[106,106],[149.5,173]),A2=crv([10,8],[20,-10],[40,-24],[64,-17],[91.5,3.4]);
- let nf=0,nd=9;for(let i=0;i<=200;i++){const p=dn.getPointAt(i/200),d=Math.hypot(p.x-42*1.22*K,p.y-2*K);if(d<nd){nd=d;nf=i/200}}
+const ears=[-1,1].map(s=>{const K=.00128,NX=49,NY=17,crv=(...q)=>new T.CatmullRomCurve3(q.map(p=>new T.Vector3(p[0]*1.22*K,p[1]*K,0)),false,'centripetal'),
+ TIP=[150,174],LOW=[75,25],TOP=[-14,46],BOT=[-16,-40],up=crv(TOP,[30,74],[78,107],[120,140],TIP),dn=crv(TIP,[133,128],[108,86],[82,56],[63,33],[NX,NY],[57,12],[66,18],LOW),un=crv(LOW,[68,7],[50,-10],[22,-27],BOT),
+ A1=crv([10,8],[34,32],[66,66],[106,106],[149.5,173]),A2=crv([10,8],[22,-6],[40,-4],[58,8],[74.5,24.4]);
+ let nf=0,nd=9;for(let i=0;i<=200;i++){const p=dn.getPointAt(i/200),d=Math.hypot(p.x-NX*1.22*K,p.y-NY*K);if(d<nd){nd=d;nf=i/200}}
  const M=[],put=(c,a,n,f0,f1,u0,u1)=>{for(let i=0;i<n;i++){const k=i/n,u=mix(u0,u1,k),p=c.getPointAt(mix(f0,f1,k)),m=a.getPointAt(u);M.push([p,m,u,Math.min(.030,p.distanceTo(m)),a===A1?.028*Math.pow(1-u,.7):.020*Math.pow(1-u,.7)])}},root=crv(BOT,[-18,0],TOP);
  put(up,A1,30,0,1,0,1);put(dn,A1,30,0,nf,1,0);put(dn,A2,16,nf,1,0,1);put(un,A2,16,0,1,1,0);put(root,A1,6,0,1,0,0);
  // rings: how far in from the outline, and how far the surface stands off the ear's plane (thickness + share of the local width)

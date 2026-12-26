@@ -7,7 +7,7 @@
  // the inside of the hair is one flat shade: no shine and no darker rim in there
  if(inn){cSh=-3.;fR=0.;}
  // where it passes behind the ear it lies in the ear's shadow, one shape with the shaded long hair next to it
- if(a>1.55&&vL.y<1.452-.05*(a-1.55)){cSh=-3.;diffuseColor.rgb*=vec3(.875,.942,.957);}
+ if(a>1.55&&vL.y<1.452-.05*(a-1.55)){cSh=-3.;diffuseColor.rgb*=vec3(.983,1.054,1.022);}
  // her parting: one fine line from the point over her brow back over the crown, thinning out on the way. Drawn where the panels of both sides meet (PART), by place, so it stays whole across them
  {float x=vL.x-.0575*smoothstep(-.125,.008,vL.z),w3=fwidth(x)*.8+.0002,t=smoothstep(-.085,.06,vL.z)*smoothstep(.128,.085,vL.z);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.74,.80),(1.-smoothstep(-w3,w3,abs(x)-.0021*t))*step(1.62,vL.y)*step(.004,t)*(inn?0.:1.));}
  // two strand lines run the length of the front panel. The ones behind it stay plain: lined as well, her crown was a stack of ribs from straight ahead
