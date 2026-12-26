@@ -367,6 +367,14 @@ i=s.index("let X_=hA.x+hN.x*X");j=s.index("if(ws>0){const W=",i);s=s[:i]+"let X_
 i=s.index("for(const k of['x','y','z']){const a=A[a0][k]*w0");j=s.index("return out};",i)
 s=s[:i]+"const f1=1-f,w0_=w0*f1,w1_=w1*f1,w2_=w2*f1,w3_=w3*f1,v0=w0*f,v1=w1*f,v2=w2*f,v3=w3*f,a=A[a0],b=A[i],c=A[i+1],d=A[a3],e=B[a0],p=B[i],q=B[i+1],r=B[a3];"+"".join("out.%s=a.%s*w0_+b.%s*w1_+c.%s*w2_+d.%s*w3_+e.%s*v0+p.%s*v1+q.%s*v2+r.%s*v3;"%((k,)*9) for k in"xyz")+s[j:]
 
+# ---- long hair from the side: a slow S instead of a straight blade. The whole sheet curves away from her back and in again, and the curve travels down to the ends. ----
+# WAVE: how far it stands off on average, how deep the curve is (treading water), curves per length, speed. All panels share it, so nothing opens between them and the hair gets no wider or thicker
+r("const hem=g=>","const WAVE=[.15,.17,7.0,1.1],WT=new Float64Array(80),hem=g=>")
+r("hW.setFromMatrixColumn(body.matrixWorld,0).normalize();const ax=","hW.setFromMatrixColumn(body.matrixWorld,0).normalize();hZ.setFromMatrixColumn(body.matrixWorld,2).normalize();const fz=1-.45*Math.min(1,me.v/9);for(let i=0;i<WT.length;i++){const v=i/64;WT[i]=v>.18?-ease((v-.18)/.40)*(.55+.75*v)*(WAVE[0]+WAVE[1]*Math.sin(v*WAVE[2]-t*WAVE[3]))*fz:0}const zx=hZ.x,zy=hZ.y,zz=hZ.z,kv=64/(HM-1),kc=kv/(HSEG*.93);const ax=")
+r("backM=new T.Matrix4(),hW=new T.Vector3();","backM=new T.Matrix4(),hW=new T.Vector3(),hZ=new T.Vector3();")
+# WT: the curve at 64 steps down the hair, worked out once a frame. Looked up per point, counted along the hair up to where the point really lies (cut included): taken per panel, the ends come apart into a fringe
+r("if(wr>0){skull(w.g+q","{const v=s*kv+cut*kc;if(v>11){const i=v|0,e=WT[i]+(WT[i+1]-WT[i])*(v-i);X_+=zx*e;Y_+=zy*e;Z_+=zz*e}}if(wr>0){skull(w.g+q")
+
 open('gfx.js','w').write(s)
 g=open('g_v6.py').read()
 def q(a,b):

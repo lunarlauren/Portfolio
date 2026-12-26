@@ -2,6 +2,16 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-26, long hair curves in profile
+
+- From the side her long hair was a stiff, straight blade from nape to tip, treading water and swimming. As in the show's drawing, where it bows out and swings back in, it now hangs in a slow S: it follows the small of her back, curves away and comes in again, and that curve travels down to the ends. Swimming, it ripples gently over her back. Width, thickness, length, colour and the view from the front are the same.
+- How: the finished sheet is moved toward or away from her back, the same for every panel at the same height, so nothing opens between them. The curve is worked out once a frame in a table of 80 numbers (`WT`). The hair physics are untouched. No added mesh.
+- Where to adjust it: `WAVE` at the end of the `gfx.js` part of `mod.py`: how far it stands off on average, how deep the curve is, how many curves fit in the length, speed. Keep the second number close to the first, or the hair sinks into her back. The curve must be looked up where a point really lies, cut included (`cut*kc`); taken once per panel, the ends come apart into a fringe.
+- New check: `prow.py`, the long hair from exactly the side and three-quarter back over one slow wave, swimming and singing.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3, 5 and 8 at 4/4; board ends 'dive', 3; same mesh, 114,090 triangles; this machine was slower than usual: hair 1.41 ms new and 1.36 old in `hc.py`, 2.3 to 2.9 ms new and 2.4 old in `shot3.py`; game speed 1.0, `real.py` 8.2 and 8.9 frames a second new, 8.7 and 8.1 old. `stress.py` gives 0.82 at 30 frames a second for one moment (random steering, 0.5% of the time over .3); it measures only the physics, which did not change.
+
+Known weak spots: a small notch or a few fine points can still show at the tip of the long hair; seen from below in the swim stroke the shade under the arm is still a hard-edged patch, and a soft pale glow shows on the bodice there; the hands still have a faint glow from below; the shade on the chest closes quickly as she turns toward the light; from straight ahead in the swim stroke the crown still reads as ribbed.
+
 ## 2026-12-26, front hair runs straight to the ear
 
 - From the three-quarter and the side her front hair hung down in front of the ear as a flap with a blunt corner on the cheek, and read as a swim cap. It also cut off the winged lash and the end of the brow. As in the show's drawing, the sweep now runs in one line from the parting past the end of the brow to the top of the ear and tucks in behind it. The temple is clear and the whole lash shows. Parting, crown, long hair and face are the same.
