@@ -17,6 +17,39 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-26 · Phones: the platform section stops repeating the same board three times
+Principle: a long mobile page costs attention with every screen, so each
+screen should add something new; repeated material is the kind of filler
+readers skim past (Nielsen Norman Group, "Scrolling and Attention",
+https://www.nngroup.com/articles/scrolling-and-attention/, and "Tabs, Used
+Right" already cited on 2026-12-22; known references, not fetched this run).
+Problem shown: at 700px and narrower the four platform panels stack (since
+2026-12-22), and panels 02, 03 and 04 each drew the same "Level 2 ·
+Look-ahead" board under the P6 milestones, one after another. Screenshots at
+390x844 showed the board three times in a row; 04 shows it in full with the
+Insights panel beside it, and 02's and 03's differences (lock and link marks)
+are a few pixels at phone size. The section was 3,393px tall, four screens,
+between the journey's demo ask and the customer results. hoylu.com could not
+be fetched this run (fetch permission unanswered), so no copy or claims change.
+- styles.css: when the panels are stacked (.showcase-grid.is-stacked), panels
+  02 and 03 hide their illustration and keep their kicker, heading, text and
+  "See ... ↑" link, which jumps to the journey chapter that draws that moment
+  (chapter 4 and chapter 7). Panel 01 (the workspace) and 04 (board plus
+  Insights) keep theirs, so "The pictures above are illustrations" stays true.
+  Phone platform section 3,393 → 2,658px (735px, nearly a screen less before
+  the customer results). Desktop and tablet tabs (701px and wider) unchanged:
+  every tab still shows its picture. styles.css ?v=v5-79. No HTML text or JS
+  change.
+- Checked: screenshots inspected of the stacked platform at 390x844 (four
+  frames through the section; 02 and 03 read as clean text panels with their
+  dividers) and 1440x900 with tab 3 chosen (picture shown as before); tabs 2
+  and 3 clicked at 1440, each picture 478px tall; resized 1440 → 390 → 1440
+  and the tab panels came back with tab 3 selected. Wheel-scrolled the whole
+  page forward and back at 1440x900, 390x844 (touch), both with reduced
+  motion, plus 700x900 (stacked) and 760x1000 (tabs): chapters 0-9 activate
+  both ways, back at scrollY 0, no console errors, no horizontal overflow.
+  check-content passes.
+
 ## 2026-12-26 · Small phones: the header's Demo and Menu buttons stay inside the page margin
 Principle: on a compact screen, content and controls share one consistent
 side margin (Material Design 3, "Layout basics": compact windows use 16dp
