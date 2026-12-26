@@ -2,6 +2,16 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-26, front hair runs straight to the ear
+
+- From the three-quarter and the side her front hair hung down in front of the ear as a flap with a blunt corner on the cheek, and read as a swim cap. It also cut off the winged lash and the end of the brow. As in the show's drawing, the sweep now runs in one line from the parting past the end of the brow to the top of the ear and tucks in behind it. The temple is clear and the whole lash shows. Parting, crown, long hair and face are the same.
+- With the temple clear, a faint dotted pale seam showed at the root of the ear. It was there before, under the hair: the shader took a power of a number that dips just below zero along that edge. `max(vE.y,0.)` in `earM` in `siren/model.js` keeps it away.
+- Where to adjust it: first panel of `PN` in `siren/hairs.js`, points 6 to 9 (`[.805,-.110,.53]` to `[.95,-.46,-.20]`), and the last two points of `NEAR` and `SWEEP`. Lower at `[.97,-.255,.05]` leaves a thin spike in front of the ear seen from the front; lower at `[.915,-.175,.29]` makes the edge bulge like a bowl from the side; all of it higher and she looks slicked back from the front.
+- New check: `temple.py index.html old.html`, temple and ear up close from six sides, two builds under each other.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3 and 5 at 4/4, level 8 at 3/4; board ends 'dive', 3; same mesh, 114,098 triangles, hair 1.2 ms, game speed 1.0, `real.py` 12.4 and 12.8 frames a second new, 12.5 and 12.1 old, `cost.py` 118.9 ms a frame new and 119.4 old.
+
+Known weak spots: from exactly the side the long hair is a thin, straight blade, and a small notch can show at its tip; seen from below in the swim stroke the shade under the arm is still a hard-edged patch, and a soft pale glow shows on the bodice there; the hands still have a faint glow from below; the shade on the chest closes quickly as she turns toward the light; from straight ahead in the swim stroke the crown still reads as ribbed.
+
 ## 2026-12-26, one big sweep of front hair
 
 - From the front, as on the menu, her front hair read as a cap or a tiara: two mirrored flaps with a row of white saw-teeth across them and an airbrushed glow at the bottom. As in the show's drawing, the parting now lies off the middle, over her left eye: one big flat sweep bows down across the forehead to her right temple, and a narrow, straight one falls on her left. The colour is flat, and the shine is one slim glint on each side.

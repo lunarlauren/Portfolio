@@ -154,7 +154,7 @@ const FACE={p:"iPwKW7wItfwBW8QIt/wxW88I8vwpW9oI1vxQW90IGv1IW+sIWvwJW7MIffwuW8MIk
 const earM=flat(0x5fcdfc,'vec3(.70,.76,.93)',{},q=>{q.vertexShader='varying vec2 vE;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvE=uv;');
  // the hollow is a drawn shape, one shade deeper: it follows the rim and runs out before the tips
  q.fragmentShader='varying vec2 vE;\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
- {float d=vE.x-(.42+.58*pow(vE.y,2.5)),w=fwidth(d)*.7+.0004;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.262,.610,.915),smoothstep(-w,w,d));}`)},'ear');
+ {float d=vE.x-(.42+.58*pow(max(vE.y,0.),2.5)),w=fwidth(d)*.7+.0004;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.262,.610,.915),smoothstep(-w,w,d));}`)},'ear');
 const ears=[-1,1].map(s=>{const K=.00128,crv=(...q)=>new T.CatmullRomCurve3(q.map(p=>new T.Vector3(p[0]*1.22*K,p[1]*K,0)),false,'centripetal'),
  TIP=[150,174],LOW=[92,4],TOP=[-14,46],BOT=[-16,-40],up=crv(TOP,[30,74],[78,107],[120,140],TIP),dn=crv(TIP,[133,128],[108,84],[78,47],[52,20],[42,2],[54,-9],[72,-7],LOW),un=crv(LOW,[74,-25],[44,-47],[8,-54],BOT),
  A1=crv([10,8],[34,32],[66,66],[106,106],[149.5,173]),A2=crv([10,8],[20,-10],[40,-24],[64,-17],[91.5,3.4]);
