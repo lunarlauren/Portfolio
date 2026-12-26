@@ -17,6 +17,33 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-26 · The smallest phones see "Request a demo" in the first screen
+Principle: the primary call to action belongs in the first screen on every
+device (the "Phones keep the headline, chapters and demo button in reach"
+entry, 2026-12-22, applied it from 360px up; WCAG 2.2 reflow, 1.4.10, asks
+the page to work at 320 CSS px). hoylu.com could not be fetched this run
+(the fetch permission prompt went unanswered again), so no copy or claim
+changed; this is a layout fix only.
+Problem shown: under 360px wide the headline kept its 35.2px floor, so "One
+visual plan for" (311px at that size) broke over two lines in the 280px
+column and the headline took four lines (147px); the eyebrow's .16em
+tracking (318px) wrapped it to two lines as well. On a 320x640 screen the
+demo button started at 661px, entirely below the first screen. 360px and up
+were fine (three-line headline, button at 581px on 360x640).
+- styles.css, new block at the end, only at max-width 359px and min-height
+  501px: hero h1 1.9375rem (31px, three lines), hero eyebrow letter-spacing
+  .04em (11px type kept, one line), hero lede 16px / 1.5. ?v=v5-91
+  (styles.css only).
+- Measured: 320x640 demo button 586-634px (was 661-709px), fully in the
+  first screen; 320x568 it starts at 569px (was 644px), still just below.
+  360x640, 375x667, 390x844 and 1440x900 measure exactly as before.
+- Checked: hero screenshots at 320x640 (normal and reduced motion), 390x844
+  and 1440x900 inspected. Wheel-scrolled the whole page to the bottom and
+  back to scrollY 0 at 1440x900, 390x844 and 320x640, normal and reduced
+  motion: hero active again at the top, no console errors, page width stayed
+  1440 / 390 / 320. axe-core: no violations at 1440 and 390 (before the
+  change). check-content passes.
+
 ## 2026-12-26 · Phones: the proof sits straight under the demo button, "Follow a project" after it
 Principle: put the evidence next to the ask; a visitor deciding whether to
 tap "Request a demo" should see the customer result without scrolling (the

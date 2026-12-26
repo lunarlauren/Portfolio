@@ -2120,3 +2120,17 @@ body:not(.show-review) .int-groups li { display: block; }
   .hero-actions .hero-follow { display: none; }
   .hero-trust .hero-follow-phone { display: inline-block; min-height: 44px; margin-top: 4px; padding-block: 13px 0; line-height: 1.4; }
 }
+
+/* --- The smallest phones: the demo button back in the first screen (Dec 26 2026)
+   Under 360px wide (320px phones, and 360px phones with larger display
+   zoom) the 35px headline floor broke "One visual plan for" (311px) over
+   two lines in the 280px column, and the eyebrow's wide tracking wrapped it
+   too, so the headline took four lines and on a 320×640 screen "Request a
+   demo" started at 661px, below the first screen. There the headline steps
+   down to 31px (three lines, as on every larger phone), the eyebrow keeps
+   11px type with tighter tracking (one line), and the lede goes to 16px. */
+@media (max-width: 359px) and (min-height: 501px) {
+  .hero .eyebrow { letter-spacing: .04em; }
+  .hero h1 { font-size: 1.9375rem; }
+  .hero .lede { font-size: 16px; line-height: 1.5; }
+}
