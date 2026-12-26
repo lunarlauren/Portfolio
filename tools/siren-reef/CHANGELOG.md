@@ -2,6 +2,15 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-26, sleeves and neckline
+
+- Her sleeves were the one airbrushed part of her: a soft lilac glow over the pink, a jagged shade that broke up toward the shoulder, a loose chip of shade by the armpit, and scallops that shrank to ragged spikes in the fold, most of it in plain view on the menu. The arms are now flat pink with one crisp edge of shade from shoulder to wrist, and the scallops run round sleeve, bodice and sleeve in one row of about even size.
+- How: the arm is shaded per pixel as a plain round limb, lit with her key light as seen from each upper arm and forearm (`lA`, worked out once a frame from the bones). The scallops are counted along the edge itself (`u`) instead of by angle round the chest. No added mesh.
+- Where to adjust it: "Her arms: a plain round limb" in `siren/model.js`. `av` is where the arm takes over from chest and shoulder: without its `1.5*min(pp+.04,0.)` a hook of shade runs from the arm into the chest, and without `smoothstep(-.16,-.13,pp)` it spills onto the waist. In the neckline `42.` is the width of the scallops (a whole number has to fit round the sleeve: `.5235*42/3.1416` = 7) and `.022` their depth. The curve that ends the shade on the chest (`cd`) now drops into the armpit (`.347`, `2.8`).
+- Checked, on the build together with "round crown" below, which landed at the same time: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3 and 5 at 4/4, level 8 at 3/4; board ends 'dive', 3; same mesh, about 114,000 triangles, hair 1.5 ms, game speed 1.0, `real.py` 10.7 and 10.4 frames a second new, 10.3 and 10.1 old, `cost.py` 149.5 ms a frame new and 149.8 old.
+
+Known weak spots: from the front her front hair still sits close and smooth like a cap, where the show has one big loose sweep; seen from below in the swim stroke the shade under the arm is still a hard-edged patch; the hands and the bodice still have a faint glow from below that the sleeves no longer have; a small notch can show at the tip of the long hair, and from exactly the side it is a thin blade; the shade on the chest closes quickly as she turns toward the light; swimming, a bit of hair overlaps the root of the ear.
+
 ## 2026-12-26, round crown
 
 - The top of her head was a flat box with square corners: from behind, which is how the game shows her, and in the close view on the menu. A ledge also showed on both sides where the long hair begins. As in the show's drawing, the head of hair is now an egg: it draws in above the temples, stands slightly higher in the middle, and runs into the long hair in one line. It is no wider anywhere, and the face, ears, length and colour are the same.
