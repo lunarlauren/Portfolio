@@ -5,8 +5,10 @@
  float zz=abs(fract(a*2.3+.15)*2.-1.),z2=abs(fract(a*5.1+.4)*2.-1.),c=1.690-.030*a,hi=max(vL.y-c-.010-.012*z2,c-.004-.030*zz*zz-vL.y);hi=max(hi,(a-1.55)*.1);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,1.,.985),(1.-smoothstep(-w,w,hi))*smoothstep(.10,.16,a)*(1.-smoothstep(1.25,1.45,a))*(inn?0.:1.));
  // the inside of the hair is one flat shade: no shine and no darker rim in there
  if(inn){cSh=-3.;fR=0.;}
+ // where it passes behind the ear it lies in the ear's shadow, one shape with the shaded long hair next to it
+ if(a>1.55&&vL.y<1.452-.05*(a-1.55)){cSh=-3.;diffuseColor.rgb*=vec3(.875,.942,.957);}
  // two strand lines run the length of each panel
- for(int i=0;i<2;i++){float c2=i==0?.34:.66,l=(abs(vH.x-c2-.05*sin(vH.y*4.))-.010*smoothstep(.06,.25,vH.y)*smoothstep(i==0?.80:.62,.45,vH.y)),w2=fwidth(vH.x)*.8+.0004;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.74,.80),(1.-smoothstep(-w2,w2,l))*step(.06,vH.y)*step(vH.y,i==0?.80:.62)*step(a,1.55));}}`)},'cap'),cen=new T.Vector3(...HX(0,1.575,-.03));
+ for(int i=0;i<2;i++){float c2=i==0?.34:.66,l=(abs(vH.x-c2-.05*sin(vH.y*4.))-.010*smoothstep(.06,.25,vH.y)*smoothstep(i==0?.80:.62,.45,vH.y)),w2=fwidth(vH.x)*.8+.0004;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.74,.80),(1.-smoothstep(-w2,w2,l))*step(.06,vH.y)*step(vH.y,i==0?.80:.62)*step(a,2.3));}}`)},'cap'),cen=new T.Vector3(...HX(0,1.575,-.03));
  // the hair shell: full behind, but close to the temples and brow, so it reads as hair on her skull and not as a hat
  const fit=(x,y,z)=>1-ease((z+.62)/.85)*(mix(.150,.035,ease(y/.90))+.05*clamp(-y/.45,0,1))-.040*ease((z-.25)/.6);
  // cap, cut to a hairline: notched to a point at the parting, high over the brow, down past the ears, low at the nape
@@ -18,13 +20,14 @@
  const PN=[ // lift, half width, tip start, path
   // the front panel is given by its two edges instead. The first is her hairline, as the show draws it: from a sharp point at the parting
   // it runs nearly straight down past the end of the brow, so her forehead is a triangle. The second lies back over the crown.
-  [.066,0,.52,[[.0,.77,.64],[.135,.54,.83],[.29,.32,.90],[.46,.09,.88],[.63,-.15,.77],[.77,-.40,.59],[.86,-.66,.42]],[[.0,1.0,.10],[.36,.90,.26],[.70,.64,.32],[.92,.28,.27],[.99,-.08,.22],[.96,-.40,.28],[.86,-.66,.42]]],
-  [.040,.270,.55,[[.0,.96,.24],[.42,.84,.34],[.78,.52,.36],[.97,.05,.18],[.97,-.44,.0]]],
-  [.048,.270,.58,[[.0,1.0,-.10],[.50,.86,-.04],[.87,.48,-.05],[.98,.0,-.20],[.90,-.46,-.44]]],
-  [.030,.290,.60,[[.0,.88,-.48],[.50,.74,-.42],[.82,.36,-.42],[.86,-.12,-.52],[.72,-.62,-.76]]]];
+  // At the temple it turns back, passes behind the ear and ends under the long hair, so front and back are one sweep, not a cap with a spike.
+  [.060,0,.66,[[.0,.77,.64],[.135,.54,.83],[.29,.32,.90],[.46,.09,.88],[.62,-.14,.77],[.76,-.33,.58],[.90,-.45,.28],[.95,-.55,-.02],[.90,-.68,-.26],[.80,-.80,-.46]],[[.0,1.0,.10],[.36,.90,.20],[.70,.66,.14],[.90,.38,-.06],[.95,.06,-.30],[.86,-.28,-.56],[.79,-.56,-.66],[.74,-.80,-.70]]],
+  [.040,.270,.70,[[.0,.96,.20],[.42,.86,.14],[.78,.60,-.04],[.93,.22,-.30],[.86,-.20,-.56],[.72,-.62,-.76]]],
+  [.044,.270,.70,[[.0,1.0,-.14],[.48,.84,-.18],[.80,.52,-.30],[.86,.06,-.54],[.74,-.40,-.74]]],
+  [.030,.290,.60,[[.0,.88,-.48],[.50,.74,-.46],[.78,.36,-.54],[.76,-.12,-.68],[.62,-.55,-.84]]]];
  for(const m of[-1,1])for(const[l,W,tip,pts,pt2]of PN){const cv=v=>new T.CatmullRomCurve3(v.map(q=>new T.Vector3(...q)),false,'centripetal'),c=cv(pts),c2=pt2&&cv(pt2),o2=new T.Vector3(),n=36,S=8,R=2*(S+1),P=[],uv=[],ix=[],o=new T.Vector3(),t=new T.Vector3(),a=new T.Vector3(),r=new T.Vector3(),q=new T.Vector3();
-  for(let i=0;i<=n;i++){const u=i/n;c.getPointAt(u,o);c2&&c2.getPointAt(u,o2);c.getTangentAt(u,t);r.set(o.x,Math.max(0,o.y),o.z).normalize();a.crossVectors(t,r).normalize();const e_=clamp((u-tip)/(1-tip),0,1),w=W*(1-.999*Math.pow(e_,1.7)),fl=1-Math.pow(e_,3),up=mix(l*ease(.35+u*3),-.02,e_*e_);
-   for(let j=0;j<R;j++){const top=j<=S,k=(top?j:2*S+1-j)/S*2-1;if(c2)q.copy(o).lerp(o2,(k+1)/2);else q.copy(o).addScaledVector(a,k*w);const v=lay(q,up+(top?.026*(1-k*k*k*k):-.020)*fl);P.push(v[0]*m,v[1],v[2]);uv.push(top?.5+k/2:-1,u);if(i<n){const e=i*R+j,f=i*R+(j+1)%R;m>0?ix.push(e,f,e+R,e+R,f,f+R):ix.push(e,e+R,f,f,e+R,f+R)}}}
+  for(let i=0;i<=n;i++){const u=i/n;c.getPointAt(u,o);c2&&c2.getPointAt(u,o2);c.getTangentAt(u,t);r.set(o.x,Math.max(0,o.y),o.z).normalize();a.crossVectors(t,r).normalize();const e_=clamp((u-tip)/(1-tip),0,1),w=W*(1-.999*Math.pow(e_,1.7)),fl=1-Math.pow(e_,3),up=c2?mix(l*ease(.35+u*3),-.055,ease((u-.50)/.24)):mix(l*ease(.35+u*3),-.05,e_*e_);
+   for(let j=0;j<R;j++){const top=j<=S,k=(top?j:2*S+1-j)/S*2-1;if(c2)q.copy(o).lerp(o2,(k+1)/2);else q.copy(o).addScaledVector(a,k*w);const v=lay(q,up-(c2?.075*(1-ease(u/.30))*(1-k)/2:0)+(top?.026*(1-k*k*k*k):-.020)*fl);P.push(v[0]*m,v[1],v[2]);uv.push(top?.5+k/2:-1,u);if(i<n){const e=i*R+j,f=i*R+(j+1)%R;m>0?ix.push(e,f,e+R,e+R,f,f+R):ix.push(e,e+R,f,f,e+R,f+R)}}}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
   // wind it outward, whichever way the sweep runs
   const N=g.attributes.normal,A=g.attributes.position,z=(n>>1)*R+(S>>1);if(N.getX(z)*A.getX(z)+N.getY(z)*(A.getY(z)-cen.y)+N.getZ(z)*A.getZ(z)<0){for(let i=0;i<ix.length;i+=3){const t=ix[i];ix[i]=ix[i+1];ix[i+1]=t}g.setIndex(ix);g.computeVertexNormals()}

@@ -2,6 +2,16 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-25, front hair sweeps behind the ear
+
+- From the side and three-quarter her front hair read as a swim cap: a flap that ended in a short spike on the cheek and saw-teeth in front of the ear, cut off from the long hair behind. As in the show's drawing, it now runs from the parting past the end of the brow, turns back at the temple, passes behind the ear and ends under the long hair. The strand lines follow the sweep.
+- The pale band across the top of her forehead is gone (it was the inside of the front panels, which stood off her skin), so the hairline closes to a real point.
+- Where to adjust it: `PN` in `siren/hairs.js`, first panel. Its first list is the hairline; keep its first five points steep, or it bows out into a bowl. `-.055` is how deep the end sinks under the long hair (less: a loose patch lies on top of it), `.075` how close the hair lies to the forehead at the parting. The part behind and below the ear is in shade (`a>1.55`); lit, it looks like an earring from the front.
+- New check: `sweep.py`, front hair from ten sides, at rest and swimming.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3, 5 and 8 at 4/4; board ends 'dive', 3; same mesh size, about 114,100 triangles, hair 1.3 ms, game speed 1.0, `cost.py` 99.7 ms a frame new and 100.3 old without a graphics chip. Body, tail, face and long hair unchanged.
+
+Known weak spots: swimming, a bit of hair overlaps the root of the ear, and a small bright nick can show at the crown from straight above (both were there before); the inner end of the brow is slightly stepped very close up; under water on the menu the long hair's ends can part into a few narrow points from the three-quarter; the scalloped edge of the far sleeve is ragged up close from the three-quarter.
+
 ## 2026-12-25, face, slimmer long hair, open water in the intro (Lauren's requests)
 
 - Lauren said her body looks fine now: leave body and tail alone unless something is broken.
