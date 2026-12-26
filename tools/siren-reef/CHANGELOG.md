@@ -2,6 +2,16 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-26, round crown
+
+- The top of her head was a flat box with square corners: from behind, which is how the game shows her, and in the close view on the menu. A ledge also showed on both sides where the long hair begins. As in the show's drawing, the head of hair is now an egg: it draws in above the temples, stands slightly higher in the middle, and runs into the long hair in one line. It is no wider anywhere, and the face, ears, length and colour are the same.
+- How: all hair on her head goes through `HX`, so cap, front panels and the top of the long hair changed together. The skull under it has room to spare. No added mesh.
+- Where to adjust it: `EGG` and `DOME` above `HX` in `siren/model.js` (how much it draws in from the sides and from front and back, and how high it stands). The point of the parting was lowered to match (first two points of `PN` in `siren/hairs.js`), and the notch in the cap behind it is `-.42`: at `-.36` a blunt strip of cap fills the point. The ledge was the roots of the long hair sitting too deep: `mix(-.004,.004` in `mod.py`. A slower start there (`s/1.25`) leaves a ragged bright patch on the crown.
+- New checks: `sil.py`, the outline of the hair on her head in numbers; `t3seed.py index.html old.html`, levels 1, 3 and 5 with the same random numbers in both builds, which shows whether a lost level in `t3.py` is luck or the build; `hc.py index.html old.html`, hair cost of two builds in turn.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; board ends 'dive', 3; about 114,000 triangles; hair 1.07 ms new and 1.04 old; game speed 1.0, on the final build 12.2 frames a second new and 12.1 old, six alternating runs. t3, two runs: levels 1, 3, 5 and 8 at 4/4, then on the final build level 5 at 3/4 and level 8 at 3/4. With the same random numbers both builds play identically, 4/4 on levels 1, 3 and 5 in six rounds, so that is luck. `stress.py` 0.32, 0.74, 0.32 and 0.41 against 0.32, 0.39, 0.32 and 0.38 in the old build; the 30 frames a second case run by itself gives 0.46 new and 0.53 old, and the time spent over .3 is the same, so it is one chance moment, but keep an eye on it.
+
+Known weak spots: in profile a slight corner is left at the back of the skull; from above, a tiny bright nick can show at the crown (smaller than before); a small notch can still show at the tip of the long hair, and from exactly the side it is a thin blade; seen from below in the swim stroke the shade under the arm is still a hard-edged patch; a small nick of shade can show at the edge of the far sleeve, whose scallops are ragged up close, and the outline of that shoulder is slightly angular; swimming, a bit of hair overlaps the root of the ear; the inner end of the brow is slightly stepped very close up.
+
 ## 2026-12-26, ends of the long hair are one clean edge
 
 - The ends of her long hair parted into a fringe of thin points, seen from the front three-quarter and the side, worst under water on the menu, and slits could open along the edge at her shoulder. Every panel twisted, narrowed and ended by itself. From the nape down the panels now run together into one flat sheet with one smooth, softly pointed edge. It still wafts, and width, colour and partings are the same.

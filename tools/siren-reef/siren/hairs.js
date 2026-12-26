@@ -12,7 +12,7 @@
  // the hair shell: full behind, but close to the temples and brow, so it reads as hair on her skull and not as a hat
  const fit=(x,y,z)=>1-ease((z+.62)/.85)*(mix(.150,.035,ease(y/.90))+.05*clamp(-y/.45,0,1))-.040*ease((z-.25)/.6);
  // cap, cut to a hairline: notched to a point at the parting, high over the brow, down past the ears, low at the nape
- {const nu=22,nvv=36,g=new T.BufferGeometry(),P=[],ix=[];for(let i=0;i<=nu;i++)for(let j=0;j<=nvv;j++){const a=j/nvv*6.28319,f=(1-Math.cos(a))/2,lim=mix(2.05,1.02,Math.pow(f,1.6))-.36*Math.exp(-Math.pow((a-3.14159)/.20,2)),b=i/nu*lim,X=-Math.sin(a)*Math.sin(b),Y=Math.cos(b),Z=-Math.cos(a)*Math.sin(b),k=fit(X,Y,Z);P.push(...HX(X*k*.196,1.578+Y*k*.222,Z*k*.226-.026));if(i<nu&&j<nvv){const q=i*(nvv+1)+j,e=q+nvv+1;ix.push(q,e,q+1,q+1,e,e+1)}}g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(ix);g.computeVertexNormals();
+ {const nu=22,nvv=36,g=new T.BufferGeometry(),P=[],ix=[];for(let i=0;i<=nu;i++)for(let j=0;j<=nvv;j++){const a=j/nvv*6.28319,f=(1-Math.cos(a))/2,lim=mix(2.05,1.02,Math.pow(f,1.6))-.42*Math.exp(-Math.pow((a-3.14159)/.20,2)),b=i/nu*lim,X=-Math.sin(a)*Math.sin(b),Y=Math.cos(b),Z=-Math.cos(a)*Math.sin(b),k=fit(X,Y,Z);P.push(...HX(X*k*.196,1.578+Y*k*.222,Z*k*.226-.026));if(i<nu&&j<nvv){const q=i*(nvv+1)+j,e=q+nvv+1;ix.push(q,e,q+1,q+1,e,e+1)}}g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(ix);g.computeVertexNormals();
   const n=g.attributes.normal,p=g.attributes.position;let o=0;for(let i=0;i<p.count;i++)o+=n.getX(i)*p.getX(i)+n.getY(i)*(p.getY(i)-1.578)+n.getZ(i)*p.getZ(i);if(o<0){const e=g.index.array;for(let i=0;i<e.length;i+=3){const t=e[i];e[i]=e[i+1];e[i+1]=t}g.computeVertexNormals()}mesh(g,hm,0,0,0,hg)}
  // front hair: flat panels, lapped like the long ones behind. Each leaves the centre part, lies along the skull and sweeps over the temple.
  // Points are directions on the skull (side, up, front); below its widest line a panel falls straight and tapers to a tip.
@@ -21,7 +21,7 @@
   // the front panel is given by its two edges instead. The first is her hairline, as the show draws it: from a sharp point at the parting
   // it runs nearly straight down past the end of the brow, so her forehead is a triangle. The second lies back over the crown.
   // At the temple it turns back, passes behind the ear and ends under the long hair, so front and back are one sweep, not a cap with a spike.
-  [.060,0,.66,[[.0,.77,.64],[.135,.54,.83],[.29,.32,.90],[.46,.09,.88],[.62,-.14,.77],[.76,-.33,.58],[.90,-.45,.28],[.95,-.55,-.02],[.90,-.68,-.26],[.80,-.80,-.46]],[[.0,1.0,.10],[.36,.90,.20],[.70,.66,.14],[.90,.38,-.06],[.95,.06,-.30],[.86,-.28,-.56],[.79,-.56,-.66],[.74,-.80,-.70]]],
+  [.060,0,.66,[[.0,.715,.70],[.135,.51,.85],[.29,.32,.90],[.46,.09,.88],[.62,-.14,.77],[.76,-.33,.58],[.90,-.45,.28],[.95,-.55,-.02],[.90,-.68,-.26],[.80,-.80,-.46]],[[.0,1.0,.10],[.36,.90,.20],[.70,.66,.14],[.90,.38,-.06],[.95,.06,-.30],[.86,-.28,-.56],[.79,-.56,-.66],[.74,-.80,-.70]]],
   [.040,.270,.70,[[.0,.96,.20],[.42,.86,.14],[.78,.60,-.04],[.93,.22,-.30],[.86,-.20,-.56],[.72,-.62,-.76]]],
   [.044,.270,.70,[[.0,1.0,-.14],[.48,.84,-.18],[.80,.52,-.30],[.86,.06,-.54],[.74,-.40,-.74]]],
   [.030,.290,.60,[[.0,.88,-.48],[.50,.74,-.46],[.78,.36,-.54],[.76,-.12,-.68],[.62,-.55,-.84]]]];

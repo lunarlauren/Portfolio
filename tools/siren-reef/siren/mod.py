@@ -245,7 +245,7 @@ r("const hP=new T.Vector3(),","const hP=new T.Vector3(),hQ=new T.Vector3(),")
 # rows sit closer together over the crown, and the lap between panels opens gradually, so there is no step where they start
 r("u=v_*(.70+.30*v_)","u=v_*(.52+.48*v_)");r("w.lay*Math.min(1,.30+u*9)","w.lay*(.30+.70*ease((s-.3)/1.9))")
 # every point of a panel, not just its middle, lies on the skull there; roots tuck in under the front hair
-r("const wd=hw*","const wr=1-ease((s-.6)/2.1),of=mix(-.012,.002+w.lay*.20,ease(s/.55))+w.lay*.45*ease((s-.8)/1.6),wd=hw*")
+r("const wd=hw*","const wr=1-ease((s-.6)/2.1),of=mix(-.004,.004+w.lay*.20,ease(s/.55))+w.lay*.45*ease((s-.8)/1.6),wd=hw*")
 i=s.index("P[k++]=hA.x+hN.x*X");j=s.index("}}}",i)
 s=s[:i]+"let X_=hA.x+hN.x*X+hO.x*Y+hT.x*cut,Y_=hA.y+hN.y*X+hO.y*Y+hT.y*cut,Z_=hA.z+hN.z*X+hO.z*Y+hT.z*cut;if(wr>0){skull(w.g+q*1.36,s,of+(top?.004:-.004),hQ);X_+=(hQ.x-X_)*wr;Y_+=(hQ.y-Y_)*wr;Z_+=(hQ.z-Z_)*wr}P[k++]=X_;P[k++]=Y_;P[k++]=Z_"+s[j:]
 # ---- drawn shade across the long hair, as in the show's art: one crisp darker shape with a wavy top edge and hanging points, running on from panel to panel ----

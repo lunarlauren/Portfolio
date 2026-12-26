@@ -3,7 +3,9 @@
 // Each torso row lists half a ring, front to back: [x, z] for front centre, front, front corner, side, back corner, back, back centre.
 // Anime proportions: about six heads tall, a large round skull over a small pointed chin, a slim neck and narrow shoulders.
 // HX fits anything on the head (skull, ears, hair) to that bigger, rounder shape.
-const HX=(x,y,z)=>{const k=ease((y-.95)/.4);return[x*(1+.125*k),y>=1.29?1.250+Math.min(y-1.29,.30)*1.03+Math.max(0,y-1.59)*.80:y-.035*clamp((y-.9)/.39,0,1),(z+.02)*(1+.045*k)-.02]};
+// The crown is an egg, as the show draws it, not a flat-topped box: above the temples it draws in (EGG: how much from the sides, and from front and back) and stands a little higher (DOME).
+const EGG=[.135,.075],DOME=.92;
+const HX=(x,y,z)=>{const k=y>1.35?1:ease((y-.95)/.4),c=y<1.46?0:ease((y-1.46)/.29);return[x*(1+.125*k)*(1-EGG[0]*c),y>=1.29?1.250+Math.min(y-1.29,.30)*1.03+Math.max(0,y-1.59)*DOME:y-.035*clamp((y-.9)/.39,0,1),(z+.02)*(1+.045*k)*(1-EGG[1]*c)-.02]};
 const ROWS=[
  [-0.36,[0,0.187],[0.1551,0.1815],[0.2909,0.121],[0.362,-0.011],[0.2909,-0.143],[0.1422,-0.209],[0,-0.209]],
  [-0.12,[0,0.19],[0.1508,0.188],[0.2963,0.12],[0.366,-0.01],[0.3015,-0.16],[0.1508,-0.245],[0,-0.21]],
