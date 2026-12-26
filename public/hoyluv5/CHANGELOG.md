@@ -18,11 +18,11 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 researched conversion or clarity improvement.
 
 ## 2026-12-26 · Customer quotes stop repeating the journey; Veidekke's Excel switch takes the slot
-Principle: social proof persuades through variety, more distinct voices and
-companies, and the same testimonial shown twice reads as filler (Nielsen
-Norman Group, "Social proof in the user experience",
-https://www.nngroup.com/articles/social-proof-ux/; and heuristic 8, cut what
-repeats). hoylu.com could not be fetched this run (the homepage fetch's
+Principle: proof persuades through more distinct voices and companies, and
+the same testimonial shown twice reads as filler; cut what repeats (Nielsen
+Norman Group heuristic 8, "Aesthetic and minimalist design",
+https://www.nngroup.com/articles/ten-usability-heuristics/, not re-read this
+run). hoylu.com could not be fetched this run (the homepage fetch's
 permission prompt went unanswered), so nothing new is claimed: the quote and
 its context come from hoylu.com's "Veidekke Sweden takes on Stockholm's
 largest environmental project with Hoylu"
