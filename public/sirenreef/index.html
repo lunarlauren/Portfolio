@@ -400,32 +400,37 @@ const FACE={p:"iPwKW7wItfwBW8QIt/wxW88I8vwpW9oI1vxQW90IGv1IW+sIWvwJW7MIffwuW8MIk
  // Shadow on the face is one drawn shape, worked out per pixel from a simple sculpted head instead of the mesh, so its edge is always clean:
  // brow and temple round gently, the cheek turns in below the cheekbone, the front of the chin stays in the light.
  // fz: depth, except between her lips, where what lies inside takes the shade of the lips in front of it (else a stray dash shows at the corner of the mouth).
+ float un,nq;   // un: below the jaw; nq: light on her neck
  {float fz=mix(vL.z,max(vL.z,.135),step(abs(vL.y-1.338),.014)*step(p.x,.055)*step(-.05,vL.z));if(vL.y>1.262){vec3 N=vec3(vL.x,(vL.y-1.475)*(vL.y>1.475?.50:.16),(fz+.03)*.72);float ch=smoothstep(.035,.075,p.x),cl=1.305+1.25*(p.x-.055);
  float hol=ch*(1.-smoothstep(cl-.030,cl+.010,p.y))*smoothstep(1.265,1.290,p.y);N=normalize(N);N.x+=sign(vL.x)*.34*hol;N.y-=.30*hol;
  fW=smoothstep(1.262,1.275,vL.y);fQ=dot(normalize(N),lH);}
  // her neck, drawn the same way: one clean split between light and shade down a simple column, which hands over to the chest at the collar,
  // and the shadow her jaw throws on it. jb is a narrow band that follows the jaw line; js follows the light, as a ray against an egg for the jaw.
- float ju=1.277+clamp(.15-fz,0.,.19)*.40-vL.y,jw=fwidth(ju)*.7+.0004,un=smoothstep(-jw,jw,ju),jb=un*(1.-smoothstep(-jw,jw,ju-mix(.034,.105,smoothstep(.002,.030,vL.z))));
- float nk=un*smoothstep(1.105,1.165,vL.y)*(1.-smoothstep(.090,.125,p.x));
- fQ=mix(fQ,dot(normalize(vec3(vL.x,.012,vL.z+.045)),normalize(mix(lC,lH,smoothstep(1.13,1.27,vL.y)))),un);
- vec3 jo=(vec3(vL.x,vL.y+.40*vL.z,vL.z)-vec3(0.,1.440,.035))/vec3(.120,.128,.120),jd=vec3(lH.x,min(lH.y*.62,.38)+.40*lH.z,lH.z)/vec3(.120,.128,.120);
- float js=1.-length(jo+jd*max(0.,-dot(jo,jd)/dot(jd,jd))),je=fwidth(js)*.7+.0004;js=smoothstep(-je,je,js)*un;
- cSh=-1.5*max(jb,js)*step(p.x,.12)*smoothstep(1.10,1.12,vL.y);fW=mix(fW,nk,un);}
+ float ju=1.277+clamp(.15-fz,0.,.19)*.40-vL.y,jw=fwidth(ju)*.7+.0004;un=smoothstep(-jw,jw,ju);
+ nq=dot(normalize(vec3(vL.x,.012,vL.z+.045)),normalize(mix(lC,lH,smoothstep(1.13,1.27,vL.y))));
+ fQ=mix(fQ,nq,un);
+ // je: height of the shadow's lower edge, one slow curve round the neck: lowest under the chin (1.220), a little to the side away from the light, rising to the ear.
+ float je=vL.y-1.220-.100*(1.-dot(normalize(vec2(vL.x,vL.z+.050)),normalize(vec2(-.45*lH.x,1.)))),jx=fwidth(je)*.7+.0004,js=smoothstep(-jx,jx,je)*un;
+ cSh=-1.5*js*step(p.x,.12)*smoothstep(1.10,1.12,vL.y);fW*=1.-un;}
  fR=0.;   // flat colour all over: no darker rim, which smudged where arm meets chest and down the side of the bodice
  float az=smoothstep(.80,.90,vL.y)*(1.-smoothstep(1.14,1.22,vL.y))*(1.-smoothstep(.24,.44,dot(vec2(p.x,vL.y)-vec2(.252,1.030),vec2(.7660,-.6428))));
  // Chest and shoulder, worked out per pixel like the neck above them, so the shade is one clean shape at every angle and never a loose chip:
  // the split between light and shade fans out from the side of her neck (cx narrows toward it), and ends at one curve (cd) from the neck to the armpit;
  // past that curve the shoulder is a ball, which hands over to the arm's own shading. lC is her key light as seen from her chest.
  {float cy=vL.y,cx=p.x/mix(1.,.40,smoothstep(.92,1.15,cy)),zc=clamp((vL.z+.045)/.045,-1.,1.),
- cd=cy-1.160-2.*max(.070-p.x,0.)+.347*pow(clamp((p.x-.055)/.225,0.,1.5),2.8),cw=fwidth(cd)*.7+.0004,
- at=dot(vec2(p.x,cy)-vec2(.252,1.030),vec2(.7660,-.6428)),pp=dot(vec2(p.x,cy)-vec2(.252,1.030),vec2(.6428,.7660)),sg=vL.x<0.?-1.:1.,cv=smoothstep(.74,.86,cy)*(1.-smoothstep(1.17,1.21,cy))*smoothstep(-.05,.20,lC.z)*smoothstep(-.07,-.03,vL.z);
- if(cv>0.){float qc=dot(normalize(vec3(sg*cx*12.5,.25,zc)),lC)+.5*smoothstep(-.34,-.04,sg*lC.x)+.12*smoothstep(-.03,0.,cd)+.5*smoothstep(0.,.05,-vL.x),qb=dot(normalize(vec3(sg*.3*max(p.x-.265,0.),max(cy-1.030,-.02)+.045,vL.z+.030)),lC),so=smoothstep(-cw,cw,cd);
+ cn=max(.150-p.x,0.),cd=cy-1.158-60.*cn*cn+.347*pow(clamp((p.x-.055)/.225,0.,1.5),2.8),cw=fwidth(cd)*.7+.0004,
+ at=dot(vec2(p.x,cy)-vec2(.252,1.030),vec2(.7660,-.6428)),pp=dot(vec2(p.x,cy)-vec2(.252,1.030),vec2(.6428,.7660)),sg=vL.x<0.?-1.:1.,cv=smoothstep(.74,.86,cy)*(1.-smoothstep(1.17,1.21,cy))*smoothstep(-.05,.20,lC.z)*smoothstep(-.07,-.03,vL.z),yk=smoothstep(1.00,1.06,cy)*un,so=smoothstep(-cw,cw,cd)*(1.-smoothstep(1.225,1.235,cy)),
+ qb=dot(normalize(vec3(sg*.3*max(p.x-.265,0.),max(cy-1.030,-.02)+.045,vL.z+.030)),lC);
+ if(cv>0.){float qc=dot(normalize(vec3(sg*cx*12.5,.25,zc)),lC)+.5*smoothstep(-.34,-.04,sg*lC.x)+.12*smoothstep(-.03,0.,cd)+.5*smoothstep(0.,.05,-vL.x);
  fQ=mix(.12+(mix(qc,qb,so)-.12)*4.,fQ,fW);fW=max(fW,cv);}
   // Seen from the sides, the back and in the swim stroke, where that drawn shape no longer applies (lC.z), she is one plain round column from belt to armpit:
   // one crisp line of shade runs the length of her flank and on into the arm, whatever the armpit's stretched mesh does.
   float cb=smoothstep(.62,.76,cy)*(1.-smoothstep(1.12,1.20,cy))*(1.-fW)*(1.-smoothstep(-.05,.20,lC.z));
   if(cb>0.){vec3 nb=normalize(vec3(vL.x/mix(.171,.225,smoothstep(.66,.83,cy)),.55*smoothstep(.98,1.14,cy),(vL.z+.035)/.120));
   fQ=mix(.12+(dot(nb,lC)-.12)*4.,fQ,fW/max(fW+cb,.001));fW+=cb;}
+  // The slope from neck to shoulder, back included: neck on one side of the curve cd, shoulder on the other. Whatever the shapes above leave open is filled from
+  // these two, never from the mesh, whose folds there tore the shade into chips.
+  yk*=1.-fW;if(yk>0.){fQ=mix(mix(nq+.6*smoothstep(-.34,-.04,sg*lC.x)*smoothstep(-.05,.20,lC.z)*(1.-smoothstep(1.165,1.265,cy)),.12+(qb-.12)*4.,so),fQ,fW/max(fW+yk,.001));fW+=yk;}
  {float wl=(1.-smoothstep(.58,.74,cy))*step(p.x,.26);if(wl>0.){float k=fW*(1.-wl);fQ=(fQ*k+girth(vL,lC)*wl)/(k+wl);fW=k+wl;}}
  // Her arms: a plain round limb from shoulder to wrist, lit in flat colour with one crisp edge that runs down its whole length.
  // lA is her key light as seen from each upper arm and forearm; the elbow blends the two.

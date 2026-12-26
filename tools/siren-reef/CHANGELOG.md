@@ -2,6 +2,18 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-26, clean shade on her neck
+
+- On the menu a torn pale chip sat where her neck meets her left shoulder, and from the three-quarter the shadow under her jaw hung down in zigzag drips and ended in a blob at the nape. Her chin now throws one soft, rounded shadow with a crisp edge that rises to the ear, and the shade on the side of her neck runs on into the chest, or thins out to a point as she turns toward the light. The smudge at the back of the shoulder in profile is gone too. Face, shape, colours and every movement are the same.
+- Why it happened: the shadow under the jaw was two shapes laid over each other, one of them measured on the coarse mesh; and on the slope from neck to shoulder no drawn shape applied, so the folds of the mesh showed.
+- How: only drawing, in the skin shader in `siren/model.js`. The shadow is one curve round the neck (`je`), and the slope is filled from the neck and the shoulder's ball (`yk`), back included, never from the mesh. No added mesh.
+- Where to adjust it: `1.220` in `je` is how low the chin's shadow falls, `.100` how fast it rises to the ear. `60.*cn*cn` with `.150` in `cd` is the curve where the shoulder's light begins; it has to stay above the outline of the slope until about `.13` from the middle, or the pale chip returns. Above `1.235` that curve is off, or the underside of the jaw goes light. The `.6` beside `nq` closes the neck's shade together with the chest's. `nq` must not be multiplied by 4 like the rest: it then outweighs the shadow under the jaw.
+- New check: `collar.py index.html old.html`, neck and shoulder slope from all sides, singing and in the stroke, two builds under each other.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3 and 5 at 4/4, level 8 at 3/4; board ends 'dive', 3; 116,498 triangles; hair 1.26 ms; game speed 1.0; `real.py` 12.6 and 11.9 frames a second new, 12.9 and 11.5 old; `cost.py` 114.1 ms a frame new and 113.8 old (within its spread).
+- The show's drawing in lunarlauren/lunarlauren could not be read from this run; compared with `public/playseafoam/art/yunoire.webp`.
+
+Known weak spots: very close up the drawn shadow under the nose has ragged ends from the three-quarter; a small loose patch of shade still shows on her right sleeve at the armpit from exactly the side; the far sleeve's scallops are ragged up close; from straight ahead in the stroke her face points down into the water, so mostly hair shows; a small step is left in the parting just above the point; the shade on the chest closes quickly as she turns toward the light; exactly edge-on the long hair is still a thin ribbon.
+
 ## 2026-12-26, a clean mouth when she sings
 
 - Singing, her mouth was a torn black bar with a ragged edge and square ends, and seen from the water, looking up at her, it was almost empty: a broken black line around pale patches. It is now one clean dark shape between her lips that opens and closes with the song, from every side, above and below. The tiny dash under her chin while singing is gone, and so is the one beside the corner of her closed mouth. At rest lips, seam, nose and profile are the same, and so is every movement.
