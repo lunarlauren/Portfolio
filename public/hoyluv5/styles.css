@@ -848,8 +848,12 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    change restyle all ~1,900 elements of the drawing (2026-12-26 entry). */
 .stage-art { pointer-events: none; }
 
-/* Looping motion (rain, the pulse) pauses while the drawing is off screen. */
-.is-offscreen .site * { animation-play-state: paused !important; }
+/* Motion (rain, the pulse, dependency lines, the tender flow) pauses while the
+   drawing is off screen. Name the animated parts, never ".site *": a selector
+   ending in * makes the on/off-screen switch restyle all ~1,900 elements of
+   the drawing, just as the platform section scrolls in (2026-12-26 entries).
+   Add any new animated part of the drawing here. */
+.is-offscreen .site :is(.dep, .signal-path, .tn-line, .rain line) { animation-play-state: paused !important; }
 
 /* --- Task cards (#cards): one set of six, moved between layouts by script.js.
    data-st sets the status: plan, committed, complete, incomplete (or clash).

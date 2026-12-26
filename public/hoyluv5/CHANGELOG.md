@@ -17,6 +17,37 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-26 · Moving from the journey into the platform section no longer stalls a frame
+Principle: the same as the entry below. Long main-thread tasks (over 50ms)
+drop frames and delay taps (web.dev on long tasks and Interaction to Next
+Paint; general practice, not re-read this run). Keep style invalidation
+narrow: no selectors ending in `*` under a state class. hoylu.com could not
+be fetched this run (the fetch permission prompt went unanswered again), so
+no copy or claim changed. This finishes the one whole-drawing restyle the
+entry below left alone.
+Problem shown: `.is-offscreen .site * { animation-play-state: paused }`
+made every on/off-screen switch of the drawing restyle all ~1,890 of its
+elements. A Chrome trace of a wheel scroll from the handover chapter into
+the platform section and back (CPU slowed 4x, three runs at each size)
+showed two such restyles per crossing, 31-89ms each, and long tasks of
+52-100ms in four of the six runs, right as the platform section scrolls in.
+- styles.css: the rule now names the four animated parts of the drawing,
+  `:is(.dep, .signal-path, .tn-line, .rain line)`, with a comment to add any
+  new one. ?v=v5-93 (styles.css only).
+- Measured, same scroll: no long tasks in any run at 1440x900 or 390x844;
+  no whole-drawing restyles (at 1440 one 328-element restyle of 4-17ms
+  remains). Toggling the class in the page (4x CPU): median about 29ms
+  before, about 7ms after.
+- Checked: the rain, pulse and tender-flow animations still report
+  "running" on screen in their chapter and "paused" once the drawing is off
+  screen. Wheel-scrolled the whole page to the bottom and back to scrollY 0
+  at 1440x900 and 390x844, normal and reduced motion: every drawing scene
+  reached, hero active again at the top, no console errors, page width
+  stayed 1440 / 390. Screenshots of the rain chapter and, after scrolling
+  back up from the platform section, the reporting chapter inspected at
+  both sizes and both motion settings; they render as before. axe-core: no
+  violations at 1440 and 390 (before the change). check-content passes.
+
 ## 2026-12-26 · Chapter changes restyle a quarter of the drawing, so scrolling the journey drops fewer frames
 Principle: a scroll story only holds people if it stays smooth on the
 mid-range phones and tablets field teams use. Main-thread tasks over 50ms are
