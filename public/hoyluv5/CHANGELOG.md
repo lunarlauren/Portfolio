@@ -17,6 +17,32 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-25 · Each "Read the story" link says whose story it opens
+Principle: a link's name should say where it goes, because screen-reader
+users often move through a page by its list of links, out of context (WCAG
+2.2, success criterion 2.4.4 Link purpose (in context) and 2.4.9 Link
+purpose (link only); W3C technique C7, "Using CSS to hide a portion of the
+link text", https://www.w3.org/WAI/WCAG22/Techniques/css/C7). Problem shown:
+ten links on the page were all named "Read the story (opens in a new tab)"
+while opening eight different customer stories (journey chapters 2, 3, 4, 6,
+7 and 8, and the four team cards). In a links list they could not be told
+apart; on a page whose proof is its named customers, that hid the names.
+Cited from the W3C pages as standing guidance; hoylu.com could not be
+fetched this run (fetch permission unanswered), so no copy or claims change.
+- index.html: each "Read the story" link gains hidden text naming the
+  customer, after the visible words so the visible label still starts the
+  name (WCAG 2.5.3): "Read the story from AF Gruppen / AFRY / Chandos
+  Construction / Swinerton / Walbridge / DAVIS Construction / Piquette &
+  Howard Electric / Sweco (opens in a new tab)". Nothing changes on screen.
+  No CSS or JS change, so no ?v= bump.
+- Checked: in Chrome, every link on the page that shares a visible name now
+  shares its destination too (the two AFRY and two DAVIS links each open the
+  same story); Playwright's role query reads the ten new names. Screenshots
+  inspected: chapter 2 at 1440x900 and the trade-partners card at 390x844
+  look as before. Wheel-scrolled the journey forward and back at 1440x900,
+  390x844 and 390x844 with reduced motion: chapters 0-9 all activate both
+  ways, no console errors, no horizontal overflow. check-content passes.
+
 ## 2026-12-25 · Phones: "Why work slipped" names its bars, and the Insights card says "Example data"
 Principle: in scrollytelling the picture has to show what the words claim
 (TRAJECTORY.md principle 4, "Phones first"), and a made-up figure has to be
