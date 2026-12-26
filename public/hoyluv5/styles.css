@@ -1320,6 +1320,25 @@ html { scroll-snap-type: none !important; }
   .show-tabs .tab-text { white-space: nowrap; }
   .show-tabs .tab-sum { white-space: normal; }
 }
+/* V5 · Small laptops and landscape tablets see all four platform tabs (Dec 26
+   2026). At 961-1179px (iPad landscape 1024x768, 1180x820 iPad Air, small
+   laptops) the 220-247px column broke three names in two, tabs ran 124-152px
+   tall, and the list ended 858-880px down when the section heading arrived:
+   "Understand performance" (automatic PPC and Project Insights) sat below
+   the screen. Same fix as from 1180px, a step tighter: a 272px column, names
+   at 16px on one line, so the list ends above the fold. */
+@media (min-width: 961px) and (max-width: 1179px) {
+  .showcase-grid { grid-template-columns: 272px minmax(0, 1fr); }
+  .show-tabs [role="tab"] { gap: 8px; padding: 14px 12px; font-size: 16px; }
+  .show-tabs .tab-text { white-space: nowrap; }
+  .show-tabs .tab-sum { white-space: normal; }
+}
+/* Under 1040px a step smaller again (256px, 15px names), so the panel's
+   heading and links keep the line breaks they had with the old column. */
+@media (min-width: 961px) and (max-width: 1039px) {
+  .showcase-grid { grid-template-columns: 256px minmax(0, 1fr); }
+  .show-tabs [role="tab"] { font-size: 15px; }
+}
 
 /* --- Customer results ------------------------------------------------------ */
 /* Four results: two per row on desktop, so the big figures stay on one line

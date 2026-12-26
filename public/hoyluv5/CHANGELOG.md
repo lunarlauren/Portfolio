@@ -17,6 +17,36 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-26 · Small laptops and landscape tablets see all four platform tabs
+Principle: tabs only work when every tab label can be seen at once (Nielsen
+Norman Group, "Tabs Used Right", https://www.nngroup.com/articles/tabs-used-right/:
+show all tabs, keep labels short and scannable). The 2026-12-25 entries fixed
+this for portrait tablets (701-960px) and desktops from 1180px; the width in
+between was left out. hoylu.com pages could not be fetched this run (fetch
+permission unanswered), so no copy or claims change; this is a measured fix.
+Problem shown: at 961-1179px (iPad landscape 1024x768, iPad Air 1180x820
+held just under, small laptops) the tab column was 220-247px, so
+"Collaborate visually", "Coordinate execution" and "Understand performance"
+each broke over two lines, tabs ran 124-152px tall, and with the section
+heading at the top of the screen the list ended 858-880px down: below the
+fold at 961x700, 1024x768, 1100x800 and 1179x820. The hidden tab is the one
+that holds automatic PPC and Project Insights.
+- styles.css: at 961-1179px the tab column is a fixed 272px with 16px names
+  on one line (256px and 15px under 1040px), the same treatment as from
+  1180px a step tighter. Tabs are 95-97px tall; the list now ends at 690px
+  (961x700), 700px (1024x768), 715px (1100x800) and 723px (1179x820), inside
+  the screen. Phones, portrait tablets and 1180px+ are unchanged. ?v=v5-87.
+- Trade-off: from 961 to about 975px the panel is 36px narrower than before,
+  so "Keep commitments connected" and two "See ..." links take one more line
+  there; from 980px up the panel's line breaks match the old layout.
+- Checked: names on one line with no overflow inside any tab at 961, 1024,
+  1100 and 1179px; screenshots inspected at 1024x768 (tabs 1 and 4),
+  961x700 (tab 3) and 1179x820 (tab 4), all four tabs visible with the panel
+  readable; 1180x820 and 1440x900 measured identical to before. Wheel-
+  scrolled the whole page forward and back at 1440x900, 1024x768 and 390x844
+  (normal and reduced motion): reached the bottom, back at scrollY 0, no
+  console errors, no horizontal overflow. check-content passes.
+
 ## 2026-12-26 · Phones: the stage rail names its stage at a readable size
 Principle: text below about 11px is hard to read on a phone at arm's length
 (Apple Human Interface Guidelines, typography: 11pt is the smallest default
