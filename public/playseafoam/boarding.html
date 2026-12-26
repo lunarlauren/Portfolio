@@ -834,13 +834,8 @@ const loop=n=>{const ms=last?n-last:0;last=n;if(!window.__stop&&ms)watchPace(ms)
 function first(){if(S.level<3&&ships[0]){Object.assign(ships[0],{x:13,z:-66,a:-1.9,wp:null})}}
 function boot(d){d=null;
  if(d&&d.up){for(const k of['hp','salvage','wrecks','level','best','done','up','reefs','placed'])if(d[k]!=null)S[k]=d[k];Q=rules(S.level);if(S.done>=Q.goal)S.done=0;for(const[x,z]of S.placed)addRock(x,z,3.6);if(S.wrecks)stage=6;decorate()}
-<<<<<<< /tmp/b0.html
- restock();first();$('tags').hidden=true;
- $('go').disabled=false;$('go').textContent='Approach the Sunset';document.querySelector('#start .over').hidden=true;requestAnimationFrame(loop)}
-=======
  clearSpot();restock();first();$('tags').hidden=true;
- $('go').disabled=false;$('go').textContent=S.level>1?'Continue level '+S.level:'Start singing';document.querySelector('#start .over').hidden=S.level<2;requestAnimationFrame(loop)}
->>>>>>> public/sirenreef/index.html
+ $('go').disabled=false;$('go').textContent='Approach the Sunset';document.querySelector('#start .over').hidden=true;requestAnimationFrame(loop)}
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(data);
 hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data);
 window.game={clearSpot,addRock,guides,pace,setQ,watchPace,shadow:()=>key.castShadow,pr:()=>PR,idle,faceU,tl,arms,bones,head:()=>headG,sw:v=>{swP=v},cy:v=>{camYaw=v;cy0=null},yaw:()=>camYaw,hair:drawHair,hand:()=>hands[1],cam,look3:(x,y,z,tx,ty,tz)=>{cam.position.set(x,y,z);cam.lookAt(tx,ty,tz);cam.updateMatrixWorld();present()},body,mer,info:()=>JSON.stringify(R.info.render),S,me,TUNE,K,step,draw,rocks,get ships(){return ships},get balls(){return balls},rules,set(L){S.level=L;S.done=0;Q=rules(L);clearSea();S.hp=3;restock();hud()}};
