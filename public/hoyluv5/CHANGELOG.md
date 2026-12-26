@@ -17,6 +17,41 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-26 · Integrations: the demo ask sits beside its words, and the fine print stops contradicting the list
+Principle: keep repeated patterns consistent so readers recognise them (Nielsen
+Norman Group, "Consistency and standards", heuristic 4,
+https://www.nngroup.com/articles/consistency-and-standards/), and cut text
+that repeats or conflicts with the content above it. hoylu.com pages could not
+be fetched this run (fetch permission unanswered), so no new claim; the
+integrations named are unchanged.
+Problem shown: the P6 / Microsoft Project demo panel was meant to match the
+customers panel, words on the left and button on the right (the 2026-12-22
+entry). Adding "How the import works" made the actions too wide for that, so
+on desktop they fell to a row of their own under the words. At 1440x900 the
+panel was 191px tall with its right half empty. Below it, the fine print
+("Schedules and spreadsheets come in by import; reports, maps and files are
+embedded; ...") repeated the four column headings and contradicted one of
+them: Microsoft Office is listed under "File imports", but the line called
+files "embedded".
+- styles.css: from 961px wide the panel's words take the space left beside
+  the button and link, so they sit on the right again. 127px tall at
+  1440x900 and 116px at 1024x768. Below 961px it stacks as before.
+- index.html: the fine print reads "Integrations as listed on hoylu.com.",
+  the same wording as the customers section, followed by "All integrations".
+  The review note stays. ?v=v5-88 on styles.css.
+- The integrations section is 64px shorter at 1440x900, 85px at 1024x768
+  and 41px at 390x844.
+- Checked: panel measured at 1920, 1440, 1280, 1180, 1100, 1024, 961, 960,
+  768, 390 and 320px. Actions sit beside the words from 1024px up and below
+  them from 961px down, with no overflow. A first try overflowed phones
+  (390px page was 518px wide), so the rule only applies from 961px; it was
+  fixed before pushing. Screenshots inspected at 1440x900, 1024x768 and
+  390x844 (reduced motion). Wheel-scrolled the whole page forward and back
+  at 1440x900, 1024x768 and 390x844 (normal and reduced motion): reached the
+  bottom, back at scrollY 0, no console errors, no horizontal overflow.
+  axe-core (run before the change, 1440x900 and 390x844, FAQ open): no
+  violations. check-content passes.
+
 ## 2026-12-26 · Small laptops and landscape tablets see all four platform tabs
 Principle: tabs only work when every tab label can be seen at once (Nielsen
 Norman Group, "Tabs Used Right", https://www.nngroup.com/articles/tabs-used-right/:
