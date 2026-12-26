@@ -17,6 +17,33 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-26 · "Get more from your demo" says who the demo is with
+Principle: uncertainty about what happens after the click is a main reason
+B2B visitors don't request a demo; saying plainly what the demo is (and who
+runs it) next to the ask lowers that anxiety (the 2026-12-21 "Closing CTA
+answers what happens next?" entry; Unbounce, "Why your SaaS demo landing
+page isn't converting", https://unbounce.com/?p=148105).
+Problem shown: the closing panel's hidden review note said demo format
+wasn't published on hoylu.com, so the page never told visitors who they'd be
+talking to. Read this run: https://www.hoylu.com/meet/ (the page every
+"Request a demo" button opens) describes itself as "Schedule a 1:1 demo with
+a Hoylu sales representative!" (its page description). It still states no
+length or follow-up, and the pricing page (https://www.hoylu.com/plans/)
+adds nothing on demos.
+- index.html: under "Get more from your demo", a new lede: "It's a
+  one-to-one demo with a Hoylu sales representative, so you can ask about
+  your own project." with a "How Hoylu describes it ↗" link to /meet/. The
+  review note now says where "one-to-one" comes from and that length and
+  follow-up still need Hoylu's confirmation. No new claims elsewhere.
+- styles.css: .demo-prep .prep-lede (centred, 640px max, muted body text,
+  link in the soft blue). ?v=v5-83. No JS or drawing change.
+- Checked: screenshots inspected of the panel at 1440x900, 768x1024 and
+  390x844 (normal and reduced motion): two lines on desktop, four on phones,
+  link kept on one line, nothing clipped. Wheel-scrolled the whole page
+  forward and back at all four: back at scrollY 0, no console errors, no
+  horizontal overflow. axe-core (WCAG 2.2 AA + best practice) reports no
+  violations at 1440 and 390. check-content passes.
+
 ## 2026-12-26 · Very short phones: chapter words no longer sit on the stage rail or the drawing
 Principle: text laid over a busy picture loses legibility, and on a phone
 the words must win (the reason for the 2026-12-24 "words sit below the

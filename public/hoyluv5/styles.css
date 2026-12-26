@@ -1599,6 +1599,8 @@ body:not(.show-review) .int-groups li { display: block; }
 /* --- Closing: what to bring to the demo (answers "what happens next?") ---------- */
 .demo-prep { width: min(980px, 100%); margin: 40px auto 0; padding-top: 28px; border-top: 1px solid var(--line); text-align: left; }
 .demo-prep h3 { margin: 0 0 16px; color: #fff; font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; text-align: center; }
+.demo-prep .prep-lede { max-width: 640px; margin: -4px auto 22px; color: var(--muted); font-size: 15px; line-height: 1.55; text-align: center; text-wrap: pretty; }   /* says who the demo is with, before what to bring (hoylu.com/meet) */
+.demo-prep .prep-lede a { color: var(--blue-soft); font-weight: 600; white-space: nowrap; text-underline-offset: 3px; }
 .demo-prep ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; counter-reset: prep; }
 .demo-prep li { position: relative; padding-left: 40px; color: var(--muted); font-size: 15px; line-height: 1.55; counter-increment: prep; }
 .demo-prep li::before { content: counter(prep); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 28px; height: 28px; border: 1.5px solid var(--blue-soft); border-radius: 50%; color: var(--blue-soft); font-size: 13px; font-weight: 700; }
