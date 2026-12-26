@@ -15,6 +15,7 @@ body=grp(lambda b:b.startswith('spine') or b.startswith('breast') or b=='root' o
 gH=np.clip(1-body-n1-n2-n3-sum(gU.values())-sum(gF.values())-sum(gS.values())-sum(gC.values()),0,1)
 # ---- where each part goes, in Yunoire's proportions
 Pc=PchipInterpolator
+BUST=[.16,.040,.010,.835]   # evening out around her and up and down, height of the swell, where it sits
 ty=Pc([-1,0,1.25,2.0,2.6,3.25,4.21,4.54,5.03,5.40,5.8],[-.05,.15,.385,.530,.665,.822,1.022,1.088,1.180,1.262,1.351])
 kx=Pc([-1,1.25,2.0,2.6,3.25,4.0,4.5,4.9,5.25,5.8],[.150,.133,.132,.144,.157,.166,.166,.152,.142,.147])
 z0=Pc([-1,1.25,2.0,2.6,3.25,4.25,4.8,5.25,5.8],[.50,.55,.60,.59,.52,.21,.10,.30,.36]); z1=Pc([-1,1.25,2.0,2.6,3.25,4.25,4.8,5.25,5.8],[.02,.022,.028,.032,.036,-.022,-.045,-.046,-.040]); kz=Pc([-1,1.25,2.0,2.6,3.25,4.25,4.8,5.25,5.8],[.14,.146,.128,.142,.166,.150,.148,.138,.140])
@@ -116,6 +117,20 @@ for sd in(1,-1):
     # the wrist: the forearm closes to a rounded end that sits inside the hand, so no cut edge shows (the hand's half is in cut2.py)
     t_=(P-Jm)@Dm; r_=P-Jm-np.outer(t_,Dm); rl=np.linalg.norm(r_,axis=1); wr=np.interp(t_,[.88,.93,.973,.990,1.005,1.03],[.0450,.0402,.0355,.0315,.0225,.010])
     u_=ss(.88,.95,t_)*ss(.4,.7,am)*(rl<.13); dl=r_*((wr/np.maximum(rl,1e-4)-1)*u_)[:,None]; dl=np.where(np.isfinite(dl),dl,0); P+=dl; PB+=dl; PS+=dl
+# the bodice: ribcage and bust as one soft form. Read as a distance from an upright axis over angle and height, evened out until
+# no corner is left, then given one low, rounded swell. Only the front and sides move; neckline, armholes, waist and back stay.
+from scipy.interpolate import griddata
+from scipy.ndimage import gaussian_filter
+YB=np.linspace(.50,1.06,141); TB=np.linspace(0,2.1,106); AX=-.03
+tb=np.arctan2(np.abs(P[:,0]),P[:,2]-AX); rb=np.hypot(P[:,0],P[:,2]-AX); used=np.zeros(N,bool); used[vid(G['body'])]=True
+armw=np.nan_to_num(sum(gU.values())+sum(gF.values())); q_=used&(armw<.35)&(P[:,1]>.46)&(P[:,1]<1.10)&(gH<.3)&(rb>.05)
+gt,gy=np.meshgrid(TB,YB,indexing='ij'); src_=np.stack([tb[q_],P[q_,1]],1); RB=griddata(src_,rb[q_],(gt,gy),'linear'); RB=np.where(np.isfinite(RB),RB,griddata(src_,rb[q_],(gt,gy),'nearest'))
+RB=gaussian_filter(RB,(BUST[0]/.02,BUST[1]/.004),mode=('mirror','nearest'))
+RB+=BUST[2]*np.exp(-((gt-.72)/.40)**2-((gy-BUST[3])/np.where(gy<BUST[3],.070,.105))**2)
+from scipy.interpolate import RegularGridInterpolator
+rt=RegularGridInterpolator((TB,YB),RB,bounds_error=False,fill_value=None)(np.stack([np.clip(np.nan_to_num(tb),0,2.1),np.clip(P[:,1],.50,1.06)],1))
+wb=q_*ss(.58,.68,P[:,1])*ss(1.03,.94,P[:,1])*ss(1.95,1.45,tb)*ss(.35,.05,armw); kb=np.where(wb>0,(rt/np.maximum(rb,1e-4)-1)*wb,0)
+dl=np.stack([P[:,0]*kb,0*kb,(P[:,2]-AX)*kb],1); P=P+dl; PB=PB+dl; PS=PS+dl
 if __name__=='__main__':
     tA=((np.abs(P[:,0])-Jt[0])*D[0]+(P[:,1]-Jt[1])*D[1])
     isarm=(gU['.L']+gU['.R']+gF['.L']+gF['.R'])>.5

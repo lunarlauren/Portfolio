@@ -2,6 +2,17 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-25, bodice
+
+- Her chest ended in a hard, pointed corner in profile and at three-quarter, and the shade on the suit broke into separate chips below the neckline. The bodice is now one soft, rounded form that runs into the waist, and the split between light and shade that starts at her neck runs on down it to the belt in one line, as in the show's drawing.
+- How: `upper.py` evens out ribcage and bust as one surface; vertices, faces and bone weights are the same. In `model.js` the bodice shades as a round column as wide as she is.
+- Where to adjust it: `BUST` at the top of `hands/upper.py` (evening out around her, up and down, height of the swell, where it sits). `WAIST` in `siren/model.js` is how far in the shade lies at the belt, `hw` her half width at each height (change it if the torso changes), `cap` how the strip runs out toward the armpit: a hard limit there gives the shade a square top seen from just right of front.
+- New checks: `bod.py`, the bodice from all sides, at rest, singing and swimming; `sing.py`, the bodice from ten angles in a row, to see that the shade stays one strip.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3 and 5 at 4/4 (level 8 at 3/4 and 2/4 in two runs; it varies by luck); board ends 'dive', 3; same mesh, about 115,300 triangles, hair 1.5 ms, game speed 1.0, 12.0 frames a second new and 11.6 old without a graphics chip, three alternating runs.
+- Looked at and left alone: the show's hair is far wider, but Lauren asked for a straight column (see "long hair and tail fins" below).
+
+Known weak spots: seen from the front three-quarter and the side the long hair's ends can still part into a few narrow points; in the swim stroke the front hair reads as a ribbed helmet from ahead; singing, seen from the front, a small ragged bit of shade can show at the neckline by her left armpit; a hairline of shade can still show at her right armpit on the menu, and the outline of the shoulder is slightly angular up close; the inside of a tightly bent elbow has a small notch; the front edge of the long hair is a straight line in profile; a faint change of tone can show across the hips and at the belt very close up.
+
 ## 2026-12-25, scales, and one line from hip to tail
 
 - Her tail, the largest thing in view while she swims, was one blank pink tube, and at the hips the torso ended in a visible cut edge that stood off it. The tail now carries rows of drawn scales: one crisp crescent of shade under each, large at the thighs, smaller toward the fins, fading in below the hips. Hips and tail are one smooth outline, and light and shade run on across the joint.
