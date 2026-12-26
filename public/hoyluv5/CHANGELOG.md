@@ -17,6 +17,30 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-26 · Phones: the stage rail names its stage at a readable size
+Principle: text below about 11px is hard to read on a phone at arm's length
+(Apple Human Interface Guidelines, typography: 11pt is the smallest default
+size it lists); the page's own chapter eyebrows already use 11px. hoylu.com
+pages could not be fetched this run (fetch permission unanswered), so no new
+claim or copy; this is a measured fix.
+Problem shown: a font-size sweep of every visible text node at 390x844 found
+the stage rail above the drawing was the smallest text on the page: the
+current stage's name (and "Pre-design" / "Client handover" in the hero) was
+9px. It is the one cue that tells a phone reader where the story is.
+- styles.css: on screens up to 960px wide the rail's name is 11px (letter
+  spacing .04em). On screens up to 480px "Client handover" ends under its
+  dot instead of centring on it, because at 11px a centred label ran 8px off
+  a 320px screen and 2px off a 360px one; now it ends 24-29px inside at
+  320-390px. Desktop and tablet-landscape rails are unchanged. ?v=v5-86.
+- Checked: label boxes measured at 320x640, 360x740, 375x667, 390x844,
+  430x932, 844x390 and 768x1024 in every stage: all inside the screen, and
+  their bottom edge stays 3px above the drawing. Screenshots of the rail at
+  390x844 (normal and reduced motion) and 375x667 inspected in the hero,
+  construction and handover stages. Wheel-scrolled the whole page forward and
+  back at 1440x900, 390x844 (normal and reduced motion) and 375x667: back at
+  scrollY 0, no console errors, no horizontal overflow. axe-core: no
+  violations at 1440x900 or 390x844. check-content passes.
+
 ## 2026-12-26 · The closing drawing appears as it scrolls in, not after a blank band
 Principle: large empty bands mid-page read as the end of the page, so people
 stop scrolling before the content below ("false floor" / illusion of

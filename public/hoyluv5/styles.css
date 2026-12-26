@@ -2048,3 +2048,20 @@ body:not(.show-review) .int-groups li { display: block; }
 @media (max-width: 600px) and (min-height: 501px) {
   .j-cta-actions a[href="#platform"] { display: none; }
 }
+
+/* V5 · Phones: the stage rail's names are readable (Dec 26 2026). On phones
+   the rail above the drawing names only the current stage (and the first and
+   last in the hero), and that name was set at 9px, the smallest text on the
+   page and under the 11px floor Apple's guidelines give for legible text;
+   chapter eyebrows below it are already 11px. The name is now 11px. It stays
+   centred under its dot; the first and last names, which spill past the row's
+   ends on narrow phones, are held inside the screen. */
+@media (max-width: 960px) {
+  .lc-rail[data-phase="pre"] li[data-p="pre"], .lc-rail[data-phase="schem"] li[data-p="schem"],
+  .lc-rail[data-phase="detail"] li[data-p="detail"], .lc-rail[data-phase="build"] li[data-p="build"],
+  .lc-rail[data-phase="hand"] li[data-p="hand"],
+  .lc-rail[data-phase="all"] li:is(:first-child, :last-child) { font-size: 11px; letter-spacing: .04em; }
+}
+@media (max-width: 480px) {
+  .lc-rail li:last-child { justify-content: flex-end; }   /* "Client handover" ends under its dot instead of running off a 320-375px screen */
+}
