@@ -8,7 +8,7 @@ src+='''
     pg.evaluate("()=>{game.S.mode='play';game.rocks.forEach(r=>r.g.visible=false);Object.assign(game.me,{x:60,z:-60});for(const s of game.ships){s.x=-90;s.z=90}for(let i=0;i<120;i++){game.step(.0333);game.draw(.0333)}}")
     pg.add_style_tag(content='#start,#hud,#vig,#tags,#mark,#ban{display:none!important}')
     pg.screenshot(path='v.png');o.paste(Image.open('v.png'),(4*390,0))
-    pg.set_viewport_size({'width':390,'height':350})
+    pg.set_viewport_size({'width':390,'height':350});pg.wait_for_timeout(500)
     for r in range(2):
         for n in range(8):
             pg.evaluate("([r,n])=>{for(let i=0;i<9;i++){game.step(.0333);game.draw(.0333)}const p=game.mer.position,a=game.mer.rotation.y+(r?1.57:.2),d=5.2;game.look3(p.x+Math.sin(a)*d,p.y+(r?.4:1.9),p.z+Math.cos(a)*d,p.x,p.y+(r?-.6:.4),p.z)}",[r,n]);pg.screenshot(path='v.png');o.paste(Image.open('v.png'),(n*390,780+r*350))

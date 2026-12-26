@@ -375,6 +375,35 @@ r("backM=new T.Matrix4(),hW=new T.Vector3();","backM=new T.Matrix4(),hW=new T.Ve
 # WT: the curve at 64 steps down the hair, worked out once a frame. Looked up per point, counted along the hair up to where the point really lies (cut included): taken per panel, the ends come apart into a fringe
 r("if(wr>0){skull(w.g+q","{const v=s*kv+cut*kc;if(v>11){const i=v|0,e=WT[i]+(WT[i+1]-WT[i])*(v-i);X_+=zx*e;Y_+=zy*e;Z_+=zz*e}}if(wr>0){skull(w.g+q")
 
+# ---- long hair ends, one surface: from the shoulders down every panel reads its points from one table (hsP), worked out once a frame. ----
+# Each panel used to work out the sheet for itself, with its own sway, curve and straight extension, so the edges never quite met: splinters, nicks and dog-ears at the tip.
+# Row: half a hair length each. Column: the guide strands. FIT: how far a row is pulled onto one plain curve across her back. LEAF: how much the sheet draws in toward the tip
+r("hem=g=>.965-.0036*(g-5)*(g-5)+.016*Math.cos((g-4.4)*1.75),","hem=g=>.975-HEM*(g-5)*(g-5),")
+r("const P=hp,L_={g:0},hE=new T.Vector3(),hF=new T.Vector3();",r"""const hE=new T.Vector3(),hF=new T.Vector3();{const L={g:0},D=HG*(HG*HG-1)/12,m2=(HG*HG-1)/12;let q2=0;for(let g=0;g<HG;g++){const y=(g-5)*(g-5)-m2;q2+=y*y}
+  for(let i=2;i<hsR;i++){const s=i/2,v=s/(HM-1),o=i*HG*3,k=FIT*ease((v-.16)/.40);let ax_=0,ay_=0,az_=0,bx=0,by=0,bz=0,cx=0,cy=0,cz=0;
+   for(let g=0;g<HG;g++){L.g=Math.min(g,HG-1.001);at0(L,s,hE);const j=o+g*3,x=g-5,y=x*x-m2;hsP[j]=hE.x;hsP[j+1]=hE.y;hsP[j+2]=hE.z;ax_+=hE.x;ay_+=hE.y;az_+=hE.z;bx+=hE.x*x;by+=hE.y*x;bz+=hE.z*x;cx+=hE.x*y;cy+=hE.y*y;cz+=hE.z*y}
+   ax_/=HG;ay_/=HG;az_/=HG;bx/=D;by/=D;bz/=D;cx/=q2;cy/=q2;cz/=q2;
+   hC.set(ax_-hsM.x,ay_-hsM.y,az_-hsM.z);if(i<3)hC.setFromMatrixColumn(headM,1).negate();hsM.set(ax_,ay_,az_);hC.normalize();hT.set(bx,by,bz);hT.addScaledVector(hC,-hT.dot(hC)).normalize();hB.crossVectors(hT,hC);
+   if(i<3)hF.subVectors(hsM,ax);if(hB.dot(hF)<0)hB.negate();hF.copy(hB);hsN[i*3]=hB.x;hsN[i*3+1]=hB.y;hsN[i*3+2]=hB.z;hsT[i*3]=hT.x;hsT[i*3+1]=hT.y;hsT[i*3+2]=hT.z;
+   const sw=(Math.sin(v*4.6-t*1.05)*.150+Math.sin(v*2.4-t*.62)*.060)*v*(.55+.45*fz),vp=Math.pow(v,1.1)*fz,e=WT[Math.min(79,Math.round(v*64))];
+   for(let g=0;g<HG;g++){const j=o+g*3,x=g-5,y=x*x-m2,n=(Math.sin(v*6-t*1.35+1.9+x*SPAN)*.095+Math.sin(v*10.5-t*2+3.5+x*SPAN)*.030)*vp,u_=(.026+.042*Math.sin(v*5.4-t*1.2+1.7+x*SPAN))*v*fz;
+    hsP[j]+=(ax_+bx*x+cx*y-hsP[j])*k+hT.x*n+hB.x*u_+hW.x*sw+hZ.x*e;hsP[j+1]+=(ay_+by*x+cy*y-hsP[j+1])*k+hT.y*n+hB.y*u_+hW.y*sw+hZ.y*e;hsP[j+2]+=(az_+bz*x+cz*y-hsP[j+2])*k+hT.z*n+hB.z*u_+hW.z*sw+hZ.z*e}}}
+ const P=hp,L_={g:0};""")
+r("const WAVE=[","const FIT=.9,LEAF=.20,HEM=.0022,SPAN=.10,WAVE=[")
+r("const hP=new T.Vector3(),hQ","const hsR=2*HM-1,hsP=new Float64Array(hsR*HG*3),hsN=new Float64Array(hsR*3),hsT=new Float64Array(hsR*3),hsM=new T.Vector3();const hP=new T.Vector3(),hQ")
+# rows that lie wholly in the sheet need nothing of their own
+r("u=v_*(.52+.48*v_),s=u*S;at0(w.c||","u=v_*(.52+.48*v_),s=u*S,ws=ease((u-.13)/.24),ke=ease((u-.50)/.50)*(HM-1),lay_=w.lay*(.30+.70*ease((s-.3)/1.9))*(1-.6*ke/(HM-1));let hw=0,ct=1,st_=0,wr=0,wd=0,of=0;if(ws<1){at0(w.c||")
+i=s.index("const ws=ease((u-.13)/.24),fw=1-.45");j=s.index("for(let j=0;j<WR;j++){const top=j<WC,q=",i)
+s=s[:i]+"""const fw=fz,tw=u*(.46*Math.sin(t*1.15+w.g*.42-u*4.2)+.16*Math.sin(t*2.1-u*7+w.g*.8))*fw;ct=Math.cos(tw);st_=Math.sin(tw);drift(hA,w.g,u,fw,(Math.sin(u*4.6-t*1.05)*.150+Math.sin(u*2.4-t*.62)*.060)*u*(.55+.45*fw)).addScaledVector(hO,lay_);
+   wr=1-ease((s-.6)/2.1);of=mix(-.004,.004+w.lay*.20,ease(s/.55))+w.lay*.45*ease((s-.8)/1.6);wd=hw*Math.min(1,.70+u*1.6)}
+   """+s[j:]
+r("let hw=hN.length()","hw=hN.length()")
+r("cut=ke*w.h[top?j:WR-1-j];","c_=top?j:WR-1-j,cut=ke*w.h[c_];")
+i=s.index("let X_=0,Y_=0,Z_=0;if(ws<1){");j=s.index("if(wr>0){skull(w.g+q",i)
+s=s[:i]+"""let X_=0,Y_=0,Z_=0;if(ws<1){X_=hA.x+hN.x*X+hO.x*Y;Y_=hA.y+hN.y*X+hO.y*Y;Z_=hA.z+hN.z*X+hO.z*Y}
+    if(ws>0){const y=clamp((s+cut)*2,2,hsR-1.001),i=y|0,f=y-i,v=y/2/(HM-1),e=(w.g+q*1.36-5)*(1-LEAF*ease((v-.62)/.36)),a=clamp(e+5,0,HG-1.001),g=a|0,h=a-g,A=(i*HG+g)*3,B=A+HG*3,m0=(1-f)*(1-h),m1=(1-f)*h,m2=f*(1-h),m3=f*h,m=(e+5-a)*(.09+.01*v),o=lay_+(top?.0055:-.0055),n=i*3;
+     X_+=(hsP[A]*m0+hsP[A+3]*m1+hsP[B]*m2+hsP[B+3]*m3+hsT[n]*m+hsN[n]*o-X_)*ws;Y_+=(hsP[A+1]*m0+hsP[A+4]*m1+hsP[B+1]*m2+hsP[B+4]*m3+hsT[n+1]*m+hsN[n+1]*o-Y_)*ws;Z_+=(hsP[A+2]*m0+hsP[A+5]*m1+hsP[B+2]*m2+hsP[B+5]*m3+hsT[n+2]*m+hsN[n+2]*o-Z_)*ws}"""+s[j:]
+
 open('gfx.js','w').write(s)
 g=open('g_v6.py').read()
 def q(a,b):

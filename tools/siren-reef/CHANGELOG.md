@@ -2,6 +2,18 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-26, long hair ends in one soft, whole edge
+
+- The ends of her long hair still came apart: splinters and a notch at the tip in the close view on the menu, a nibbled edge and dog-eared corners from behind, stray thin strings from the three-quarter under water. The hair now runs out in one smooth line to a broad, soft end, from every side, treading water, swimming, singing and diving. Length, colour, partings, the S from the side and the hair on her head are the same.
+- Why it happened: eleven overlapping panels each worked out the sheet for themselves, with their own sway, their own curve across and a straight extension at the end, so their edges never quite met.
+- How: the sheet is worked out once a frame in one table (`hsP`: a row every half length of hair, a column per guide strand), and every panel reads its points from it. Each row is pulled onto one plain curve across her back. No added mesh, and the hair physics are untouched.
+- Where to adjust it: "long hair ends, one surface" at the end of the `gfx.js` part of `mod.py`. `LEAF` is how much the sheet draws in toward the end (`.38` is a long thin point, too narrow), `HEM` how much shorter the sides are, `FIT` how plain the curve across is, `SPAN` how much the sway differs from side to side (the old `.34` to `.7` folded the sheet into corners). The outward side of the sheet starts from her head's own "down" (`headM`); started from the world's "down" it flips while she lies flat, and the hair goes dark for part of the stroke. These replace `hem` and `drift` from the older "ends of the long hair" entry for everything below the shoulders.
+- New checks: `stroll.py [page.html]`, long hair from four sides over one stroke; `pts.py`, whether any point of the hair breaks in 2,400 frames of hard steering at four frame rates (0). `tread.py` now waits after resizing: its first small picture could come out blank teal, in old builds too.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3 and 5 at 4/4, level 8 at 3/4; board ends 'dive', 3; 116,502 triangles; hair 1.10 ms new and 1.11 old (`hc.py`); game speed 1.0; `cost.py` 131.1 and 130.3 ms a frame new, 130.4 and 130.9 old; `real.py`, eight alternating runs, 10.9 frames a second new and 11.1 old on average (single runs spread from 9.8 to 12.2, so level). `stress.py` 0.32, 0.82, 0.32 and 0.36: it measures only the physics, which did not change.
+- The show's drawing in lunarlauren/lunarlauren could not be read from this run; compared with `public/playseafoam/art/yunoire.webp`.
+
+Known weak spots: from straight ahead in the swim stroke the crown still reads as ribbed; the shade line down the side of her hips has small steps in it, in view on the menu; singing, a tiny dark dash shows under her chin when seen from level or below; exactly edge-on the long hair is still a thin ribbon; the shade on the chest closes quickly as she turns toward the light; a small chip can show at the armpit where sleeve and bodice meet.
+
 ## 2026-12-26, sloping, rounded shoulders
 
 - Her shoulders ran out level from the neck and dropped off at a corner, square like a coat hanger, and their outline was a row of straight pieces, in plain view on the menu. They now fall in one soft slope from neck to arm with a round turn at the end, so she reads as slimmer and her neck as longer. A loose chip of shade on the outer edge of her left shoulder is down to a hairline. Arms, sleeves, neckline, chest and every movement are the same.
