@@ -2,6 +2,18 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-26, one line of shade from bodice to tail
+
+- The line between light and shade down her side broke in two places, in view on the menu: it jumped sideways with a loose patch at the pearl belt, and again, with a notch or a stray chip, where the suit ends on the tail. It now runs as one clean line from the ribs over the hips into the scales, treading water, singing and swimming. The faint darker rim along hips and tail is gone, so they are the same flat pink as the bodice. Shape, scales, belt, colours and every movement are the same.
+- Why it happened: bodice, hips and tail are three meshes that overlap, and each worked out its light from its own surface.
+- How: all three ask one formula how far a point is turned to the light (`GIRTH`, "one line of shade from bodice" at the end of the `gfx.js` part of `mod.py`). At the top it is the bodice's round column, at the bottom the tail's own section and direction. No added mesh.
+- Where to adjust it: `low_` is where the hips hand over to the tail; over a shorter stretch than `-.52` to `.25` the line gets an S-bend on the menu. The last line of `girth` must keep the bodice's column (`WAIST`), or a bump of shade shows at the ribs when she sings. The body turns a little against the tail, so points are measured along the tail's own axes (`tX`, `tZ`). `bodyL` sets the light on whichever part is drawn first; set by one part only, the others are a picture behind.
+- New check: `hip.py index.html old.html`, where bodice, hips and tail meet, from nine views, two builds under each other.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3 and 5 at 4/4 on the final build, level 8 at 1/4 (it went from 1/4 to 4/4 between runs). One earlier run lost a ship on level 5; `t3seed.py` gives the same result in the old and new build for all six seeds, 4/4 each, so that was luck. Board ends 'dive', 3; 116,592 triangles; hair 1.14 ms; game speed 1.0; `real.py` 11.1 and 11.5 frames a second new, 11.3 and 10.6 old; `cost.py` 130.6 ms a frame new and 133.5 old (level).
+- The show's drawing in lunarlauren/lunarlauren could not be read from this run; compared with `public/playseafoam/art/yunoire.webp`.
+
+Known weak spots: from straight ahead in the swim stroke the crown still reads as ribbed; singing, a tiny dark dash shows under her chin when seen from level or below; the shade on the chest closes quickly as she turns toward the light, and from one angle while singing a small chip shows at the waist; a pixel-wide step can still show very close up where the tail comes out of the suit; exactly edge-on the long hair is still a thin ribbon; a small chip can show at the armpit where sleeve and bodice meet.
+
 ## 2026-12-26, long hair ends in one soft, whole edge
 
 - The ends of her long hair still came apart: splinters and a notch at the tip in the close view on the menu, a nibbled edge and dog-eared corners from behind, stray thin strings from the three-quarter under water. The hair now runs out in one smooth line to a broad, soft end, from every side, treading water, swimming, singing and diving. Length, colour, partings, the S from the side and the hair on her head are the same.

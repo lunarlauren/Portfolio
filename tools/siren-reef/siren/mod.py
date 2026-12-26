@@ -404,6 +404,39 @@ s=s[:i]+"""let X_=0,Y_=0,Z_=0;if(ws<1){X_=hA.x+hN.x*X+hO.x*Y;Y_=hA.y+hN.y*X+hO.y
     if(ws>0){const y=clamp((s+cut)*2,2,hsR-1.001),i=y|0,f=y-i,v=y/2/(HM-1),e=(w.g+q*1.36-5)*(1-LEAF*ease((v-.62)/.36)),a=clamp(e+5,0,HG-1.001),g=a|0,h=a-g,A=(i*HG+g)*3,B=A+HG*3,m0=(1-f)*(1-h),m1=(1-f)*h,m2=f*(1-h),m3=f*h,m=(e+5-a)*(.09+.01*v),o=lay_+(top?.0055:-.0055),n=i*3;
      X_+=(hsP[A]*m0+hsP[A+3]*m1+hsP[B]*m2+hsP[B+3]*m3+hsT[n]*m+hsN[n]*o-X_)*ws;Y_+=(hsP[A+1]*m0+hsP[A+4]*m1+hsP[B+1]*m2+hsP[B+4]*m3+hsT[n+1]*m+hsN[n+1]*o-Y_)*ws;Z_+=(hsP[A+2]*m0+hsP[A+5]*m1+hsP[B+2]*m2+hsP[B+5]*m3+hsT[n+2]*m+hsN[n+2]*o-Z_)*ws}"""+s[j:]
 
+# ---- one line of shade from bodice over the hips into the tail. Bodice, hips and tail are three meshes, each with its own light, and at the belt and at the lower edge of the suit the shade jumped sideways in a step ----
+# girth: how far a point of her waist or hips is turned to the light, from one plain column (GA half as wide, GB half as deep, GC its middle, front to back) that takes over the tail's own section and
+# direction (tX, tZ: the ring of the tail that lies under the edge of the suit) on the way down. lB is her key light as seen from her hips, lC from her chest
+# round_: the same for a point given by where it lies round her (x: side, y: front) and how high (y), which is all the tail needs
+GIRTH=r"""uniform vec3 lB,tX,tZ;float low_(float y){return smoothstep(-.52,.25,-y);}
+ float round_(vec2 q,float y,vec3 lc){float w=low_(y);vec3 n=q.x*mix(vec3(1.,0.,0.),tX,w)+q.y*mix(1.,1.54,w)*mix(vec3(0.,0.,1.),tZ,w);
+ return .12+(dot(normalize(n),normalize(mix(lB,lc,smoothstep(.36,.62,y))))-.12)*4.;}
+ float girth(vec3 p,vec3 lc){float k=smoothstep(-.05,.55,p.y),w=low_(p.y),
+ GA=mix(.307,.158,smoothstep(-.02,.47,p.y))+.013*smoothstep(.52,.66,p.y),GB=mix(.200,.120,k),GC=mix(-.012,-.035,k);
+ vec2 d=vec2(p.x,p.z-GC),q=vec2(dot(d,mix(vec2(1.,0.),tX.xz,w))/GA,dot(d,mix(vec2(0.,1.),tZ.xz,w))/GB);
+ // above the belt: the same plain round column as the bodice over it (WAIST in model.js), told from how far to the side a point lies
+ float s=clamp(p.x/GA,-.985,.985);return round_(mix(q,vec2(s*.9,sqrt(1.-s*s)*clamp((p.z+.045)/.045,-1.,1.)),k),p.y,lc);}
+"""
+r("const hipB={value:new T.Vector3()};","const hipB={value:new T.Vector3()},hipL={lB:{value:new T.Vector3(-.5,.6,.62)},tX:{value:new T.Vector3(1,0,0)},tZ:{value:new T.Vector3(0,0,1)}},GIRTH=`"+GIRTH+"`;")
+r("sing:faceU.sing,hipB});","sing:faceU.sing,hipB,lC:faceU.lC},hipL);")
+r("q.fragmentShader='varying vec3 vL;uniform float blink,sing;","q.fragmentShader='varying vec3 vL;uniform vec3 lC;'+GIRTH+'uniform float blink,sing;")
+r("if(vL.y<-.335)discard;","if(vL.y<-.335)discard;fQ=girth(vL,lC);fW=1.;fR=0.;")
+r("lA:faceU.lA,rb:faceU.rb});q.fragmentShader='varying vec3 vL,vM;uniform vec3 lH,lC,lA[4];","lA:faceU.lA,rb:faceU.rb},hipL);q.fragmentShader='varying vec3 vL,vM;uniform vec3 lH,lC,lA[4];'+GIRTH+'")
+r(" // Her arms: a plain round limb from"," {float wl=(1.-smoothstep(.58,.74,cy))*step(p.x,.26);if(wl>0.){float k=fW*(1.-wl);fQ=(fQ*k+girth(vL,lC)*wl)/(k+wl);fW=k+wl;}}\n // Her arms: a plain round limb from")
+r("bodyM.castShadow=true;","bodyM.castShadow=true;const bodyL=(r_,s_,c_)=>{const K=hipL.lB.value.set(-.50,.60,.62).transformDirection(c_.matrixWorld);faceU.lC.value.copy(K).transformDirection(tMb.copy(chestG.matrixWorld).invert());K.transformDirection(tMb.copy(body.matrixWorld).invert())};bodyM.onBeforeRender=bodyL;")
+r("const hipB={","const tMb=new T.Matrix4(),hipB={")
+# whichever of the three is drawn first sets the light for this very picture (set by one of them only, the others would be a picture behind)
+r("faceU.lC.value.transformDirection(iM.copy(chestG.matrixWorld).invert());","bodyL(r_,s_,cam_);")
+r("tail=sheet(TR,28,null,C.tail,mer);","tail=sheet(TR,28,null,C.tail,mer);tail.onBeforeRender=bodyL;")
+# first and last point of each ring are the same place: one light for both, or the crisp edge breaks along the middle of her tail
+r(" fluke.position.set(0,0,0);"," {const n=tail.geometry.attributes.normal.array;for(let i=0;i<=TR;i++){const a=i*87,b=a+84;for(let k=0;k<3;k++)n[a+k]=n[b+k]=n[a+k]+n[b+k]}}\n fluke.position.set(0,0,0);")
+r(".applyMatrix4(tM.copy(body.matrixWorld).invert());hipB.value.z+=.01}",".applyMatrix4(tM.copy(body.matrixWorld).invert());hipB.value.z+=.01;const e=rings[5];hipL.tX.value.set(e[3],e[4],e[5]).transformDirection(M).transformDirection(tM);hipL.tZ.value.set(-e[6],-e[7],-e[8]).transformDirection(M).transformDirection(tM)}")
+# her tail in the same flat colour with the same crisp edge, and no darker rim, so nothing changes at the edge of the suit
+r("float w=fwidth(p.y)*.7+.001,k=floor(p.y*2.)","""float w=fwidth(p.y)*.7+.001;fR=0.;fW=1.;fQ=.12+(dot(normalize(vNormal)*(gl_FrontFacing?1.:-1.),vec3(-.50,.60,.62))-.12)*4.;
+ // where it comes out of the suit it takes the suit's own light, and hands over to its own shape further down
+ if(vT.y<.62)fQ=mix(round_(vec2(-sin(vT.x*6.28319),cos(vT.x*6.28319)),-.03-1.54*vT.y,lB),fQ,smoothstep(.22,.62,vT.y));float k=floor(p.y*2.)""")
+r("const SCALES=q=>{q.vertexShader='varying vec2 vT;\\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\\nvT=uv;');q.fragmentShader='varying vec2 vT;\\n'","const SCALES=q=>{Object.assign(q.uniforms,hipL);q.vertexShader='varying vec2 vT;\\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\\nvT=uv;');q.fragmentShader='varying vec2 vT;\\n'+GIRTH")
+
 open('gfx.js','w').write(s)
 g=open('g_v6.py').read()
 def q(a,b):

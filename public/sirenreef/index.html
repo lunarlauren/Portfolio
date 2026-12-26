@@ -254,8 +254,10 @@ const WEB=q=>{q.vertexShader='varying vec2 vT;\n'+q.vertexShader.replace('#inclu
  float m=1.-smoothstep(-w,w,y-FPT.x-FPT.y*k*k);
  float t=.040*(1.-smoothstep(.45,.93,y)),wx=fwidth(x)+.002;m=max(m,(1.-smoothstep(t-wx*.7,t+wx*.7,f))*step(.5,e)*min(1.,t/wx*1.4));
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.957,.69,.878),m);}`)};
-const SCALES=q=>{q.vertexShader='varying vec2 vT;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvT=uv;');q.fragmentShader='varying vec2 vT;\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
- {const float SC=11.,SL=1.2,SK=.15;vec2 p=vec2(vT.x*SC,vT.y*SC/SL);float w=fwidth(p.y)*.7+.001,k=floor(p.y*2.),f=p.y-k*.5,x=fract(p.x+.5*mod(k,2.))-.5,x2=.5-abs(x),s1=SK*clamp((k-3.)/4.,0.,1.),s2=SK*clamp((k-4.)/4.,0.,1.);
+const SCALES=q=>{Object.assign(q.uniforms,hipL);q.vertexShader='varying vec2 vT;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvT=uv;');q.fragmentShader='varying vec2 vT;\n'+GIRTH+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ {const float SC=11.,SL=1.2,SK=.15;vec2 p=vec2(vT.x*SC,vT.y*SC/SL);float w=fwidth(p.y)*.7+.001;fR=0.;fW=1.;fQ=.12+(dot(normalize(vNormal)*(gl_FrontFacing?1.:-1.),vec3(-.50,.60,.62))-.12)*4.;
+ // where it comes out of the suit it takes the suit's own light, and hands over to its own shape further down
+ if(vT.y<.62)fQ=mix(round_(vec2(-sin(vT.x*6.28319),cos(vT.x*6.28319)),-.03-1.54*vT.y,lB),fQ,smoothstep(.22,.62,vT.y));float k=floor(p.y*2.),f=p.y-k*.5,x=fract(p.x+.5*mod(k,2.))-.5,x2=.5-abs(x),s1=SK*clamp((k-3.)/4.,0.,1.),s2=SK*clamp((k-4.)/4.,0.,1.);
  // in a crescent: past the rim of the scale above, but not past the same rim moved down by SK
  float a=length(vec2(x,f)),b=length(vec2(x,f-s1)),c=length(vec2(x2,f+.5)),d=length(vec2(x2,f+.5-s2));
  float m=max(step(.001,s1)*smoothstep(.5-w,.5+w,a)*(1.-smoothstep(.5-w,.5+w,b)),step(.001,s2)*smoothstep(.5-w,.5+w,c)*(1.-smoothstep(.5-w,.5+w,d)));
@@ -317,13 +319,21 @@ bones[6].position.set(...SPINE);bones[6].add(chestG);chestG.position.set(-SPINE[
 // The suit is painted on in the shader, so its scalloped edge and ink line stay crisp at any size
 // Her face, drawn in the shader: half-moon eyes under a flat lid (black, slim yellow iris, slit pupil), strong brows, a quiet mouth line
 const faceU={lH:{value:new T.Vector3(-.5,.6,.62)},lC:{value:new T.Vector3(-.5,.6,.62)},blink:{value:0},gaze:{value:new T.Vector2()},sing:{value:0},rb:{value:0},lA:{value:[0,1,2,3].map(()=>new T.Vector3(-.5,.6,.62))}};
-const hipB={value:new T.Vector3()};
-const suitM=flat(0xffffff,'vec3(.70,.76,.93)',{},q=>{Object.assign(q.uniforms,{blink:faceU.blink,gaze:faceU.gaze,sing:faceU.sing,hipB});q.vertexShader='varying vec3 vL;uniform vec3 hipB;\n'+q.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n{float h=clamp((-.02-position.y)/.31,0.,1.);objectNormal=mix(objectNormal,normalize(vec3(position.x,0.,(position.z+.01)*2.)),h*h*(3.-2.*h));objectNormal.y+=3.2*sqrt(h)*dot(hipB.xz,objectNormal.xz);}').replace('#include <begin_vertex>','#include <begin_vertex>\nvL=position;{float h=max(0.,-.02-position.y)/.34;transformed.xz+=hipB.xz*h*sqrt(h);}');q.fragmentShader='varying vec3 vL;uniform float blink,sing;uniform vec2 gaze;float seg(vec2 p,vec2 a,vec2 b,float r0,float r1){vec2 d=b-a;float h=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*h)-mix(r0,r1,h);}\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+const tMb=new T.Matrix4(),hipB={value:new T.Vector3()},hipL={lB:{value:new T.Vector3(-.5,.6,.62)},tX:{value:new T.Vector3(1,0,0)},tZ:{value:new T.Vector3(0,0,1)}},GIRTH=`uniform vec3 lB,tX,tZ;float low_(float y){return smoothstep(-.52,.25,-y);}
+ float round_(vec2 q,float y,vec3 lc){float w=low_(y);vec3 n=q.x*mix(vec3(1.,0.,0.),tX,w)+q.y*mix(1.,1.54,w)*mix(vec3(0.,0.,1.),tZ,w);
+ return .12+(dot(normalize(n),normalize(mix(lB,lc,smoothstep(.36,.62,y))))-.12)*4.;}
+ float girth(vec3 p,vec3 lc){float k=smoothstep(-.05,.55,p.y),w=low_(p.y),
+ GA=mix(.307,.158,smoothstep(-.02,.47,p.y))+.013*smoothstep(.52,.66,p.y),GB=mix(.200,.120,k),GC=mix(-.012,-.035,k);
+ vec2 d=vec2(p.x,p.z-GC),q=vec2(dot(d,mix(vec2(1.,0.),tX.xz,w))/GA,dot(d,mix(vec2(0.,1.),tZ.xz,w))/GB);
+ // above the belt: the same plain round column as the bodice over it (WAIST in model.js), told from how far to the side a point lies
+ float s=clamp(p.x/GA,-.985,.985);return round_(mix(q,vec2(s*.9,sqrt(1.-s*s)*clamp((p.z+.045)/.045,-1.,1.)),k),p.y,lc);}
+`;
+const suitM=flat(0xffffff,'vec3(.70,.76,.93)',{},q=>{Object.assign(q.uniforms,{blink:faceU.blink,gaze:faceU.gaze,sing:faceU.sing,hipB,lC:faceU.lC},hipL);q.vertexShader='varying vec3 vL;uniform vec3 hipB;\n'+q.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n{float h=clamp((-.02-position.y)/.31,0.,1.);objectNormal=mix(objectNormal,normalize(vec3(position.x,0.,(position.z+.01)*2.)),h*h*(3.-2.*h));objectNormal.y+=3.2*sqrt(h)*dot(hipB.xz,objectNormal.xz);}').replace('#include <begin_vertex>','#include <begin_vertex>\nvL=position;{float h=max(0.,-.02-position.y)/.34;transformed.xz+=hipB.xz*h*sqrt(h);}');q.fragmentShader='varying vec3 vL;uniform vec3 lC;'+GIRTH+'uniform float blink,sing;uniform vec2 gaze;float seg(vec2 p,vec2 a,vec2 b,float r0,float r1){vec2 d=b-a;float h=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*h)-mix(r0,r1,h);}\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  {float ax=abs(vL.x),tt=dot(vec3(ax,vL.yz)-vec3(.252,1.030,-.030),vec3(.7660,-.6428,0.)),e;
  e=.925+.022*abs(sin(atan(vL.x,vL.z+.03)*8.))-.03*smoothstep(0.,.2,-vL.z)-vL.y;if(vL.y>.45||ax>.5){float an=atan(vL.z+.03,dot(vec2(ax-.252,vL.y-1.030),vec2(.6428,.7660))),e2=min(tt-.175+.020*abs(sin(an*3.)),0.955+.018*abs(sin(an*3.))-tt);e=mix(e,e2,smoothstep(.232,.285,ax));}
- float w=fwidth(e)*.7+.0003;if(vL.y<-.335)discard;diffuseColor.rgb=mix(vec3(.373,.804,.988),vec3(.957,.69,.878),smoothstep(-w,w,e));
+ float w=fwidth(e)*.7+.0003;if(vL.y<-.335)discard;fQ=girth(vL,lC);fW=1.;fR=0.;diffuseColor.rgb=mix(vec3(.373,.804,.988),vec3(.957,.69,.878),smoothstep(-w,w,e));
  cSh=-1.5*smoothstep(1.165,1.18,vL.y+vL.z*.35)*(1.-smoothstep(1.29,1.305,vL.y-max(0.,.04-vL.z)*.9))*step(ax,.12);}`)},'body');
-const bodyM=new T.SkinnedMesh(bodyG,suitM), bodyI=new T.SkinnedMesh(bodyG,inkM('.0055','inkn'));for(const o of[bodyM,bodyI]){o.frustumCulled=false;body.add(o);o.bind(skel,new T.Matrix4())}bodyM.castShadow=true;
+const bodyM=new T.SkinnedMesh(bodyG,suitM), bodyI=new T.SkinnedMesh(bodyG,inkM('.0055','inkn'));for(const o of[bodyM,bodyI]){o.frustumCulled=false;body.add(o);o.bind(skel,new T.Matrix4())}bodyM.castShadow=true;const bodyL=(r_,s_,c_)=>{const K=hipL.lB.value.set(-.50,.60,.62).transformDirection(c_.matrixWorld);faceU.lC.value.copy(K).transformDirection(tMb.copy(chestG.matrixWorld).invert());K.transformDirection(tMb.copy(body.matrixWorld).invert())};bodyM.onBeforeRender=bodyL;
 // Her head: MakeHuman's CC0 head (all quads, loops around the eyes, mouth and nose folds) reshaped into Yunoire.
 // The neck, collarbones, shoulders and arms come from the same body, so it is one skin from waist to crown.
 // p rest shape, mi which points move for b eyes closed and s singing, si/sw bones and weights, a [lid ink, inside of mouth, outline], f faces, ep/ef eyeballs
@@ -348,7 +358,7 @@ const FACE={p:"iPwKW7wItfwBW8QIt/wxW88I8vwpW9oI1vxQW90IGv1IW+sIWvwJW7MIffwuW8MIk
    a.fromBufferAttribute(n,i);const t_=Math.max(tt,0);const zc=clamp((z+.045)/.045,-1,1);b.set(sx*(ax-J[0]-D[0]*t_),y-J[1]-D[1]*t_,z-J[2]).normalize();
    const pit=ease((-(sx*b.x*-D[1]+b.y*D[0])+.15)/.45)*(1-ease((tt-.09)/.12)),up=ease((y-.62)/.30),m_=mix(.20,.115,pit),s_=clamp(ax/hw(y),0,.985),low=1-ease((y-.85)/.10),cap=mix(1.44,7,Math.pow(clamp((.94-y)/.30,0,1),1.5)),rd=mix(WAIST,2.5,up)*s_/Math.sqrt(1-s_*s_),e=new T.Vector3(mix(clamp(x,-m_,m_)*12.5,sx*rd*cap/Math.hypot(cap,rd),low),.25*up+1.1*(1-Math.abs(zc))*ease((y-.80)/.12),zc).normalize();e.lerp(b,ease((q[i]-.15)/.7)*(1-pit)).normalize();a.lerp(e,f*Math.max(ease((z+.10)/.05),ease((q[i]-.3)/.4))).normalize();n.setXYZ(i,a.x,a.y,a.z)}}
  const MOVE='transformed+=dB*blink+dS*sing;',U_=q=>{Object.assign(q.uniforms,{blink:faceU.blink,sing:faceU.sing});q.vertexShader='attribute vec3 dB,dS,mk;uniform float blink,sing;varying vec3 vL,vM;\n'+q.vertexShader};
- const skinM=flat(0x5fcdfc,'vec3(.70,.76,.93)',{},q=>{U_(q);q.vertexShader=q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+MOVE+'vL=position;vM=mk;');Object.assign(q.uniforms,{gaze:faceU.gaze,lH:faceU.lH,lC:faceU.lC,lA:faceU.lA,rb:faceU.rb});q.fragmentShader='varying vec3 vL,vM;uniform vec3 lH,lC,lA[4];uniform float blink,sing,rb;uniform vec2 gaze;float seg(vec2 p,vec2 a,vec2 b,float r0,float r1){vec2 d=b-a;float h=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*h)-mix(r0,r1,h);}\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ const skinM=flat(0x5fcdfc,'vec3(.70,.76,.93)',{},q=>{U_(q);q.vertexShader=q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+MOVE+'vL=position;vM=mk;');Object.assign(q.uniforms,{gaze:faceU.gaze,lH:faceU.lH,lC:faceU.lC,lA:faceU.lA,rb:faceU.rb},hipL);q.fragmentShader='varying vec3 vL,vM;uniform vec3 lH,lC,lA[4];'+GIRTH+'uniform float blink,sing,rb;uniform vec2 gaze;float seg(vec2 p,vec2 a,vec2 b,float r0,float r1){vec2 d=b-a;float h=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*h)-mix(r0,r1,h);}\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  {float ax=abs(vL.x),tt=dot(vec3(ax,vL.yz)-vec3(.252,1.030,-.030),vec3(.7660,-.6428,0.)),e;
  // One scalloped edge from sleeve to bodice to sleeve: e1 is the bodice, e2 the sleeve, and the scallops are counted along the edge itself (u, .0748 each),
  // across the chest and on round the arm, so they stay the same size through the fold of the armpit.
@@ -411,6 +421,7 @@ const FACE={p:"iPwKW7wItfwBW8QIt/wxW88I8vwpW9oI1vxQW90IGv1IW+sIWvwJW7MIffwuW8MIk
   float cb=smoothstep(.62,.76,cy)*(1.-smoothstep(1.12,1.20,cy))*(1.-fW)*(1.-smoothstep(-.05,.20,lC.z));
   if(cb>0.){vec3 nb=normalize(vec3(vL.x/mix(.171,.225,smoothstep(.66,.83,cy)),.55*smoothstep(.98,1.14,cy),(vL.z+.035)/.120));
   fQ=mix(.12+(dot(nb,lC)-.12)*4.,fQ,fW/max(fW+cb,.001));fW+=cb;}
+ {float wl=(1.-smoothstep(.58,.74,cy))*step(p.x,.26);if(wl>0.){float k=fW*(1.-wl);fQ=(fQ*k+girth(vL,lC)*wl)/(k+wl);fW=k+wl;}}
  // Her arms: a plain round limb from shoulder to wrist, lit in flat colour with one crisp edge that runs down its whole length.
  // lA is her key light as seen from each upper arm and forearm; the elbow blends the two.
  float av=smoothstep(.02,.14,at+1.5*min(pp+.04,0.))*smoothstep(-.16,-.13,pp);
@@ -421,7 +432,7 @@ const FACE={p:"iPwKW7wItfwBW8QIt/wxW88I8vwpW9oI1vxQW90IGv1IW+sIWvwJW7MIffwuW8MIk
  const lineM=inkM('.0050*mk.z','inkn',q=>{U_(q);q.vertexShader=q.vertexShader.replace(/(vec3 transformed=position[^;]*;)/,'$1'+MOVE+'vL=position;vM=mk;');q.fragmentShader='varying vec3 vM;\n'+q.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nif(vM.z<.12)discard;')},'head');
  const h=new T.SkinnedMesh(g,skinM),l=new T.SkinnedMesh(g,lineM),iM=new T.Matrix4(),aI=new T.Quaternion(),aR=limbQ(1),aL=limbQ(-1);h.castShadow=true;
  // her key light, fixed to the view, as seen from her head
- h.onBeforeRender=(r_,s_,cam_)=>{faceU.rb.value=performance.now()/1000%1000;faceU.lC.value.set(-.50,.60,.62).transformDirection(cam_.matrixWorld);faceU.lH.value.copy(faceU.lC.value).transformDirection(iM.copy(headG.matrixWorld).invert());faceU.lC.value.transformDirection(iM.copy(chestG.matrixWorld).invert());for(let i=0;i<4;i++)faceU.lA.value[i].copy(faceU.lC.value).applyQuaternion(aI.copy(bones[i+1].quaternion).invert()).applyQuaternion(i&1?aL:aR)};
+ h.onBeforeRender=(r_,s_,cam_)=>{faceU.rb.value=performance.now()/1000%1000;faceU.lC.value.set(-.50,.60,.62).transformDirection(cam_.matrixWorld);faceU.lH.value.copy(faceU.lC.value).transformDirection(iM.copy(headG.matrixWorld).invert());bodyL(r_,s_,cam_);for(let i=0;i<4;i++)faceU.lA.value[i].copy(faceU.lC.value).applyQuaternion(aI.copy(bones[i+1].quaternion).invert()).applyQuaternion(i&1?aL:aR)};
  for(const o of[h,l]){o.frustumCulled=false;body.add(o);o.bind(skel,new T.Matrix4())}}
 // Ears: a long blade rising from the brow line to a fine tip, a rounded notch, and a short second point below it.
 // Its outline is drawn in runs (side, up); every outline point looks in at a point on the middle line of the blade or of the lower point,
@@ -533,7 +544,7 @@ function drawArm(A,t,go,sg,p,turn){const s=A.s,wi=(1-go)*(1-sg),ws=go*(1-sg),b=M
  aC.set(s*(I.N[0]*s*wi+sk[3]*ws-.15*sg),sk[4]*ws+.85*sg+I.N[1]*wi,I.N[2]*wi+sk[5]*ws+.45*sg);aC.addScaledVector(aW,-aC.dot(aW));if(aC.lengthSq()<.02)aC.set(0,0,1).addScaledVector(aW,-aW.z);aC.normalize();aT.copy(aW).negate();aN.crossVectors(aT,aC).normalize();aM.makeBasis(aN,aT,aC);aQ.setFromRotationMatrix(aM);if(A.q)A.q.slerp(aQ,.35);else A.q=aQ.clone();
  A.hand.pose(clamp(ws*1.0+.25*sg+.45*wi,0,1),(.45*Math.sin(t*2.55-1.1+(s>0?.22:0))*wi+.55*b2*sg)*(1-ws)*(1-.6*sg)+(-1.1*beat(p,.52,.13)+.5*beat(p,.80,.12))*ws);A.hand.quaternion.copy(A.q);A.hand.rotateX(-.16-.10*b2*(1-ws)-(.30*beat(p,.54,.12)-.22*beat(p,.02,.16))*ws);A.hand.position.copy(aH).addScaledVector(aW,.010)}
 // Tail: one smooth skin rebuilt along a moving spine every frame
-const TR=54,tail=sheet(TR,28,null,C.tail,mer);
+const TR=54,tail=sheet(TR,28,null,C.tail,mer);tail.onBeforeRender=bodyL;
 tail.tint(k=>k.set(0xf4b0e0));
 const spine=Array.from({length:TR+1},()=>[0,0,0,0]);
 // Tail fins: two long ribbons, each point trailing the one before
@@ -570,8 +581,9 @@ function drawTail(dt,ph,up,go,turn,kick){mer.updateMatrixWorld(true);const M=mer
  const tipY=tl.l[TN-1].y-tl.g[TN-1].clone().applyMatrix4(tM).y;tl.rec+=(clamp(tipY,-.8,.8)-tl.rec)*(1-Math.exp(-dt*9));tl.roll+=(turn*1.5-tl.roll)*(1-Math.exp(-dt*2.6));
  const at=(P,u,o)=>{const s=clamp(u,0,1)*(P.length-1),i=Math.min(P.length-2,s|0),f=s-i,a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],d=P[Math.min(P.length-1,i+2)],f2=f*f,f3=f2*f;for(const k of['x','y','z'])o[k]=.5*(2*b[k]+(c[k]-a[k])*f+(2*a[k]-5*b[k]+4*c[k]-d[k])*f2+(3*b[k]-a[k]-3*c[k]+d[k])*f3);return o};
  const rings=[];for(let i=0;i<=TR;i++){const u=i/TR;at(tl.l,u,tC);at(tl.l,u+.02,tA);at(tl.l,u-.02,tB);tT.subVectors(tA,tB).normalize();tS.set(1,0,0).addScaledVector(tT,-tT.x).normalize();tN.crossVectors(tS,tT);const r=tl.roll*u*u,c=Math.cos(r),s=Math.sin(r);rings.push([tC.x,tC.y,tC.z,tS.x*c+tN.x*s,tS.y*c+tN.y*s,tS.z*c+tN.z*s,tN.x*c-tS.x*s,tN.y*c-tS.y*s,tN.z*c-tS.z*s,tT.x,tT.y,tT.z]);spine[i]=[tC.x,tC.y,tC.z,0,tailR(u)*(2-len)]}
- {const q=spine[5];hipB.value.set(q[0],q[1],q[2]).applyMatrix4(M).applyMatrix4(tM.copy(body.matrixWorld).invert());hipB.value.z+=.01}
+ {const q=spine[5];hipB.value.set(q[0],q[1],q[2]).applyMatrix4(M).applyMatrix4(tM.copy(body.matrixWorld).invert());hipB.value.z+=.01;const e=rings[5];hipL.tX.value.set(e[3],e[4],e[5]).transformDirection(M).transformDirection(tM);hipL.tZ.value.set(-e[6],-e[7],-e[8]).transformDirection(M).transformDirection(tM)}
  tail.set((u,v)=>{const i=Math.round(u*TR),q=rings[i],R=spine[i][4],a=v*6.28319+Math.PI,e=ease((u-.86)/.14),c=Math.cos(a)*R*mix(.60,.86,clamp(u*2.2,0,1))*(1-.45*e),s=Math.sin(a)*R*(1+1.6*e*e);return[q[0]+q[3]*s+q[6]*c,q[1]+q[4]*s+q[7]*c,q[2]+q[5]*s+q[8]*c]});
+ {const n=tail.geometry.attributes.normal.array;for(let i=0;i<=TR;i++){const a=i*87,b=a+84;for(let k=0;k<3;k++)n[a+k]=n[b+k]=n[a+k]+n[b+k]}}
  fluke.position.set(0,0,0);fluke.rotation.set(0,0,0);const e=rings[TR-1];
  ribs.forEach(({s,o},k)=>{const F=tl.f[k].l,C=[];for(let i=0;i<=RN;i++){const u=i/RN;at(F,u,tC);at(F,u+.03,tA);at(F,u-.03,tB);tT.subVectors(tA,tB).normalize();
    tS.set(e[3]*s*1.05-e[9]*.70,e[4]*s*1.05-e[10]*.70,e[5]*s*1.05-e[11]*.70);tS.addScaledVector(tT,-tS.dot(tT)*.55);tN.crossVectors(tS,tT).normalize();C.push([tC.x,tC.y,tC.z,tS.x,tS.y,tS.z,tN.x,tN.y,tN.z])}
