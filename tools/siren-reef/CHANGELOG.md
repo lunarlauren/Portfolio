@@ -2,6 +2,19 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-26, lashes and brows in clean strokes
+
+- The winged lash met her eye with a lump and a step, worst when she blinked, when it hung there like a hook; and each brow was one even strip with a torn, square inner end. The lash is now one stroke that swells along the lid and sweeps past the eye into a fine point, also with the eyes shut. The brows are a little fuller, rounded at the inner end and drawn out to a point at the temple. Eye shape, iris, rainbow, the line and arch of the brows, everything else on her and every movement are the same.
+- Why it happened: lid and wing were two shapes laid over each other, the wing with a round blob as its root.
+- How: only drawing, in the skin shader in `siren/model.js`. No added mesh.
+- Where to adjust it: "upper lash" in `model.js`. `lx` is the line the lash follows, `.0085` how far the wing curves up, `.1380` where it ends, `.0028` and `.0080` in `lh` its thickness at the inner and outer corner. In "brow", `.0072` is half its thickness and `be` the rounded end; without the `max` with `-bs` a hairline runs from brow to brow.
+- New check: `ink.py index.html old.html`, lashes and brows up close from five sides, half shut, shut, singing and small, two builds under each other.
+- Tried and dropped: laying one smooth surface under the cheeks to steady the slightly wavy edge of their shade. No visible difference.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3 and 5 at 4/4, level 8 at 2/4 (it varies from run to run, only drawing changed); board ends 'dive', 3; 116,496 triangles; hair 0.84 ms; game speed 1.0; `real.py`, three runs each in turn, 12.3 frames a second new and 12.2 old on average; `cost.py` 110.9 ms a frame new and 109.7 old (within its spread).
+- The show's drawing in lunarlauren/lunarlauren could not be read from this run; compared with `public/playseafoam/art/yunoire.webp`.
+
+Known weak spots: in profile the inner end of the far brow is slightly ragged where it runs over the bridge of the nose; the edge of the shade on her cheek is slightly wavy very close up; a tiny dash can still show just outside the corner of the closed mouth; singing, from exactly ahead and very close, a hair-thin pale slit can show inside the mouth; a small loose patch of shade still shows on her right sleeve at the armpit from exactly the side; the far sleeve's scallops are ragged up close; from straight ahead in the stroke her face points down into the water, so mostly hair shows; the shade on the chest closes quickly as she turns toward the light; exactly edge-on the long hair is still a thin ribbon.
+
 ## 2026-12-26, a real nose
 
 - From the front and the three-quarter, as on the menu, she had hardly any nose: a flat face with a torn little dash above the lips. As in the show's drawing, the side of the nose away from the light is now one slim wedge of shade from the bridge down to the wing, with a small flat shadow under the tip. It turns with the light, and it joins the shade on her cheek instead of lying darker on top of it. Eyes, brows, lips, jaw, profile line, colours and every movement are the same.

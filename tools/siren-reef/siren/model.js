@@ -98,13 +98,15 @@ const FACE={p:"iPwKW7wItfwBW8QIt/wxW88I8vwpW9oI1vxQW90IGv1IW+sIWvwJW7MIffwuW8MIk
  vec3 rain=clamp(abs(fract(hu*.70-rb*.45+vec3(0.,.6667,.3333))*6.-3.)-1.,0.,1.)*.88+.12;
  vec3 e=mix(ink,mix(vec3(1.,.87,.08),rain,sg),ir);
  diffuseColor.rgb=mix(diffuseColor.rgb,e,m);
- // upper lash: one heavy, flat stroke that runs on outward past the eye
- float th=mix(.0022,.0040,c),lu=abs(p.y-up-th*.5)-th;lu=max(lu,max(-t,t-1.)*.09);
- float wing=seg(p,vec2(.1090,mix(1.4800,1.4788,blink)),vec2(.1350,mix(1.4880,1.4850,blink)),.0050,.0005),la=min(lu,wing);
+ // upper lash: one stroke that swells along the lid and sweeps on past the eye into a point. lq: 0 up to the outer part of the eye, 1 at the tip of the wing;
+ // lx is the line it follows (the lid, then its own rising curve), lh its thickness above that line, the last numbers in la the thickness below it.
+ float lq=clamp((p.x-.0980)/.0400,0.,1.),lt_=1.-lq,lx=up+.1512*max(p.x-.1140,0.)+mix(.0085,.0040,blink)*lq*lq,lh=mix(.0028,.0080,smoothstep(0.,.85,c))*pow(lt_,.80);
+ float la=max(max(p.y-lx-lh,lx-mix(.0015,.0046,smoothstep(.55,.95,c))*lt_-p.y),max(-t*.086,p.x-.1380));
  diffuseColor.rgb=mix(diffuseColor.rgb,ink,f*(1.-smoothstep(-w,w,la)));
  // lid crease
  float cr=abs(p.y-(base+.0135+.0035*sin(3.1416*c)))-.0007;cr=max(cr,max(.22-t,t-.92)*.09);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.52,.82),f*(1.-smoothstep(-w,w,cr))*(1.-blink));
- float bs=(p.x-.0290)/.1020,bc=clamp(bs,0.,1.),br=abs(p.y-(1.5085+.0275*sin(1.95*bc)))-.0052*sqrt(max(0.,1.-pow(bc,2.4)))*mix(.72,1.,smoothstep(0.,.18,bc));br=max(br,max(-bs,bs-1.)*.102);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.08,.20,.42),f*(1.-smoothstep(-w,w,br)));}
+ // brow: full and rounded (be) at the inner end, drawn out to a fine point at the temple
+ float bs=(p.x-.0310)/.1000,bc=clamp(bs,0.,1.),bd=p.y-(1.5085+.0275*sin(1.95*bc)),be=sqrt(clamp((bs+3.*bd)/.07,0.,1.)),br=abs(bd)-.0072*(1.-pow(bc,1.7))*mix(.62,1.,smoothstep(0.,.26,bc))*be-.0004;br=max(br,max(-bs*.100-.30*bd,(bs-1.)*.100));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.08,.20,.42),f*(1.-smoothstep(-w,w,br)));}
  // nose, as the show draws it: the side away from the light is one wedge of shade from the bridge down to the wing, and a flat, small shadow lies under the tip.
  // hs: across, toward the shaded side; nh: 0 at the wing, 1 where the wedge runs out; nk turns the wedge off while the light comes from straight ahead of her.
  {float hs=vL.x*(lH.x<0.?1.:-1.),nk=smoothstep(.02,.20,abs(lH.x)),nh=clamp((p.y-1.3930)/.0620,0.,1.),nw=fwidth(vL.x)*.8+.0003,ny=fwidth(p.y)*.8+.0003,
