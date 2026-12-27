@@ -1229,6 +1229,19 @@ html { scroll-snap-type: none !important; }
   .j-step[data-step="12"] { grid-row: 13; }
   .journey-stage { grid-row: 1 / span 13; }
 }
+/* Desktop (V5, Dec 27): the last chapter gets room to finish. The drawing is
+   pinned only until the story grid ends, and the grid ended right under the
+   handover chapter, so the drawing started sliding away, its stage rail ("Client
+   handover", the journey's end) and board title going under the header, just
+   as the chapter's own demo ask came on screen (1440x900: the stage let go with
+   the button at y 750; by the time it reached mid-screen the drawing was 300px
+   gone). Scrollytelling practice: pad after the last step so the graphic stays
+   put until the last step has been read. A bottom margin grows the grid row
+   without moving the words, so the picture holds while the ask rises to about
+   40% of the screen, then both scroll on together. */
+@media (min-width: 961px) {
+  .j-step[data-step="9"] { margin-bottom: 40vh; }
+}
 .j-step[data-tone="blue"] { --accent: var(--blue-soft); }
 .j-step[data-tone="yellow"] { --accent: var(--yellow); }
 .j-step[data-tone="green"] { --accent: var(--green); }

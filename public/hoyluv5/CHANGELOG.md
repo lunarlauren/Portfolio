@@ -17,6 +17,37 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-27 · Desktop: the handover picture holds still while its demo ask is read
+Principle: in scrollytelling the pinned graphic should stay put until the
+last step has been read; the usual fix is extra room after the final step
+so the graphic doesn't let go early (common scrollama / sticky-graphic
+practice; general practice, not re-read this run). hoylu.com could not be
+fetched this run (the fetch permission prompt went unanswered again), so no
+copy or claim changed.
+Problem shown: the drawing is pinned only until the story grid ends, and
+the grid ended right under the handover chapter. On desktop the drawing
+started sliding up just as that chapter's "See how it would run on yours"
+demo ask came on screen: the stage let go with the button at y 750
+(1440x900), 640 (1280x720) and 875 (1920x1080). By the time the button
+reached mid-screen the drawing was about 300px gone, with the stage rail's
+lit "Client handover" (the end of the journey) and the board's title under
+the header.
+- styles.css: at 961px and wider, the handover chapter gets a 40vh bottom
+  margin, which grows its grid row without moving its words. The picture
+  now holds until the button is at about 40% of the screen (measured:
+  1440x900 y 438, 1280x720 y 240, 1920x1080 y 475), then words and drawing
+  scroll on together. Phones and landscape phones are unchanged.
+  ?v=v5-99 (styles.css only).
+- Checked: screenshots at 1440x900 and 1280x720 (and 1440x900 reduced
+  motion) with the demo button at 600, 380 and 150px from the top and as
+  the platform section arrives: rail and whole board stay with the ask,
+  then scroll away together, and the band before "The platform" is the
+  same as before. 390x844 chapter 9 inspected, unchanged. Wheel-scrolled
+  the whole page down and back to scrollY 0 at 1440x900 and 390x844
+  (normal and reduced motion) and 1024x768: chapters 0-9 activate both
+  ways, no console errors, page width stayed at the viewport width.
+  check-content passes.
+
 ## 2026-12-26 · "Settle the order together" ends on an order that holds: drywall and inspection follow plumbing
 Principle: a scrollytelling chapter's last frame is what the visitor reads
 and remembers, so it has to show the outcome the words promise; the motion
