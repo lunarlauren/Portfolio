@@ -197,3 +197,37 @@ body[data-view=story]:has(.vn-frame){height:100dvh;overflow:hidden}
 .studio-preview .vn-stage{aspect-ratio:16/9}.studio-preview .vn-where{top:14px}.studio-preview .vn-dialogue{margin:-20px 8px 8px;padding-top:26px}
 @media(max-width:650px){.studio-layout{grid-template-columns:1fr}.studio-preview{position:relative;top:0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- 3D world behind the story ---------- */
+#world{position:fixed;inset:0;z-index:-2;width:100%;height:100%;display:none}
+body[data-world=on]:is([data-view=menu],[data-view=story],[data-view=roam],[data-view=game]) #world{display:block}
+body[data-world=on] .vn-stage{background:none}
+#veil{position:fixed;inset:0;z-index:40;background:var(--deep);opacity:0;pointer-events:none;transition:opacity .22s}#veil.on{opacity:1}
+/* Cut-outs breathe, and whoever is talking sways a little */
+.vn-actor>*{transform-origin:50% 100%}
+.vn-actor[data-motion]>*{animation:rise .45s ease-out both,breathe 4.2s ease-in-out var(--t,0s) infinite}
+.vn-actor[data-motion=fade]>*{animation:fade .5s ease-out both,breathe 4.2s ease-in-out var(--t,0s) infinite}
+.vn-frame.steady .vn-actor[data-motion=rise]>*,.vn-frame.steady .vn-actor[data-motion=fade]>*,.vn-actor[data-motion=none]>*{animation:breathe 4.2s ease-in-out var(--t,0s) infinite}
+.vn-actor.speaking{animation:sway 7s ease-in-out var(--t,0s) infinite}
+@keyframes breathe{50%{scale:1.003 1.011}}
+@keyframes sway{0%,100%{transform:translate(0,0)}30%{transform:translate(5px,1px)}70%{transform:translate(-5px,2px)}}
+
+/* ---------- Exploring ---------- */
+body[data-view=roam]{height:100dvh;overflow:hidden;overscroll-behavior:none}
+.roam-pad{position:absolute;inset:0;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.roam-pad:active{cursor:grabbing}
+.roam .vn-where{pointer-events:none}
+.roam-goal{display:inline-flex;align-items:center;gap:10px;margin-top:8px;padding:6px 16px 6px 13px;border-radius:999px;background:#07142cd9;border:1px solid var(--line);font-weight:800}
+.roam-goal i{width:11px;height:11px;rotate:45deg;background:var(--aqua);box-shadow:0 0 10px var(--aqua)}
+.roam-map{position:absolute;z-index:4;right:var(--pad-r);top:calc(max(12px,env(safe-area-inset-top)) + 54px);width:132px;height:132px;pointer-events:none}
+.roam-stick{position:absolute;z-index:4;width:112px;height:112px;translate:-50% -50%;border-radius:50%;border:2px solid #bff9ff80;background:#07142c66;pointer-events:none}
+.roam-stick i{position:absolute;inset:32px;border-radius:50%;background:linear-gradient(#e9ffff,#5ff2ff);box-shadow:0 3px 14px #00c2d180}
+.roam-use{position:absolute;z-index:5;left:50%;bottom:calc(var(--pad-b) + 76px);translate:-50% 0;max-width:86vw}
+.roam-skip{position:absolute;z-index:5;right:var(--pad-r);bottom:var(--pad-b);min-height:44px;padding:8px 18px;font-size:15px}
+.roam-help{position:absolute;z-index:4;left:50%;top:46%;translate:-50% 0;width:max-content;max-width:84vw;padding:12px 20px;border-radius:18px;background:#07142ce6;border:1px solid var(--line);text-align:center;font-weight:700;pointer-events:none}
+.roam-talk{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;justify-content:flex-end;--h:100%;--foot:-22%}
+.roam-rooms{display:grid;gap:10px;margin-bottom:18px}.roam-rooms small{font:400 18px/1 VT323,monospace;opacity:.8}.roam-rooms button:disabled{opacity:.55}
+.talking :is(.roam-use,.roam-skip,.roam-help){visibility:hidden}
+@media(min-width:760px){.roam-talk{--h:112%;--foot:-34%}.roam-rooms{grid-template-columns:1fr 1fr}.roam-map{width:160px;height:160px}}
+@media(max-width:650px){.roam-map{width:112px;height:112px}.shell:has(>.screen>.vn-frame) nav button{font-size:18px}}
+@media(max-height:520px) and (orientation:landscape){.roam-talk{--h:150%;--foot:-74%}.roam-map{width:96px;height:96px}.roam-use{bottom:var(--pad-b)}}
+@media(prefers-reduced-motion:reduce){.vn-actor>*,.vn-actor{animation:none!important}}

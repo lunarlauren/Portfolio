@@ -250,6 +250,13 @@ The shipped Hoylu **Mobile Insights** case study now opens with the design audie
 | Colours, type, layout | `public/playseafoam/vn-stage.css` (lettering and glossy buttons follow watchseafoam.com) |
 | Minigames | `public/playseafoam/minigames.js` (where each one sits in the story: `PLAY` in `index.html`) |
 | Painted room and sea backdrops | `public/playseafoam/scenery.js` |
+| Where scenes wait, who is about, conversation cameras, rooms and doors | `public/playseafoam/world/overworld.js` (plain settings with notes at the top) |
+| The 3D ship | `public/playseafoam/world/ship.js` (colours are in `PAINT`) |
+| Port, island, lab, home, dream | `public/playseafoam/world/places.js` |
+| 3D figures of the cast | `public/playseafoam/world/people.js` (colours and hair in `LOOKS`) |
+| 3D drawing, walking and camera | `public/playseafoam/world/world.js` |
 | Character cut-outs, tarot cards, skies, fonts | `public/playseafoam/art/` (from the Seafoam repo). To add someone new, put a trimmed cut-out there and list them in `portraits` and `figures` in `index.html` |
 
 After an edit, bump the `?v=` on the CSS and JS links in `index.html`. Uploaded sprites and backgrounds from the scene studio (`?studio`) still take priority over the built-in art.
+
+Between scenes Alex explores in 3D and walks to the next one; conversations put the 2D cut-outs over a slowly moving 3D shot of the same room. `GOALS` in `overworld.js` decides which scenes get a walk; a scene not listed there starts straight away. Crew members met while exploring only repeat lines from scenes already played, listed by scene and line number in `CREW`, so no new dialogue is needed. If 3D is unavailable the story plays on the painted backdrops. three.js r170 is kept in `world/` so nothing loads from another site.
