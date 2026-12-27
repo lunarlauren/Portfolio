@@ -2,6 +2,18 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-27, one clean line for the far cheek
+
+- From the front three-quarter the outline of her far cheek was knobbly: a corner at the cheekbone, nicks beside the nose and a lump by the mouth. The edge of the shade on that cheek was frayed for the same reason. Outline and shade now run in one clean curve from eye to jaw, at rest and singing. From straight ahead the cheekbones round off instead of ending in a point; they are as high as before. Eyes, brows, nose, lips, chin, hair and every movement are the same.
+- Why it happened: folds left over from the scanned head beside the nose, and a coarse mesh at cheekbone and jaw. The drawn shade reads its depth from that same surface.
+- How: cheek and jaw are read as a distance from the axis of her head over angle and height, evened out, and laid back ("One even surface" in `hands/upper.py`). Only the position of existing points changes, up to 9 mm; no added mesh, nothing extra per frame.
+- Where to adjust it: `EVEN` is how far it evens out, in degrees and in height; `ss(10,18,_a)` is where it starts beside nose and mouth (with 12 to 24 the edge of the shade stays wavy). Evening out flattens the forms in `FORM`, so cheekbone and hollow there are now stronger (`.0190`, `-.0130`) to end up as before.
+- New check: `python3 hands/outl.py out.png` draws the outline of the far cheek from six angles as a curve, in seconds and without a browser.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3 and 5 at 4/4, level 8 at 2/4 (it varies); board ends 'dive', 3; 115,272 triangles; hair 1.76 ms in `shot3.py`; game speed 1.0; `duel.py` level (0.16 ms, give or take 0.19); `real.py`, two runs each in turn, 12.8 frames a second new and 12.7 old on average.
+- The show's drawing in lunarlauren/lunarlauren could not be read from this run; compared with `public/playseafoam/art/yunoire.webp`.
+
+Known weak spots: turned about 45 degrees away, the far corner of the lips still makes a tiny notch in the outline; from the front three-quarter the edge of the face cuts the far eye off in a straight line; those listed under "the shade on her bodice is one strip" below.
+
 ## 2026-12-27, full lips
 
 - Her mouth was a small, pale slit: two thin lips almost the colour of her skin, gone at phone size, and two tiny nubs in profile. She now has full lips: a quarter wider, the upper one a soft bow in the deeper blue of her shade, the lower one round and lighter, corners slightly raised as in the show's drawing. The mouth line is as quiet as before. From the side both lips stand out in a soft curve. Singing, the lips stay full round the open mouth instead of thinning. Eyes, nose, jaw, chin and every movement are the same.

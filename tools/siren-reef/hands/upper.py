@@ -143,13 +143,26 @@ for Q_ in (P,PB,PS): Q_[:,2]+=dz
 # It comes after the nose, which is laid on the plain cheek. Never mask it with a step (tried: the inner corner of the eye was nicked).
 FORM=[[1.512,40,.0070,.020,24],   # brow ridge
       [1.468,50,-.0070,.029,22],  # the eye sits in a shallow socket
-      [1.415,56,.0140,.026,20],   # cheekbone
-      [1.346,56,-.0105,.036,20],  # the hollow below it, running out toward the chin
+      [1.415,56,.0190,.026,20],   # cheekbone
+      [1.346,56,-.0130,.036,20],  # the hollow below it, running out toward the chin
       [1.466,0,-.0085,.027,30],   # the dip between forehead and nose, in profile
       [1.530,0,.0060,.032,26]]    # and the round of the forehead above it
 _a=np.degrees(np.arctan2(np.abs(P[:,0]),P[:,2]-Z0)); _on=(gH>.5)*(~lining)*(~inn)*ss(1.272,1.292,P[:,1])*ss(1.56,1.53,P[:,1])*ss(100,84,_a)
 _o=np.nan_to_num(_on*sum(h*np.exp(-((P[:,1]-y0)/sy)**2-((_a-a0)/sa)**2) for y0,a0,h,sy,sa in FORM)); _r=np.maximum(np.hypot(P[:,0],P[:,2]-Z0),1e-4)
 dl=np.nan_to_num(np.stack([P[:,0]/_r*_o,0*_o,(P[:,2]-Z0)/_r*_o],1)); P=P+dl; PB=PB+dl; PS=PS+dl
+# One even surface from nose and mouth to the ear. The scan's folds beside the nose, and the coarse corners of its mesh at cheekbone and jaw, stood out as
+# knobs on the outline of the far cheek and frayed the edge of the shade. Cheek and jaw are read as a distance from the axis of her head over angle and height,
+# evened out (EVEN: how far, in degrees and in height), and laid back. Nose and mouth lie inside 10 degrees and are not touched.
+from scipy.interpolate import griddata,RegularGridInterpolator
+from scipy.ndimage import gaussian_filter
+EVEN=[9,.015]
+_a=np.nan_to_num(np.degrees(np.arctan2(np.abs(P[:,0]),P[:,2]-Z0))); _r=np.nan_to_num(np.hypot(P[:,0],P[:,2]-Z0)); _us=np.zeros(N,bool); _us[vid(G['body'])]=True
+_q=_us&(gH>.5)&(~lining)&(~inn)&(P[:,1]>1.262)&(P[:,1]<1.60)&(_a<125); _ga,_gy=np.meshgrid(np.linspace(0,120,121),np.linspace(1.27,1.58,156),indexing='ij')
+_src=np.stack([_a[_q]/400,P[_q,1]],1); _R=griddata(_src,_r[_q],(_ga/400,_gy),'linear'); _R=np.where(np.isfinite(_R),_R,griddata(_src,_r[_q],(_ga/400,_gy),'nearest'))
+_R=gaussian_filter(_R,(EVEN[0],EVEN[1]/.002),mode=('mirror','nearest'))
+_t=RegularGridInterpolator((_ga[:,0],_gy[0]),_R,bounds_error=False,fill_value=None)(np.stack([np.clip(_a,0,120),np.clip(np.nan_to_num(P[:,1]),1.27,1.58)],1))
+_w=_q*ss(10,18,_a)*ss(112,88,_a)*ss(1.285,1.312,P[:,1])*ss(1.53,1.47,P[:,1]); _o=np.nan_to_num((_t-_r)*_w); print('cheek evened',round(float(np.abs(_o).max()),4))
+dl=np.nan_to_num(np.stack([P[:,0]/np.maximum(_r,1e-4)*_o,0*_o,(P[:,2]-Z0)/np.maximum(_r,1e-4)*_o],1)); P=P+dl; PB=PB+dl; PS=PS+dl
 # the lips meet: the rim of the lower lip tucks up behind the upper one (a slit was left, seen as a stray line through the mouth and past its corners),
 # and the lining of the mouth keeps well inside the cheeks (it came through at the jaw). gum: all that lies inside the mouth; it turns dark when she sings
 used0=np.array([bool(q) for q in nb]); _lo=(PS-P)[:,1]<np.where(np.abs(P[:,0])>.027,-.0008,-.004); dy=(.0030+.0015*ss(.026,.032,np.abs(P[:,0])))*_lo*ss(1.3295,1.3350,P[:,1])*ss(1.345,1.340,P[:,1])*ss(.075,.055,np.abs(P[:,0]))*ss(.09,.12,P[:,2])*(gH>.4); dy=np.nan_to_num(dy)
