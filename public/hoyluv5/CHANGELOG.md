@@ -17,6 +17,38 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-27 · 360px Android phones: "Detailed design" names its views too
+Principle: in scrollytelling the picture carries the step, so each step's
+graphic has to be readable where it is read; on phones a closer, readable
+crop beats a shrunken whole (The Pudding on scrollytelling; NN/g on mobile
+content priority; general practice, not re-read this run). This closes the
+item the previous run left open ("360x740 still hides them"); 360px wide is
+the common Android width. hoylu.com was read this run (homepage and
+/getting-started/) while looking for an unanswered objection; it publishes
+no setup time or onboarding facts the FAQ doesn't already give, so no copy
+or claim changed.
+Problem shown: at 360x740 the detailed-design board was framed at 336 units
+wide, so the camera scale was 360/336 = 1.07 and the six view names (8.6
+units) landed at 9.2px, under the 9.5px floor: all six hidden, the chapter
+read as six unnamed boxes.
+- script.js: a "short" frame can carry a 6th value, the narrowest width it
+  may crop to. When the screen is narrower than the frame at its zoom, the
+  crop keeps the left edge and trims the right, down to that width. Only
+  detailed design uses it ([21, 42, 336, 130, 1.12, 304]): on a 360px phone
+  the board's right border runs off the screen edge, and every name sits
+  inside. ?v=v5-106 (script.js only).
+- Result: 360x740 now shows Whiteboard, Kanban and Design pull plan named,
+  with Phase plan, Look-ahead and Weekly work plan under the fade above the
+  words (as on 390x664); "Weekly work plan" ends at x 355. 375x667, 390x844
+  and 412x780 measure the same as before; desktop doesn't use the phone
+  frames.
+- Checked: label measurements and screenshots at 360x740 before/after (also
+  with reduced motion), 375x667, 390x844 and 412x780; desktop 1440x900
+  chapter screenshot as before. Wheel-scrolled the journey to the platform
+  section and back at 1440x900, 390x844, 360x740, and with reduced motion at
+  390x664 and 1440x900: chapters 0-9 activate both ways, no console errors,
+  page width stayed at the viewport width. check-content passes.
+
 ## 2026-12-27 · Phones: "Detailed design" names its planning views
 Principle: in scrollytelling the picture carries the step, so each step's
 graphic has to be readable where it is read; on phones a closer, readable

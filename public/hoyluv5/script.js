@@ -78,7 +78,7 @@ const CHAPTERS = [
   { // 2 · One set of tasks, every way you plan — four boards, same six tasks
     camera: { desktop: [-50, -70, 790, 590], phone: [12, 292, 258, 170], short: [12, 290, 258, 112, 1.26] },   // short (Dec 27): an iPhone in Safari (390x664) and 375x667 zoom to 1.26 on the package and its bidders, so "Bidder A-C" (7.6 units) land at 9.6px instead of hidden
             // phones: the tender package and its three bidders, close enough that "Bidder A-C" read, with room under Bidder C so the fade above the words leaves it alone
-    beats: { 2: { desktop: [-50, -70, 790, 590], phone: [10, 26, 360, 290], short: [21, 42, 336, 130, 1.12] } },   // short (Dec 27): detailed design; the six views' names (8.6 units) landed at 7-9px on phones (hidden), a board of shapes; at zoom 1.12 on the board alone they read at 9.6px+, the lower row cut by the fade where room is short
+    beats: { 2: { desktop: [-50, -70, 790, 590], phone: [10, 26, 360, 290], short: [21, 42, 336, 130, 1.12, 304] } },   // short (Dec 27): detailed design; the six views' names (8.6 units) landed at 7-9px on phones (hidden), a board of shapes; at zoom 1.12 on the board alone they read at 9.6px+, the lower row cut by the fade where room is short
     cards: "pull", status: { c1: "committed", c2: "committed" }, links: false,
     labels: [
       ["tender", "Tender: one package, every bidder", "blue", [65, 119], 0],  // schematic design (beat 0): a caption under the package and its bidders, clear of "Bidder A"
@@ -317,10 +317,13 @@ if (stage && site && chapters.length) {
       // Without a zoom the crop keeps the short frame's top (handover); with one it stays centred
       // on the short frame, so a board's first and last rows are cut evenly, if at all, but never
       // reaches above the phone frame's top (where a neighbouring board's half-cut words would show).
-      const room = roomFor(chapterNow), full = frame.phone, [sx, sy, sw, sh, z] = frame.short, zoom = z || 1;
+      // A 6th value lets a narrow phone crop the right edge too, down to that width, keeping the
+      // left edge (detailed design on a 360px Android: the board is wider than the screen at zoom).
+      const room = roomFor(chapterNow), full = frame.phone, [sx, sy, sw, sh, z, minW] = frame.short, zoom = z || 1;
       if (Math.min(artW / full[2], room / full[3]) < zoom) {
         const h = Math.max(sh, room / zoom);
-        return [sx, z ? Math.max(full[1], sy + sh / 2 - h / 2) : sy, sw, h];
+        const w = minW ? Math.min(sw, Math.max(minW, artW / zoom)) : sw;
+        return [sx, z ? Math.max(full[1], sy + sh / 2 - h / 2) : sy, w, h];
       }
     }
     return frame[device];
