@@ -2,6 +2,19 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-27, a real shadow under her chin
+
+- Her chin had nothing to stand out from. On the menu, where the camera looks down at her, and from most angles in front, jaw and neck ran into each other in one flat blue, on the shaded side above all. As in the show's drawing, a dark, softly pointed shadow now lies under chin and jaw, so face and neck read apart from every side, at phone size too. Shape, eyes, nose, mouth, hair, body and every movement are the same.
+- Why it happened: the shadow ended so high on the neck that her own chin covered it, and it had the same tone as the shaded side of face and neck, so there it could not be seen at all. That was also the "small square step on the neck" on the list of weak spots.
+- How: only drawing, in the skin shader in `siren/model.js` (`je`, `js`). The shadow reaches 4 cm lower and lies one step deeper than her other shade, in about the tone of the shadow under her nose. No added mesh.
+- Where to adjust it: `1.183` is its lowest point; above 1.20 the chin hides it on the menu. `.145` is how fast it rises to the ear, `.85` how pointed it is below: at `.75` and lower it reads as a goatee from straight ahead. `vec3(.72,.80,.91)` is how deep it lies. `-6.` has to outweigh the light of the chest, or a pale chip shows at the lowest point.
+- **Speed.** Level. The shadow is worked out only on the neck, no longer for face, arms and bodice. `real.py`, nine runs each in turn, 7.3 frames a second new and 7.2 old on average, game speed 0.96 for both; `duel.py`, both orders, within its error or just beyond it, once for each build (3.1 less, 2.0 more).
+- The machine was slow in this run (about 7 frames a second instead of 11 to 14). Hair in `shot3.py` therefore swung between 2.5 and 4.3 ms, over the limit of 3 in the build that was live as well (2.6 to 3.9); the hair code is the same to the letter. In turn, `hc.py` gives 1.2 to 1.4 ms new and 1.1 to 1.5 old. When `shot3.py` goes over 3, compare with the old build before looking for a fault, and swap the order: whichever build runs second tends to look slower.
+- Checked: front, three-quarter, side and back, from above and below, at rest, swimming, singing, blinking, diving, on the menu and at phone size; no page errors; t3 levels 1, 3 and 5 at 4/4, level 8 at 3/4 (it varies); board ends 'dive', 3; 113,822 triangles.
+- The show's drawing in lunarlauren/lunarlauren could not be read from this run; compared with `public/playseafoam/art/yunoire.webp`.
+
+Known weak spots: her irises end in a blunt, cut-off edge, where the show's narrow to a soft point; from exactly the side the collarbone line shows as a small squiggle on her chest, and shoulder and chest are one blank blue plane; the scallops where sleeve meets chest are ragged very close up; those listed under "cheek, mouth and chin in one curve" below.
+
 ## 2026-12-27, cheek, mouth and chin in one curve
 
 - From the three-quarter the outline of her far cheek ran down in a straight line, broke off in a nick at the corner of the mouth and ended in a square block of a chin, on the list of weak spots as "a slightly bumpy outline". It now runs from cheek to a small, rounded chin in one line. Cheeks are as full as before; straight ahead and in profile she looks the same, and so do eyes, nose, mouth line, hair, body and every movement.

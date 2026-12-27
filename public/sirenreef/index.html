@@ -506,9 +506,13 @@ const FACE={p:"h/wKW8QIsvwBW9MItvwxW9oI8PwpW+cI1fxQW+cIGv1IW/AIXfwJW7EIfvwuW8UIk
  float ju=1.277+clamp(.15-fz,0.,.19)*.29-vL.y,jw=fwidth(ju)*.7+.0004;un=smoothstep(-jw,jw,ju);
  nq=dot(normalize(vec3(vL.x,.012,vL.z+.045)),normalize(mix(lC,lH,smoothstep(1.13,1.27,vL.y))));
  fQ=mix(fQ,nq,un);
- // je: height of the shadow's lower edge, one slow curve round the neck: lowest under the chin (1.220), a little to the side away from the light, rising to the ear.
- float je=vL.y-1.220-.100*(1.-dot(normalize(vec2(vL.x,vL.z+.050)),normalize(vec2(-.45*lH.x,1.)))),jx=fwidth(je)*.7+.0004,js=smoothstep(-jx,jx,je)*un;
- cSh=-1.5*js*step(p.x,.12)*smoothstep(1.10,1.12,vL.y);fW*=1.-un;cSh-=1.5*nS;}
+ // je: height of the shadow's lower edge, one slow curve round the neck: lowest under the chin (1.183), a little to the side away from the light, rising to the ear.
+ // Higher than 1.20 and her own chin hides it on the menu, where the camera looks down at her. The shadow lies one step deeper than her other shade, as in the show,
+ // so chin and jaw stand out from the neck on the shaded side too. -6.: stronger than the chest's own light, or a pale chip shows at its lowest point.
+ // Only her neck works this out; its edge is as soft as the jaw line's (jw).
+ if(un>0.&&vL.y>1.10&&p.x<.12){float je=vL.y-1.183-.145*pow(max(1.-dot(normalize(vec2(vL.x,vL.z+.050)),normalize(vec2(-.45*lH.x,1.))),0.)+.0004,.85),js=smoothstep(-jw,jw,je)*un;
+ cSh=-6.*js*smoothstep(1.10,1.12,vL.y);diffuseColor.rgb*=mix(vec3(1.),vec3(.72,.80,.91),js);}
+ fW*=1.-un;cSh-=1.5*nS;}
  fR=0.;   // flat colour all over: no darker rim, which smudged where arm meets chest and down the side of the bodice
  float az=smoothstep(.80,.90,vL.y)*(1.-smoothstep(1.14,1.22,vL.y))*(1.-smoothstep(.24,.44,dot(vec2(p.x,vL.y)-vec2(.252,1.030),vec2(.7660,-.6428))));
  // Chest and shoulder, worked out per pixel like the neck above them, so the shade is one clean shape at every angle and never a loose chip:
