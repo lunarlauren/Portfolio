@@ -557,4 +557,5 @@ r("Object.assign(me,{x:-2,z:-32,a:Math.PI,v:0});camYaw=Math.PI;","Object.assign(
 r(" restock();first();$('tags').hidden=true;"," clearSpot();restock();first();$('tags').hidden=true;")
 r("window.game={","window.game={clearSpot,addRock,")
 open('index.html','w').write(s)""")
+g=g.replace("open('index.html','w').write(s)","exec(open('late.py').read())\nopen('index.html','w').write(s)")
 open('g.py','w').write(g)

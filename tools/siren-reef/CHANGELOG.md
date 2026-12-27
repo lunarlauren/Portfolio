@@ -2,6 +2,29 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-26, planes in her face, living movement, a lighter frame (Lauren's request)
+
+Lauren asked for better face geometry, realistic animation and faster real-time drawing.
+
+**Face.** The skull was one even egg, so from the three-quarter her cheek was a straight line from temple to chin and in profile forehead and nose ran into each other. She now has a brow ridge, shallow eye sockets, high cheekbones with a soft hollow below, a rounded forehead and a dip at the bridge of the nose. Eyes, brows, lips and nose as drawn from the front are unchanged. No added mesh.
+- Where to adjust it: `FORM` in `hands/upper.py`, one line per form (height, angle, how far, spread). Narrow spreads, or masking it with a step, bend or nick the eyes. `sh face.sh` rebuilds everything.
+
+**Movement.** Still strictly treading water, no gestures. Everything used to run on even sine waves; now:
+- Eyes rest on a spot, jump, and rest again; the head follows slowly and only part of the way. Lids fall fast and rise slower, sometimes twice.
+- The hands scull in slightly different, shifting time and width, her chest gives with them, and her rise in the water follows the push of the hands. The tail's rhythm is a little uneven. Breath goes in faster than out.
+- The head stays level while the body kicks under it, also in the swim stroke, where it used to nod with every pull, and it turns into a curve before the shoulders.
+- Singing, the mouth moves in uneven syllables with held notes and short breaths instead of opening and closing evenly.
+- Where to adjust it: "movement" in `siren/late.py` (`scull`, `wide_`, `breath`, `eye`, `sylS`). Her dice (`rn_`) are her own, so the game's random numbers are left alone.
+
+**Speed.** Main thread per frame, drawing left out: 2.4 and 2.6 ms new, 3.5 and 4.0 old (`cpu.py`).
+- Normals of hair, tail and fins are worked out straight on the arrays (`vnorm`); fins and tail use tables worked out once (`FINT`, `RING`).
+- She is no longer drawn into the shadow map: nothing near her can show that shadow, and her own flat colours ignore it.
+
+- New checks: `cont.py`, `move.py`, `cpu.py`, `gpu.py` (see README). `gpu.py` shows the sea and the shadow pass as the next largest costs.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3 and 5 at 4/4, level 8 at 3/4; board ends 'dive', 3; 115,192 triangles; hair 1.64 ms; game speed 1.0; `real.py`, four runs each in turn, 11.8 frames a second new and 11.4 old on average; `cost.py` 112.5 ms a frame new and 120.5 old.
+
+Known weak spots: those listed under "even scallops" below, except that the far brow has not been looked at again.
+
 ## 2026-12-26, even scallops along the whole neckline
 
 - The scalloped edge of her suit, in plain view on the menu, was uneven: broad waves on the chest, a stretch with none at the armpit, small torn spikes on the sleeves and a slit at the bust from the side. It is now one row of even, slightly smaller scallops all the way round, over both arms and across the back. The edge of the sleeves lies more level, so chest and sleeves read as one line. Everything else on her and every movement are the same.

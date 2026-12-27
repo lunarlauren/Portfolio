@@ -137,6 +137,19 @@ x_,y_,z_=np.nan_to_num(P).T; yc=np.clip(y_,1.355,1.4283); hN=np.clip(1-(x_/NW(np
 zN=cheek(x_,yc)+(zL(yc)-cheek(0*x_,yc))*hN+cheek(0*x_,y_)-cheek(0*x_,yc); lw=.007*ss(.006,.014,np.abs(x_)); wN=ss(1.364-lw,1.374-lw,y_)*ss(1.436,1.420,y_)*ss(.046,.034,np.abs(x_))*((gH>.5)&(~inn)&(z_>.135)); dz=np.nan_to_num((zN-z_)*wN)
 print('nose',(wN>0).sum(),'cheek',cheek(np.array([0,.03]),np.array([1.39,1.39])).round(4),'moved',round(float(abs(dz).max()),4))
 for Q_ in (P,PB,PS): Q_[:,2]+=dz
+# The planes of her face. The skull curve above is one even egg, so seen from the three-quarter her cheek ran from temple to chin in a straight line. FORM lists
+# what a face has there: [height, angle from straight ahead in degrees, how far out (+) or in (-), spread in height, spread in angle]. All of it moves straight out from the
+# axis of her head, so everything drawn on the front stays where it is. Spreads are wide on purpose: narrower than .016 or 14 degrees and the eyes, drawn on this surface, bend.
+# It comes after the nose, which is laid on the plain cheek. Never mask it with a step (tried: the inner corner of the eye was nicked).
+FORM=[[1.512,40,.0070,.020,24],   # brow ridge
+      [1.468,50,-.0070,.029,22],  # the eye sits in a shallow socket
+      [1.415,56,.0140,.026,20],   # cheekbone
+      [1.346,56,-.0105,.036,20],  # the hollow below it, running out toward the chin
+      [1.466,0,-.0085,.027,30],   # the dip between forehead and nose, in profile
+      [1.530,0,.0060,.032,26]]    # and the round of the forehead above it
+_a=np.degrees(np.arctan2(np.abs(P[:,0]),P[:,2]-Z0)); _on=(gH>.5)*(~lining)*(~inn)*ss(1.272,1.292,P[:,1])*ss(1.56,1.53,P[:,1])*ss(100,84,_a)
+_o=np.nan_to_num(_on*sum(h*np.exp(-((P[:,1]-y0)/sy)**2-((_a-a0)/sa)**2) for y0,a0,h,sy,sa in FORM)); _r=np.maximum(np.hypot(P[:,0],P[:,2]-Z0),1e-4)
+dl=np.nan_to_num(np.stack([P[:,0]/_r*_o,0*_o,(P[:,2]-Z0)/_r*_o],1)); P=P+dl; PB=PB+dl; PS=PS+dl
 # the lips meet: the rim of the lower lip tucks up behind the upper one (a slit was left, seen as a stray line through the mouth and past its corners),
 # and the lining of the mouth keeps well inside the cheeks (it came through at the jaw). gum: all that lies inside the mouth; it turns dark when she sings
 used0=np.array([bool(q) for q in nb]); _lo=(PS-P)[:,1]<np.where(np.abs(P[:,0])>.027,-.0008,-.004); dy=(.0030+.0015*ss(.026,.032,np.abs(P[:,0])))*_lo*ss(1.3295,1.3350,P[:,1])*ss(1.345,1.340,P[:,1])*ss(.075,.055,np.abs(P[:,0]))*ss(.09,.12,P[:,2])*(gH>.4); dy=np.nan_to_num(dy)
