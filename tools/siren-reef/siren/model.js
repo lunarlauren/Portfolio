@@ -82,7 +82,7 @@ const FACE={p:"iPwKW7wItfwBW8QIt/wxW88I8vwpW9oI1vxQW90IGv1IW+sIWvwJW7MIffwuW8MIk
  // One scalloped edge from sleeve to bodice to sleeve: e1 is the bodice, e2 the sleeve, and the scallops are counted along the edge itself (u, .0748 each),
  // across the chest and on round the arm, so they stay the same size through the fold of the armpit.
  e=.946-.03*smoothstep(0.,.2,-vL.z)-vL.y;if(vL.y>.45||ax>.5){float an=atan(vL.z+.03,dot(vec2(ax-.252,vL.y-1.030),vec2(.6428,.7660)));
- if(tt>.70)e=min(tt-.175,.955+.018*abs(sin(an*3.))-tt);else{float e2=tt-.154,k=smoothstep(-.035,.035,e2-e),h=max(.07-abs(e-e2),0.)/.07,u=mix(ax,.390+.085*(1.5708-abs(an)),k);e=max(e,e2)+h*h*.0175-.022*(1.-abs(sin(u*42.)));}}
+ if(tt>.70)e=min(tt-.175,.964+.010*abs(sin(an*2.))-tt);else{float e2=tt-.154,k=smoothstep(-.035,.035,e2-e),h=max(.07-abs(e-e2),0.)/.07,u=mix(ax,.390+.085*(1.5708-abs(an)),k);e=max(e,e2)+h*h*.0175-.022*(1.-abs(sin(u*42.)));}}
  float w=fwidth(e)*.7+.0003;diffuseColor.rgb=mix(vec3(.373,.804,.988),vec3(.957,.69,.878),smoothstep(-w,w,e));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.169,.137,.322),1.-smoothstep(.0028,.0028+w,abs(e)));}
  float nS=0.;   // shade on and under her nose
  {vec2 p=vec2(abs(vL.x),vL.y);float f=step(.03,vL.z)*step(1.27,vL.y),w=fwidth(p.y)*.8+.0003;

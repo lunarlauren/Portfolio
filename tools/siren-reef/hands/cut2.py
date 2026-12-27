@@ -30,7 +30,7 @@ def rot(ax,a):
 curl={2:(10,12,8),3:(14,16,10),4:(18,20,12),5:(22,22,14),1:(4,8,8)}
 sm=lambda u:np.clip(u,0,1)**2*(3-2*np.clip(u,0,1))
 ln_tot=lambda k:sum(np.linalg.norm(fl[k][i+1]-fl[k][i]) for i in range(3))
-LEN={1:1.05,2:1.12,3:1.10,4:1.10,5:1.18};THK={1:.92,2:.96,3:.97,4:.97,5:.98};TAPER=.30
+LEN={1:1.16,2:1.12,3:1.10,4:1.10,5:1.18};THK={1:.92,2:.96,3:.97,4:.97,5:.98};TAPER=.30;THUMB=.36   # THUMB: how far the thumb closes toward the fingers. Its first pose angle, negative, lifts it out of the palm
 # sp_: where each finger points, in degrees from straight ahead (+ is toward the thumb). Keep them close: spread fingers read as a rake
 def pose(cv,sp_):
     out=P.copy()
@@ -51,7 +51,7 @@ def pose(cv,sp_):
             ax=np.array([1.,0,0]) if k!=1 else np.array([.75,.0,.3])
             full=rot(ax,np.radians(-cv[k][i])); fw=rot(ax,np.radians(-cv[k][i])*w)
             if i==0 and k!=1: full=full@rot(np.array([0,0,1.]),-(spread-np.radians(sp_[k]))); fw=fw@rot(np.array([0,0,1.]),-(spread-np.radians(sp_[k]))*w)
-            if i==0 and k==1: full=full@rot(np.array([0,0,1.]),-.22); fw=fw@rot(np.array([0,0,1.]),-.22*w)
+            if i==0 and k==1: full=full@rot(np.array([0,0,1.]),-THUMB); fw=fw@rot(np.array([0,0,1.]),-THUMB*w)
             q=jp[i]+fw@(q-jp[i]); jn=jp.copy()
             for h in range(i+1,4): jn[h]=jp[i]+full@(jp[h]-jp[i])
             jp=jn
@@ -69,9 +69,21 @@ def pose(cv,sp_):
         out[:,ax]+=u*((out[:,ax]-mid)*want/half-out[:,ax])
     return out
 # two hands: at rest, fingers fall into a graceful fan (index long, little finger tucked), and a flat paddle for swimming
-soft=pose({2:(6,16,10),3:(20,26,14),4:(28,32,18),5:(24,28,16),1:(10,14,12)},{2:4,3:0,4:-1.5,5:-4})
-flat=pose({2:(3,6,4),3:(5,7,5),4:(5,8,5),5:(3,8,6),1:(2,4,4)},{2:2,3:0,4:-1,5:-2.5})
+soft=pose({2:(6,16,10),3:(20,26,14),4:(28,32,18),5:(24,28,16),1:(-18,10,14)},{2:4,3:0,4:-1.5,5:-4})
+flat=pose({2:(3,6,4),3:(5,7,5),4:(5,8,5),5:(3,8,6),1:(-20,6,8)},{2:2,3:0,4:-1,5:-2.5})
 import base64
+# where fingers lie side by side: 1 on the flank that faces a neighbour, 0 elsewhere. The skin shader turns it into one crisp line of shade between them
+def gaps(q):
+    n=np.zeros_like(q)
+    for f in F:
+        a=np.cross(q[f[2]]-q[f[0]],q[f[3]]-q[f[1]]); n[f]+=a
+    n/=np.linalg.norm(n,axis=1)[:,None]+1e-12
+    c=q.mean(0); n*=np.sign(((q-c)*n).sum()); o=np.zeros(len(q))
+    for i,p in enumerate(P):
+        k=min((seg(p,v[j],v[j+1])[0],k) for k,v in fl.items() for j in range(3))[1]; v=fl[k]; u=v[1]-v[0]; al=(p-v[0])@u/np.linalg.norm(u)
+        if k==1: continue
+        x=n[i,0]; x=max(x if k!=2 else 0,-x if k!=5 else 0); o[i]=sm((x-.35)/.5)*sm((al-.006)/.02)
+    return o
 e=lambda q:base64.b64encode((q*8e4).round().astype('<i2').tobytes()).decode()
-open('hand.js','w').write('const HAND=["'+e(soft)+'","'+base64.b64encode(np.array(F,'<u2').tobytes()).decode()+'","'+e(flat)+'"];')
+open('hand.js','w').write('const HAND=["'+e(soft)+'","'+base64.b64encode(np.array(F,'<u2').tobytes()).decode()+'","'+e(flat)+'","'+base64.b64encode((gaps(flat)*255).round().astype('u1').tobytes()).decode()+'"];')
 print(abs(soft).max(),abs(flat).max())
