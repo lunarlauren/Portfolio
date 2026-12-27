@@ -2,6 +2,19 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-27, full lips
+
+- Her mouth was a small, pale slit: two thin lips almost the colour of her skin, gone at phone size, and two tiny nubs in profile. She now has full lips: a quarter wider, the upper one a soft bow in the deeper blue of her shade, the lower one round and lighter, corners slightly raised as in the show's drawing. The mouth line is as quiet as before. From the side both lips stand out in a soft curve. Singing, the lips stay full round the open mouth instead of thinning. Eyes, nose, jaw, chin and every movement are the same.
+- How: drawing, in the skin shader in `siren/model.js` ("at rest: full lips"), and up to 3 mm more depth in the lips (`zL`, `_wL` in `hands/upper.py`). No added mesh.
+- Where to adjust it: `.0365` in `MW` is half the width at rest; `.0098`, `.0034` the upper lip in the middle and how much its peaks add; `.0168` the depth of the lower lip; `.0056` how far the corners rise. `ls` and `.0160` are the lips while she sings: never less than before (`1.-.30*sing`, `.0140`), or the torn rim of the mesh shows. `zL` stays below `.1745` (see "nose, lips and chin from the side").
+- Tried and dropped: a short shadow under the lower lip. From a little way off it reads as a tuft of beard. A lower lip with a higher power in `pow(bx,.60)` becomes a V.
+- **Speed.** The new lips cost 0.3 ms a frame at first. The mouth is now worked out only on the patch of skin around it, and the dark inside only while she sings: `duel.py`, twice, 0.6 and 0.1 ms a frame less than the old build, give or take 0.1; together with the bodice shade below, level with it (0.07 less).
+- A mistake in the shader does not stop the check scripts: her skin is simply missing from the picture. Look at the picture, or at the log for `ERROR`.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3 and 5 at 4/4, level 8 between 2/4 and 4/4 (it varies from run to run); board ends 'dive', 3; 115,284 triangles; hair 1.94 ms in `shot3.py`; game speed 1.0; `real.py`, two runs each in turn, 12.3 frames a second new and 12.0 old on average. All of it again after joining this with the bodice shade below, pushed by a run at the same time.
+- The show's drawing in lunarlauren/lunarlauren could not be read from this run; compared with `public/playseafoam/art/yunoire.webp`.
+
+Known weak spots: from the front three-quarter the outline of the far cheek is knobbly between eye and jaw; those listed under "the shade on her bodice is one strip" below.
+
 ## 2026-12-27, the shade on her bodice is one strip that narrows as she turns
 
 - From the front three-quarter, as on the menu, a ragged wedge of shade sat on her left flank under the armpit, with nothing above it and a torn end at the waist. With a small turn the whole band of shade on her chest also jumped away at once. The shade is now one clean strip from collar to belt that gets narrower step by step as she turns to the light and runs out at her side. The loose square patch behind her left shoulder is gone, and so is the step in the shade at her waist in the swim stroke. Shape, colours, face, hair and every movement are the same.
