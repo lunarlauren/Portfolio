@@ -17,6 +17,45 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-27 · Everyday phone screens: the journey drawing gets room again
+Principle: in scrollytelling the picture carries the story, and the reader
+should see the graphic change with each step (The Pudding, "How to
+implement scrollytelling"; NN/g on mobile content priority: less copy
+beats a shrunken picture; general practice, not re-read this run). Phones
+show less page than their screen size: Chrome on a 360x800 Android leaves
+about 360x740, an iPhone in Safari with its bars showing about 390x664.
+Earlier runs measured mostly at 390x844. hoylu.com could not be fetched
+this run (the fetch permission prompt went unanswered again), so no copy
+or claim changed.
+Problem shown: at those sizes the pinned chapter words were so tall that
+the camera framed each chapter into 96-128px (script.js, roomFor), and the
+board's words fell below the 9.5px floor and were hidden: at 360x740 the
+tender chapter showed three nameless bidder cards and "Settle the order"
+a strip of unlabelled bars.
+- styles.css: the short-phone rules now apply up to 800px of page, not
+  700px: headline and body a step smaller (body line spacing 1.4), the
+  "In Hoylu" feature line gives way to the quote (it already did below
+  700px), and each quote's "Read the story" follows the speaker on the same
+  line instead of a line of its own. Below 700px on touch screens the room
+  under the words is 40px, not 64px (Safari's toolbar sits below the page
+  there, as the 600px rule already assumed). ?v=v5-102 (styles.css only).
+- Drawing room measured per chapter (2-9): 360x740 96-115px before, now
+  full height for chapters 2, 3, 7, 8 and 130-182px for the rest; 390x664
+  96-128px, now 156-160px and full for chapter 8; 412x780 145-173px, now
+  full for all; 375x667 96-126px, now 96-161px. 390x844 and taller, tablets
+  and desktop are unchanged (same measurements). At 360x740 the tender
+  chapter names "Tender package" and Bidders A-C again. Not fixed: at
+  390x664 and 375x667 the boards are bigger but their words are still
+  under the 9.5px floor, and the handover board stays small; the next step
+  would be a phone-specific frame for those chapters.
+- Checked: screenshots of all ten chapters at 360x740, 390x664, 375x667
+  and 390x844 (touch emulation), and of chapter 3 at 1440x900. Scrolled the
+  journey down and back to scrollY 0 at 1440x900, 390x844, 360x740 and
+  390x664, with and without reduced motion: chapters 0-9 activate both
+  ways, no console errors, page width stayed at the viewport width; a
+  reduced-motion screenshot at 360x740 shows the tender chapter framed.
+  check-content passes.
+
 ## 2026-12-27 · The phone menu offers the 5-minute demo video, and fits on sideways phones
 Principle: a page whose only conversion is "talk to sales" loses everyone
 who isn't at that stage yet; offer a lower-commitment second path (a

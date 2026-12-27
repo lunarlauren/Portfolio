@@ -742,10 +742,23 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 @media (max-width: 960px) and (min-height: 501px) and (max-height: 600px) and (hover: none) and (pointer: coarse) {
   .j-step .j-card { padding-bottom: max(40px, calc(30px + env(safe-area-inset-bottom, 0px))); }   /* beats the 64px touch rule below */
 }
-/* Short phones (e.g. iPhone SE): slightly smaller text so the card fits. */
-@media (max-width: 960px) and (min-height: 501px) and (max-height: 700px) {
+/* Short phones (e.g. iPhone SE): slightly smaller text so the card fits.
+   V5 · Dec 27 2026: up to 800px of page, not 700px, and 1.4 line spacing.
+   Most phones show less page than their screen: Chrome on a 360x800 Android
+   leaves about 360x740, an iPhone in Safari with its bars showing 390x664.
+   There the pinned words were so tall that the camera framed each chapter
+   into 96-128px (script.js, roomFor), and the board's words were too small
+   to show. See the matching "Short phones: room for the drawing" rules in
+   the journey proof block below. */
+@media (max-width: 960px) and (min-height: 501px) and (max-height: 800px) {
   .j-card h2 { font-size: clamp(1.6rem, 7.2vw, 2.1rem); }
-  .j-card .step-detail { font-size: 15px; }
+  .j-card .step-detail { font-size: 15px; line-height: 1.4; }
+}
+/* Safari with its bars showing (700px of page or less): the toolbar sits
+   below the page, not over it, so 40px is enough room under the words, as
+   on the very short phones above. */
+@media (max-width: 960px) and (min-height: 501px) and (max-height: 700px) and (hover: none) and (pointer: coarse) {
+  .j-step .j-card { padding-bottom: max(40px, calc(30px + env(safe-area-inset-bottom, 0px))); }
 }
 /* Touch phones: room under the text for Safari's floating toolbar. */
 @media (max-width: 960px) and (min-height: 501px) and (hover: none) and (pointer: coarse) {
@@ -1700,8 +1713,12 @@ body:not(.show-review) .int-groups li { display: block; }
   .j-proof-note { font-size: 14px; line-height: 1.4; }
   .j-proof-note a { margin-top: 2px; font-size: 13px; }
 }
-@media (max-width: 960px) and (min-height: 501px) and (max-height: 700px) {
+/* Short phones: room for the drawing (V5 · Dec 27 2026; 800px, was 700px).
+   The "In Hoylu" line gives way to the quote, and "Read the story" follows
+   the speaker on the same line instead of taking a line of its own. */
+@media (max-width: 960px) and (min-height: 501px) and (max-height: 800px) {
   .j-step:is([data-step="2"], [data-step="3"], [data-step="4"], [data-step="5"], [data-step="6"], [data-step="7"], [data-step="8"]) .j-meta { display: none; }   /* short phones: room for the quote */
+  .j-proof figcaption a { display: inline-block; margin: 0; }   /* the space before it in the markup separates it */
 }
 
 /* --- Hero: proof within reach of the demo button --------------------------------
