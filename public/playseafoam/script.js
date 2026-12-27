@@ -403,6 +403,8 @@ Alex: Yeah, okay.
 Jack: I'm sorry this is all on your conscience.
 Alex: I’m also worried about Yunoire.
 Jack: I know. We're doing everything we can.
+
+== tent
 @ Island campsite | Alex | Jack
 * We get settled in our tent.
 Alex: Are we? We should just commandeer the ship if we were truly doing everything we could.
