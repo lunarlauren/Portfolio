@@ -107,4 +107,6 @@ r("(tall?13.5:12.5)+me.sing*3","(tall?13.5:12.5)+me.sing*3-ease(idle.k)*4.6")
 r("6+me.sing)+pitch*8","6+me.sing-ease(idle.k)*2.5)+pitch*8")
 r("if(cy0===null||title){cy0=hy;ty0=ty}","const lift_=title?mer.position.y-.5:0;if(cy0===null||title){cy0=hy+lift_;ty0=ty+lift_}")
 r("cy0+=(hy-cy0)*ek;ty0+=(ty-ty0)*ek;","cy0+=(hy+lift_-cy0)*ek;ty0+=(ty+lift_-ty0)*ek;")
+from ui import skin
+s=skin(s)   # menus, buttons and display: ui.css, ui.py
 open('index.html','w').write(s)

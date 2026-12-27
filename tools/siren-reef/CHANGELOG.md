@@ -28,6 +28,13 @@ Known weak spots: turned further than about 45 degrees, nose and edge of the fac
 
 Known weak spots: the tail from straight ahead (above); on the menu a small dark patch shows at her right armpit where sleeve and bodice meet, and the shade under her chin ends in a small square step on the neck; those listed under "rounder face" below.
 
+## 2026-12-27, the look of watchseafoam.com (Lauren's request)
+
+Lauren: "can you change the game ui to match the watchseafoam.com website?" Menus, buttons and display now use that site's own styles: the starry chrome logo, windows with glossy title bars, aqua and lilac pills, the green LCD for the level, pixel type. All wording is unchanged apart from the window names (`siren_reef.exe`, `grotto.exe`, `ship_log.txt`, `the_stowaway.exe`). The 3D picture is untouched. Do not bring back the coral and sand interface.
+
+- Where: `siren/ui.css`, `siren/ui.py`, see README. The prologue gets the same screens from `site.py`.
+- Checked: every screen of both games from 320 to 1865 wide, upright and sideways, nothing cut off (`screens.py`); buying, raising a reef, sound and dive by real clicks; `board.py` ends 'dive', 3.
+
 ## 2026-12-27, a straight nose (Lauren's request)
 
 Lauren: "her nose is too bulbous... make it straighter". This replaces the Roman nose below: do not bring the curved bridge back.

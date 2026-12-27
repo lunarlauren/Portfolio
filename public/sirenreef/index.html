@@ -5,73 +5,119 @@
 <link rel="canonical" href="https://laur3n.net/sirenreef/">
 <meta name="claude:search" content="A small 3D browser game where you play a mermaid who sings pirate ships onto the rocks. Swim with a thumb stick or keyboard, dive to dodge cannon fire, collect salvage from wrecks and build up a grotto. It has endless levels: the first is very easy and each one is harder, with a flagship every fifth level. Flat anime-style colors with ink outlines: a blue-skinned mermaid with long flowing mint hair, rolling waves, crisp clouds and detailed ships. Also: siren game, mermaid game, pirate ship luring game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Alegreya+Sans:wght@500;700&display=swap">
 <style>
-:root{color-scheme:dark;--ink:#fff6e0;--deep:#07363f;--sea:#0f7780;--coral:#ff6b57;--sand:#ffd99a}
+/* The look of watchseafoam.com: chrome logo with stars, glossy windows and pills, green LCD, pixel type.
+   Fonts are the story game's files. Nothing here blurs what lies behind it: over a moving 3D picture that costs too much. */
+@font-face{font-family:Oswald;src:url(/playseafoam/art/oswald.woff2) format("woff2");font-weight:200 700;font-display:swap}
+@font-face{font-family:Orbitron;src:url(/playseafoam/art/orbitron.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:VT323;src:url(/playseafoam/art/vt323.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Nunito;src:url(/playseafoam/art/nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+:root{color-scheme:dark;--navy:#07142c;--ink:#eafcff;--aqua:#3ff7e1;--ice:#bff9ff;--pink:#ff6ad5;--lilac:#b48bff;--butter:#fff6a8;--line:#bff9ff8c;
+ --chip:linear-gradient(#1b2f55f2,#0b1a36f2);
+ --t:env(safe-area-inset-top,0px);--r:env(safe-area-inset-right,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px)}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0;overflow:hidden;background:#0f7780}
-body{color:var(--ink);font:500 17px/1.4 "Alegreya Sans",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
-button{font:700 17px/1.1 "Alegreya Sans",system-ui,sans-serif;color:var(--ink);border:0;cursor:pointer;touch-action:none;min-height:44px}
-button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--navy)}
+body{color:var(--ink);font:500 17px/1.45 Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+a{color:var(--aqua)}
+button{font:800 17px/1.15 Nunito,system-ui,sans-serif;color:var(--ink);border:0;cursor:pointer;touch-action:none;min-height:44px}
+:focus-visible{outline:3px dashed var(--butter);outline-offset:3px}
 [hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
-<style>
+
+/* ---------- Pills, windows, logo ---------- */
+.go,.over,#left button{--a:#8ff6ff;--c:#16c8d8;--d:#5ff2ff;--g:#00c2d159;display:block;color:#03303a;text-align:center;text-decoration:none;letter-spacing:.03em;border:1px solid #fffc;border-radius:999px;padding:10px 22px;
+ position:relative;isolation:isolate;background:linear-gradient(#e9ffff,var(--a) 45%,var(--c) 52%,var(--d));box-shadow:0 6px 18px var(--g),inset 0 -6px 12px #00305033,inset 0 2px 0 #fff}
+.go::before,.over::before,#left button::before{content:"";position:absolute;z-index:-1;inset:3px 7% auto;height:42%;border-radius:99px;background:linear-gradient(#fffffff2,#ffffff26)}
+.go{width:100%;min-height:56px;font-size:20px}
+.over,#build{--a:#d4c0ff;--c:#a37dff;--d:#cdb8ff;--g:#8a5cff59;color:#1e0b45!important}
+.over{width:100%;margin-top:10px}
+#reef{--a:#ffb3ea;--c:#ff7ad8;--d:#ffb0e8;--g:#ff3fc459;color:#3b0331!important}
+@media(hover:hover){button:hover:not(:disabled),.go:hover{filter:brightness(1.07) saturate(1.15)}}
+.go:disabled{filter:saturate(.35);cursor:default}
+.win{border:2px solid var(--line);border-radius:18px;overflow:hidden;background:repeating-linear-gradient(#ffffff08 0 1px,#fff0 1px 3px),linear-gradient(#1a305cf2,#08142ef7);box-shadow:0 0 0 1px #0006,0 16px 44px #0007,0 0 36px #3ff7e12e}
+.bar{display:flex;align-items:center;gap:6px;padding:6px 12px;font:400 20px/1.2 VT323,monospace;letter-spacing:.03em;color:#022c3a;border-bottom:2px solid #fff9;background:linear-gradient(#c9f7ff,#6fd9ee 48%,#2aa9c9 52%,#7fe6f7)}
+.bar i{--c:#ff5f8a;width:13px;height:13px;border-radius:50%;border:1px solid #0005;background:radial-gradient(circle at 35% 30%,#fff,var(--c) 50%)}
+.bar i+i{--c:#ffc93f}.bar i+i+i{--c:#3fea88}
+.bar b{font-weight:400;flex:1;margin-left:4px}
+.bar.pink{color:#3b0331;background:linear-gradient(#ffe2f6,#ff9fe3 48%,#e84fbd 52%,#ffb3ea)}
+.bar.lilac{color:#1e0b45;background:linear-gradient(#efe6ff,#c2a8ff 48%,#7c4dff 52%,#c9b3ff)}
+.in{padding:16px 18px 18px}
+.in p{margin:0 0 14px;max-width:44ch}
+.logo,#ban b{font:700 76px/1.05 Oswald,Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;color:transparent;-webkit-text-stroke:1.3px #ffffffb3;
+ background:radial-gradient(circle,#fff 0 1.1px,transparent 1.8px) 6px 9px/37px 31px,radial-gradient(circle,#c9f7ff 0 1.4px,transparent 2.2px) 11px 23px/71px 59px,linear-gradient(#1a2470,#2c2f8c 22%,#5a3aa6 44%,#a04dbf 62%,#ff86d0 77%,#9ff7e4 90%,#e9fffa);
+ -webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 4px 0 #2a0f4d) drop-shadow(0 0 20px #3ff7e18c)}
+
+/* ---------- Menu, grotto, end ---------- */
+.panel{position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(16px + var(--t)) max(16px,calc(50vw - 230px)) calc(18px + var(--b));overflow:auto;background:linear-gradient(#07142c00 40%,#07142cb3 75%)}
+.panel .win{margin-top:auto;flex:none}
+.panel h2{font:700 27px/1.15 Orbitron,sans-serif;letter-spacing:.02em;margin:0 0 8px;color:transparent;background:linear-gradient(#fff,#bff9ff 55%,#a99cff);-webkit-background-clip:text;background-clip:text}
+#shop{background:#07142cb3}
+.logo{margin:0 auto;width:max-content;font-size:min(calc((100vw - 40px)/var(--w)),88px,12dvh)}
+#who{font:400 22px/1.15 VT323,monospace;letter-spacing:.03em;color:var(--butter);margin:0 0 8px}
+#keys{font:400 19px/1.15 VT323,monospace;color:var(--ice);margin:14px 0 0}
+#items{display:grid;gap:10px;margin-bottom:16px}
+#items button{display:grid;grid-template-columns:1fr auto;gap:0 12px;text-align:left;border:2px dashed var(--line);border-radius:14px;background:#a0f0ff1f;padding:10px 14px;font:700 17px/1.3 Orbitron,sans-serif}
+#items small{font:500 16px/1.3 Nunito,sans-serif}
+#items em{grid-area:1/2/3;align-self:center;font:400 21px/1 VT323,monospace;color:var(--butter)}
+#items button:disabled{border-color:#bff9ff40;cursor:default}#items button:disabled>*{opacity:.75}
+@media(min-width:800px) and (min-aspect-ratio:1/1){
+ #start{padding:24px 56px;justify-content:center;background:linear-gradient(90deg,#07142ce6 18%,#07142c00 52%)}
+ #start>*{width:min(420px,38vw)}#start .win{margin:18px 0 0}
+ #start .logo{width:max-content;margin:0;font-size:min(calc(min(460px,40vw)/var(--w)),17dvh)}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .panel{padding-block:10px}.in{padding:9px 14px 12px}.in p{font-size:16px;line-height:1.3;margin-bottom:8px;max-width:none}.bar{padding-block:2px}.go{min-height:44px}.over{margin-top:6px}
+ #start{padding-inline:calc(20px + var(--l)) 20px}#start>*{width:min(350px,42vw)}#start .win{margin:auto 0}#start #who{font-size:20px;margin-bottom:4px}#start #keys{font-size:17px;line-height:1.05;margin:7px 0 0}#start .logo{position:absolute;top:calc(14px + var(--t));right:calc(24px + var(--r));font-size:min(calc(34vw/var(--w)),60px)}
+ #shop{padding-inline:max(16px,calc(50vw - 360px))}#items{grid-template-columns:repeat(3,1fr);margin-bottom:10px}#items button{grid-template-columns:1fr}#items em{grid-area:auto;margin-top:6px;align-self:end}
+}
+@media(max-height:700px) and (orientation:portrait){.in{padding:11px 16px 14px}.in p{font-size:16px;line-height:1.35;margin-bottom:10px}#who{font-size:21px}#keys{font-size:18px;margin-top:10px}}
+
+/* ---------- While you play ---------- */
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
-#hud{position:fixed;inset:0;pointer-events:none;padding:calc(12px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px))}
+#hud{position:fixed;inset:0;pointer-events:none;padding:calc(12px + var(--t)) calc(16px + var(--r)) calc(20px + var(--b)) calc(16px + var(--l))}
 #hud button{pointer-events:auto}
 #top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-#top>span{background:#07363fd9;border-radius:22px;padding:0 14px;height:44px;display:flex;align-items:center;gap:7px;font-weight:700;white-space:nowrap}
+#top>span,#mute{height:44px;display:flex;align-items:center;gap:7px;padding:0 14px;border:2px solid var(--line);border-radius:22px;background:var(--chip);box-shadow:inset 0 2px 0 #ffffff40;font:400 25px/1 VT323,monospace;white-space:nowrap}
+#top b{font-weight:400}
 #top svg{width:20px;height:20px}
-#top #lv{--p:0%;font-size:19px;color:#2c1208;background:linear-gradient(90deg,var(--coral) var(--p),var(--sand) 0)}
-#ban{position:fixed;inset:24% 16px auto;text-align:center;pointer-events:none;text-shadow:0 2px 14px #07363f,0 1px 3px #07363f;opacity:0;transform:scale(.9);transition:opacity .35s,transform .35s;font-size:20px;font-weight:700}
-#ban.on{opacity:1;transform:none}#ban b{display:block;font:600 clamp(64px,20vw,104px)/1 'Grenze Gotisch',Georgia,serif}
-#mark{color:var(--sand)}#mark::after{content:'';display:block;margin:4px auto 0;width:0;border:9px solid transparent;border-top-color:var(--sand)}
-#mute{margin-left:auto;background:#07363fd9;border-radius:22px;width:44px;padding:0;display:grid;place-items:center}
+#top #lv{--p:0%;color:#0c2a1f;border-color:#d9e6f2;border-radius:9px;background:linear-gradient(90deg,#4fc47e var(--p),#a9efbd 0);box-shadow:inset 0 2px 4px #0006}
+#top #mute{margin-left:auto;width:44px;padding:0;justify-content:center}
 #mute svg{width:22px;height:22px}
-#tip{margin:12px auto 0;max-width:34ch;text-align:center;background:#07363fd9;border-radius:14px;padding:8px 14px;width:fit-content}
-#act{position:absolute;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(26px + env(safe-area-inset-bottom,0px));display:grid;justify-items:center;gap:14px}
-#sing,#dive{border:3px solid #2b2352}#sing{--v:100;width:112px;height:112px;border-radius:50%;font-size:22px;background:radial-gradient(circle,var(--coral) 0 62%,transparent 63%),conic-gradient(var(--sand) calc(var(--v)*1%),#07363fd9 0)}
-#sing.on{transform:scale(1.07)}#sing.dry{filter:saturate(.25)}
-#dive{width:82px;height:82px;border-radius:50%;background:#07363fe6}#dive.on{background:#0fa3a3}
-#left{position:absolute;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(26px + env(safe-area-inset-bottom,0px));display:grid;gap:10px;justify-items:start}
-#left button{background:var(--sand);color:#3b2410;border-radius:24px;padding:0 18px;min-height:48px}
-#stick{position:fixed;width:120px;height:120px;margin:-60px;border-radius:50%;background:#07363f73;border:2px solid #fff6e080;pointer-events:none}
-#stick i{position:absolute;left:32px;top:32px;width:52px;height:52px;border-radius:50%;background:var(--ink)}
-.tag{position:fixed;left:0;top:0;width:92px;margin:-10px 0 0 -46px;text-align:center;font-weight:700;font-size:14px;line-height:1.2;text-shadow:0 1px 3px #07363f;pointer-events:none}
-.tag b{display:block;height:9px;border-radius:5px;background:#07363fd9;overflow:hidden}.tag b i{display:block;height:100%;background:var(--sand)}
-.tag.off b{display:none}.tag.warn{color:#ffc2b5}
-#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#07363f00 58%,#07363f66 115%)}
-#hurt{position:fixed;inset:0;background:#d8321f;opacity:0;pointer-events:none;transition:opacity .4s}
-</style>
+#tip{margin:12px auto 0;width:fit-content;max-width:46ch;text-align:center;border:2px solid var(--line);border-radius:12px;background:var(--chip);padding:6px 14px 8px;font:400 22px/1.1 VT323,monospace}
+#ban{position:fixed;inset:24% 12px auto;text-align:center;pointer-events:none;opacity:0;transform:scale(.9);transition:opacity .35s,transform .35s;font:400 27px/1.15 VT323,monospace;color:var(--butter);text-shadow:0 2px 0 #07142c,0 0 12px #07142c,0 0 4px #07142c}
+#ban.on{opacity:1;transform:none}#ban b{display:block;width:max-content;margin:0 auto 6px;font-size:clamp(76px,22vw,124px);text-shadow:none}
+#act{position:absolute;right:calc(18px + var(--r));bottom:calc(26px + var(--b));display:grid;justify-items:center;gap:14px}
+#sing,#dive{border-radius:50%;padding:0}
+#sing{--v:100;position:relative;width:116px;height:116px;font-size:23px;color:#03303a;border:3px solid #fffc;box-shadow:0 0 26px #3ff7e199;isolation:isolate;
+ background:conic-gradient(var(--pink) calc(var(--v)*1%),#0b1a36 0)}
+#sing::before{content:"";position:absolute;z-index:-1;inset:9px;border-radius:50%;background:radial-gradient(circle at 38% 28%,#fff 0 9%,#aaf9ff 32%,#14c4d6 78%)}
+#sing.on{transform:scale(1.07);box-shadow:0 0 38px #3ff7e1}#sing.dry{filter:saturate(.25)}
+#dive{width:82px;height:82px;font-size:18px;color:#1e0b45;border:3px solid #fff9;box-shadow:0 0 18px #8a5cff80;background:radial-gradient(circle at 38% 28%,#fff 0 9%,#dccbff 34%,#a684ff 78%)}
+#dive.on{color:#03303a;background:radial-gradient(circle at 38% 28%,#fff 0 9%,#bff9ff 34%,#3ff7e1 78%)}
+#left{position:absolute;left:calc(16px + var(--l));bottom:calc(26px + var(--b));display:grid;gap:10px;justify-items:start}
+#left button{min-height:48px}
+#stick{position:fixed;width:120px;height:120px;margin:-60px;border-radius:50%;background:#0b1a3680;border:2px solid var(--line);pointer-events:none}
+#stick i{position:absolute;left:32px;top:32px;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff 0 12%,#aaf9ff 36%,#14c4d6)}
+.tag{position:fixed;left:0;top:0;width:110px;margin:-10px 0 0 -55px;text-align:center;font:400 21px/1 VT323,monospace;text-shadow:0 0 3px #07142c,0 1px 3px #07142c,0 0 8px #07142c;pointer-events:none}
+.tag b{display:block;height:11px;margin:0 9px 3px;border:1px solid #d9e6f2;border-radius:5px;background:#0b1a36;overflow:hidden}.tag b i{display:block;height:100%;background:linear-gradient(#ffb3ea,var(--pink))}
+.tag.off b{display:none}.tag.warn{color:#ffb3cc}
+#mark{color:var(--butter)}#mark::after{content:"";display:block;margin:4px auto 0;width:0;border:9px solid transparent;border-top-color:var(--butter)}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#07142c00 58%,#07142c66 115%)}
+#hurt{position:fixed;inset:0;background:#ff3b6b;opacity:0;pointer-events:none;transition:opacity .4s}
+@media(max-width:380px){#top{gap:6px}#top>span{padding:0 9px;gap:5px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
 <canvas id="c" aria-label="Game view: a mermaid at sea"></canvas>
 <div id="vig"></div><div id="hurt"></div><div id="tags"></div><div id="mark" class="tag" hidden>Hide behind this rock</div><div id="ban" role="status"><b></b><span></span></div><div id="stick" hidden><i></i></div>
 <div id="hud" hidden>
- <div id="top"><span id="lv">Level 1</span><span id="hp" aria-label="Health"></span><span><svg viewBox="0 0 20 20"><path fill="#c98645" d="M2 4h16v13H2z"/><path stroke="#5b3314" stroke-width="2" fill="none" d="M2 4h16v13H2zM2 10h16M6 4v13M14 4v13"/></svg><b id="sal">0</b></span>
- <button id="mute" aria-label="Sound on or off"><svg viewBox="0 0 22 22" fill="none" stroke="#fff6e0" stroke-width="2"><path fill="#fff6e0" d="M3 8h4l5-4v14l-5-4H3z"/><path id="wav" d="M15 8q2 3 0 6M18 6q3 5 0 10"/></svg></button></div>
+ <div id="top"><span id="lv">Level 1</span><span id="hp" aria-label="Health"></span><span><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="#ffc98a" d="M2 4h16v13H2z"/><path stroke="#7a3f86" stroke-width="2" fill="none" d="M2 4h16v13H2zM2 10h16M6 4v13M14 4v13"/></svg><b id="sal">0</b></span>
+ <button id="mute" aria-label="Sound on or off"><svg viewBox="0 0 22 22" fill="none" stroke="#bff9ff" stroke-width="2"><path fill="#bff9ff" d="M3 8h4l5-4v14l-5-4H3z"/><path id="wav" d="M15 8q2 3 0 6M18 6q3 5 0 10"/></svg></button></div>
  <div id="tip" role="status"></div>
  <div id="left"><button id="reef" hidden>Raise reef</button><button id="build" hidden>Build grotto</button></div>
  <div id="act"><button id="dive">Dive</button><button id="sing">Sing</button></div>
 </div>
-<style>
-.panel{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:24px max(20px,calc(50vw - 230px)) calc(28px + env(safe-area-inset-bottom,0px));background:linear-gradient(#07363f00 25%,#07363ff2 62%);overflow:auto}
-.panel h1{font:600 clamp(50px,15vw,76px)/.95 "Grenze Gotisch",Georgia,serif;margin:0 0 8px}
-.panel h2{font:600 42px/1 "Grenze Gotisch",Georgia,serif;margin:0 0 6px}
-.panel p{margin:0 0 16px;max-width:44ch}
-.panel .over{background:none;text-decoration:underline;width:100%;margin-top:6px}
-.panel .go{background:var(--coral);border-radius:28px;min-height:56px;font-size:20px;width:100%}
-#keys{font-size:15px;margin:12px 0 0;opacity:.85}
-#who{font-weight:700;margin:0 0 6px!important;color:#8dfde9}#who a{color:inherit}\n#start{background:linear-gradient(#07363f00 45%,#07363fb0 52%,#07363ff5 60%)}
-@media(min-width:800px) and (min-aspect-ratio:1/1){#start{padding:40px 56px;justify-content:center;background:linear-gradient(90deg,#07363ff2 24%,#07363f00 48%)}#start>*{max-width:min(380px,34vw)}}
-#shop{background:#07363fd9}
-#items{display:grid;gap:10px;margin-bottom:16px}
-#items button{display:grid;grid-template-columns:1fr auto;gap:2px 12px;text-align:left;background:var(--sea);border-radius:16px;padding:12px 16px;line-height:1.3}
-#items small{font:500 15px/1.3 "Alegreya Sans",sans-serif;grid-column:1}#items em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;color:var(--sand)}
-#items button:disabled{opacity:.5;cursor:default}
-</style>
-<section class="panel" id="start"><h1>Siren reef</h1><p id="who">Play as Yunoire from <a href="https://watchseafoam.com">Seafoam</a></p><p id="intro">Hold Sing until a pirate crew is spellbound, then swim behind a rock. They will follow you straight onto it.</p><button class="go" id="go" disabled>Loading the sea</button><button class="over" hidden>Start over from level 1</button><p id="keys">Left thumb swims, right thumb looks around. On a computer: WASD, drag to look, Space to sing, Shift to dive.</p></section>
-<section class="panel" id="shop" hidden><h2>Your grotto</h2><p>You have <b id="s2"></b> salvage. Resting here has healed you.</p><div id="items"></div><button class="go" id="back">Back to the sea</button></section>
-<section class="panel" id="end" hidden><h2 id="eh"></h2><p id="ep"></p><button class="go" id="again">Try again</button><button class="over">Start over from level 1</button></section>
+<section class="panel" id="start"><h1 class="logo" style="--w:5.02">Siren reef</h1><div class="win"><div class="bar" aria-hidden="true"><i></i><i></i><i></i><b>siren_reef.exe</b><span>_ □ ×</span></div><div class="in"><p id="who">Play as Yunoire from <a href="https://watchseafoam.com">Seafoam</a></p><p id="intro">Hold Sing until a pirate crew is spellbound, then swim behind a rock. They will follow you straight onto it.</p><button class="go" id="go" disabled>Loading the sea</button><button class="over" hidden>Start over from level 1</button><p id="keys">Left thumb swims, right thumb looks around. On a computer: WASD, drag to look, Space to sing, Shift to dive.</p></div></div></section>
+<section class="panel" id="shop" hidden><div class="win"><div class="bar pink" aria-hidden="true"><i></i><i></i><i></i><b>grotto.exe</b><span>_ □ ×</span></div><div class="in"><h2>Your grotto</h2><p>You have <b id="s2"></b> salvage. Resting here has healed you.</p><div id="items"></div><button class="go" id="back">Back to the sea</button></div></div></section>
+<section class="panel" id="end" hidden><div class="win"><div class="bar lilac" aria-hidden="true"><i></i><i></i><i></i><b>ship_log.txt</b><span>_ □ ×</span></div><div class="in"><h2 id="eh"></h2><p id="ep"></p><button class="go" id="again">Try again</button><button class="over">Start over from level 1</button></div></div></section>
 
 <script src="/sirenreef/three.min.js?v=149"></script>
 <script>
@@ -867,7 +913,7 @@ const drop=()=>{for(const k in K)K[k]=0;bSing=bDive=false;lift()};addEventListen
 // ---------- HUD ----------
 let tipT=0,tipText='';
 function say(t,s=4){tipText=t;tipT=s}
-const heart=f=>`<svg viewBox="0 0 20 20"><path fill="${f?'#ff6b57':'#2c5f66'}" d="M10 18C2 12 1 8 3 5q3-4 7 0q4-4 7 0c2 3 1 7-7 13z"/></svg>`;
+const heart=f=>`<svg viewBox="0 0 20 20"><path fill="${f?'#ff6ad5':'#33477a'}" d="M10 18C2 12 1 8 3 5q3-4 7 0q4-4 7 0c2 3 1 7-7 13z"/></svg>`;
 function hud(){$('hp').innerHTML=[0,1,2].map(i=>heart(i<S.hp)).join('');$('sal').textContent=S.salvage;$('lv').textContent='Level '+S.level;$('lv').style.setProperty('--p',S.done/Q.goal*100+'%');$('lv').setAttribute('aria-label','Level '+S.level+', '+S.done+' of '+Q.goal+' ships wrecked');$('reef').hidden=!S.reefs;$('reef').textContent='Raise reef ('+S.reefs+')'}
 const range=()=>Q.range*(1+.18*S.up.horn);
 function guide(dt){if(tipT>0)tipT-=dt;let t=tipT>0?tipText:'';if(!t){const live=ships.filter(s=>!s.sink),d=live.length?Math.min(...live.map(s=>Math.hypot(s.x-me.x,s.z-me.z))):999;
