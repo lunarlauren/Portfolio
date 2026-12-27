@@ -2,6 +2,21 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-27, her nose shows in the shade too
+
+- On the menu her face is turned half into the shade, and there she had no nose at all: eyes and mouth on a blank blue plane, in 11 of the 12 moments looked at, so the straight nose Lauren asked for could not be seen. Now, as in the show's drawing, her nose shapes the edge between light and shade: the side that faces the light stays lit, one plain form that starts in a point between the brows, widens to the wing and is lowest at the tip, with a small, slightly deeper shadow under it. Where her face is in the light nothing changes. Shape, eyes, lashes, mouth, hair, body and every movement are the same.
+- Why it happened: the nose was drawn only as a wedge of shade ("a real nose" below), in the same tone as the shade on her cheek. Once that reached the nose there was nothing left to see.
+- How: only drawing, in the skin shader in `siren/model.js` ("her nose in the shade"). No added mesh.
+- Where to adjust it: `.0208` is the width of the lit side at the wing, `.62` how fast it narrows (higher: a fuller bridge), `.1000` and `1.493` where it runs out; with a width left at the top it ends bluntly between the brows. `1.3895+.35*hf` is its lower edge: `.35` how far the wing lies above the tip. `vec3(.74,.82,.92)` is how much deeper wedge and tip shadow lie in the shade, `.80` how far that side of the nose turns to the light.
+- **Speed.** Level. To make room, the shade of the nose is now worked out only on the patch of skin around it, no longer for every point down to the hands. `duel.py`, six runs with the order of the builds swapped: 0.3 ms a frame less on average, single runs from 1.8 less to 1.0 more. Two copies of the same old build differ by up to 0.6 as well, so do not trust one run of `duel.py`: repeat it, and swap the order.
+- Mind the braces: the mouth used to stand inside the block of the nose, and limiting that block took her mouth away. They are separate blocks now.
+- New checks: `shadow.py`, `play.py` (see README).
+- Looked at and left alone: treading water, seen from straight ahead, the tail swings back so far that it reads as a round stump with the fins beside it. That is pose, not shape; Lauren said to leave body and tail alone unless something is broken.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving, on the menu and at phone size; t3 levels 1, 3, 5 and 8 at 4/4; board ends 'dive', 3; 113,834 triangles; hair 1.71 ms in `shot3.py`; game speed 1.0; `real.py`, three runs each in turn, 14.0 frames a second new and 13.8 old on average. Made on the build before the straight nose and joined with it; face, levels, boarding and speed were checked again after that.
+- The show's drawing in lunarlauren/lunarlauren could not be read from this run; compared with `public/playseafoam/art/yunoire.webp`.
+
+Known weak spots: the tail from straight ahead (above); on the menu a small dark patch shows at her right armpit where sleeve and bodice meet, and the shade under her chin ends in a small square step on the neck; those listed under "rounder face" below.
+
 ## 2026-12-27, a straight nose (Lauren's request)
 
 Lauren: "her nose is too bulbous... make it straighter". This replaces the Roman nose below: do not bring the curved bridge back.

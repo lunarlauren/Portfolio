@@ -420,10 +420,11 @@ const FACE={p:"h/wKW8QIsvwBW9MItvwxW9oI8PwpW+cI1fxQW+cIGv1IW/AIXfwJW7EIfvwuW8UIk
  float bs=(p.x-.0310)/.1000,bc=clamp(bs,0.,1.),bd=p.y-(1.5085+.0275*sin(1.95*bc)),be=sqrt(clamp((bs+3.*bd)/.07,0.,1.)),br=abs(bd)-.0072*(1.-pow(bc,1.7))*mix(.62,1.,smoothstep(0.,.26,bc))*be-.0004;br=max(br,max(-bs*.100-.30*bd,(bs-1.)*.100));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.08,.20,.42),f*(1.-smoothstep(-w,w,br)));}
  // nose, as the show draws it: the side away from the light is one wedge of shade from the bridge down to the wing, and a flat, small shadow lies under the tip.
  // hs: across, toward the shaded side; nh: 0 at the wing, 1 where the wedge runs out; nk turns the wedge off while the light comes from straight ahead of her.
- {float hs=vL.x*(lH.x<0.?1.:-1.),nk=smoothstep(.02,.20,abs(lH.x)),nh=clamp((p.y-1.3905)/.0620,0.,1.),nw=fwidth(vL.x)*.8+.0003,ny=fwidth(p.y)*.8+.0003,
+ // Only the patch of skin around the nose works this out.
+ if(f>0.&&p.x<.05&&p.y>1.37&&p.y<1.47){float hs=vL.x*(lH.x<0.?1.:-1.),nk=smoothstep(.02,.20,abs(lH.x)),nh=clamp((p.y-1.3905)/.0620,0.,1.),nw=fwidth(vL.x)*.8+.0003,ny=fwidth(p.y)*.8+.0003,
  no=mix(.0215,.0050,pow(nh,.8)),ni=mix(no+.001,.0035+.0015*nh,nk),n1=max(max(ni-hs,hs-no)/nw,max(1.3885-p.y,p.y-1.4550)/ny),
  n2=max(p.y-1.3900,1.3765+.62*p.x-p.y)/ny;
- nS=f*step(.13,vL.z)*max(1.-smoothstep(-1.,1.,n1),1.-smoothstep(-1.,1.,n2));
+ nS=f*step(.13,vL.z)*max(1.-smoothstep(-1.,1.,n1),1.-smoothstep(-1.,1.,n2));}
 // The mouth is drawn where the skin has moved to (vM.xz), not where it lies at rest, so lips and opening are one clean drawing at every stage of the song.
  // MW half its width, lt the closed seam, yu and yl the upper and lower edge of the opening; at rest both lie on the seam. The opening has to cover the
  // rim of the lips in the mesh (hands/upper.py), whose edges are coarse: smaller than this, they show as a torn edge.
@@ -432,14 +433,22 @@ const FACE={p:"h/wKW8QIsvwBW9MItvwxW9oI8PwpW+cI1fxQW+cIGv1IW/AIXfwJW7EIfvwuW8UIk
  yu=mix(lt,1.3300+.0092*sqrt(clamp(1.-mx*mx*mx*mx,0.,1.)),sing)+.0040*so*(1.-sing)*(1.-bx),yl=mix(lt,1.3300-.0128*sqrt(bx),sing),ml=max(abs(u.y-lt)-.0016*(1.-.7*mx*mx),(mx-1.)*MW);
  // At rest the mouth is but this one line (Lauren's request): no lips are drawn, neither then nor while she sings.
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.08,.20,.42),f*step(.148,vL.z)*(1.-smoothstep(-w,w,ml))*(1.-smoothstep(.02,.12,sing)));
- diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.08,.24),f*(1.-smoothstep(-w,w,max(max(u.y-yu,yl-u.y),(mx-1.)*MW)))*smoothstep(.02,.12,sing));}}}
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.08,.24),f*(1.-smoothstep(-w,w,max(max(u.y-yu,yl-u.y),(mx-1.)*MW)))*smoothstep(.02,.12,sing));}}
  if(sing>.02)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.08,.24),max(smoothstep(.55,.85,vM.y)*step(1.297,vL.y),step(1.310,vL.y)*step(vL.y,1.45)*step(abs(vL.x),vL.y>1.340?.056:.043)*step(vL.z,vL.y>1.355&&vL.y<1.402&&abs(vL.x)<.045?.132:.112)*step(-.08,vL.z))*smoothstep(.02,.2,sing));   // all that lies inside the mouth, its roof and the throat as well (seen from the water, or far into the corner, they were pale patches). Its floor, where it comes through under the chin, is skin
  // Shadow on the face is one drawn shape, worked out per pixel from a simple sculpted head instead of the mesh, so its edge is always clean:
  // brow and temple round gently, the front of the chin stays in the light.
  // fz: depth, except between her lips, where what lies inside takes the shade of the lips in front of it (else a stray dash shows at the corner of the mouth).
- float un,nq;   // un: below the jaw; nq: light on her neck
+ float un,nq,nD=0.;   // un: below the jaw; nq: light on her neck
  {float fz=mix(vL.z,max(vL.z,.135),step(abs(vL.y-1.338),.014)*step(p.x,.055)*step(-.05,vL.z));if(vL.y>1.262){vec3 N=vec3(vL.x,(vL.y-1.475)*(vL.y>1.475?.50:.16),(fz+.03)*.72);
- fW=smoothstep(1.262,1.275,vL.y);fQ=dot(normalize(N),lH);}
+ fW=smoothstep(1.262,1.275,vL.y);fQ=dot(normalize(N),lH);
+ // her nose in the shade. When the shaded half of her face reaches it, the wedge above has nothing left to stand out against and she had no nose at all (as on the menu).
+ // So, as in the show, the edge between light and shade runs down the ridge: the flank that faces the light (hf) stays lit, from the brow down to the wing,
+ // and the wedge and the shadow under the tip lie one step deeper there (nD) than the shade round them.
+ if(p.x<.05&&vL.z>.12&&vL.y>1.375&&vL.y<1.52){float hf=vL.x*(lH.x<0.?-1.:1.),nw=fwidth(vL.x)*.8+.0003,ny=fwidth(vL.y)*.8+.0003,hh=clamp((vL.y-1.3930)/.1000,0.,1.),
+ fl=(1.-smoothstep(-1.,1.,max(max(-hf-.0012*(1.-hh),hf-.0208*(1.-pow(hh,.62)))/nw,max(1.3895+.35*hf-vL.y,vL.y-1.493)/ny))),
+ sc=fwidth(fQ)*.6+.004;nD=nS*(1.-smoothstep(.12-sc,.12+sc,fQ));
+ diffuseColor.rgb*=mix(vec3(1.),vec3(.74,.82,.92),nD);
+ fQ=mix(fQ,max(fQ,dot(normalize(vec3(lH.x<0.?-.80:.80,.10,.55)),lH)),fl);}}
  // her neck, drawn the same way: one clean split between light and shade down a simple column, which hands over to the chest at the collar,
  // and the shadow her jaw throws on it. jb is a narrow band that follows the jaw line; js follows the light, as a ray against an egg for the jaw.
  float ju=1.277+clamp(.15-fz,0.,.19)*.29-vL.y,jw=fwidth(ju)*.7+.0004;un=smoothstep(-jw,jw,ju);
