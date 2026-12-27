@@ -17,6 +17,37 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-27 · Short phones: the handover chapter names its closed issues again
+Principle: in scrollytelling the picture carries the step, and on phones a
+smaller, readable crop beats a shrunken whole (NN/g on mobile content
+priority; The Pudding on scrollytelling; general practice, not re-read
+this run). This closes the item the previous run left open ("the handover
+board stays small"). hoylu.com could not be fetched this run (the fetch
+permission prompt went unanswered again), so no copy or claim changed.
+Problem shown: the handover chapter is the one that ends on "Request a
+demo", and its card is the tallest, so on short phones the camera frames
+the board into 96-130px. Its 186-unit-tall phone frame then landed at
+scale 0.5-0.7 and every word fell under the 9.5px floor: at 390x664
+(iPhone in Safari), 375x667 and 360x740 the chapter showed three nameless
+grey bars.
+- script.js: a frame can carry an optional "short" framing. When a phone's
+  room for the drawing is less than the phone frame is tall, the frame is
+  cropped from the bottom to that room (never under the short frame's
+  height), so the scale stays about 1 and words keep their size. Only the
+  handover chapter uses it ([244, 100, 112, 96]). ?v=v5-103 (script.js only).
+- Result: 360x740 names "Fire alarm test" and "Commissioning"; 390x664 and
+  375x667 name "Fire alarm test" with "Commissioning" under the fade above
+  the words. 390x844 and taller phones, tablets and desktop keep their
+  frame (same screenshots as before). Not fixed: the other chapters at
+  390x664 and 375x667 still show their boards without words; the same
+  "short" crop could serve them chapter by chapter.
+- Checked: chapter screenshots at 390x664, 375x667, 360x740, 390x844 and
+  1440x900 (handover compared before/after); scrolled the journey to the
+  platform section and back at 1440x900, 390x844, 390x664 and 360x740,
+  with and without reduced motion: chapters 0-9 activate both ways, no
+  console errors, page width stayed at the viewport width; reduced-motion
+  screenshot at 390x664 shows the handover crop. check-content passes.
+
 ## 2026-12-27 · Everyday phone screens: the journey drawing gets room again
 Principle: in scrollytelling the picture carries the story, and the reader
 should see the graphic change with each step (The Pudding, "How to

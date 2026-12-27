@@ -104,7 +104,7 @@ const CHAPTERS = [
   },
   { // 6 · Daily planning becomes clear reporting — the board becomes reports
     camera: { desktop: [-60, -40, 640, 500], phone: [182, 76, 196, 230] },   // close on the board so the reports are readable; phones: Insights only (pass 6)
-    beats: { 2: { desktop: [-120, -80, 810, 740], phone: [244, 102, 112, 186], tablet: [16, 32, 346, 266] } },   // desktop (Dec 26): the board and the finished building only, no empty plaza, so the board reads ~1.2x larger (at 1440x900 "Open" 7.9 → 9.5px, issue titles ~8.6 → 10.6px)   // tablet: portrait tablets (phone layout, box ≥ 560px wide) see the whole board, its title and the Open / In progress / Done headers, instead of the Done column with two nameless grey columns beside it (Dec 26)   // handover: the finished building and the issue board; phones: the board's Done column, its three closed issues just under the stage rail, clear of the fade above the tall final card (Dec 26: y 98 → 102, so the first card starts ~8px under the rail)
+    beats: { 2: { desktop: [-120, -80, 810, 740], phone: [244, 102, 112, 186], tablet: [16, 32, 346, 266], short: [244, 100, 112, 96] } },   // short: phones with less room than the phone frame is tall (an iPhone in Safari, 375x667, 360x740) crop it from the bottom to that room, never under 96 units, so the closed issues keep ~10px names instead of three nameless grey bars (Dec 27)   // desktop (Dec 26): the board and the finished building only, no empty plaza, so the board reads ~1.2x larger (at 1440x900 "Open" 7.9 → 9.5px, issue titles ~8.6 → 10.6px)   // tablet: portrait tablets (phone layout, box ≥ 560px wide) see the whole board, its title and the Open / In progress / Done headers, instead of the Done column with two nameless grey columns beside it (Dec 26)   // handover: the finished building and the issue board; phones: the board's Done column, its three closed issues just under the stage rail, clear of the fade above the tall final card (Dec 26: y 98 → 102, so the first card starts ~8px under the rail)
     cards: "reports", status: { c1: "complete", c2: "complete", c3: "complete", c4: "complete", c5: "committed", c6: "incomplete" }, links: false,
     labels: [["handover", "One handover plan", "green", [0, -16], 2]],     // handover
   },
@@ -307,6 +307,12 @@ if (stage && site && chapters.length) {
     if (shared && shared[device]) return shared[device];
     const c = CHAPTERS[n], frame = (c.beats && c.beats[b]) || c.camera;
     if (device === "phone" && frame.tablet && artW >= TABLET_MIN_W) return frame.tablet;
+    if (device === "phone" && frame.short) {
+      // Short phones: crop the phone frame from the bottom to the room there is (never below
+      // the short frame's height), so its words keep full size instead of shrinking under MIN_TEXT_PX.
+      const room = roomFor(chapterNow), full = frame.phone;
+      if (room < full[3]) return [frame.short[0], frame.short[1], frame.short[2], Math.max(frame.short[3], room)];
+    }
     return frame[device];
   };
   const camMs = () => (isPhone.matches ? 400 : 800);  // styles.css §11: .site transition (.4s on phones)
