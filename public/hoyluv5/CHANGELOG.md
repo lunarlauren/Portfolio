@@ -17,6 +17,35 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-27 · Desktop: less blank navy between sections, in step with phones
+Principle: long empty bands between sections read as "the page has ended"
+(a false floor), and attention falls with every screen scrolled (NN/g,
+"Scrolling and Attention" and "The Illusion of Completeness"; general
+practice, not re-read this run). Phones got this fix on 2026-12-23; desktop
+was left at the old spacing. hoylu.com could not be fetched this run (the
+fetch permission prompt went unanswered again), so no copy or claim changed.
+Problem shown: `.v3 .section` padding was clamp(72px, 11vh, 128px) at 961px
+and wider, so the blank band between Platform, Customers, Solutions,
+Integrations and FAQ measured 198-221px at 1440x900 (about a quarter of the
+screen each time), 238-261px at 1920x1080 and 158-181px at 1280x720, while
+phones sit at about 147px.
+- styles.css: desktop section padding is now clamp(64px, 7vh, 96px). Measured
+  bands: 1440x900 151px at most (128px between most sections), 1920x1080
+  151-174px, 1280x720 146-151px. Phones and tablets keep their own 64px rule
+  and are unchanged (390x844 measured the same, 147px). The desktop page is
+  350px shorter at 1440x900 and 432px shorter at 1920x1080. A side effect:
+  the header's "Integrations" link now lands with the section's P6 demo ask
+  fully on screen at 1440x900 (its box ended at y 887; now y 860).
+  ?v=v5-100 (styles.css only).
+- Checked: screenshots at 1440x900 of every section boundary (Platform to
+  Contact) and of each header-link landing: headings 95px below the header
+  at 1440x900 and about 106px at 1920x1080, nothing clipped, sections still
+  clearly separated. Wheel-scrolled the whole page down and back to scrollY 0
+  at 1440x900, 1920x1080 and 390x844, and with reduced motion at 1440x900
+  and 390x844: chapters 0-9 activate both ways, no console errors, page
+  width stayed at the viewport width. axe-core reports no violations at
+  1440x900 or 390x844. check-content passes.
+
 ## 2026-12-27 · Desktop: the handover picture holds still while its demo ask is read
 Principle: in scrollytelling the pinned graphic should stay put until the
 last step has been read; the usual fix is extra room after the final step
