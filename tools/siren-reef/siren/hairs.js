@@ -41,4 +41,4 @@
   // at the very tip the ink runs on past the end, so the outline closes to a point
   {const N=g.attributes.normal,b=(n-3)*R,e=n*R;t.set(P[e*3]-P[b*3+(S>>1)*3],P[e*3+1]-P[b*3+(S>>1)*3+1],P[e*3+2]-P[b*3+(S>>1)*3+2]).normalize();for(let j=0;j<R;j++)N.setXYZ(e+j,t.x,t.y,t.z)}
   mesh(g,hm,0,0,0,hg)}}
- const h=merge(hg).children[0],p=h.geometry.attributes.position,c=new Float32Array(p.count*3),k=new T.Color();for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),an=Math.abs(Math.atan2(x,z+.03));k.set(0x8dfde9);k.toArray(c,i*3)}h.geometry.setAttribute('color',new T.BufferAttribute(c,3));h.frustumCulled=false;headG.add(h);const l=new T.Mesh(h.geometry,inkH);l.frustumCulled=false;headG.add(l)}
+ const h=merge(hg).children[0],p=h.geometry.attributes.position,c=new Float32Array(p.count*3),k=new T.Color();for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),an=Math.abs(Math.atan2(x,z+.03));k.set(0x8dfde9);k.toArray(c,i*3)}h.geometry.setAttribute('color',new T.BufferAttribute(c,3));weld(h.geometry);h.frustumCulled=false;headG.add(h);const l=new T.Mesh(h.geometry,inkH);l.frustumCulled=false;headG.add(l)}

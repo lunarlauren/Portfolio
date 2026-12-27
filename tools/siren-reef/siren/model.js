@@ -46,6 +46,11 @@ bones[5].position.set(...NECK);bones[5].scale.setScalar(1.10);bones[5].add(headG
 // the ribcage bends at the waist; arms and head ride on it
 bones[6].position.set(...SPINE);bones[6].add(chestG);chestG.position.set(-SPINE[0],-SPINE[1],-SPINE[2]);for(const i of[1,2,3,4,7,8,9,10,11,12,13,14,15,16,17])chestG.add(bones[i]);bones[11].position.set(...NBASE);bones[11].add(neckG);neckG.position.set(-NBASE[0],-NBASE[1],-NBASE[2]);neckG.add(bones[5]);
 // The suit is painted on in the shader, so its scalloped edge and ink line stay crisp at any size
+// weld: corners of triangles that are the same point in every respect become one, so the graphics card works each out once instead of up to six times. The picture is the same
+function weld(g){const L=Object.values(g.attributes),n=L[0].count,at=new Map(),ix=new Uint16Array(n),keep=[];
+ for(let i=0;i<n;i++){let k='';for(const a of L)for(let c=0;c<a.itemSize;c++)k+=Math.round(a.array[i*a.itemSize+c]*1e5)+',';let j=at.get(k);if(j===undefined){at.set(k,j=keep.length);keep.push(i)}ix[i]=j}
+ for(const k of Object.keys(g.attributes)){const a=g.attributes[k],m=a.itemSize,o=new a.array.constructor(keep.length*m);keep.forEach((i,j)=>{for(let c=0;c<m;c++)o[j*m+c]=a.array[i*m+c]});g.setAttribute(k,new T.BufferAttribute(o,m,a.normalized))}
+ g.setIndex(new T.BufferAttribute(ix,1));return g}
 // Her face, drawn in the shader: half-moon eyes under a flat lid (black, slim yellow iris, slit pupil), strong brows, a quiet mouth line
 const faceU={lH:{value:new T.Vector3(-.5,.6,.62)},lC:{value:new T.Vector3(-.5,.6,.62)},blink:{value:0},gaze:{value:new T.Vector2()},sing:{value:0},rb:{value:0},lA:{value:[0,1,2,3].map(()=>new T.Vector3(-.5,.6,.62))}};
 const suitM=flat(0xffffff,'vec3(.70,.76,.93)',{},q=>{Object.assign(q.uniforms,{blink:faceU.blink,gaze:faceU.gaze,sing:faceU.sing});q.vertexShader='varying vec3 vL;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvL=position;');q.fragmentShader='varying vec3 vL;uniform float blink,sing;uniform vec2 gaze;float seg(vec2 p,vec2 a,vec2 b,float r0,float r1){vec2 d=b-a;float h=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*h)-mix(r0,r1,h);}\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
@@ -229,6 +234,6 @@ const ears=[-1,1].map(s=>{const K=.00128,NX=49,NY=17,crv=(...q)=>new T.CatmullRo
  const S_=[.80,.80,.80,.80];let t=0;S_.forEach((k,i)=>{pearl(string(D,2,Math.max(t,1e-5))[1],PR*k);t+=PR*k*(i<3?1.96:1)});pearl(string(D,2,t+PR*1.55)[1],PR*1.38,1);
  const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setAttribute('normal',new T.Float32BufferAttribute(N,3));G.setAttribute('skinIndex',new T.Uint16BufferAttribute(J,4));G.setAttribute('skinWeight',new T.Float32BufferAttribute(W,4));
  // pearl white with one crisp crescent of lilac shade and a small glint toward the light
- const m=new T.SkinnedMesh(G,flat(0xfdf4f6,'vec3(.76,.70,.88)',{side:0},q=>{q.fragmentShader=q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ weld(G);const m=new T.SkinnedMesh(G,flat(0xfdf4f6,'vec3(.76,.70,.88)',{side:0},q=>{q.fragmentShader=q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  {vec3 n_=normalize(vNormal);cSh=.22;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.12,1.07,1.),smoothstep(.90,.93,dot(n_,normalize(vec3(-.42,.52,.74)))));}`)},'pearl'));
  m.frustumCulled=false;body.add(m);m.bind(skel,new T.Matrix4())}

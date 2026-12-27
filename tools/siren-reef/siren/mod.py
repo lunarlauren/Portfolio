@@ -453,6 +453,37 @@ r("float w=fwidth(p.y)*.7+.001,k=floor(p.y*2.)","""float w=fwidth(p.y)*.7+.001;f
  if(vT.y<.62)fQ=mix(round_(vec2(-sin(vT.x*6.28319),cos(vT.x*6.28319)),-.03-1.54*vT.y,lB),fQ,smoothstep(.22,.62,vT.y));float k=floor(p.y*2.)""")
 r("const SCALES=q=>{q.vertexShader='varying vec2 vT;\\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\\nvT=uv;');q.fragmentShader='varying vec2 vT;\\n'","const SCALES=q=>{Object.assign(q.uniforms,hipL);q.vertexShader='varying vec2 vT;\\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\\nvT=uv;');q.fragmentShader='varying vec2 vT;\\n'+GIRTH")
 
+# ---- scales up to the pearl belt. They used to start in the middle of her thighs, so belt and tail were parted by a blank pink sack: the tail now begins where the belt lies, on hips and bodice alike ----
+# scl_: the scales themselves, for tail, hips and bodice. T: x how far round, y how far down, in lengths of the way round (0 where the tail starts inside the suit, less than 0 above it). k is the row, RISE the first row that shows and over how many they grow to full thickness
+# hips_: a point of hips or bodice as such a place (the tail's own axes tX, tZ again, so the rows meet at the edge of the suit); 1.5 keeps the scales in proportion where her waist narrows. The last line is the line of the belt (BY, BA in model.js)
+# the same, so that at the edge of the suit every scale goes on where the tail's own begins, however the tail swings: there the place is read off the ring of the tail that lies under it (hC its middle, tY along the tail in lengths of the way round, tK how it bends there, hV how far down it is; .653 how much flatter than wide)
+# FLUSH: the last stretch of the suit is laid onto that ring too, a hair outside it, so there is no step and nothing shows past its edge from the side (hR: how wide the ring is)
+SCL=r"""uniform vec3 hipB,hC,tY,tK;uniform float hV;
+ float scl_(vec2 T){const float SC=11.,SL=1.2,SK=.15;const vec2 RISE=vec2(-6.,4.);vec2 p=vec2(T.x*SC,T.y*SC/SL);float w=fwidth(p.y)*.7+.001,k=floor(p.y*2.),f=p.y-k*.5,x=fract(p.x+.5*mod(k,2.))-.5,x2=.5-abs(x),
+ s1=SK*clamp((k-RISE.x)/RISE.y,0.,1.),s2=SK*clamp((k-1.-RISE.x)/RISE.y,0.,1.);
+ // in a crescent: past the rim of the scale above, but not past the same rim moved down by SK
+ float a=length(vec2(x,f)),b=length(vec2(x,f-s1)),c=length(vec2(x2,f+.5)),d=length(vec2(x2,f+.5-s2));
+ return max(step(.001,s1)*smoothstep(.5-w,.5+w,a)*(1.-smoothstep(.5-w,.5+w,b)),step(.001,s2)*smoothstep(.5-w,.5+w,c)*(1.-smoothstep(.5-w,.5+w,d)))*(1.-smoothstep(.16,.34,w));}
+ float hips_(vec3 p){if(p.y>.50)return 0.;float w=low_(p.y),k=smoothstep(-.05,.55,p.y),GA=mix(.307,.158,smoothstep(-.02,.47,p.y)),GB=mix(.200,.120,k),h=p.y+.03;
+ vec2 d=vec2(p.x,p.z-mix(-.012,-.035,k)),q=vec2(dot(d,mix(vec2(1.,0.),tX.xz,w))/GA,dot(d,mix(vec2(0.,1.),tZ.xz,w))/GB);
+ float e=max(0.,-.02-p.y)/.34,W=smoothstep(-.12,.16,-p.y);vec3 P=vec3(p.x+hipB.x*e*sqrt(e),p.y,p.z+hipB.z*e*sqrt(e))-hC;
+ q=mix(normalize(q),normalize(vec2(dot(P,tX),dot(P,tZ)/.653)),W);
+ return scl_(vec2(atan(-q.x,q.y)/6.28319,mix(-(h+1.5*h*h*max(h,0.))/1.54,dot(P,tY)/max(1.-dot(P,tK),.5)+hV,W)))*step(p.y,.415-.050*cos(atan(p.x,p.z)-.62));}
+"""
+r("hipL={lB:","hipL={hipB,hC:{value:new T.Vector3()},tY:{value:new T.Vector3()},tK:{value:new T.Vector3()},hV:{value:0},lB:")
+r("hipL.tZ.value.set(-e[6],-e[7],-e[8]).transformDirection(M).transformDirection(tM)}","hipL.tZ.value.set(-e[6],-e[7],-e[8]).transformDirection(M).transformDirection(tM);const at_=(i,o)=>o.set(rings[i][0],rings[i][1],rings[i][2]).applyMatrix4(M).applyMatrix4(tM),V_=i=>tail.geometry.attributes.uv.getY(i*29),Y_=at_(6,hipL.tY.value).sub(at_(4,tA));Y_.multiplyScalar((V_(6)-V_(4))/Y_.lengthSq());const d_=(i,o)=>o.set(rings[i][9],rings[i][10],rings[i][11]).transformDirection(M).transformDirection(tM),K_=d_(7,hipL.tK.value).sub(d_(3,tA));K_.divideScalar(at_(7,tA).distanceTo(at_(3,tB)));at_(5,hipL.hC.value);hipL.hV.value=V_(5)}")
+r(",lc);}\n`;",",lc);}\n"+SCL+"`;")
+r("transformed.xz+=hipB.xz*h*sqrt(h);}","transformed.xz+=hipB.xz*h*sqrt(h);float k=smoothstep(-.04,.31,-position.y);if(k>0.){vec3 P=transformed-hC;float a=dot(P,tX),b=dot(P,tZ);transformed+=(tX*a+tZ*b)*k*(hR*1.012/max(length(vec2(a,b/.653)),.01)-1.);}}")
+r("varying vec3 vL;uniform vec3 hipB;","varying vec3 vL;uniform vec3 hipB,hC,tX,tZ;uniform float hR;")
+r("hipL.hV.value=V_(5)}","hipL.hV.value=V_(5);{const w_=spine[5][4];hipL.hR.value=tA.set(e[0]+e[3]*w_,e[1]+e[4]*w_,e[2]+e[5]*w_).applyMatrix4(M).applyMatrix4(tM).distanceTo(hipL.hC.value)}}")
+r("hV:{value:0},lB:","hV:{value:0},hR:{value:.32},lB:")
+i=s.index("float k=floor(p.y*2.),f=p.y-k*.5,x=fract(");j=s.index(" diffuseColor.rgb*=mix(vec3(1.),vec3(.86,.76,.93),m);}",i)
+s=s[:i]+"float m=scl_(vT)*(1.-smoothstep(3.7,4.3,vT.y));\n"+s[j:]
+r("const float SC=11.,SL=1.2,SK=.15;vec2 p=vec2(vT.x*SC,vT.y*SC/SL);float w=fwidth(p.y)*.7+.001;fR=0.","fR=0.")
+r("fQ=girth(vL,lC);fW=1.;fR=0.;","fQ=girth(vL,lC);fW=1.;fR=0.;float sm=hips_(vL);")
+r("smoothstep(-w,w,e));\n cSh","smoothstep(-w,w,e));diffuseColor.rgb*=mix(vec3(1.),vec3(.86,.76,.93),sm);\n cSh")
+r(" // Her arms: a plain round limb from"," if(cy<.50&&p.x<.26)diffuseColor.rgb*=mix(vec3(1.),vec3(.86,.76,.93),hips_(vL));\n // Her arms: a plain round limb from")
+
 open('gfx.js','w').write(s)
 g=open('g_v6.py').read()
 def q(a,b):

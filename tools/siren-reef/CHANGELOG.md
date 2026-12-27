@@ -2,6 +2,18 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-27, scales up to the pearl belt, and a lighter frame
+
+- Her scales began in the middle of her thighs, so between belt and tail she was one blank pink sack, in view on the menu, while she sings and from behind in play. They now start fine just under the pearl belt, grow over the hips and run into the tail in unbroken rows. Belt and bodice now read as a top, everything below as a tail. The small step where the edge of the suit stood off the tail is gone. Colours, face, hair and every movement are the same; hips the same but for that edge.
+- How: only drawing. Hips, bodice and tail ask one function for the scales (`scl_`). Hips and tail are two meshes that swing against each other, so near the edge of the suit the place in the pattern is read off the ring of the tail that lies under it, and the last stretch of the suit is laid onto that ring.
+- Where to adjust it: "scales up to the pearl belt" at the end of the `gfx.js` part of `mod.py`. `RISE` is the first row that shows and over how many rows they grow, `SC`, `SL`, `SK` number, length and thickness as before. `hC`, `tY`, `tK`, `hV`, `hR` describe the ring; without them the rows break at the thigh, worst in the stroke. If the belt moves (`BY`, `BA` in `model.js`), change the last line of `hips_` too.
+- **Speed.** The scales alone cost about 1.7 ms a frame, so the same amount had to come off: pearls and front hair stored every corner of every triangle separately. `weld` in `model.js` joins equal points when the game loads, 53,500 points became 9,200, same picture. Together the new build is 1.9 ms a frame faster than the old one, give or take 0.5 (`duel.py`).
+- New checks: `seam.py`, `duel.py` (see README).
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3 and 5 at 4/4, level 8 at 3/4; board ends 'dive', 3; 115,300 triangles; hair 1.88 ms in `shot3.py`; game speed 1.0; `real.py`, three runs each in turn, 12.7 frames a second new and 12.5 old on average.
+- The show's drawing in lunarlauren/lunarlauren could not be read from this run; compared with `public/playseafoam/art/yunoire.webp`.
+
+Known weak spots: those listed under "even scallops" below; very close up a scale can still show a tiny nick at the thigh in the stroke; from the side in the stroke her back dips slightly behind the hips.
+
 ## 2026-12-26, planes in her face, living movement, a lighter frame (Lauren's request)
 
 Lauren asked for better face geometry, realistic animation and faster real-time drawing.
