@@ -17,6 +17,37 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-26 · Portrait tablets: the handover chapter shows the whole board, not two nameless grey columns
+Principle: a scroll story's picture has to say what it shows on its own;
+a cropped interface with no labels reads as broken, not as proof (Nielsen
+Norman Group on scrollytelling and on images that carry content; general
+practice, not re-read this run). Tablets matter here: the page's field
+chapters are about superintendents and foremen working on tablets.
+hoylu.com could not be fetched this run (the fetch permission prompt went
+unanswered again), so no copy or claim changed.
+Problem shown: portrait tablets use the phone layout (up to 960px wide), so
+they got the phone frame for the handover beat: just the Done column. On a
+768x1024 screen it filled the drawing at about 2x. The board's title and the
+Open / In progress / Done headers sat above the frame, and two empty grey
+columns took up the left half. The closing chapter, right above the demo
+ask, showed three cards on what looked like a broken slab.
+- script.js: a frame may carry an optional `tablet` framing, used in the
+  phone layout when the drawing box is 560px wide or more (`TABLET_MIN_W`).
+  Only the handover beat has one, [16, 32, 346, 266]: the whole board.
+  ?v=v5-94 (script.js only).
+- Measured (text positions in the drawing): at 600x960, 768x1024, 820x1180,
+  834x1194 and 960x1280 the board title, all three column headers and the
+  closed issues are on screen and visible (at 768: headers at 13px, issue
+  titles at 15px). 390x844, 540x900 and 1440x900 measure exactly as before
+  (compared against the old script).
+- Checked: handover screenshots at 600, 768, 834 and 960 wide (and 768
+  with reduced motion), 390x844 and 1440x900 inspected. Going back from
+  handover to the reporting chapter at 768 reframes on Insights as before.
+  Wheel-scrolled the whole page to the bottom and back to scrollY 0 at
+  1440x900, 390x844 and 768x1024, normal and reduced motion: chapters 0-9
+  activate both ways, hero active again at the top, no console errors, page
+  width stayed 1440 / 390 / 768. check-content passes.
+
 ## 2026-12-26 · Moving from the journey into the platform section no longer stalls a frame
 Principle: the same as the entry below. Long main-thread tasks (over 50ms)
 drop frames and delay taps (web.dev on long tasks and Interaction to Next

@@ -104,7 +104,7 @@ const CHAPTERS = [
   },
   { // 6 · Daily planning becomes clear reporting — the board becomes reports
     camera: { desktop: [-60, -40, 640, 500], phone: [182, 76, 196, 230] },   // close on the board so the reports are readable; phones: Insights only (pass 6)
-    beats: { 2: { desktop: [-150, -70, 1000, 800], phone: [244, 102, 112, 186] } },   // handover: the finished building and the issue board; phones: the board's Done column, its three closed issues just under the stage rail, clear of the fade above the tall final card (Dec 26: y 98 → 102, so the first card starts ~8px under the rail)
+    beats: { 2: { desktop: [-150, -70, 1000, 800], phone: [244, 102, 112, 186], tablet: [16, 32, 346, 266] } },   // tablet: portrait tablets (phone layout, box ≥ 560px wide) see the whole board, its title and the Open / In progress / Done headers, instead of the Done column with two nameless grey columns beside it (Dec 26)   // handover: the finished building and the issue board; phones: the board's Done column, its three closed issues just under the stage rail, clear of the fade above the tall final card (Dec 26: y 98 → 102, so the first card starts ~8px under the rail)
     cards: "reports", status: { c1: "complete", c2: "complete", c3: "complete", c4: "complete", c5: "committed", c6: "incomplete" }, links: false,
     labels: [["handover", "One handover plan", "green", [0, -16], 2]],     // handover
   },
@@ -300,11 +300,13 @@ if (stage && site && chapters.length) {
   let beat = "0";        // the scene's beat (data-sub)
   let sceneStep = null;  // the scene on screen
   let chapterNow = null;  // the chapter being read (pass 8: some share a frame)
+  const TABLET_MIN_W = 560;   // phone layout this wide or wider: a frame's optional "tablet" framing wins
   const frameFor = (n, b = beat) => {
     const device = isPhone.matches ? "phone" : "desktop";
     const shared = SHARED_FRAMES[FRAME_OF_CHAPTER[chapterNow]];
     if (shared && shared[device]) return shared[device];
     const c = CHAPTERS[n], frame = (c.beats && c.beats[b]) || c.camera;
+    if (device === "phone" && frame.tablet && artW >= TABLET_MIN_W) return frame.tablet;
     return frame[device];
   };
   const camMs = () => (isPhone.matches ? 400 : 800);  // styles.css §11: .site transition (.4s on phones)
