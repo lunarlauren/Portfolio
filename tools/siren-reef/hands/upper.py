@@ -94,10 +94,10 @@ lining[LONE]=False; print('lining',lining.sum(),'lone',[i for i in LONE if i<133
 for Q_ in (P,PB,PS): Q_[shrink,2]-=.018; Q_[shrink,0]*=.86
 T_=P.copy(); T_[:,0]=np.sign(P[:,0])*R_*np.sin(th_); T_[:,2]=Z0+R_*np.cos(th_)
 dl=np.where(np.isfinite(T_),(T_-P)*w_[:,None],0); P=P+dl; PB+=dl; PS+=dl
-# her profile, drawn as one line: smooth forehead, a dip at the bridge, a gently Roman nose with the tip turned a little down (Lauren's request), lips behind the line from nose to chin,
+# her profile, drawn as one line: smooth forehead, a dip at the bridge, a nose that runs in one straight line from the bridge to a small tip (Lauren's request: not bulbous, not Roman), lips behind the line from nose to chin,
 # a soft hollow, a small chin and a jaw that climbs to the throat. Depth only (z), so the face drawn on from the front never moves.
 zT=PchipInterpolator([1.262,1.272,1.280,1.290,1.300,1.311,1.320,1.328,1.337,1.346,1.353,1.362,1.372,1.381,1.389,1.397,1.405,1.414,1.426,1.440,1.455,1.468,1.485,1.510,1.540,1.570,1.600,1.640],
-                     [.100, .128, .1380,.1470,.1510,.1520,.1570,.1612,.1585,.1655,.1668,.1655,.1660,.1700,.1850,.1985,.2015,.2010,.1970,.1905,.1795,.1690,.1670,.1710,.1700,.1620,.1470,.1110])
+                     [.100, .128, .1380,.1470,.1510,.1520,.1570,.1612,.1585,.1655,.1668,.1655,.1660,.1700,.1800,.1940,.1965,.1925,.1882,.1832,.1779,.1722,.1680,.1710,.1700,.1620,.1470,.1110])
 _m=sorted([i for i in set(vid(G['body'])) if abs(P[i,0])<.0005 and 1.27<P[i,1]<1.66 and P[i,2]>.105 and not lining[i] and i not in(540,537,520)],key=lambda i:P[i,1])
 _my=np.array([P[i,1] for i in _m]); _k=np.r_[True,np.diff(_my)>1e-4]; zM=PchipInterpolator(_my[_k],np.array([P[i,2] for i in _m])[_k])
 _w=PchipInterpolator([1.27,1.30,1.335,1.36,1.385,1.41,1.44,1.47,1.50],[.036,.038,.036,.028,.019,.017,.015,.018,.030])
@@ -123,7 +123,7 @@ for _ in range(10):
 # lips, chin and the underside of the nose: the smoothing above melts them into one slope, which read as a beak from the side. zL lists the
 # depth of the midline once more, from chin to nose tip; what is missing is added along the whole mouth, so lips, seam and lining move together.
 zL=PchipInterpolator([1.262,1.274,1.279,1.284,1.292,1.300,1.308,1.3133,1.3175,1.320,1.3242,1.3277,1.3307,1.3336,1.3357,1.3388,1.3417,1.344,1.3477,1.3516,1.355,1.360,1.3666,1.372,1.377,1.382,1.387,1.394,1.3994,1.404,1.4106,1.418,1.4283],
-                     [.114, .1300,.1375,.1430,.1488,.1518,.1536,.1550, .1590, .1632,.1668, .1682, .1682, .1668, .1645,.1678, .1710, .1727,.1732, .1718, .1696,.1672,.1655, .1648,.1655,.1690,.1850,.1972,.2008, .2016,.2012, .1997,.1962])
+                     [.114, .1300,.1375,.1430,.1488,.1518,.1536,.1550, .1590, .1632,.1668, .1682, .1682, .1668, .1645,.1678, .1710, .1727,.1732, .1718, .1696,.1672,.1655, .1648,.1655,.1680,.1770,.1920,.1966, .1966,.1942, .1913,.1873])
 _n=[i for i in _m if P[i,1]>1.2745 and P[i,1]<1.4284]; _n.sort(key=lambda i:P[i,1]); _ny=P[_n,1]; _nd=zL(_ny)-P[_n,2]
 _wL=PchipInterpolator([1.27,1.30,1.315,1.335,1.355,1.375,1.39,1.41,1.43],[.036,.034,.029,.027,.026,.022,.017,.016,.016])
 x_,y_,z_=P.T; yc=np.clip(np.nan_to_num(y_),1.27,1.43); dz=np.nan_to_num(np.interp(yc,_ny,_nd,left=0,right=0)*np.exp(-(x_/_wL(yc))**2)*ss(.07,.11,z_)*(gH>.4))
@@ -146,7 +146,7 @@ FORM=[[1.512,40,.0070,.020,24],   # brow ridge
       [1.415,56,.0150,.030,22],   # cheekbone
       [1.350,58,.0225,.036,28],   # full, soft cheeks below it (a hollow here made her gaunt)
       [1.292,46,.0190,.032,30],   # and a soft, rounded jaw
-      [1.472,0,-.0065,.022,30],   # the dip between forehead and nose, in profile
+      [1.476,0,-.0050,.020,30],   # the dip between forehead and nose, in profile
       [1.530,0,.0060,.032,26]]    # and the round of the forehead above it
 _a=np.degrees(np.arctan2(np.abs(P[:,0]),P[:,2]-Z0)); _on=(gH>.5)*(~lining)*(~inn)*ss(1.258,1.276,P[:,1])*ss(1.56,1.53,P[:,1])*ss(100,84,_a)
 _o=np.nan_to_num(_on*sum(h*np.exp(-((P[:,1]-y0)/sy)**2-((_a-a0)/sa)**2) for y0,a0,h,sy,sa in FORM)); _r=np.maximum(np.hypot(P[:,0],P[:,2]-Z0),1e-4)

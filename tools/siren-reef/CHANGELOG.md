@@ -2,6 +2,13 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-27, a straight nose (Lauren's request)
+
+Lauren: "her nose is too bulbous... make it straighter". This replaces the Roman nose below: do not bring the curved bridge back.
+
+- The bridge runs in one straight line from between the eyes to a smaller, crisper tip, set back by about half a centimeter. In `hands/upper.py`: `zT` 1.389 to 1.485, `zL` 1.382 to 1.4283, and a shallower dip between forehead and nose in `FORM` (`1.476,0,-.0050`).
+- Checked: `nose.py` from eleven sides against the build before, singing, and at phone size; `board.py`.
+
 ## 2026-12-27, rounder face, Roman nose, lashes as a plane, eyes looking down (Lauren's requests)
 
 Lauren: still too gaunt; nose slightly downturned or Roman; the eyelash should not be drawn but stand out as a plane; her eyes point downward; the chin is too pronounced in three-quarter; "simplest shapes are best". All of these are standing corrections. When in doubt take the plainer shape and the fewer lines.
