@@ -195,7 +195,7 @@ if __name__=='__main__':
     edge=np.where(isarm[idx],ss(1.005,.97,tA[idx]),ss(.375,.42,b[:,1]))
     a[:,2]=(1-face)*edge*np.array([i not in Lq for i in idx])
     # runtime bones: 0 root 1/2 arms 3/4 forearms 5 head 6 chest 7/8 collarbones 9/10 deltoid helpers 11 neck 12/13 elbow helpers
-    B=np.zeros((N,14)); y=P[:,1]; ch=ss(.36,.72,y)
+    B=np.zeros((N,18)); y=P[:,1]; ch=ss(.36,.72,y)
     core=body+sum(gC.values())*.0; B[:,0]+=body*(1-ch); B[:,6]+=body*ch
     for k,s in enumerate(('.L','.R')):
         tU=np.clip((np.where(k==0,P[:,0],-P[:,0])-Jt[0])*D[0]+(P[:,1]-Jt[1])*D[1],None,None)
@@ -209,7 +209,9 @@ if __name__=='__main__':
     F=[[m[i] for i in f] for f in fs+lash]
     # Her arms from below the shoulder to the wrist: the scanned mesh bunches dozens of points at the elbow and leaves long bare stretches beside it, so a bent
     # arm had corners. Its last part is swapped for a plain tube of even rings, sewn onto the edge loop at CUT, with weights that turn steadily through the elbow.
-    CUT=.26; BEND_=.19;   # BEND_: how far above and below the elbow the bend spreads (more: rubbery)
+    # Five bones share the elbow: upper arm, three helpers (14, 12, 16; the other arm 15, 13, 17) a quarter, half and three quarters of the way round, forearm.
+    # arm2.js lays the helpers along one curve, so the arm bends in an arc. BEND_: how far above and below the elbow the bend spreads (more: rubbery); the same number as ELB in model.js.
+    CUT=.26; BEND_=.13
     RT=[.305,.340,.372,.404,.434,.462,.488,.514,.540,.566,.592,.618,.646,.676,.708,.750,.805,.865,.925,.973,.990,1.005,1.020]
     RAD=PchipInterpolator([.20,.25,.40,.50,.56,.62,.68,.76,.85,.93,.973,.990,1.005,1.03],[.0795,.0770,.0675,.0600,.0580,.0600,.0615,.0575,.0490,.0402,.0355,.0315,.0225,.010])
     np_,na_,nb_,gone=[],[],[],set()
@@ -227,7 +229,7 @@ if __name__=='__main__':
             cur=[]
             for j in range(n):
                 np_.append(Jm+Dm*tt[j]+rr[j]*(np.cos(an[j])*e1+np.sin(an[j])*e2)); cur.append(len(idx)+len(np_)-1)
-                f_=np.clip((tt[j]-.54)/BEND_,-1,1); g_=abs(f_); fm_=1-(.75*g_+.25*ss(0,1,g_)); w=np.zeros(14); w[12+k]=fm_; w[(3 if f_>0 else 1)+k]+=1-fm_
+                f_=2+2*np.clip((tt[j]-.54)/BEND_,-1,1); i_=min(int(f_),3); w=np.zeros(18); el_=(1,14,12,16,3); w[el_[i_]+k]=1-(f_-i_); w[el_[i_+1]+k]+=f_-i_
                 w=w*(v_:=ss(0,1,(h+1)/3))+bb[m[lp[j]]]*(1-v_); nb_.append(w); na_.append([0,0,ss(1.005,.97,tt[j])])
             F+=[[prev[j],prev[(j+1)%n],cur[(j+1)%n],cur[j]] for j in range(n)]; prev=cur
         print('arm tube',n,'round,',len(RT)*n,'faces for',len(cutf))

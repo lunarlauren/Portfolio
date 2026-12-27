@@ -2,6 +2,18 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-26, elbows bend in a true curve
+
+- Seen from the front three-quarter and from ahead, treading water, each elbow had a step: the upper arm ended in a ledge and the forearm started beside it, with a hard fold in the crook and a lump at the back. In the swim stroke the elbows were blunt corners. The arm now runs round the elbow in one curve at even thickness, and the edge of shade follows it. Where the hands go, how they scull, stroke and sing, the length and thickness of the arms, sleeves and colours are the same.
+- Why it happened: a single helper bone took the whole bend, so the rings of the arm were squeezed flat on either side of it.
+- How: three helper bones per arm (14, 12, 16 and 15, 13, 17) at a quarter, half and three quarters of the bend, laid along one curve with the corner of the elbow as its handle. Same mesh; four more bones.
+- Where to adjust it: `ELB` in `siren/model.js` and `BEND_` in `hands/upper.py` are how far above and below the corner the curve begins; keep them the same number. Smaller is a sharper elbow (below about `.10` the crook folds again), larger is rubbery. This replaces the `.010` offset of the elbow helper and the old `BEND_` of `.19` from "arms bend in one curve". The name `BEND` is taken by the hair.
+- New check: `slv.py index.html old.html`, sleeves, armpits and elbows up close from the front as on the menu, builds under each other.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3 and 5 at 4/4, level 8 at 3/4; board ends 'dive', 3; 116,588 triangles; hair 1.25 ms; game speed 1.0; `real.py`, six runs each in turn, 10.1 frames a second new and 10.1 old on average; `cost.py`, fourteen runs each in turn, 136.7 ms a frame new and 137.2 old (runs of six swing by 3% either way).
+- The show's drawing in lunarlauren/lunarlauren could not be read from this run; compared with `public/playseafoam/art/yunoire.webp`.
+
+Known weak spots: from the side the wrist still has a slight dip where hand and forearm meet; the scallops on the sleeves look smaller and less even than those on the bodice; seen from the front a thin strip of shade runs down the outer edge of her left sleeve; at some moments of the wave the last bit of the long hair still runs out thin from just behind the side; seen level from the side and very close, the front hair ends above the ear in a small square corner; in profile the inner end of the far brow is slightly ragged where it runs over the bridge of the nose; the edge of the shade on her cheek is slightly wavy very close up; a tiny dash can still show just outside the corner of the closed mouth; singing, from exactly ahead and very close, a hair-thin pale slit can show inside the mouth; a small loose patch of shade still shows on her right sleeve at the armpit from exactly the side; the far sleeve's scallops are ragged up close; from straight ahead in the stroke her face points down into the water, so mostly hair shows; the shade on the chest closes quickly as she turns toward the light.
+
 ## 2026-12-26, proper hands, joined to the arm
 
 - Her hands, in plain view on the menu, read as rubber gloves: a ledge where each hand was stuck onto the forearm, a torn, spiky cuff, a thumb that stood off the palm like a claw, fingers that melted into one mitten and chips of shade from every fold of the scan. The hand now grows out of the forearm in one line, the thumb lies closer to the fingers, one crisp line of shade parts the fingers, the back of the hand is flat colour, and the sleeve ends in a clean, softly scalloped edge. Where the hands go and how they scull, stroke and sing is the same.

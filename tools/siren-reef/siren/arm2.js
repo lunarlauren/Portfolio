@@ -17,7 +17,7 @@ const hands=[-1,1].map(s=>{const raw=q=>Uint8Array.from(atob(q),c=>c.charCodeAt(
  const o=new T.Group(),m=handM(),u=m.userData.u,h=new T.Mesh(g,m),Q=new T.Quaternion();h.castShadow=true;h.frustumCulled=false;h.scale.set(.96,.88,1.04);o.add(h);
  o.pose=(k,c)=>{u.k.value=k;u.c.value=c};o.wrist=w=>{const b=u.bd.value.copy(w).negate().applyQuaternion(Q.copy(o.quaternion).invert());b.set(b.x/.96,b.y/.88,b.z/1.04).normalize()};return o});
 // Arms: two bones of fixed length, posed by where the hand should be
-const arms=[-1,1].map((s,i)=>{chestG.add(hands[i]);return{s,hand:hands[i],up:bones[s>0?1:2],lo:bones[s>0?3:4],el:bones[s>0?12:13],d0:new T.Vector3(s*ARMD[0],ARMD[1],0),q0:limbQ(s),st:1,clav:bones[s>0?7:8],delt:bones[s>0?9:10],cq:new T.Quaternion()}});
+const arms=[-1,1].map((s,i)=>{chestG.add(hands[i]);return{s,hand:hands[i],up:bones[s>0?1:2],lo:bones[s>0?3:4],el:[14,12,16].map(j=>bones[s>0?j:j+1]),d0:new T.Vector3(s*ARMD[0],ARMD[1],0),q0:limbQ(s),st:1,clav:bones[s>0?7:8],delt:bones[s>0?9:10],cq:new T.Quaternion()}});
 const cE=new T.Euler(),aS=new T.Vector3(),aH=new T.Vector3(),aD=new T.Vector3(),aP=new T.Vector3(),aE=new T.Vector3(),aX=new T.Vector3(),aT=new T.Vector3(),aN=new T.Vector3(),aC=new T.Vector3(),aU=new T.Vector3(),aW=new T.Vector3(),aM=new T.Matrix4(),aQ=new T.Quaternion();
 // The swim stroke, one cycle from 0 to 1: glide with arms long, sweep out, catch and pull, press past the ribs,
 // tuck under the chest, shoot forward again. Each key: [time, hand out/forward/down from the shoulder, where the palm faces]
@@ -44,8 +44,9 @@ function drawArm(A,t,go,sg,p,turn){const s=A.s,wi=(1-go)*(1-sg),ws=go*(1-sg),b=M
  {const full=(ARM1+ARM2)*.97,want=clamp(d/full,1,1.32)-.05*beat(p,.60,.12)*ws;A.st+=(want-A.st)*.3}const L1=ARM1*A.st,L2=ARM2*A.st,mx=(L1+L2)*.985;if(d>mx){aH.multiplyScalar(mx/d);d=mx}aD.copy(aH).divideScalar(d);aP.addScaledVector(aD,-aP.dot(aD)).normalize();
  const a=(L1*L1-L2*L2+d*d)/(2*d),h=Math.sqrt(Math.max(0,L1*L1-a*a));aE.copy(aS).addScaledVector(aD,a).addScaledVector(aP,h);aH.add(aS);aU.subVectors(aE,aS).normalize();aW.subVectors(aH,aE).normalize();
  A.up.position.copy(aS);A.up.quaternion.setFromUnitVectors(A.d0,aU);A.delt.position.copy(aS);A.delt.quaternion.copy(A.cq).slerp(A.up.quaternion,.52);A.lo.position.copy(aE);A.lo.quaternion.copy(aQ.setFromUnitVectors(aU,aW)).multiply(A.up.quaternion);{const w=1/Math.sqrt(A.st);for(const b of[A.up,A.lo]){b.quaternion.multiply(A.q0);b.scale.set(w,A.st,w)}
-  // the elbow turns half as far as the forearm, all but on the corner itself: set further in (.03), the bend gets a dent on either side
-  A.el.position.copy(aE).addScaledVector(aW,.010).addScaledVector(aU,-.010);A.el.quaternion.copy(A.up.quaternion).slerp(A.lo.quaternion,.5);A.el.scale.set(w,A.st,w)}
+  // the elbow: from ELB above the corner to ELB below it the middle of the arm runs along one curve (a quadratic Bezier with the corner as its handle), and each helper bone faces along it
+  const B=ELB*A.st,cs=clamp(aU.dot(aW),-1,1),th=Math.acos(cs),sn=Math.sin(th);for(let i=0;i<3;i++){const k=(i+1)/4,b=A.el[i];b.position.copy(aE).addScaledVector(aU,-B*(1-k)*(1-k)).addScaledVector(aW,B*k*k);
+   b.quaternion.copy(A.up.quaternion).slerp(A.lo.quaternion,th>.02?Math.atan2(k*sn,1-k+k*cs)/th:k);b.scale.set(w,A.st,w)}}
  // the palm faces wherever it is pushing water
  aC.set(s*(I.N[0]*s*wi+sk[3]*ws-.15*sg),sk[4]*ws+.85*sg+I.N[1]*wi,I.N[2]*wi+sk[5]*ws+.45*sg);aC.addScaledVector(aW,-aC.dot(aW));if(aC.lengthSq()<.02)aC.set(0,0,1).addScaledVector(aW,-aW.z);aC.normalize();aT.copy(aW).negate();aN.crossVectors(aT,aC).normalize();aM.makeBasis(aN,aT,aC);aQ.setFromRotationMatrix(aM);if(A.q)A.q.slerp(aQ,.35);else A.q=aQ.clone();
  A.hand.pose(clamp(ws*1.0+.25*sg+.45*wi,0,1),(.45*Math.sin(t*2.55-1.1+(s>0?.22:0))*wi+.55*b2*sg)*(1-ws)*(1-.6*sg)+(-1.1*beat(p,.52,.13)+.5*beat(p,.80,.12))*ws);A.hand.quaternion.copy(A.q);A.hand.rotateX(-.16-.10*b2*(1-ws)-(.30*beat(p,.54,.12)-.22*beat(p,.02,.16))*ws);A.hand.position.copy(aH).addScaledVector(aW,.010);A.hand.wrist(aW)}
