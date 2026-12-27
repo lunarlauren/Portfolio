@@ -17,6 +17,37 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-26 · Desktop: the handover chapter frames the board and the building, so the closed issues read
+Principle: a scroll story's picture should be framed on what the words
+describe, large enough to read without zooming; small interface text in
+an illustration reads as texture, not proof (Nielsen Norman Group on
+scrollytelling and on legible images that carry content; general
+practice, not re-read this run). This is the closing chapter, right above
+the demo ask. hoylu.com could not be fetched this run (the fetch
+permission prompt went unanswered again), so no copy or claim changed.
+Problem shown: on desktop the handover beat used the widest frame of the
+whole journey, [-150, -70, 1000, 800], about a third of it empty plaza and
+sky. At 1440x900 the board's Open / In progress / Done headers rendered
+at 7.9px and the three closed issues at about 8.6px; at 1024x768, 4-5px.
+- script.js: the desktop framing of the handover beat is now
+  [-120, -80, 810, 740]: the board (with its "One handover plan" label)
+  and the finished building, with room above the label so it stays clear
+  of the header on tall screens. Phone and tablet framings unchanged.
+  ?v=v5-95 (script.js only).
+- Measured (font size × screen scale): at 1440x900 headers 9.5px and
+  issue titles 10.6px; at 1920x1080 11.8 / 13.1px; at 1024x768 6.0 / 6.7px
+  (was about 4.8 / 5.4). 390x844 unchanged (12.0 / 13.4px).
+- Checked: handover screenshots inspected at 1440x900 (normal and reduced
+  motion), 1280x800, 1920x1080, 1024x768 and 390x844 (normal and reduced):
+  the board title, all three headers, the label and the whole building
+  are on screen; nothing under the header or the left fade. Tried and
+  rejected tighter frames ([-90, -30, 680, 580] cut the building off at
+  the right; [10, 0, 790, 640] put the board's left edge in the fade).
+  Wheel-scrolled the whole page down and back to scrollY 0 at 1440x900,
+  390x844, 1024x768 and 1920x1080, normal and reduced motion: chapters
+  0-9 activate both ways, hero active at the top, no console errors, page
+  width stayed at the viewport width. check-content passes.
+
 ## 2026-12-26 · Portrait tablets: the handover chapter shows the whole board, not two nameless grey columns
 Principle: a scroll story's picture has to say what it shows on its own;
 a cropped interface with no labels reads as broken, not as proof (Nielsen
