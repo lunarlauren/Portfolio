@@ -2,6 +2,19 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-27, the long hair keeps its width to the end
+
+- Treading water, the lower third of her long hair ran out into a needle when seen from just behind the side, at some moments also from the side, on the list of weak spots as "runs out thin". It now stays a panel right down to a short, broad end, and swimming ahead of the camera it ends in a cut edge instead of a point. Length, colour, partings, the hair on her head and every movement are the same; the ends sit a touch higher.
+- In numbers (`thin.py`, 40 moments, measured across the hair itself): from just behind the side the lower half was a cord (under .10) 29% of the time, now 0%; the narrowest tenth there is .14 instead of .06. From straight behind it is as wide as before.
+- Why it happened: the sheet cups round her back so that it is broad from every side, but which way is "across" was measured before wave and sway were added, on average 15 and at most 25 degrees off. At some moments the cup lay along the hair instead of square to it, and the sheet was flat again. Also the outer lengths ended higher than the middle ones, which together with the cut made one long point.
+- How: each row takes its direction from the hair as it really hangs, wave and sway included, and most of the height difference is taken back toward the ends (`LEVEL`), both in the table `hsP`, worked out once a frame. No added mesh.
+- Where to adjust it: `LEVEL` near "the cup stands square to the hair" in `mod.py`: how much, from where on, over what length. Tried and dropped: less `LEAF` (`.05`) leaves notches at the edge near the tip; more `CUP` (`2.5`) wins little from the side and costs a tenth of the width from behind.
+- New check: `thin.py index.html old.html`. `wide.py` measures level, which flatters hair that hangs at a slant and missed this.
+- Checked: front, three-quarter, side and back, at rest, swimming, turning, singing, diving, on the menu and at phone size; `pts.py`, `fan.py` (also among the rocks) and `stress.py` hold together; t3 levels 1, 3 and 5 at 4/4, level 8 at 3/4 (it varies); board ends 'dive', 3; 113,830 triangles; hair 1.96 ms in `shot3.py`, 0.64 new and 0.62 old in `hc.py`; game speed 1.0; `duel.py`, four runs with the order swapped, level (0.07 ms, give or take 0.2); `real.py`, three runs each in turn, 15.7 frames a second new and 15.8 old on average. Levels, boarding, menu and speed checked again after joining this with the shadow under her chin below, pushed at the same time.
+- The show's drawing in lunarlauren/lunarlauren could not be read from this run; compared with `public/playseafoam/art/yunoire.webp`.
+
+Known weak spots: seen from exactly behind the side the very tip still closes in a small point at some moments; the scallops where her right sleeve meets the chest are ragged very close up; those listed under "cheek, mouth and chin in one curve" below.
+
 ## 2026-12-27, a real shadow under her chin
 
 - Her chin had nothing to stand out from. On the menu, where the camera looks down at her, and from most angles in front, jaw and neck ran into each other in one flat blue, on the shaded side above all. As in the show's drawing, a dark, softly pointed shadow now lies under chin and jaw, so face and neck read apart from every side, at phone size too. Shape, eyes, nose, mouth, hair, body and every movement are the same.
