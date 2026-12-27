@@ -17,6 +17,35 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-26 · Desktop: the chapter picker arrives with the first chapter, not beside the hero's demo button
+Principle: the first screen should carry one clear action. Every extra
+element there competes with it, and a progress indicator before any
+progress tells the visitor nothing (Nielsen Norman Group on visual
+hierarchy and signal-to-noise in the first screen; general practice, not
+re-read this run). hoylu.com could not be fetched this run (the fetch
+permission prompt went unanswered again), so no copy or claim changed.
+Problem shown: on desktop and landscape tablets (961px and wider) the
+chapter picker's nine circles showed at the right edge from the first
+frame. At the hero none of them is current, they have no visible names
+(only on hover), and the stage rail above the drawing already lists the
+five stages. So the first screen had nine empty, unexplained circles
+beside the headline, the proof and the demo button.
+- script.js: the picker's `is-on` now also needs a chapter other than the
+  hero (`reading !== "0"`). It fades in (the existing .4s fade) as
+  chapter 1 becomes active, so it reads as "the story has started", and
+  still leaves when the customer stories arrive. A link that opens
+  mid-story (#chapter-5) shows it straight away. Phones are unchanged
+  (no picker there). ?v=v5-96 (script.js only).
+- Checked: at 1440x900, 1280x720, 1024x768 and 1920x1080, normal and
+  reduced motion, the picker is hidden at the top and visible from
+  chapter 1 on. Wheel-scrolled the whole page down and back to scrollY 0
+  at those sizes and at 390x844 and 844x390: chapters 0-9 activate both
+  ways, the picker never shows while the hero is active, no console
+  errors, page width stayed at the viewport width. Screenshots of the
+  hero (1440x900) and chapter 1 (1440x900, reduced motion) inspected:
+  the hero has no circles, and chapter 1 shows the picker with Pre-design
+  current. check-content passes.
+
 ## 2026-12-26 · Desktop: the handover chapter frames the board and the building, so the closed issues read
 Principle: a scroll story's picture should be framed on what the words
 describe, large enough to read without zooming; small interface text in

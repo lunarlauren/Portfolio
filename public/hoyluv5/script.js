@@ -768,9 +768,12 @@ if (stage && site && chapters.length) {
       L.lines.forEach(line => { line.o = null; line.el.style.opacity = ""; line.el.style.removeProperty("--line-fade"); line.el.style.pointerEvents = ""; });
       L.steps.forEach(st => { if (!st.card) return; st.o = null; st.card.style.removeProperty("--card-fade"); st.card.style.pointerEvents = ""; st.el.classList.remove("is-rising"); });
     }
-    // The chapter picker leaves once the customer stories reach the middle of the screen.
+    // The chapter picker arrives with the first chapter (V5, Dec 26: at the hero
+    // it was nine empty, unnamed circles beside the demo button, with no chapter
+    // current; the stage rail above the drawing already shows where the story
+    // goes) and leaves once the customer stories reach the middle of the screen.
     if (picker) {
-      const on = !stage.classList.contains("is-offscreen") && !(L.stories - y < L.vh * 0.6);
+      const on = !stage.classList.contains("is-offscreen") && reading !== "0" && !(L.stories - y < L.vh * 0.6);
       if (on !== S.pickerOn) { S.pickerOn = on; picker.classList.toggle("is-on", on); }
     }
   };
