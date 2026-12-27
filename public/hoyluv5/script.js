@@ -513,6 +513,33 @@ if (stage && site && chapters.length) {
   });
   const pause = ms => new Promise(done => later(ms, () => done(true)));
   const grip = id => [cardPos[id][0] + CARD_W - 22, cardPos[id][1] + 14];   // where a cursor holds a card (its right end, so the name tag hangs outside)
+  /** Linked tasks move together: slide cards `ids` to their spots in `layout`
+      at once, re-routing the lines as they go; `rider` (a cursor) keeps its
+      place on the first card. Stops, like glide(), if the chapter changes. */
+  const follow = (ids, layout, ms, rider = null) => new Promise(done => {
+    const run = glideRun, start = performance.now();
+    const from = Object.fromEntries(ids.map(id => [id, [...cardPos[id]]]));
+    const riderFrom = rider && cursorAt.get(rider);
+    ids.forEach(id => { cards[id].style.transition = "none"; });
+    if (rider) rider.style.transition = "none";
+    const frame = now => {
+      if (run !== glideRun) return done(false);
+      const t = Math.min(1, (now - start) / ms), k = ease(t);
+      ids.forEach(id => {
+        const [fx, fy] = from[id], [tx, ty] = layout[id];
+        cardPos[id] = [fx + (tx - fx) * k, fy + (ty - fy) * k];
+        cards[id].style.transform = `translate(${cardPos[id][0]}px, ${cardPos[id][1]}px)`;
+      });
+      if (riderFrom) {
+        const [fx, fy] = from[ids[0]];
+        moveCursor(rider, riderFrom[0] + cardPos[ids[0]][0] - fx, riderFrom[1] + cardPos[ids[0]][1] - fy);
+      }
+      followLinks();
+      if (t < 1) requestAnimationFrame(frame);
+      else { ids.forEach(id => { cards[id].style.transition = ""; }); if (rider) rider.style.transition = ""; done(true); }
+    };
+    requestAnimationFrame(frame);
+  });
 
   const SEQUENCES = {
     // Chapter 3: once the pulse reaches the board, framing is done (green) and
@@ -545,7 +572,15 @@ if (stage && site && chapters.length) {
       const [gx, gy] = grip("c4");
       if (!(await glide(cursorPM, [gx + target[0] - cardPos.c4[0], gy + target[1] - cardPos.c4[1]], 1500, "c4"))) return;
       cards.c3.dataset.st = "plan"; cards.c4.dataset.st = "plan";
-      drawLinks(true, false); stage.classList.add("seq-done");
+      drawLinks(true, false);
+      // The linked tasks follow (Dec 26): drywall and inspection slide right
+      // to start after plumbing, so the settled board is the same agreed
+      // sequence reduced motion shows, not drywall starting before the
+      // plumbing it depends on.
+      if (!(await pause(200))) return;
+      if (run !== glideRun) return;
+      if (!(await follow(["c5", "c6"], blueprint.layouts.resolved, 700, cursorDry))) return;
+      stage.classList.add("seq-done");
     },
   };
 

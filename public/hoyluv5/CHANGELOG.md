@@ -17,6 +17,40 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-26 · "Settle the order together" ends on an order that holds: drywall and inspection follow plumbing
+Principle: a scrollytelling chapter's last frame is what the visitor reads
+and remembers, so it has to show the outcome the words promise; the motion
+should end on the same picture the reduced-motion version shows (WCAG 2.3.3
+Animation from Interactions, and general scrollytelling practice: the
+animation explains, the settled frame states; not re-read this run).
+"Linked tasks" is Hoylu's own feature name, already used in this chapter's
+"In Hoylu" line. hoylu.com could not be fetched this run (the fetch
+permission prompt went unanswered again), so no copy or claim changed.
+Problem shown: chapter 7 says the project manager and trade leads "agree a
+sequence everyone signs up to". With motion on, the manager drags plumbing
+after electrical, then the board holds still, but drywall stayed where it
+was in the clash: it started before plumbing, which it depends on, with
+inspection sitting under it. So the settled board, the one people read,
+showed a broken order. Reduced motion already showed the proper sequence
+(V1's "resolved" layout), so the two versions ended differently.
+- script.js: a new follow() helper slides linked cards together, frame by
+  frame, re-routing the dependency lines as they go, and stops if the
+  chapter changes (like glide()). After the plumbing drag, drywall and
+  inspection slide right to their "resolved" spots (0.7s), and the drywall
+  lead's cursor rides along on its card. The settled board now matches
+  reduced motion: framing, pour slab, electrical, plumbing, drywall,
+  inspection, each after the one before. ?v=v5-98 (script.js only).
+- Checked: screenshots of chapter 7 at 0.6s, 2.4s and 6s after it starts,
+  at 1440x900 and 390x844 (before and after the change), and 390x844 with
+  reduced motion (unchanged, the settled order from the start). Left
+  chapter 7 mid-drag for chapter 8 and came back at both sizes: it replays
+  and settles in the same order. Wheel-scrolled the whole page down and
+  back to scrollY 0 at 1440x900 and 390x844, normal and reduced motion:
+  chapters 0-9 activate both ways, hero active at the top, no console
+  errors, page width stayed at the viewport width. check-content passes.
+  The "Trades collide here" label and the opening clash (plumbing over
+  electrical for about 1.5s) are unchanged.
+
 ## 2026-12-26 · Desktop: header links jump straight to their section, not through the whole journey
 Principle: an in-page link should take the visitor where they asked, at
 once; long animated scrolls waste time and disorient, and motion the visitor
