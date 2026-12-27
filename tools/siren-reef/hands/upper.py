@@ -123,9 +123,9 @@ for _ in range(10):
 # lips, chin and the underside of the nose: the smoothing above melts them into one slope, which read as a beak from the side. zL lists the
 # depth of the midline once more, from chin to nose tip; what is missing is added along the whole mouth, so lips, seam and lining move together.
 zL=PchipInterpolator([1.262,1.274,1.279,1.284,1.292,1.300,1.308,1.3133,1.3175,1.320,1.3242,1.3277,1.3307,1.3336,1.3357,1.3388,1.3417,1.344,1.3477,1.3516,1.355,1.360,1.3666,1.372,1.377,1.382,1.387,1.394,1.3994,1.404,1.4106,1.418,1.4283],
-                     [.116, .1385,.1500,.1573,.1618,.1610,.1577,.1578, .1618, .1655,.1694, .1712, .1713, .1694, .1655,.1698, .1732, .1745,.1745, .1730, .1704,.1674,.1655, .1650,.1656,.1677,.1738,.1878,.1957, .1996,.2002, .1980,.1905])
+                     [.116, .1385,.1500,.1573,.1618,.1610,.1577,.1573, .1602, .1632,.1668, .1682, .1682, .1668, .1645,.1678, .1710, .1727,.1732, .1718, .1696,.1672,.1655, .1650,.1656,.1677,.1738,.1878,.1957, .1996,.2002, .1980,.1905])
 _n=[i for i in _m if P[i,1]>1.2745 and P[i,1]<1.4284]; _n.sort(key=lambda i:P[i,1]); _ny=P[_n,1]; _nd=zL(_ny)-P[_n,2]
-_wL=PchipInterpolator([1.27,1.30,1.315,1.335,1.355,1.375,1.39,1.41,1.43],[.036,.034,.032,.032,.030,.022,.017,.016,.016])
+_wL=PchipInterpolator([1.27,1.30,1.315,1.335,1.355,1.375,1.39,1.41,1.43],[.036,.034,.029,.027,.026,.022,.017,.016,.016])
 x_,y_,z_=P.T; yc=np.clip(np.nan_to_num(y_),1.27,1.43); dz=np.nan_to_num(np.interp(yc,_ny,_nd,left=0,right=0)*np.exp(-(x_/_wL(yc))**2)*ss(.07,.11,z_)*(gH>.4))
 for Q_ in (P,PB,PS): Q_[:,2]+=dz
 # Her nose is one plain, clean form: a ridge (depth zL on the midline) that falls to the cheek on either side. The scan's nostrils and the folds beside them
@@ -143,8 +143,8 @@ for Q_ in (P,PB,PS): Q_[:,2]+=dz
 # It comes after the nose, which is laid on the plain cheek. Never mask it with a step (tried: the inner corner of the eye was nicked).
 FORM=[[1.512,40,.0070,.020,24],   # brow ridge
       [1.468,50,-.0070,.029,22],  # the eye sits in a shallow socket
-      [1.415,56,.0190,.026,20],   # cheekbone
-      [1.346,56,-.0130,.036,20],  # the hollow below it, running out toward the chin
+      [1.415,56,.0150,.030,22],   # cheekbone
+      [1.343,58,.0135,.036,28],   # full, soft cheeks below it (a hollow here made her gaunt)
       [1.466,0,-.0085,.027,30],   # the dip between forehead and nose, in profile
       [1.530,0,.0060,.032,26]]    # and the round of the forehead above it
 _a=np.degrees(np.arctan2(np.abs(P[:,0]),P[:,2]-Z0)); _on=(gH>.5)*(~lining)*(~inn)*ss(1.272,1.292,P[:,1])*ss(1.56,1.53,P[:,1])*ss(100,84,_a)

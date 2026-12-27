@@ -2,6 +2,18 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-27, fuller face, a mouth that is one line, plain ships (Lauren's requests)
+
+Lauren said she looked gaunt, that her mouth should be "but a line", that no pirates need to show on the ships, and that the sails should have no skulls. These are standing corrections: do not bring back the hollow below the cheekbone, drawn lips, crew or skulls.
+
+- **Face.** The hollow below the cheekbones is gone; the cheeks are full and run into the jaw in one round curve. Cheekbones still high, chin still small. The dark wedge drawn under the cheekbone is softer. In `FORM` (`hands/upper.py`) the third and fourth line, `1.343,58,.0135` is how full the cheek is; in `siren/model.js`, `.12*hol` and `.10*hol` are the wedge (they were `.34` and `.30`).
+- **Mouth.** One fine dark line, corners a little up, as in the show's drawing. No lips are drawn, at rest or singing; singing it opens as a plain dark shape. In profile the lips are back to the smaller depth from before "full lips". `MW` is half its width, `.0070` how far the corners rise, `.0016` its thickness.
+- **Ships.** No crew on deck, plain sails, on the flagship too; the black flag stays. In `siren/gfx_v6.js`, `buildShip` and `sailT`. Rules and words of the game are the same. The boarding scene has all of this too.
+- New checks: `menuface.py index.html old.html`, her face as on the menu, several builds; `ship.py`, a ship from four sides.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3 and 5 at 4/4 in eight of nine runs, once 3/4 on level 5; `t3seed.py` 4/4 throughout in both builds, so that was luck; board ends 'dive', 3; 113,622 triangles; hair 1.78 ms; game speed 1.0; `duel.py` level (0.12 ms less, give or take 0.16); `real.py` 14.1 frames a second new and 13.0 old.
+
+Known weak spots: those listed under "one clean line for the far cheek" below, except the lips.
+
 ## 2026-12-27, one clean line for the far cheek
 
 - From the front three-quarter the outline of her far cheek was knobbly: a corner at the cheekbone, nicks beside the nose and a lump by the mouth. The edge of the shade on that cheek was frayed for the same reason. Outline and shade now run in one clean curve from eye to jaw, at rest and singing. From straight ahead the cheekbones round off instead of ending in a point; they are as high as before. Eyes, brows, nose, lips, chin, hair and every movement are the same.
