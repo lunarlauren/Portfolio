@@ -17,6 +17,44 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-27 · Phones: "Settle the order" and "Clear reporting" name their boards again
+Principle: in scrollytelling the picture carries the step, so each step's
+graphic has to be readable where it is read; on phones a closer, readable
+crop beats a shrunken whole (The Pudding on scrollytelling; NN/g on mobile
+content priority; general practice, not re-read this run). This extends the
+previous run's "short" crop, as its entry suggested. No copy or claim
+changed, so hoylu.com was not needed.
+Problem shown: on the everyday 390x844 phone, not only short ones, two
+chapters showed nameless boards. Their quotes leave the drawing 193-204px of
+room, so the camera put the six task titles of "Settle the order together"
+at 7-8px and Project Insights' PPC legend and "Why work slipped" at 7-8px,
+all under the 9.5px floor (hidden). On top, the backdrop that darkens the
+drawing for words over it started 96px above the fitted edge, though the
+words sit under that edge: at 390x844 only the top 97px of "Settle the
+order"'s 193px stayed clear. At 390x664 the tender chapter's bidders were
+nameless too.
+- script.js: a "short" frame can carry a zoom (5th value). When the phone
+  frame would land below it, the frame is cropped to the room at that zoom,
+  centred on the short frame but never above the phone frame's top. Used on
+  the tender package (1.26), "Settle the order" (0.92) and Insights (1.06);
+  the handover crop works as before. ?v=v5-104.
+- styles.css: when the drawing is fitted above the words (--fit-h), its
+  fade covers the last 30px instead of the last 28%, and the backdrop starts
+  40px above the fitted edge instead of 96px. ?v=v5-104.
+- Result: 390x844 names all six cards (Inspection under the fade's start),
+  PPC, "Why work slipped", Weather and Materials, and the handover board
+  shows all three closed issues; 390x664, 360x740 and 412x780 name the
+  bidders, five or six cards and the Insights legend. Not fixed: 375x667 still
+  shows "Settle the order" without names (146px of room), and "Detailed
+  design" stays a board of shapes on phones (its words are 8.6 units on a
+  360-unit board).
+- Checked: chapter screenshots at 390x664, 390x844, 375x667, 360x740 and
+  412x780 compared before/after; scrolled the journey to the platform section
+  and back at 1440x900, 390x844, 390x664 (also with reduced motion) and
+  360x740: every scene activates both ways, no console errors, page width
+  stayed at the viewport width; desktop 1440x900 and the reduced-motion
+  screenshots of chapters 7-8 look as before. check-content passes.
+
 ## 2026-12-27 · Short phones: the handover chapter names its closed issues again
 Principle: in scrollytelling the picture carries the step, and on phones a
 smaller, readable crop beats a shrunken whole (NN/g on mobile content

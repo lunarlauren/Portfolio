@@ -635,8 +635,13 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
      drawing fades into the page from there, so the words sit on the page
      colour, not on the board. */
   .journey-stage[style*="--fit-h"] .stage-art::after {
-    background: linear-gradient(rgba(37, 45, 67, 0) calc(var(--fit-h) * .72), var(--bg) calc(var(--fit-h) * .97));
+    background: linear-gradient(rgba(37, 45, 67, 0) calc(var(--fit-h) - 30px), var(--bg) calc(var(--fit-h) - 4px));
   }
+  /* V5 (Dec 27) · …and the backdrop that darkens the drawing for words over it
+     starts just above that edge, not 96px up: the words already sit under the
+     fitted part, so the old start dimmed the lower half of every fitted board
+     (at 390x844 the clear part of "Settle the order" was 97px of 193). */
+  .journey-stage[style*="--fit-h"]::after { top: calc(var(--art-h) - 40px - var(--fit-cut, 0px)); }
 }
 
 /* "Illustration with fictional project data; not product screenshots." */

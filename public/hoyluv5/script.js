@@ -76,7 +76,8 @@ const CHAPTERS = [
     labels: [["sketch", "Concept sketches", "yellow", [-150, -60]]],
   },
   { // 2 · One set of tasks, every way you plan — four boards, same six tasks
-    camera: { desktop: [-50, -70, 790, 590], phone: [12, 292, 258, 170] },         // phones: the tender package and its three bidders, close enough that "Bidder A-C" read, with room under Bidder C so the fade above the words leaves it alone
+    camera: { desktop: [-50, -70, 790, 590], phone: [12, 292, 258, 170], short: [12, 290, 258, 112, 1.26] },   // short (Dec 27): an iPhone in Safari (390x664) and 375x667 zoom to 1.26 on the package and its bidders, so "Bidder A-C" (7.6 units) land at 9.6px instead of hidden
+            // phones: the tender package and its three bidders, close enough that "Bidder A-C" read, with room under Bidder C so the fade above the words leaves it alone
     beats: { 2: { desktop: [-50, -70, 790, 590], phone: [10, 26, 360, 290] } },
     cards: "pull", status: { c1: "committed", c2: "committed" }, links: false,
     labels: [
@@ -98,12 +99,14 @@ const CHAPTERS = [
     phoneLabel: true,
   },
   { // 5 · Every trade, one floor — they settle the order together; see SEQUENCES[5]
-    camera: { desktop: [-115, -45, 750, 614], phone: [26, 80, 348, 230] },         // phones: the six cards, titles at 10px (pass 6)
+    camera: { desktop: [-115, -45, 750, 614], phone: [26, 80, 348, 230], short: [26, 86, 348, 174, 0.92] },   // short (Dec 27): the quote under the words leaves 160-193px even on a 390x844 phone, so the full frame put the card titles at 7-8px (hidden); at zoom 0.92 they land at 9.7px
+            // phones: the six cards, titles at 10px (pass 6)
     cards: "conflict", status: { c1: "complete", c2: "complete", c3: "clash", c4: "clash", c5: "committed" }, links: true,
     labels: [["conflict", "Trades collide here", "coral", [60, -10]]],
   },
   { // 6 · Daily planning becomes clear reporting — the board becomes reports
-    camera: { desktop: [-60, -40, 640, 500], phone: [182, 76, 196, 230] },   // close on the board so the reports are readable; phones: Insights only (pass 6)
+    camera: { desktop: [-60, -40, 640, 500], phone: [182, 76, 196, 230], short: [182, 78, 196, 177, 1.06] },   // short (Dec 27): with 188-204px of room (390x664, 390x844) the full frame put PPC and "Why work slipped" at 7-8px (hidden); at zoom 1.06 they land at 9.5px
+      // close on the board so the reports are readable; phones: Insights only (pass 6)
     beats: { 2: { desktop: [-120, -80, 810, 740], phone: [244, 102, 112, 186], tablet: [16, 32, 346, 266], short: [244, 100, 112, 96] } },   // short: phones with less room than the phone frame is tall (an iPhone in Safari, 375x667, 360x740) crop it from the bottom to that room, never under 96 units, so the closed issues keep ~10px names instead of three nameless grey bars (Dec 27)   // desktop (Dec 26): the board and the finished building only, no empty plaza, so the board reads ~1.2x larger (at 1440x900 "Open" 7.9 → 9.5px, issue titles ~8.6 → 10.6px)   // tablet: portrait tablets (phone layout, box ≥ 560px wide) see the whole board, its title and the Open / In progress / Done headers, instead of the Done column with two nameless grey columns beside it (Dec 26)   // handover: the finished building and the issue board; phones: the board's Done column, its three closed issues just under the stage rail, clear of the fade above the tall final card (Dec 26: y 98 → 102, so the first card starts ~8px under the rail)
     cards: "reports", status: { c1: "complete", c2: "complete", c3: "complete", c4: "complete", c5: "committed", c6: "incomplete" }, links: false,
     labels: [["handover", "One handover plan", "green", [0, -16], 2]],     // handover
@@ -308,10 +311,17 @@ if (stage && site && chapters.length) {
     const c = CHAPTERS[n], frame = (c.beats && c.beats[b]) || c.camera;
     if (device === "phone" && frame.tablet && artW >= TABLET_MIN_W) return frame.tablet;
     if (device === "phone" && frame.short) {
-      // Short phones: crop the phone frame from the bottom to the room there is (never below
-      // the short frame's height), so its words keep full size instead of shrinking under MIN_TEXT_PX.
-      const room = roomFor(chapterNow), full = frame.phone;
-      if (room < full[3]) return [frame.short[0], frame.short[1], frame.short[2], Math.max(frame.short[3], room)];
+      // Short phones: when the phone frame would land below the short frame's zoom (5th value,
+      // px per drawing unit, default 1), crop it to the room there is at that zoom (never below
+      // the short frame's height), so its words keep their size instead of falling under MIN_TEXT_PX.
+      // Without a zoom the crop keeps the short frame's top (handover); with one it stays centred
+      // on the short frame, so a board's first and last rows are cut evenly, if at all, but never
+      // reaches above the phone frame's top (where a neighbouring board's half-cut words would show).
+      const room = roomFor(chapterNow), full = frame.phone, [sx, sy, sw, sh, z] = frame.short, zoom = z || 1;
+      if (Math.min(artW / full[2], room / full[3]) < zoom) {
+        const h = Math.max(sh, room / zoom);
+        return [sx, z ? Math.max(full[1], sy + sh / 2 - h / 2) : sy, sw, h];
+      }
     }
     return frame[device];
   };
