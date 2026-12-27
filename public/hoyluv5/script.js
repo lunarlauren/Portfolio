@@ -78,7 +78,7 @@ const CHAPTERS = [
   { // 2 · One set of tasks, every way you plan — four boards, same six tasks
     camera: { desktop: [-50, -70, 790, 590], phone: [12, 292, 258, 170], short: [12, 290, 258, 112, 1.26] },   // short (Dec 27): an iPhone in Safari (390x664) and 375x667 zoom to 1.26 on the package and its bidders, so "Bidder A-C" (7.6 units) land at 9.6px instead of hidden
             // phones: the tender package and its three bidders, close enough that "Bidder A-C" read, with room under Bidder C so the fade above the words leaves it alone
-    beats: { 2: { desktop: [-50, -70, 790, 590], phone: [10, 26, 360, 290] } },
+    beats: { 2: { desktop: [-50, -70, 790, 590], phone: [10, 26, 360, 290], short: [21, 42, 336, 130, 1.12] } },   // short (Dec 27): detailed design; the six views' names (8.6 units) landed at 7-9px on phones (hidden), a board of shapes; at zoom 1.12 on the board alone they read at 9.6px+, the lower row cut by the fade where room is short
     cards: "pull", status: { c1: "committed", c2: "committed" }, links: false,
     labels: [
       ["tender", "Tender: one package, every bidder", "blue", [65, 119], 0],  // schematic design (beat 0): a caption under the package and its bidders, clear of "Bidder A"

@@ -17,6 +17,37 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-27 · Phones: "Detailed design" names its planning views
+Principle: in scrollytelling the picture carries the step, so each step's
+graphic has to be readable where it is read; on phones a closer, readable
+crop beats a shrunken whole (The Pudding on scrollytelling; NN/g on mobile
+content priority; general practice, not re-read this run). This closes the
+item the previous run left open ("Detailed design stays a board of shapes on
+phones"). hoylu.com could not be fetched this run (the fetch permission
+prompt went unanswered), so no copy or claim changed.
+Problem shown: the chapter's point is "same tasks, every view", but on
+phones all six view names (Whiteboard, Kanban, Design pull plan, Phase plan,
+Look-ahead, Weekly work plan; 8.6 units) landed under the 9.5px floor and
+were hidden at 390x844, 390x664, 375x667, 360x740, 412x780 and 430x932, so
+the board read as six unnamed boxes.
+- script.js: the detailed-design beat gets a "short" frame
+  [21, 42, 336, 130] with zoom 1.12, using the crop added in the two
+  previous runs: the camera closes on the board alone (no side margin), so
+  the names read at about 9.6-10px. Where room is short the lower row is cut
+  by the fade above the words; the title and top row always show.
+  ?v=v5-105 (script.js only).
+- Result: 390x844, 390x664, 375x667, 412x780 and 430x932 now show all six
+  names (the lower row under the fade on the shorter screens). Not fixed:
+  360x740 still hides them (the board is wider than 360px at a readable
+  size). Portrait tablet 768x1024, sideways phone 844x390 and desktop
+  1440x900 keep their frame (same measured label sizes as before).
+- Checked: before/after label measurements and screenshots at the sizes
+  above; scrolled the journey forward to the platform section and back at
+  1440x900, 390x844, 390x664 with reduced motion and 360x740: every chapter
+  activates both ways, no console errors, page width stayed at the viewport
+  width; the schematic-design chapter (same scene) looks as before.
+  check-content passes.
+
 ## 2026-12-27 · Phones: "Settle the order" and "Clear reporting" name their boards again
 Principle: in scrollytelling the picture carries the step, so each step's
 graphic has to be readable where it is read; on phones a closer, readable
