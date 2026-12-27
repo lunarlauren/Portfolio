@@ -2,6 +2,17 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-27, the far eye stays whole
+
+- From the front three-quarter, as on the menu, the edge of her face cut the eye on the far side off in a straight line, with its lash and brow, so it read as a dark blob at the outline. That eye now keeps its own round outer edge, the whole iris and a little skin beside it, at rest, singing and while she blinks. From straight ahead and in profile nothing changes, and neither do face, nose, mouth, hair or any movement.
+- How: as in a drawn three-quarter, the far eye is drawn narrower, from its inner corner outward, the more she turns. The iris gives way less than the eye, the brow less than half as much. Skin shader and lashes read the same number (`faceU.far`), worked out once a frame from where the camera stands to her head. No added mesh.
+- Where to adjust it: "The far eye" in `siren/model.js`. `FAR` is how much narrower at most, `FA` the angles in radians over which it narrows; starting at `.26` was too late for the menu. `.75*fr` is the iris, `.45*fr` the brow: narrowed as much as the eye, the iris became a sliver and the brow a stub.
+- New check: `fareye.py index.html old.html`, the far eye up close as she turns away.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, blinking, diving, on the menu and at phone size; t3 levels 1, 3 and 5 at 4/4, level 8 at 4/4 and 2/4 (it varies); board ends 'dive', 3; 113,818 triangles; hair 1.90 ms; game speed 1.0; `duel.py`, five runs with the order swapped once, level (0.1 ms more on average, single runs from 0.3 less to 0.5 more); `real.py`, nine runs each in turn, 13.6 frames a second new and 13.5 old on average. Face, menu, game and speed looked at again after joining this with the straight nose and the nose in the shade below, pushed at the same time.
+- The show's drawing in lunarlauren/lunarlauren could not be read from this run; compared with `public/playseafoam/art/yunoire.webp`.
+
+Known weak spots: turned further than about 45 degrees, nose and edge of the face still leave only a strip of the far eye; at that angle mouth and chin make a slightly bumpy outline, at the corner of the lips most; from exactly the side the collarbone line shows as a small squiggle on her chest; the lash of the far eye is a small dark patch while she blinks, seen from the side.
+
 ## 2026-12-27, her nose shows in the shade too
 
 - On the menu her face is turned half into the shade, and there she had no nose at all: eyes and mouth on a blank blue plane, in 11 of the 12 moments looked at, so the straight nose Lauren asked for could not be seen. Now, as in the show's drawing, her nose shapes the edge between light and shade: the side that faces the light stays lit, one plain form that starts in a point between the brows, widens to the wing and is lowest at the tip, with a small, slightly deeper shadow under it. Where her face is in the light nothing changes. Shape, eyes, lashes, mouth, hair, body and every movement are the same.

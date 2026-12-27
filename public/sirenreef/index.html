@@ -322,8 +322,13 @@ function weld(g){const L=Object.values(g.attributes),n=L[0].count,at=new Map(),i
  for(let i=0;i<n;i++){let k='';for(const a of L)for(let c=0;c<a.itemSize;c++)k+=Math.round(a.array[i*a.itemSize+c]*1e5)+',';let j=at.get(k);if(j===undefined){at.set(k,j=keep.length);keep.push(i)}ix[i]=j}
  for(const k of Object.keys(g.attributes)){const a=g.attributes[k],m=a.itemSize,o=new a.array.constructor(keep.length*m);keep.forEach((i,j)=>{for(let c=0;c<m;c++)o[j*m+c]=a.array[i*m+c]});g.setAttribute(k,new T.BufferAttribute(o,m,a.normalized))}
  g.setIndex(new T.BufferAttribute(ix,1));return g}
+// The far eye: as she turns, the edge of her face would cut the eye, lash and brow on the far side off in a straight line. As in a drawn three-quarter, that eye is drawn narrower
+// instead, from its inner corner outward, so that all of it stays on her face. FAR is how much narrower at most, FA the angles (camera to her nose, radians) over which it narrows.
+// faceU.far: how much narrower right now, x the eye at negative x, y the other. Skin shader and lashes both read it.
+const FAR=.42,FA=[.16,.86],eV_=new T.Vector3(),eM_=new T.Matrix4(),farEye=(cam,head)=>{const a=Math.atan2(eV_.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(eM_.copy(head.matrixWorld).invert()).x,eV_.z-.04),
+ f=q=>FAR*ease(clamp((q-FA[0])/(FA[1]-FA[0]),0,1));faceU.far.value.set(f(a),f(-a))};
 // Her face, drawn in the shader: half-moon eyes under a flat lid (black, slim yellow iris, slit pupil), strong brows, a quiet mouth line
-const faceU={lH:{value:new T.Vector3(-.5,.6,.62)},lC:{value:new T.Vector3(-.5,.6,.62)},blink:{value:0},gaze:{value:new T.Vector2()},sing:{value:0},rb:{value:0},lA:{value:[0,1,2,3].map(()=>new T.Vector3(-.5,.6,.62))}};
+const faceU={lH:{value:new T.Vector3(-.5,.6,.62)},lC:{value:new T.Vector3(-.5,.6,.62)},blink:{value:0},gaze:{value:new T.Vector2()},sing:{value:0},rb:{value:0},far:{value:new T.Vector2()},lA:{value:[0,1,2,3].map(()=>new T.Vector3(-.5,.6,.62))}};
 const tMb=new T.Matrix4(),hipB={value:new T.Vector3()},hipL={hipB,hC:{value:new T.Vector3()},tY:{value:new T.Vector3()},tK:{value:new T.Vector3()},hV:{value:0},hR:{value:.32},lB:{value:new T.Vector3(-.5,.6,.62)},tX:{value:new T.Vector3(1,0,0)},tZ:{value:new T.Vector3(0,0,1)}},GIRTH=`uniform vec3 lB,tX,tZ;float low_(float y){return smoothstep(-.52,.25,-y);}
  float round_(vec2 q,float y,vec3 lc){float w=low_(y);vec3 n=q.x*mix(vec3(1.,0.,0.),tX,w)+q.y*mix(1.,1.54,w)*mix(vec3(0.,0.,1.),tZ,w);
  return .12+(dot(normalize(n),normalize(mix(lB,lc,smoothstep(.36,.62,y))))-.12)*4.;}
@@ -393,7 +398,7 @@ const FACE={p:"h/wKW8QIsvwBW9MItvwxW9oI8PwpW+cI1fxQW+cIGv1IW/AIXfwJW7EIfvwuW8UIk
     t_=clamp(((x-p[0])*dx+(y-p[1])*dy+(z-p[2])*dz)/(dx*dx+dy*dy+dz*dz||1),0,1),d=(x-p[0]-dx*t_)**2+(y-p[1]-dy*t_)**2+(z-p[2]-dz*t_)**2;if(d<m){m=d;K[i*2]=mix(p[3],q[3],t_);K[i*2+1]=DEEP*mix(p[4],q[4],t_)}}}
   g.setAttribute('sk',new T.BufferAttribute(K,2))}
  const MOVE='transformed+=dB*blink+dS*sing;',U_=q=>{Object.assign(q.uniforms,{blink:faceU.blink,sing:faceU.sing});q.vertexShader='attribute vec3 dB,dS,mk;attribute vec2 sk;uniform float blink,sing;varying vec3 vL,vM;varying vec2 vK;\n'+q.vertexShader};
- const skinM=flat(0x5fcdfc,'vec3(.70,.76,.93)',{},q=>{U_(q);q.vertexShader=q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+MOVE+'vK=sk;vL=position;vM=vec3(position.x+dS.x*sing,mk.y,position.y+dS.y*sing);');Object.assign(q.uniforms,{gaze:faceU.gaze,lH:faceU.lH,lC:faceU.lC,lA:faceU.lA,rb:faceU.rb},hipL);q.fragmentShader='varying vec3 vL,vM;uniform vec3 lH,lC,lA[4];'+GIRTH+'varying vec2 vK;uniform float blink,sing,rb;uniform vec2 gaze;float seg(vec2 p,vec2 a,vec2 b,float r0,float r1){vec2 d=b-a;float h=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*h)-mix(r0,r1,h);}\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ const skinM=flat(0x5fcdfc,'vec3(.70,.76,.93)',{},q=>{U_(q);q.vertexShader=q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+MOVE+'vK=sk;vL=position;vM=vec3(position.x+dS.x*sing,mk.y,position.y+dS.y*sing);');Object.assign(q.uniforms,{gaze:faceU.gaze,lH:faceU.lH,lC:faceU.lC,far:faceU.far,lA:faceU.lA,rb:faceU.rb},hipL);q.fragmentShader='varying vec3 vL,vM;uniform vec3 lH,lC,lA[4];'+GIRTH+'varying vec2 vK;uniform float blink,sing,rb;uniform vec2 gaze,far;float seg(vec2 p,vec2 a,vec2 b,float r0,float r1){vec2 d=b-a;float h=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*h)-mix(r0,r1,h);}\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  {float ax=abs(vL.x),tt=dot(vec3(ax,vL.yz)-vec3(.252,1.030,-.030),vec3(.7660,-.6428,0.)),e;
  // One scalloped edge from sleeve to bodice to sleeve: e is the bodice, e2 the sleeve, joined in one smooth line. The scallops are counted along that line as it
  // lies on her skin (vK.x, one per whole number, measured once in "scallops" below) and cut equally deep everywhere (vK.y).
@@ -406,18 +411,19 @@ const FACE={p:"h/wKW8QIsvwBW9MItvwxW9oI8PwpW+cI1fxQW+cIGv1IW/AIXfwJW7EIfvwuW8UIk
  vec3 ink=vec3(.085,.055,.17),line=vec3(.10,.27,.52);
  // eyes, drawn like the show (public/playseafoam/art/yunoire.webp): a heavy, flat upper lid, a deep half-moon of black hanging below it, and a slim
  // iris that hangs from the lid and narrows downward. The iris is plain yellow: no pupil, no slit, no glint (Lauren). Closing brings the lid down onto the lower curve.
- {if(f>0.){float sd=vL.x<0.?-1.:1.,t=(p.x-.0280)/.0860,c=clamp(t,0.,1.),base=mix(1.4655,1.4785,c),sg=smoothstep(.05,.45,sing);
+ {if(f>0.){float sd=vL.x<0.?-1.:1.,px=p.x,fr=sd<0.?far.x:far.y;p.x=.0280+(px-.0280)/(1.-fr);   // the far eye and brow are narrower, see "The far eye" above
+ float t=(p.x-.0280)/.0860,c=clamp(t,0.,1.),base=mix(1.4655,1.4785,c),sg=smoothstep(.05,.45,sing);
  float lo=base-mix(.0430,.0235,blink)*pow(max(0.,1.-pow(abs(2.*pow(c,.96)-1.),2.)),.62),up=base+.0022*sin(3.1416*c)+.0020;up=mix(up,lo+.0010,blink);
  float d=max(lo-p.y,p.y-up);d=max(d,max(-t,t-1.)*.09);float m=f*(1.-smoothstep(-w,w,d));
  // hu: how far below the lid. Singing, the iris opens wider and rainbow colours run down through it
  // She looks down: .0105 is how far the iris has sunk from the lid; less while she sings, when it is larger.
- float hu=(base-mix(.0105,.0030,sg)-p.y)/mix(.0265,.0370,sg),hw=mix(.0088,.0200,sg)*mix(1.,.36,clamp(hu,0.,1.)),ix=abs(p.x-.0690-gaze.x*sd*.0110)-hw,ir=1.-smoothstep(-w,w,max(ix,max(hu-1.,-hu)*.0265));
+ float hu=(base-mix(.0105,.0030,sg)-p.y)/mix(.0265,.0370,sg),hw=mix(.0088,.0200,sg)*mix(1.,.36,clamp(hu,0.,1.)),ix=abs(p.x-.0690-gaze.x*sd*.0110)*(1.-.75*fr)-hw,ir=1.-smoothstep(-w,w,max(ix,max(hu-1.,-hu)*.0265));
  vec3 rain=clamp(abs(fract(hu*.70-rb*.45+vec3(0.,.6667,.3333))*6.-3.)-1.,0.,1.)*.88+.12;
  vec3 e=mix(ink,mix(vec3(1.,.87,.08),rain,sg),ir);
  diffuseColor.rgb=mix(diffuseColor.rgb,e,m);
  // her upper lashes are not drawn: they are a plane that stands off the lid, see "Lashes" below
  // brow: full and rounded (be) at the inner end, drawn out to a fine point at the temple
- float bs=(p.x-.0310)/.1000,bc=clamp(bs,0.,1.),bd=p.y-(1.5085+.0275*sin(1.95*bc)),be=sqrt(clamp((bs+3.*bd)/.07,0.,1.)),br=abs(bd)-.0072*(1.-pow(bc,1.7))*mix(.62,1.,smoothstep(0.,.26,bc))*be-.0004;br=max(br,max(-bs*.100-.30*bd,(bs-1.)*.100));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.08,.20,.42),f*(1.-smoothstep(-w,w,br)));}
+ p.x=.0310+(px-.0310)/(1.-.45*fr);float bs=(p.x-.0310)/.1000,bc=clamp(bs,0.,1.),bd=p.y-(1.5085+.0275*sin(1.95*bc)),be=sqrt(clamp((bs+3.*bd)/.07,0.,1.)),br=abs(bd)-.0072*(1.-pow(bc,1.7))*mix(.62,1.,smoothstep(0.,.26,bc))*be-.0004;br=max(br,max(-bs*.100-.30*bd,(bs-1.)*.100));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.08,.20,.42),f*(1.-smoothstep(-w,w,br)));p.x=px;}
  // nose, as the show draws it: the side away from the light is one wedge of shade from the bridge down to the wing, and a flat, small shadow lies under the tip.
  // hs: across, toward the shaded side; nh: 0 at the wing, 1 where the wedge runs out; nk turns the wedge off while the light comes from straight ahead of her.
  // Only the patch of skin around the nose works this out.
@@ -490,7 +496,7 @@ const FACE={p:"h/wKW8QIsvwBW9MItvwxW9oI8PwpW+cI1fxQW+cIGv1IW/AIXfwJW7EIfvwuW8UIk
  const lineM=inkM('.0050*mk.z','inkn',q=>{U_(q);q.vertexShader=q.vertexShader.replace(/(vec3 transformed=position[^;]*;)/,'$1'+MOVE+'vL=position;vM=mk;');q.fragmentShader='varying vec3 vM;\n'+q.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nif(vM.z<.12)discard;')},'head');
  const h=new T.SkinnedMesh(g,skinM),l=new T.SkinnedMesh(g,lineM),iM=new T.Matrix4(),aI=new T.Quaternion(),aR=limbQ(1),aL=limbQ(-1);h.castShadow=true;
  // her key light, fixed to the view, as seen from her head
- h.onBeforeRender=(r_,s_,cam_)=>{faceU.rb.value=performance.now()/1000%1000;faceU.lC.value.set(-.50,.60,.62).transformDirection(cam_.matrixWorld);faceU.lH.value.copy(faceU.lC.value).transformDirection(iM.copy(headG.matrixWorld).invert());bodyL(r_,s_,cam_);for(let i=0;i<4;i++)faceU.lA.value[i].copy(faceU.lC.value).applyQuaternion(aI.copy(bones[i+1].quaternion).invert()).applyQuaternion(i&1?aL:aR)};
+ h.onBeforeRender=(r_,s_,cam_)=>{farEye(cam_,headG);faceU.rb.value=performance.now()/1000%1000;faceU.lC.value.set(-.50,.60,.62).transformDirection(cam_.matrixWorld);faceU.lH.value.copy(faceU.lC.value).transformDirection(iM.copy(headG.matrixWorld).invert());bodyL(r_,s_,cam_);for(let i=0;i<4;i++)faceU.lA.value[i].copy(faceU.lC.value).applyQuaternion(aI.copy(bones[i+1].quaternion).invert()).applyQuaternion(i&1?aL:aR)};
  for(const o of[h,l]){o.frustumCulled=false;body.add(o);o.bind(skel,new T.Matrix4())}bodyM.up=g}
 // Ears: a long blade rising from the brow line to a fine tip, a rounded notch, and a short second point below it.
 // Its outline is drawn in runs (side, up); every outline point looks in at a point on the middle line of the blade or of the lower point,
@@ -522,16 +528,16 @@ const ears=[-1,1].map(s=>{const K=.00128,NX=49,NY=17,crv=(...q)=>new T.CatmullRo
  const NL=26,NR=3,WING=1.36,LIFT=.003,w_=c=>clamp((c-.93)/(WING-.93),0,1),LL=c=>(.0045+.0125*ease(c/.95))*Math.pow(1-w_(c),.80),UP=c=>2.4,SIDE=c=>.08+.75*c*c,
  pr=new T.Mesh(bodyM.up,new T.MeshBasicMaterial({side:2})),ray=new T.Raycaster(),z_=(x,y)=>{ray.set(new T.Vector3(x,y,.6),new T.Vector3(0,0,-1));const q=ray.intersectObject(pr)[0];return q?q.point.z:.05},
  lid=(c,b)=>{const B=mix(1.4655,1.4785,c),lo=B-mix(.0430,.0235,b)*Math.pow(Math.max(0,1-Math.pow(Math.abs(2*Math.pow(c,.96)-1),2)),.62);return mix(B+.0022*Math.sin(3.1416*c),lo+.0010,b)},
- at_=(u,k,b)=>{const c=mix(.03,WING,u),q=w_(c),x=.0280+.0860*c,y=lid(Math.min(c,1),b)+.16*Math.max(x-.114,0)+mix(.0100,.0050,b)*q*q-mix(.0016,-.0002,b)*(1-q),e=.004,X=Math.min(x,.116),
+ at_=(u,k,b,fa=1)=>{const c=mix(.03,WING,u),q=w_(c),x=.0280+.0860*c*fa,y=lid(Math.min(c,1),b)+.16*Math.max(.0860*(c-1),0)+mix(.0100,.0050,b)*q*q-mix(.0016,-.0002,b)*(1-q),e=.004,X=Math.min(x,.0280+.0880*fa),
   // past the eye the wing runs straight on from the corner while her temple curves away under it
   n=new T.Vector3((z_(X-e,y)-z_(X+e,y))/(2*e),(z_(X,y-e)-z_(X,y+e))/(2*e),1).normalize(),z=z_(X,y)-(x-X)*n.x/n.z,d=n.clone();d.y+=mix(UP(c),-1.4+2.9*q,b);d.x+=SIDE(c);d.normalize();
   return new T.Vector3(x,y,z).addScaledVector(n,-.0006+LIFT*Math.pow(q,1.5)).addScaledVector(d,LL(c)*k)},
- P=[],A=[],C=[],ix=[];bodyM.up.computeBoundingSphere();
+ P=[],A=[],C=[],F=[],ix=[];bodyM.up.computeBoundingSphere();   // F: from the full to the narrowest eye ("The far eye" above)
  for(const s of[-1,1])for(let i=0;i<=NL;i++)for(let k=0;k<NR;k++){const u=i/NL,q=k/(NR-1),p0=at_(u,q,0),pm=at_(u,q,.5),p1=at_(u,q,1),c=p0.clone().add(p1).addScaledVector(pm,-2).multiplyScalar(2),a=p1.clone().sub(p0).sub(c);
-  P.push(s*p0.x,p0.y,p0.z);A.push(s*a.x,a.y,a.z);C.push(s*c.x,c.y,c.z);if(i<NL&&k<NR-1){const o=P.length/3-1;ix.push(o,o+1,o+NR,o+1,o+NR+1,o+NR)}}
- const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setAttribute('lA',new T.Float32BufferAttribute(A,3));G.setAttribute('lC',new T.Float32BufferAttribute(C,3));G.setIndex(ix);
- const m=new T.MeshBasicMaterial({side:2});m.color.setRGB(.077,.052,.17);m.onBeforeCompile=q=>{q.uniforms.blink=faceU.blink;q.vertexShader='attribute vec3 lA,lC;uniform float blink;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed+=blink*(lA+blink*lC);')};
- const o=new T.Mesh(G,m);o.frustumCulled=false;headG.add(o)}
+  const h=at_(u,q,0,1-FAR).sub(p0);F.push(s*h.x,h.y,h.z);P.push(s*p0.x,p0.y,p0.z);A.push(s*a.x,a.y,a.z);C.push(s*c.x,c.y,c.z);if(i<NL&&k<NR-1){const o=P.length/3-1;ix.push(o,o+1,o+NR,o+1,o+NR+1,o+NR)}}
+ const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setAttribute('lA',new T.Float32BufferAttribute(A,3));G.setAttribute('lC',new T.Float32BufferAttribute(C,3));G.setAttribute('lF',new T.Float32BufferAttribute(F,3));G.setIndex(ix);
+ const m=new T.MeshBasicMaterial({side:2});m.color.setRGB(.077,.052,.17);m.onBeforeCompile=q=>{q.uniforms.blink=faceU.blink;q.uniforms.far=faceU.far;q.vertexShader='attribute vec3 lA,lC,lF;uniform float blink;uniform vec2 far;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed+=blink*(lA+blink*lC)+lF*(position.x<0.?far.x:far.y)*'+(1/FAR).toFixed(5)+';')};
+ const o=new T.Mesh(G,m);o.frustumCulled=false;o.onBeforeRender=(r_,s_,cam_)=>farEye(cam_,headG);headG.add(o)}
 {// Pearl belt: one strand of even, round pearls that touch, laid all the way round her on whichever skin is outermost there (hips or bodice), with a short drop at her left hip.
  // PR is the size of a pearl, BY the height of the strand and how far it dips toward BA, the side the drop hangs from. The pearls bend with her waist like the skin under them.
  const PR=.0205,BY=[.415,.050],BA=.62,pr=[bodyG,bodyM.up].map(g=>new T.Mesh(g,new T.MeshBasicMaterial({side:2}))),ray=new T.Raycaster(),
