@@ -451,7 +451,7 @@ const FACE={p:"iPwKW7wItfwBW8QIt/wxW88I8vwpW9oI1vxQW90IGv1IW+sIWvwJW7MIffwuW8MIk
  const h=new T.SkinnedMesh(g,skinM),l=new T.SkinnedMesh(g,lineM),iM=new T.Matrix4(),aI=new T.Quaternion(),aR=limbQ(1),aL=limbQ(-1);h.castShadow=true;
  // her key light, fixed to the view, as seen from her head
  h.onBeforeRender=(r_,s_,cam_)=>{faceU.rb.value=performance.now()/1000%1000;faceU.lC.value.set(-.50,.60,.62).transformDirection(cam_.matrixWorld);faceU.lH.value.copy(faceU.lC.value).transformDirection(iM.copy(headG.matrixWorld).invert());bodyL(r_,s_,cam_);for(let i=0;i<4;i++)faceU.lA.value[i].copy(faceU.lC.value).applyQuaternion(aI.copy(bones[i+1].quaternion).invert()).applyQuaternion(i&1?aL:aR)};
- for(const o of[h,l]){o.frustumCulled=false;body.add(o);o.bind(skel,new T.Matrix4())}}
+ for(const o of[h,l]){o.frustumCulled=false;body.add(o);o.bind(skel,new T.Matrix4())}bodyM.up=g}
 // Ears: a long blade rising from the brow line to a fine tip, a rounded notch, and a short second point below it.
 // Its outline is drawn in runs (side, up); every outline point looks in at a point on the middle line of the blade or of the lower point,
 // and both sides of a leaf share those points, so the surface closes without a seam.
@@ -475,10 +475,26 @@ const ears=[-1,1].map(s=>{const K=.00128,NX=49,NY=17,crv=(...q)=>new T.CatmullRo
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(ix);g.computeVertexNormals();
  {const n=g.attributes.normal,k=(RING.length-2)*N+12;if(n.getZ(k)<0){for(let i=0;i<ix.length;i+=3){const t=ix[i];ix[i]=ix[i+1];ix[i+1]=t}g.setIndex(ix);g.computeVertexNormals()}}
  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));const o=new T.Group();o.position.set(s*.150,1.478,-.012);const h=new T.Mesh(g,earM);h.frustumCulled=false;o.add(h);headG.add(o);return o});
-{// pearl belt laid on the surface of her waist
- const b=new T.Group(),probe=new T.Mesh(bodyG,new T.MeshBasicMaterial({side:2})),ray=new T.Raycaster(),out=(a,y)=>{const d=new T.Vector3(Math.sin(a),0,Math.cos(a));ray.set(d.clone().multiplyScalar(.6).setY(y),d.clone().negate());const h=ray.intersectObject(probe)[0];const r=(h?.6-h.distance:.2)+.008;return[d.x*r,y,d.z*r]};probe.updateMatrixWorld();
- for(let i=0;i<34;i++){const a=i/34*6.28319;mesh(new T.IcosahedronGeometry(i%4?.0195:.027,2),M.pearl,...out(a,.40-.075*Math.cos(a-.75)),b)}for(let i=1;i<7;i++)mesh(new T.IcosahedronGeometry(i===6?.032:.0195,2),M.pearl,...out(.9+i*.012,.325-i*.046),b);
- const G=merge(b).children[0];G.frustumCulled=false;body.add(G);const pl=new T.Mesh(G.geometry,inkM('.0055','normal'));pl.frustumCulled=false;body.add(pl)}
+{// Pearl belt: one strand of even, round pearls that touch, laid all the way round her on whichever skin is outermost there (hips or bodice), with a short drop at her left hip.
+ // PR is the size of a pearl, BY the height of the strand and how far it dips toward BA, the side the drop hangs from. The pearls bend with her waist like the skin under them.
+ const PR=.0205,BY=[.415,.050],BA=.62,pr=[bodyG,bodyM.up].map(g=>new T.Mesh(g,new T.MeshBasicMaterial({side:2}))),ray=new T.Raycaster(),
+ // a point on her skin in direction a at height y, standing off by o
+ on=(a,y,o)=>{const d=new T.Vector3(Math.sin(a),0,Math.cos(a));ray.set(d.clone().multiplyScalar(.45).setY(y),d.clone().negate());const h=ray.intersectObjects(pr)[0];return d.multiplyScalar((h?.45-h.distance:.18)+o).setY(y)},
+ // pearls strung along a line of points at equal steps, so none crowd at her sides
+ string=(L,n,step)=>{const o=[];let k=0,at=0;for(let i=0;i<n;i++){const t=i*step;while(k<L.length-2&&at+L[k].distanceTo(L[k+1])<t){at+=L[k].distanceTo(L[k+1]);k++}o.push(L[k].clone().lerp(L[k+1],(t-at)/L[k].distanceTo(L[k+1])))}return o},
+ len=L=>L.reduce((s,p,i)=>i?s+p.distanceTo(L[i-1]):0,0),P=[],N=[],W=[],J=[],
+ pearl=(c,r,drop=0)=>{const g=new T.IcosahedronGeometry(1,drop?4:2),p=g.attributes.position,n=g.attributes.normal,ch=ease((c.y-.36)/.36);for(let i=0;i<p.count;i++){const y=p.getY(i),q=drop&&y>0?1-.62*y*y:1;P.push(c.x+p.getX(i)*r*q,c.y+y*r*(drop?1.22:1),c.z+p.getZ(i)*r*q);N.push(n.getX(i),n.getY(i),n.getZ(i));J.push(0,6,0,0);W.push(1-ch,ch,0,0)}};
+ let R=[];for(let i=0;i<=180;i++){const a=BA+i/180*6.28319;R.push(on(a,BY[0]-BY[1]*Math.cos(a-BA),PR*.62))}
+ // the strand is taut: it bridges small hollows instead of following them
+ for(let k=0;k<12;k++)R=R.map((p,i)=>p.clone().multiplyScalar(2).add(R[(i+179)%180]).add(R[(i+1)%180]).multiplyScalar(.25));
+ const C=len(R),n=Math.round(C/(PR*1.96));string(R,n,C/n).forEach((c,i)=>pearl(c,i?PR:PR*1.32));
+ const D=[];for(let i=0;i<=40;i++){const y=BY[0]-BY[1]-PR*2.05-i*.007;D.push(on(BA+.02*i/40,y,PR*.55))}
+ const S_=[.80,.80,.80,.80];let t=0;S_.forEach((k,i)=>{pearl(string(D,2,Math.max(t,1e-5))[1],PR*k);t+=PR*k*(i<3?1.96:1)});pearl(string(D,2,t+PR*1.55)[1],PR*1.38,1);
+ const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setAttribute('normal',new T.Float32BufferAttribute(N,3));G.setAttribute('skinIndex',new T.Uint16BufferAttribute(J,4));G.setAttribute('skinWeight',new T.Float32BufferAttribute(W,4));
+ // pearl white with one crisp crescent of lilac shade and a small glint toward the light
+ const m=new T.SkinnedMesh(G,flat(0xfdf4f6,'vec3(.76,.70,.88)',{side:0},q=>{q.fragmentShader=q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ {vec3 n_=normalize(vNormal);cSh=.22;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.12,1.07,1.),smoothstep(.90,.93,dot(n_,normalize(vec3(-.42,.52,.74)))));}`)},'pearl'));
+ m.frustumCulled=false;body.add(m);m.bind(skel,new T.Matrix4())}
 // Hair is built from big, tapered clumps: a smooth cap, swept bangs, and long locks that carry the physics
 {const hg=new T.Group(),hm=flat(0xffffff,'vec3(.80,.86,.92)',{vertexColors:true},q=>{sway(q);q.vertexShader='varying vec3 vL;varying vec2 vH;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvL=position;vH=uv;').replace(/(vec3 transformed=position[^;]*;)/,'$1vL=position;vH=uv;');q.fragmentShader='varying vec3 vL;varying vec2 vH;\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  {bool inn=vH.x<-.02||!gl_FrontFacing;float a=atan(abs(vL.x),vL.z+.03),w=fwidth(vL.y)*.9+.0004;
