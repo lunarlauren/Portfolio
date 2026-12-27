@@ -169,6 +169,20 @@ dl=np.nan_to_num(np.stack([P[:,0]/np.maximum(_r,1e-4)*_o,0*_o,(P[:,2]-Z0)/np.max
 CHIN=[1.298,20,.0100,.022,11]
 _o=np.nan_to_num((gH>.5)*(~lining)*(~inn)*ss(1.258,1.276,P[:,1])*CHIN[2]*np.exp(-((P[:,1]-CHIN[0])/CHIN[3])**2-((_a-CHIN[1])/CHIN[4])**2)); _r=np.maximum(np.nan_to_num(np.hypot(P[:,0],P[:,2]-Z0)),1e-4)
 dl=np.nan_to_num(np.stack([P[:,0]/_r*_o,0*_o,(P[:,2]-Z0)/_r*_o],1)); P=P+dl; PB=PB+dl; PS=PS+dl
+# From cheek over the corner of the mouth to the chin in one round curve. Lips, chin and CHIN each end by themselves, which left a nick at the corner of the mouth
+# and a square chin on the outline of the far cheek at the three-quarter. Same reading as above, on this patch alone: evened out (ROUND: degrees, height), and laid
+# back beside the midline, so her profile stays. Lips, seam and lining get the same push at the same place. MELT: from which angle on.
+# FULL gives back what the evening out takes from the rounding of the chin (height, angle, how far out, spreads); without it the cheek runs to the chin in a straight line
+ROUND=[7,.013]; MELT=[5,15]; FULL=[1.294,21,.0065,.018,13]
+_a=np.nan_to_num(np.degrees(np.arctan2(np.abs(P[:,0]),P[:,2]-Z0))); _r=np.nan_to_num(np.hypot(P[:,0],P[:,2]-Z0)); _y=np.nan_to_num(P[:,1])
+_q=np.where(_us&(gH>.4)&(~lining)&(~inn)&(_y>1.255)&(_y<1.44)&(_a<75)&(P[:,2]>-.03))[0]
+_q=np.array([i for i in _q if not ((np.abs(_a[_q]-_a[i])<2.5)&(np.abs(_y[_q]-_y[i])<.004)&(_r[_q]>_r[i]+.004)).any()])   # the outer skin only, not the rim turned in between the lips
+_ga,_gy=np.meshgrid(np.linspace(0,70,71),np.linspace(1.262,1.43,85),indexing='ij'); _src=np.stack([_a[_q]/400,_y[_q]],1)
+_R=griddata(_src,_r[_q],(_ga/400,_gy),'linear'); _R=np.where(np.isfinite(_R),_R,griddata(_src,_r[_q],(_ga/400,_gy),'nearest'))
+_D=gaussian_filter(_R,(ROUND[0],ROUND[1]/.002),mode=('mirror','nearest'))-_R+FULL[2]*np.exp(-((_gy-FULL[0])/FULL[3])**2-((_ga-FULL[1])/FULL[4])**2)
+_o=RegularGridInterpolator((_ga[:,0],_gy[0]),_D,bounds_error=False,fill_value=None)(np.stack([np.clip(_a,0,70),np.clip(_y,1.262,1.43)],1))
+_o=np.nan_to_num(_o*(gH>.4)*(P[:,2]>-.03)*ss(MELT[0],MELT[1],_a)*ss(62,44,_a)*ss(1.270,1.288,_y)*ss(1.392,1.366,_y)); print('mouth to chin',round(float(np.abs(_o).max()),4))
+dl=np.nan_to_num(np.stack([P[:,0]/np.maximum(_r,1e-4)*_o,0*_o,(P[:,2]-Z0)/np.maximum(_r,1e-4)*_o],1)); P=P+dl; PB=PB+dl; PS=PS+dl
 # the lips meet: the rim of the lower lip tucks up behind the upper one (a slit was left, seen as a stray line through the mouth and past its corners),
 # and the lining of the mouth keeps well inside the cheeks (it came through at the jaw). gum: all that lies inside the mouth; it turns dark when she sings
 used0=np.array([bool(q) for q in nb]); _lo=(PS-P)[:,1]<np.where(np.abs(P[:,0])>.027,-.0008,-.004); _m=_lo*ss(1.3295,1.3350,P[:,1])*ss(1.345,1.340,P[:,1])*ss(.075,.055,np.abs(P[:,0]))*ss(.09,.12,P[:,2])*(gH>.4); _m=np.nan_to_num(_m); _ax=np.abs(P[:,0])

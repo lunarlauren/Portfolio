@@ -2,6 +2,17 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-27, cheek, mouth and chin in one curve
+
+- From the three-quarter the outline of her far cheek ran down in a straight line, broke off in a nick at the corner of the mouth and ended in a square block of a chin, on the list of weak spots as "a slightly bumpy outline". It now runs from cheek to a small, rounded chin in one line. Cheeks are as full as before; straight ahead and in profile she looks the same, and so do eyes, nose, mouth line, hair, body and every movement.
+- Why it happened: lips, chin and the filled corner beside the chin (`CHIN`) are separate forms, and each one ended by itself.
+- How: that patch of the face is read as a distance from the axis of her head, evened out, and laid back beside the midline ("From cheek over the corner of the mouth" in `hands/upper.py`). Lining of the mouth and seam get the same push. Only the position of existing points changes; no added mesh, nothing extra per frame.
+- Where to adjust it: `ROUND` is how far it evens out, `MELT` from which angle on (starting at 3 degrees flattens the lips), `FULL` gives back the roundness of the chin. Without `FULL` the cheek runs to the chin like a wedge, which is the gaunt look Lauren does not want; placed higher or further to the side (`1.312,30`) it leaves a dent above the chin. Look at `cont.py index.html old.html`.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, blinking, diving, on the menu and at phone size; t3 levels 1, 3 and 5 at 4/4, level 8 at 2/4 (it varies); board ends 'dive', 3; 113,834 triangles; hair 1.76 ms; game speed 1.0; `duel.py`, both orders, level within its error (0.7 ms); `real.py`, nine runs each in turn, 11.0 frames a second new and 10.9 old on average.
+- The show's drawing in lunarlauren/lunarlauren could not be read from this run; compared with `public/playseafoam/art/yunoire.webp`.
+
+Known weak spots: turned beyond about 50 degrees the lips still make small steps in the outline; a faint broken dash shows beside the near corner of the closed mouth very close up; from exactly the side the collarbone line shows as a small squiggle on her chest; those listed under "the far eye stays whole" below, except mouth and chin.
+
 ## 2026-12-27, the far eye stays whole
 
 - From the front three-quarter, as on the menu, the edge of her face cut the eye on the far side off in a straight line, with its lash and brow, so it read as a dark blob at the outline. That eye now keeps its own round outer edge, the whole iris and a little skin beside it, at rest, singing and while she blinks. From straight ahead and in profile nothing changes, and neither do face, nose, mouth, hair or any movement.
