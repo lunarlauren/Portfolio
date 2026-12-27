@@ -462,8 +462,10 @@ const FACE={p:"h/wKW8QIsvwBW9MItvwxW9oI8PwpW+cI1fxQW+cIGv1IW/AIXfwJW7EIfvwuW8UIk
  float lo=base-mix(.0430,.0235,blink)*pow(max(0.,1.-pow(abs(2.*pow(c,.96)-1.),2.)),.62),up=base+.0022*sin(3.1416*c)+.0020;up=mix(up,lo+.0010,blink);
  float d=max(lo-p.y,p.y-up);d=max(d,max(-t,t-1.)*.09);float m=f*(1.-smoothstep(-w,w,d));
  // hu: how far below the lid. Singing, the iris opens wider and rainbow colours run down through it
+ // Its sides run straight from the lid into a small round point without a corner: ie is the radius of that point, il how far below the top of the iris it lies (second number singing).
  // She looks down: .0105 is how far the iris has sunk from the lid; less while she sings, when it is larger.
- float hu=(base-mix(.0105,.0030,sg)-p.y)/mix(.0265,.0370,sg),hw=mix(.0088,.0200,sg)*mix(1.,.36,clamp(hu,0.,1.)),ix=abs(p.x-.0690-gaze.x*sd*.0110)*(1.-.75*fr)-hw,ir=1.-smoothstep(-w,w,max(ix,max(hu-1.,-hu)*.0265));
+ float hu=(base-mix(.0105,.0030,sg)-p.y)/mix(.0265,.0370,sg),ie=mix(.0010,.0062,sg),iu=base-mix(.0105,.0030,sg),il=mix(.0245,.0308,sg),ib=(mix(.0084,.0183,sg)-ie)/il,ia=sqrt(1.-ib*ib);vec2 iq=vec2(abs(p.x-.0690-gaze.x*sd*.0110)*(1.-.75*fr),iu-p.y);
+ float ix=iq.y*ia-iq.x*ib>ia*il?length(iq-vec2(0.,il))-ie:dot(iq,vec2(ia,ib))-ib*il-ie,ir=1.-smoothstep(-w,w,max(ix,-hu*.0265));
  vec3 rain=clamp(abs(fract(hu*.70-rb*.45+vec3(0.,.6667,.3333))*6.-3.)-1.,0.,1.)*.88+.12;
  vec3 e=mix(ink,mix(vec3(1.,.87,.08),rain,sg),ir);
  diffuseColor.rgb=mix(diffuseColor.rgb,e,m);

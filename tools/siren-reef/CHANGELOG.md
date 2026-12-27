@@ -2,6 +2,17 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-27, her irises narrow to a point
+
+- Her irises ended in a blunt, cut-off block, on the list of weak spots, where the show's drawing has a slim yellow slit that hangs from the lid and narrows to a point. They now do so too, from every side, at phone size and with half-shut lids. While she sings, the wide rainbow iris narrows the same way into a small round end. Where the eyes look, how low the iris sits, its colour, the lids, lashes, face, hair, body and every movement are the same: still plain yellow, no pupil, no glint.
+- How: only drawing, in the skin shader in `siren/model.js` ("eyes, drawn like the show"). The iris is now one shape measured as a true distance, so the point stays smooth. No added mesh.
+- Where to adjust it: `ie` is the radius of the point (first number at rest, second singing), `il` how far below the top of the iris it lies, `.0084` and `.0183` its half width at the top. At rest `.0028` for `ie` still looks blunt; singing, less than `.0062` turns the iris into a bare triangle.
+- **Speed.** Level. `real.py`, nine runs each in turn, order swapped, 14.7 frames a second new and 14.6 old on average, game speed 1.0; `duel.py`, two runs in each order, no slower (0.4 ms less, 0.3 less, 0.1 more, 1.0 less).
+- Checked: front, three-quarter, side and back, at rest, swimming, turning, singing, blinking, diving, on the menu and at phone size; no page errors; t3 levels 1, 3 and 5 at 4/4, level 8 at 3/4 (it varies); board ends 'dive', 3; 113,824 triangles; hair 1.45 ms.
+- The show's drawing in lunarlauren/lunarlauren could not be read from this run; compared with `public/playseafoam/art/yunoire.webp`.
+
+Known weak spots: the scallops where sleeve meets chest are ragged close up, her right side most; the collarbone line shows as a small squiggle from exactly the side, where shoulder and chest are one blank blue plane; those listed under "the long hair keeps its width to the end" below.
+
 ## 2026-12-27, the long hair keeps its width to the end
 
 - Treading water, the lower third of her long hair ran out into a needle when seen from just behind the side, at some moments also from the side, on the list of weak spots as "runs out thin". It now stays a panel right down to a short, broad end, and swimming ahead of the camera it ends in a cut edge instead of a point. Length, colour, partings, the hair on her head and every movement are the same; the ends sit a touch higher.
