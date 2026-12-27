@@ -17,6 +17,39 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-27 · Phones: the pre-design drawing says "Concept sketches"
+Principle: in scrollytelling the picture must show what the words claim, and
+on phones a detail too small to read is named or brought closer (TRAJECTORY.md
+principle 4, "Phones first"; the same reasoning as the 2026-12-25 "Level 2
+ready" / "Weather logged" entry). hoylu.com could not be fetched this run
+(the fetch permission prompt went unanswered), so no copy or claim changed.
+Problem shown: chapter 1 is the first picture a phone reader sees after the
+hero, and its words are about sketching the first options. At 390x844 the
+drawing was a faint plot with four small figures and pale sheets, and no
+words: it read as people standing on an empty lot. Desktop names the sheets
+"Concept sketches", but phones hid that pill (it was not a phoneLabel
+chapter). Showing it with the desktop offset put it at x 13 on a 390px
+phone, into the left page margin and away from the sketches.
+- script.js: phoneLabel can now be an [dx, dy] array, the pill's offset on
+  phones (labels keep a data-at-phone point; placeLabels uses it on
+  phones). Chapter 1 gets phoneLabel [-20, -64]: "Concept sketches" sits
+  just above the sheets, inside the page margin. Chapters 5 and 6 keep
+  phoneLabel true, so their pills sit where they did. ?v=v5-107 (script.js
+  only; no CSS or HTML text change).
+- Result: the pill shows at 12px, x 90-237 at 390x844 and 375x667, 80-227 at
+  360x740, 106-254 at 430x932, 98-245 at 390x664 with reduced motion,
+  276-423 on a 820x1180 portrait tablet; always above the chapter words.
+  Desktop 1440x900 is unchanged (x 664-823, as before); sideways phones
+  (844x390) keep labels off.
+- Checked: screenshots of chapter 1 at the sizes above (inspected); wheel-
+  scrolled the journey to the platform section and back at 1440x900,
+  390x844, 360x740, and with reduced motion at 390x664 and 1440x900, logging
+  the active chapter and visible pills: chapters activate both ways, "Concept
+  sketches" shows only on chapter 1, the other chapters' pills are as
+  before, no console errors, page width stayed at the viewport width. axe
+  (WCAG 2.2 AA + best practice) reports no violations at 1440x900 and
+  390x844. check-content passes.
+
 ## 2026-12-27 · 360px Android phones: "Detailed design" names its views too
 Principle: in scrollytelling the picture carries the step, so each step's
 graphic has to be readable where it is read; on phones a closer, readable

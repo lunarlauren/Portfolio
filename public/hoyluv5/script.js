@@ -56,7 +56,10 @@
      labels   Desktop labels: [named point, text, colour, [dx, dy] offset, beat].
               At most one per chapter, naming the one thing that changed
               (TRAJECTORY.md, pass 4).
-     phoneLabel  true also shows the label on phones. Only scenes 3 and 4
+     phoneLabel  true also shows the label on phones; an [dx, dy] array
+              shows it there at that offset instead. Scene 1 (pre-design,
+              Dec 27: the sketches on the plot are too small to name
+              themselves) and scenes 3 and 4
               ("mark it done", "rain stops the pour"): they share the wide
               site frame (pass 8), so their one change is too small to read
               on a phone without it. Every other phone frame is already
@@ -74,6 +77,7 @@ const CHAPTERS = [
     camera: { desktop: [250, 150, 620, 500], phone: [330, 230, 440, 420] },   // pre-design: close on the plot
     cards: "zones", status: { c1: "committed", c2: "committed" }, links: false,
     labels: [["sketch", "Concept sketches", "yellow", [-150, -60]]],
+    phoneLabel: [-20, -64],   // Dec 27: on phones the plot alone read as people on an empty lot; the pill names the sketches, just above them (the desktop offset ran it into the left margin)
   },
   { // 2 · One set of tasks, every way you plan — four boards, same six tasks
     camera: { desktop: [-50, -70, 790, 590], phone: [12, 292, 258, 170], short: [12, 290, 258, 112, 1.26] },   // short (Dec 27): an iPhone in Safari (390x664) and 375x667 zoom to 1.26 on the package and its bidders, so "Bidder A-C" (7.6 units) land at 9.6px instead of hidden
@@ -428,6 +432,8 @@ if (stage && site && chapters.length) {
     el.dataset.sub = sub === undefined ? "" : String(sub);
     const [x, y] = blueprint.anchors[point];
     el.dataset.at = `${x + dx},${y + dy}`;          // in drawing units
+    const [pdx, pdy] = Array.isArray(chapter.phoneLabel) ? chapter.phoneLabel : [dx, dy];
+    el.dataset.atPhone = `${x + pdx},${y + pdy}`;   // where it sits on phones
     labelLayer.append(el);
     return el;
   }));
@@ -439,14 +445,14 @@ if (stage && site && chapters.length) {
   function placeLabels() {
     if (!cam) return;
     labels.forEach(label => {
-      const [x, y] = label.dataset.at.split(",").map(Number);
+      const phone = isPhone.matches;
+      const [x, y] = (phone ? label.dataset.atPhone : label.dataset.at).split(",").map(Number);
       // Keep the whole pill on screen: inside the frame, clear of the chapter
       // picker on the right edge, and below the top / above the bottom.
       // Phones have no picker there, and the drawing fades into the page from
       // 72% of the room above the words (styles.css), so the pill stays above that.
       const [w, h] = labelSize.get(label) || [120, 28];
       const half = w / 2 + 8, halfH = h / 2 + 8;
-      const phone = isPhone.matches;
       const bottom = phone ? Math.min(cam.h, fitWritten > 0 ? fitWritten : cam.h) * .72 : cam.h;
       label.style.left = `${Math.max(half, Math.min(cam.w - half - (phone ? 0 : 64), cam.x + cam.s * x)).toFixed(1)}px`;
       label.style.top = `${Math.max(halfH, Math.min(bottom - halfH, cam.y + cam.s * y)).toFixed(1)}px`;
