@@ -17,6 +17,40 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-27 · The phone menu offers the 5-minute demo video, and fits on sideways phones
+Principle: a page whose only conversion is "talk to sales" loses everyone
+who isn't at that stage yet; offer a lower-commitment second path (a
+recorded demo or tour), visually subordinate to and below the main ask
+(Storylane, "7 CRO Best Practices for SaaS Demo Pages", practice 6,
+https://www.storylane.io/blog/cro-best-practices-demo-pages, read this run).
+The video is the one the page already links in the platform section and
+footer (hoylu.com/videos); no new claim. hoylu.com itself could not be
+fetched this run (the fetch permission prompt went unanswered again).
+Problem shown: the menu (1040px and narrower) listed seven links and no way
+to see the product short of booking a call. Separately, on phones held
+sideways the one-column menu ran off the bottom of the screen: at 844x390
+and 667x375 "Pricing" and "Log in" ended below the viewport (the header is
+sticky, so they could not be reached).
+- index.html: a last menu item, "Not ready for a call? Watch the 5-minute
+  demo", linking the same hoylu.com video as the footer. Hidden on desktop
+  (the header row keeps its seven links).
+- styles.css: in the menu it sits under a thin rule after "Log in", muted
+  question plus a sentence-case underlined link, so it reads quieter than
+  the header's Demo button and isn't mistaken for a section link; 41px tap
+  target. At 480-1040px wide and 560px tall or less the menu lays out in
+  three columns with the video line across the bottom; the whole panel now
+  ends at y 301-332 on 568x320, 667x375, 844x390 and 932x430 (top of page,
+  draft bar showing). Portrait phones keep the one-column list.
+  ?v=v5-101 (styles.css only).
+- Checked: screenshots of the open menu at 390x844, 568x320 and 667x375 and
+  of 844x390; link positions measured at 320x640, 390x844, 1024x768 and the
+  landscape sizes; hidden at 1440x900. Wheel-scrolled the journey down and
+  back to scrollY 0 at 1440x900, 390x844, 1024x768, 320x640 and 844x390, and
+  with reduced motion at 1440x900 and 390x844: chapters 0-9 activate both
+  ways, no console errors, page width stayed at the viewport width. axe-core
+  (WCAG 2.2 AA) reports no violations at 390x844 and 844x390 with the menu
+  open, or at 1440x900. check-content passes.
+
 ## 2026-12-27 · Desktop: less blank navy between sections, in step with phones
 Principle: long empty bands between sections read as "the page has ended"
 (a false floor), and attention falls with every screen scrolled (NN/g,
