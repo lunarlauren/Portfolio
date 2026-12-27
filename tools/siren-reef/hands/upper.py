@@ -94,10 +94,10 @@ lining[LONE]=False; print('lining',lining.sum(),'lone',[i for i in LONE if i<133
 for Q_ in (P,PB,PS): Q_[shrink,2]-=.018; Q_[shrink,0]*=.86
 T_=P.copy(); T_[:,0]=np.sign(P[:,0])*R_*np.sin(th_); T_[:,2]=Z0+R_*np.cos(th_)
 dl=np.where(np.isfinite(T_),(T_-P)*w_[:,None],0); P=P+dl; PB+=dl; PS+=dl
-# her profile, drawn as one line: smooth forehead, a dip at the bridge, a small upturned nose, lips behind the line from nose to chin,
+# her profile, drawn as one line: smooth forehead, a dip at the bridge, a gently Roman nose with the tip turned a little down (Lauren's request), lips behind the line from nose to chin,
 # a soft hollow, a small chin and a jaw that climbs to the throat. Depth only (z), so the face drawn on from the front never moves.
 zT=PchipInterpolator([1.262,1.272,1.280,1.290,1.300,1.311,1.320,1.328,1.337,1.346,1.353,1.362,1.372,1.381,1.389,1.397,1.405,1.414,1.426,1.440,1.455,1.468,1.485,1.510,1.540,1.570,1.600,1.640],
-                     [.100, .134, .1500,.1565,.1555,.1530,.1575,.1612,.1585,.1655,.1668,.1655,.1660,.1700,.1820,.1965,.2025,.2015,.1925,.1810,.1695,.1650,.1665,.1710,.1700,.1620,.1470,.1110])
+                     [.100, .128, .1380,.1470,.1510,.1520,.1570,.1612,.1585,.1655,.1668,.1655,.1660,.1700,.1850,.1985,.2015,.2010,.1970,.1905,.1795,.1690,.1670,.1710,.1700,.1620,.1470,.1110])
 _m=sorted([i for i in set(vid(G['body'])) if abs(P[i,0])<.0005 and 1.27<P[i,1]<1.66 and P[i,2]>.105 and not lining[i] and i not in(540,537,520)],key=lambda i:P[i,1])
 _my=np.array([P[i,1] for i in _m]); _k=np.r_[True,np.diff(_my)>1e-4]; zM=PchipInterpolator(_my[_k],np.array([P[i,2] for i in _m])[_k])
 _w=PchipInterpolator([1.27,1.30,1.335,1.36,1.385,1.41,1.44,1.47,1.50],[.036,.038,.036,.028,.019,.017,.015,.018,.030])
@@ -123,7 +123,7 @@ for _ in range(10):
 # lips, chin and the underside of the nose: the smoothing above melts them into one slope, which read as a beak from the side. zL lists the
 # depth of the midline once more, from chin to nose tip; what is missing is added along the whole mouth, so lips, seam and lining move together.
 zL=PchipInterpolator([1.262,1.274,1.279,1.284,1.292,1.300,1.308,1.3133,1.3175,1.320,1.3242,1.3277,1.3307,1.3336,1.3357,1.3388,1.3417,1.344,1.3477,1.3516,1.355,1.360,1.3666,1.372,1.377,1.382,1.387,1.394,1.3994,1.404,1.4106,1.418,1.4283],
-                     [.116, .1385,.1500,.1573,.1618,.1610,.1577,.1573, .1602, .1632,.1668, .1682, .1682, .1668, .1645,.1678, .1710, .1727,.1732, .1718, .1696,.1672,.1655, .1650,.1656,.1677,.1738,.1878,.1957, .1996,.2002, .1980,.1905])
+                     [.114, .1300,.1375,.1430,.1488,.1518,.1536,.1550, .1590, .1632,.1668, .1682, .1682, .1668, .1645,.1678, .1710, .1727,.1732, .1718, .1696,.1672,.1655, .1648,.1655,.1690,.1850,.1972,.2008, .2016,.2012, .1997,.1962])
 _n=[i for i in _m if P[i,1]>1.2745 and P[i,1]<1.4284]; _n.sort(key=lambda i:P[i,1]); _ny=P[_n,1]; _nd=zL(_ny)-P[_n,2]
 _wL=PchipInterpolator([1.27,1.30,1.315,1.335,1.355,1.375,1.39,1.41,1.43],[.036,.034,.029,.027,.026,.022,.017,.016,.016])
 x_,y_,z_=P.T; yc=np.clip(np.nan_to_num(y_),1.27,1.43); dz=np.nan_to_num(np.interp(yc,_ny,_nd,left=0,right=0)*np.exp(-(x_/_wL(yc))**2)*ss(.07,.11,z_)*(gH>.4))
@@ -144,10 +144,11 @@ for Q_ in (P,PB,PS): Q_[:,2]+=dz
 FORM=[[1.512,40,.0070,.020,24],   # brow ridge
       [1.468,50,-.0070,.029,22],  # the eye sits in a shallow socket
       [1.415,56,.0150,.030,22],   # cheekbone
-      [1.343,58,.0135,.036,28],   # full, soft cheeks below it (a hollow here made her gaunt)
-      [1.466,0,-.0085,.027,30],   # the dip between forehead and nose, in profile
+      [1.350,58,.0225,.036,28],   # full, soft cheeks below it (a hollow here made her gaunt)
+      [1.292,46,.0190,.032,30],   # and a soft, rounded jaw
+      [1.472,0,-.0065,.022,30],   # the dip between forehead and nose, in profile
       [1.530,0,.0060,.032,26]]    # and the round of the forehead above it
-_a=np.degrees(np.arctan2(np.abs(P[:,0]),P[:,2]-Z0)); _on=(gH>.5)*(~lining)*(~inn)*ss(1.272,1.292,P[:,1])*ss(1.56,1.53,P[:,1])*ss(100,84,_a)
+_a=np.degrees(np.arctan2(np.abs(P[:,0]),P[:,2]-Z0)); _on=(gH>.5)*(~lining)*(~inn)*ss(1.258,1.276,P[:,1])*ss(1.56,1.53,P[:,1])*ss(100,84,_a)
 _o=np.nan_to_num(_on*sum(h*np.exp(-((P[:,1]-y0)/sy)**2-((_a-a0)/sa)**2) for y0,a0,h,sy,sa in FORM)); _r=np.maximum(np.hypot(P[:,0],P[:,2]-Z0),1e-4)
 dl=np.nan_to_num(np.stack([P[:,0]/_r*_o,0*_o,(P[:,2]-Z0)/_r*_o],1)); P=P+dl; PB=PB+dl; PS=PS+dl
 # One even surface from nose and mouth to the ear. The scan's folds beside the nose, and the coarse corners of its mesh at cheekbone and jaw, stood out as
@@ -161,12 +162,18 @@ _q=_us&(gH>.5)&(~lining)&(~inn)&(P[:,1]>1.262)&(P[:,1]<1.60)&(_a<125); _ga,_gy=n
 _src=np.stack([_a[_q]/400,P[_q,1]],1); _R=griddata(_src,_r[_q],(_ga/400,_gy),'linear'); _R=np.where(np.isfinite(_R),_R,griddata(_src,_r[_q],(_ga/400,_gy),'nearest'))
 _R=gaussian_filter(_R,(EVEN[0],EVEN[1]/.002),mode=('mirror','nearest'))
 _t=RegularGridInterpolator((_ga[:,0],_gy[0]),_R,bounds_error=False,fill_value=None)(np.stack([np.clip(_a,0,120),np.clip(np.nan_to_num(P[:,1]),1.27,1.58)],1))
-_w=_q*ss(10,18,_a)*ss(112,88,_a)*ss(1.285,1.312,P[:,1])*ss(1.53,1.47,P[:,1]); _o=np.nan_to_num((_t-_r)*_w); print('cheek evened',round(float(np.abs(_o).max()),4))
+_w=_q*ss(10,18,_a)*ss(112,88,_a)*ss(1.274,1.300,P[:,1])*ss(1.53,1.47,P[:,1]); _o=np.nan_to_num((_t-_r)*_w); print('cheek evened',round(float(np.abs(_o).max()),4))
 dl=np.nan_to_num(np.stack([P[:,0]/np.maximum(_r,1e-4)*_o,0*_o,(P[:,2]-Z0)/np.maximum(_r,1e-4)*_o],1)); P=P+dl; PB=PB+dl; PS=PS+dl
+# her chin was a narrow knob that stood away from the jaw, which pinched her face at the three-quarter: fill the corner between the two. It comes after the
+# evening out, which would spread so narrow a form away. CHIN: height, angle, how far out, spread in height, spread in angle
+CHIN=[1.298,20,.0100,.022,11]
+_o=np.nan_to_num((gH>.5)*(~lining)*(~inn)*ss(1.258,1.276,P[:,1])*CHIN[2]*np.exp(-((P[:,1]-CHIN[0])/CHIN[3])**2-((_a-CHIN[1])/CHIN[4])**2)); _r=np.maximum(np.nan_to_num(np.hypot(P[:,0],P[:,2]-Z0)),1e-4)
+dl=np.nan_to_num(np.stack([P[:,0]/_r*_o,0*_o,(P[:,2]-Z0)/_r*_o],1)); P=P+dl; PB=PB+dl; PS=PS+dl
 # the lips meet: the rim of the lower lip tucks up behind the upper one (a slit was left, seen as a stray line through the mouth and past its corners),
 # and the lining of the mouth keeps well inside the cheeks (it came through at the jaw). gum: all that lies inside the mouth; it turns dark when she sings
-used0=np.array([bool(q) for q in nb]); _lo=(PS-P)[:,1]<np.where(np.abs(P[:,0])>.027,-.0008,-.004); dy=(.0030+.0015*ss(.026,.032,np.abs(P[:,0])))*_lo*ss(1.3295,1.3350,P[:,1])*ss(1.345,1.340,P[:,1])*ss(.075,.055,np.abs(P[:,0]))*ss(.09,.12,P[:,2])*(gH>.4); dy=np.nan_to_num(dy)
-for Q_ in (P,PB,PS): Q_[:,1]+=dy
+used0=np.array([bool(q) for q in nb]); _lo=(PS-P)[:,1]<np.where(np.abs(P[:,0])>.027,-.0008,-.004); _m=_lo*ss(1.3295,1.3350,P[:,1])*ss(1.345,1.340,P[:,1])*ss(.075,.055,np.abs(P[:,0]))*ss(.09,.12,P[:,2])*(gH>.4); _m=np.nan_to_num(_m); _ax=np.abs(P[:,0])
+# at rest the corner tucks up further, or a dash shows beside the mouth; singing it does not, or the corner tears
+for Q_,c_ in ((PS,.0015*ss(.026,.032,_ax)),(PB,.0045*ss(.028,.038,_ax)),(P,.0045*ss(.028,.038,_ax))): Q_[:,1]+=(.0030+c_)*_m
 gum=inn|(lining&(np.abs(P[:,0])<.075)&(P[:,1]>1.275)&(P[:,1]<1.372)&(P[:,2]>.0)); gum|=np.array([bool(used0[i] and abs(P[i,1]-1.337)<.012 and abs(P[i,0])<.045 and any(gum[j] for j in nb[i])) for i in range(N)])   # and the inner rim of the lips
 _in=(inn|lining)*ss(.030,.050,np.abs(P[:,0]))*ss(1.42,1.39,P[:,1])
 for Q_ in (P,PB,PS): Q_[:,0]*=1-.25*_in; Q_[:,2]-=.010*_in

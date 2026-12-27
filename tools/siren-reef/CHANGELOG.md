@@ -2,6 +2,20 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-27, rounder face, Roman nose, lashes as a plane, eyes looking down (Lauren's requests)
+
+Lauren: still too gaunt; nose slightly downturned or Roman; the eyelash should not be drawn but stand out as a plane; her eyes point downward; the chin is too pronounced in three-quarter; "simplest shapes are best". All of these are standing corrections. When in doubt take the plainer shape and the fewer lines.
+
+- **Face.** Cheeks fuller again, a soft round jaw, no dark wedge on the cheek at all, and the shadow under the jaw no longer climbs into the cheek. In `FORM` (`hands/upper.py`): `1.350,58,.0225` cheek, `1.292,46,.0190` jaw. In `siren/model.js` `.29` in `ju` is how steeply the jaw shadow rises to the ear (it was `.40`).
+- **Chin.** Set back by about 1 cm and rounded in profile (`zL`, `zT`, heights 1.274 to 1.308), and the dent between chin and cheek is filled (`CHIN`). `CHIN` above `.0125` makes the chin a block at the three-quarter.
+- **Nose.** A gently curved bridge without a dip, the tip lowest in front (`zL`, `zT`, 1.382 to 1.455). From the front its shadow is one plain triangle that points down (`n2`).
+- **Lashes.** One flat plane for each eye ("Lashes" in `siren/model.js`), rooted on the lid, pointed past the outer corner, moving with the blink; 208 triangles, one draw call. Nothing of them is drawn on the skin any more, and the crease above the lid is gone. `UP` is how upright it stands: near 1 the menu, which looks down at her, sees it edge on, as a broken line with a dark blob at the far eye. Always look at `menuface.py` after a change.
+- **Eyes.** She looks down: the iris sits low in the eye (`.0105`, less while singing) and the lid is a little lower (`dreamy` in `late.py`).
+- The tiny dash beside the closed mouth, on the list of weak spots for long, was a gap in the mesh at the corner of the lips. It is closed at rest; tucking it up while she sings too tears the corner.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, blinking, diving, on the menu and at phone size; t3 levels 1, 3 and 5 at 4/4, level 8 at 4/4; board ends 'dive', 3; 113,818 triangles; hair 1.77 ms; game speed 1.0; `duel.py`, three runs, level on average (0.3 less, 1.6 more, 1.2 less); `real.py` 11.8 frames a second new and 12.0 old, within its spread.
+
+Known weak spots: from the front three-quarter the edge of the face cuts the far eye off in a straight line; the lash of the far eye is a small dark patch while she blinks, seen from the side.
+
 ## 2026-12-27, fuller face, a mouth that is one line, plain ships (Lauren's requests)
 
 Lauren said she looked gaunt, that her mouth should be "but a line", that no pirates need to show on the ships, and that the sails should have no skulls. These are standing corrections: do not bring back the hollow below the cheekbone, drawn lips, crew or skulls.

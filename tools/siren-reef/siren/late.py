@@ -43,7 +43,7 @@ r("-ln*.20)*up+swayT*.55*mv","-ln*.20+.075*(Math.cos(scull(1,t)-.5)*wide_(1,t)-M
 i=s.index("const bk=Math.max(0,1-Math.abs(blinkT-.10)/.10)"); j=s.index("faceU.sing.value+=",i)
 s=s[:i]+"""eye.t-=dt;if(eye.t<0){const big=rn_()<.34,x=big?(rn_()*2-1)*.85:clamp(eye.x+(rn_()-.5)*.34,-.85,.85)*.8;if(Math.abs(x-eye.x)>.55&&blinkT>.5&&rn_()<.7)blinkT=.26;eye.x=x;eye.t=big?.9+rn_()*2.2:.35+rn_()*1.3}
   // the lid falls in .07 s and takes .19 s to come up again; now and then she blinks twice
-  if(blinkT<=0||blinkT>9)blinkT=2;const bk=blinkT>.26?0:blinkT>.19?ease((.26-blinkT)/.07):ease(blinkT/.19),dreamy=.06;faceU.blink.value=Math.max(bk,dreamy);
+  if(blinkT<=0||blinkT>9)blinkT=2;const bk=blinkT>.26?0:blinkT>.19?ease((.26-blinkT)/.07):ease(blinkT/.19),dreamy=.12;faceU.blink.value=Math.max(bk,dreamy);
   const gx=clamp(eye.x*(1-.5*me.sing)*(title?.8:1)+clamp(bank*1.4,-.8,.8)*(1-up)*-1,-1,1),gz=1-Math.exp(-dt*42);faceU.gaze.value.x+=(gx-faceU.gaze.value.x)*gz;eye.hx+=(gx*.17*up-eye.hx)*(1-Math.exp(-dt*2.6));
   // singing: uneven syllables, some held, a short breath between phrases
   sylS.t-=dt;if(sylS.t<0){const held=rn_()<.25;sylS.v=.52+.48*rn_()+(held?.2:0);sylS.t=held?.55+rn_()*.5:.17+rn_()*.16;if(rn_()<.10){sylS.v=.5;sylS.t=.34}}sylS.o+=(Math.min(1,sylS.v)-sylS.o)*(1-Math.exp(-dt*13));
