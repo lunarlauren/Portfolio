@@ -6,10 +6,17 @@
    THE PARTS YOU ARE MOST LIKELY TO EDIT
      GOALS   the walk before a scene: which room, where the marker stands, who waits there
      CREW    who else is about, and which of their lines they say
-     SPOTS   things you can use while exploring (sketching, star chart, tarot)
+     SPOTS   things you can use while exploring (sketching, star chart, tarot, places to stop and look)
+     MUSIC   your own music files, if you want any
+     EPISODES names shown on the episode cards
      SHOTS   the 3D camera behind each place's conversations: [camera position], [what it looks at]
 */
 window.OVERWORLD = {
+  // Put an mp3 in public/playseafoam/music/ and name it here, like ship: 'music/ship.mp3'. Leave '' for none.
+  MUSIC: { title: '', ship: '', port: '', island: '', lab: '', home: '', dream: '', storm: '' },
+  // The card shown when an episode begins reads "Episode 3". Add a name to show it underneath, like 3: 'Opal Port'.
+  EPISODES: { 1: '', 2: '', 3: '', 4: '', 5: '', 6: '', 7: '', 8: '', 9: '', 10: '', 11: '', 12: '', 13: '' },
+
   GOALS: {
     // scene:      { room, at: marker, face, who: waiting there, start: where Alex begins if she isn't already nearby }
     arrival:       { room: 'hall', at: [18.47, 4.05, .55], start: ['deck', [2.5, 7, 6.2], -1.2], note: 'Find your room' },
@@ -41,11 +48,33 @@ window.OVERWORLD = {
   },
 
   CREW: {
-    // from/to: episodes they are about in. says: [scene, line number] — only used once that scene has been played.
-    Jack:      { room: 'kitchen', at: [23.45, 1.03, 1.5], face: 1.57, from: 1, to: 13, says: [['jackRoom', 2], ['port', 7], ['gift', 4], ['kitchen', 0], ['antidote', 42]] },
-    Charlotte: { room: 'deck', at: [-24.4, 16, 0], face: 1.57, from: 1, to: 11, says: [['opal', 5], ['opal', 3], ['tarot', 10]] },
-    Apollo:    { room: 'apollo', at: [-30.2, 11.7, -3.4], face: 1.57, from: 1, to: 8, says: [['deck', 3], ['library', 10], ['library', 12]] },
-    Yunoire:   { room: 'library', at: [-27.9, 7, 4.6], face: 3.14, from: 2, to: 8, after: 'library', says: [['library', 24], ['warning', 16]] }
+    // when: [from episode, to episode, room, where they stand, facing]. Outside those episodes they are not about.
+    // says: [scene, line number] - only used once that scene has been played.
+    Apollo: { when: [
+        [1, 1, 'deck', [32.6, 10, 2.6], .5],            // stargazing at the bow
+        [2, 3, 'apollo', [-30.2, 11.7, -3.4], 1.57],    // by his aquarium
+        [4, 5, 'deck', [-27.4, 16, -4.6], 3.14],        // on the quarterdeck, looking out to sea
+        [6, 6, 'apollo', [-39.2, 11.7, 1.2], 1.57],     // at his desk
+        [7, 7, 'dining', [-14.6, 1, .1], 1.57]],        // about to make his toast
+      says: [['deck', 3], ['library', 10], ['library', 16], ['dinner', 41]] },
+    Charlotte: { when: [
+        [1, 3, 'deck', [-24.4, 16, 0], 1.57],           // at the wheel
+        [4, 4, 'deck', [-43.2, 19.6, 3], -1.57],        // on the high deck at the stern
+        [5, 5, 'charlotte', [-41.9, 16.05, -.9], 1.57], // at her tarot desk
+        [6, 7, 'deck', [-24.4, 16, 0], 1.57]],
+      says: [['opal', 5], ['opal', 3], ['tarot', 10], ['tarot', 9]] },
+    Jack: { when: [
+        [1, 2, 'crew', [23.1, 4.07, 3.1], 2.4],         // playing his game
+        [3, 5, 'kitchen', [23.45, 1.03, 1.5], 1.57],    // on shift
+        [6, 6, 'deck', [-9, 7, 5.6], 0],                // at the rail
+        [7, 7, 'kitchen', [23.45, 1.03, 1.5], 1.57],
+        [13, 13, 'kitchen', [23.45, 1.03, 1.5], 1.57]],
+      says: [['jackRoom', 2], ['port', 7], ['gift', 4], ['argument', 8], ['kitchen', 0], ['antidote', 42]] },
+    Yunoire: { after: 'library', when: [
+        [2, 5, 'library', [-27.9, 7, 4.6], 3.14],       // hidden between the shelves
+        [6, 7, 'library', [-31, 7, -4.8], 0],
+        [13, 13, 'library', [-27.9, 7, 4.6], 3.14]],
+      says: [['library', 24], ['warning', 16], ['finale', 9]] }
   },
   // Background crew. path: they stroll between these points. sit: they stay in a chair.
   CROWD: {
@@ -62,7 +91,14 @@ window.OVERWORLD = {
     { room: 'apollo', at: [-28.7, 11.7, -4.2], label: 'Sketch the aquarium', game: 'sketch', creature: 'seahorse', from: 2 },
     { room: 'island', at: [-14, .8, 73.5], label: 'Sketch a lantern crab', game: 'sketch', creature: 'crab', from: 8 },
     { room: 'deck', at: [36, 10, -3], label: 'Chart the stars', game: 'chart', from: 2 },
-    { room: 'charlotte', at: [-38, 16.05, 1.9], label: 'Draw three cards', game: 'tarot', from: 6 }
+    { room: 'charlotte', at: [-38, 16.05, 1.9], label: 'Draw three cards', game: 'tarot', from: 6 },
+    // places to stop for a while. stand/face: Alex. sit: height of the seat. cam: [camera position], [what it looks at]
+    { room: 'deck', at: [38.6, 10, 0], label: 'Look out from the bow', from: 1, vista: { stand: [41.4, 10, -1], face: 1.57, cam: [[36.4, 12.9, 2.5], [50, 12.2, -2]] } },
+    { room: 'deck', at: [-42.6, 19.6, -4.4], label: 'Look at the moons', from: 1, vista: { stand: [-43, 19.6, -5], face: -2.4, cam: [[-40.4, 21, -2.6], [-46.4, 23.7, -9.4]] } },
+    { room: 'library', at: [-42.1, 7, 2.3], label: 'Sit by the window', from: 1, vista: { stand: [-43.05, 7, 2.3], face: 1.57, sit: .72, cam: [[-40.2, 8.8, -.6], [-43.7, 8.6, 2.6]] } },
+    { room: 'apollo', at: [-29.2, 11.7, -5.3], label: 'Watch the fish', from: 2, vista: { stand: [-29, 11.7, -5.1], face: 1.57, cam: [[-31.6, 13.2, -3], [-27, 13.1, -4.9]] } },
+    { room: 'port', at: [-27, 2.6, 15.6], label: 'Look up at the Sunset', from: 1, vista: { stand: [-27, 2.6, 15], face: 2.6, cam: [[-31.2, 4.3, 20.2], [-13, 11.5, 0]] } },
+    { room: 'island', at: [2.4, .8, 92.6], label: 'Sit by the fire', from: 1, vista: { stand: [1.71, .8, 93.41], face: -.69, sit: .48, cam: [[-2.7, 2.2, 92.6], [1.5, 1.5, 95.2]] } }
   ],
 
   // Conversation cameras. More than one: narration gets the first, wide view; people talking get the others in turn.
