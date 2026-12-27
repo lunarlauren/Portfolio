@@ -358,13 +358,32 @@ const FACE={p:"iPwKW7wItfwBW8QIt/wxW88I8vwpW9oI1vxQW90IGv1IW+sIWvwJW7MIffwuW8MIk
     f=ease((y-.34)/.05)*(1-ease((y-1.14)/.06))*(1-ease((tt-.24)/.16));if(f<=0)continue;
    a.fromBufferAttribute(n,i);const t_=Math.max(tt,0);const zc=clamp((z+.045)/.045,-1,1);b.set(sx*(ax-J[0]-D[0]*t_),y-J[1]-D[1]*t_,z-J[2]).normalize();
    const pit=ease((-(sx*b.x*-D[1]+b.y*D[0])+.15)/.45)*(1-ease((tt-.09)/.12)),up=ease((y-.62)/.30),m_=mix(.20,.115,pit),s_=clamp(ax/hw(y),0,.985),low=1-ease((y-.85)/.10),cap=mix(1.44,7,Math.pow(clamp((.94-y)/.30,0,1),1.5)),rd=mix(WAIST,2.5,up)*s_/Math.sqrt(1-s_*s_),e=new T.Vector3(mix(clamp(x,-m_,m_)*12.5,sx*rd*cap/Math.hypot(cap,rd),low),.25*up+1.1*(1-Math.abs(zc))*ease((y-.80)/.12),zc).normalize();e.lerp(b,ease((q[i]-.15)/.7)*(1-pit)).normalize();a.lerp(e,f*Math.max(ease((z+.10)/.05),ease((q[i]-.3)/.4))).normalize();n.setXYZ(i,a.x,a.y,a.z)}}
- const MOVE='transformed+=dB*blink+dS*sing;',U_=q=>{Object.assign(q.uniforms,{blink:faceU.blink,sing:faceU.sing});q.vertexShader='attribute vec3 dB,dS,mk;uniform float blink,sing;varying vec3 vL,vM;\n'+q.vertexShader};
- const skinM=flat(0x5fcdfc,'vec3(.70,.76,.93)',{},q=>{U_(q);q.vertexShader=q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+MOVE+'vL=position;vM=vec3(position.x+dS.x*sing,mk.y,position.y+dS.y*sing);');Object.assign(q.uniforms,{gaze:faceU.gaze,lH:faceU.lH,lC:faceU.lC,lA:faceU.lA,rb:faceU.rb},hipL);q.fragmentShader='varying vec3 vL,vM;uniform vec3 lH,lC,lA[4];'+GIRTH+'uniform float blink,sing,rb;uniform vec2 gaze;float seg(vec2 p,vec2 a,vec2 b,float r0,float r1){vec2 d=b-a;float h=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*h)-mix(r0,r1,h);}\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ {// scallops: walk once round the line where suit meets skin (E, the same line as in the shader), from the middle of her chest over each arm to the middle of her back,
+  // and give every point near it its place along the line, in scallops, and how deep to cut there so that it measures DEEP on her skin whichever way that faces.
+  const HALF=15,DEEP=.019,ix=g.index.array,N=n.count,K=new Float32Array(N*2),ev=new Float32Array(N),pt=new Map(),lk=new Map(),gr=new Map();
+  for(let i=0;i<N;i++){const x=Math.abs(P[i*3]),y=P[i*3+1],e=.946-.03*ease(-P[i*3+2]/.2)-y,e2=(x-.252)*.56-(y-1.030)*.8285-.148,h=Math.max(.07-Math.abs(e-e2),0)/.07;ev[i]=Math.max(e,e2)+h*h*.0175}
+  const u=new T.Vector3(),v=new T.Vector3(),w=new T.Vector3(),join=(p,q)=>{lk.has(p)?lk.get(p).push(q):lk.set(p,[q])};
+  for(let t=0;t<ix.length;t+=3){const c=[];for(let k=0;k<3;k++){const i=Math.min(ix[t+k],ix[t+(k+1)%3]),j=Math.max(ix[t+k],ix[t+(k+1)%3]);if(ev[i]>0===ev[j]>0)continue;
+    const q=ev[i]/(ev[i]-ev[j]),id=i*N+j;c.push(id);pt.set(id,[0,1,2].map(d=>P[i*3+d]+(P[j*3+d]-P[i*3+d])*q))}
+   if(c.length<2||c[0]===c[1])continue;join(c[0],c[1]);join(c[1],c[0]);
+   // how fast E changes along the skin here
+   const A_=ix[t],B_=ix[t+1],C_=ix[t+2];u.fromArray(P,B_*3).sub(a.fromArray(P,A_*3));v.fromArray(P,C_*3).sub(a);w.crossVectors(u,v);const l=w.lengthSq()||1;
+   b.crossVectors(v,w).multiplyScalar(ev[B_]-ev[A_]).add(a.crossVectors(w,u).multiplyScalar(ev[C_]-ev[A_]));for(const id of c)gr.set(id,b.length()/l)}
+  let st=0,bd=9;for(const[id,p]of pt)if(p[2]>0&&Math.abs(p[0])<bd){bd=Math.abs(p[0]);st=id}
+  const run=[];for(let c=st,o=-1;run.length<=pt.size;){run.push([...pt.get(c),0,gr.get(c)]);const nx=lk.get(c).find(q=>q!==o);o=c;c=nx;if(c===st||c===undefined)break}
+  let bk=0;run.forEach((p,i)=>{if(p[2]<0&&(run[bk][2]>=0||Math.abs(p[0])<Math.abs(run[bk][0])))bk=i});
+  run.push([...run[0]]);for(const[i0,i1,d]of[[0,bk,1],[run.length-1,bk,-1]]){let l=0;for(let i=i0;i!==i1;i+=d){run[i][3]=l;l+=Math.hypot(run[i+d][0]-run[i][0],run[i+d][1]-run[i][1],run[i+d][2]-run[i][2])}for(let i=i0;i!==i1;i+=d)run[i][3]*=HALF/l}run[bk][3]=HALF;
+  for(let k=0;k<6;k++){const q=run.map(p=>p[4]);run.forEach((p,i)=>{p[4]=(q[Math.max(i-1,0)]+2*q[i]+q[Math.min(i+1,q.length-1)])/4})}
+  for(let i=0;i<N;i++){if(Math.abs(ev[i])>.10)continue;let m=.0100;const x=P[i*3],y=P[i*3+1],z=P[i*3+2];for(let k=1;k<run.length;k++){const p=run[k-1],q=run[k],dx=q[0]-p[0],dy=q[1]-p[1],dz=q[2]-p[2],
+    t_=clamp(((x-p[0])*dx+(y-p[1])*dy+(z-p[2])*dz)/(dx*dx+dy*dy+dz*dz||1),0,1),d=(x-p[0]-dx*t_)**2+(y-p[1]-dy*t_)**2+(z-p[2]-dz*t_)**2;if(d<m){m=d;K[i*2]=mix(p[3],q[3],t_);K[i*2+1]=DEEP*mix(p[4],q[4],t_)}}}
+  g.setAttribute('sk',new T.BufferAttribute(K,2))}
+ const MOVE='transformed+=dB*blink+dS*sing;',U_=q=>{Object.assign(q.uniforms,{blink:faceU.blink,sing:faceU.sing});q.vertexShader='attribute vec3 dB,dS,mk;attribute vec2 sk;uniform float blink,sing;varying vec3 vL,vM;varying vec2 vK;\n'+q.vertexShader};
+ const skinM=flat(0x5fcdfc,'vec3(.70,.76,.93)',{},q=>{U_(q);q.vertexShader=q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+MOVE+'vK=sk;vL=position;vM=vec3(position.x+dS.x*sing,mk.y,position.y+dS.y*sing);');Object.assign(q.uniforms,{gaze:faceU.gaze,lH:faceU.lH,lC:faceU.lC,lA:faceU.lA,rb:faceU.rb},hipL);q.fragmentShader='varying vec3 vL,vM;uniform vec3 lH,lC,lA[4];'+GIRTH+'varying vec2 vK;uniform float blink,sing,rb;uniform vec2 gaze;float seg(vec2 p,vec2 a,vec2 b,float r0,float r1){vec2 d=b-a;float h=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*h)-mix(r0,r1,h);}\n'+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  {float ax=abs(vL.x),tt=dot(vec3(ax,vL.yz)-vec3(.252,1.030,-.030),vec3(.7660,-.6428,0.)),e;
- // One scalloped edge from sleeve to bodice to sleeve: e1 is the bodice, e2 the sleeve, and the scallops are counted along the edge itself (u, .0748 each),
- // across the chest and on round the arm, so they stay the same size through the fold of the armpit.
+ // One scalloped edge from sleeve to bodice to sleeve: e is the bodice, e2 the sleeve, joined in one smooth line. The scallops are counted along that line as it
+ // lies on her skin (vK.x, one per whole number, measured once in "scallops" below) and cut equally deep everywhere (vK.y).
  e=.946-.03*smoothstep(0.,.2,-vL.z)-vL.y;if(vL.y>.45||ax>.5){float an=atan(vL.z+.03,dot(vec2(ax-.252,vL.y-1.030),vec2(.6428,.7660)));
- if(tt>.70)e=min(tt-.175,.964+.010*abs(sin(an*2.))-tt);else{float e2=tt-.154,k=smoothstep(-.035,.035,e2-e),h=max(.07-abs(e-e2),0.)/.07,u=mix(ax,.390+.085*(1.5708-abs(an)),k);e=max(e,e2)+h*h*.0175-.022*(1.-abs(sin(u*42.)));}}
+ if(tt>.70)e=min(tt-.175,.964+.010*abs(sin(an*2.))-tt);else{float e2=dot(vec2(ax,vL.y)-vec2(.252,1.030),vec2(.56,-.8285))-.148,h=max(.07-abs(e-e2),0.)/.07;e=max(e,e2)+h*h*.0175-vK.y*(1.-abs(sin(vK.x*3.14159)));}}
  float w=fwidth(e)*.7+.0003;diffuseColor.rgb=mix(vec3(.373,.804,.988),vec3(.957,.69,.878),smoothstep(-w,w,e));}
  float nS=0.;   // shade on and under her nose
  {vec2 p=vec2(abs(vL.x),vL.y);float f=step(.03,vL.z)*step(1.27,vL.y),w=fwidth(p.y)*.8+.0003;
