@@ -428,17 +428,17 @@ GIRTH=r"""uniform vec3 lB,tX,tZ;float low_(float y){return smoothstep(-.52,.25,-
  float round_(vec2 q,float y,vec3 lc){float w=low_(y);vec3 n=q.x*mix(vec3(1.,0.,0.),tX,w)+q.y*mix(1.,1.54,w)*mix(vec3(0.,0.,1.),tZ,w);
  return .12+(dot(normalize(n),normalize(mix(lB,lc,smoothstep(.36,.62,y))))-.12)*4.;}
  float girth(vec3 p,vec3 lc){float k=smoothstep(-.05,.55,p.y),w=low_(p.y),
- GA=mix(.307,.158,smoothstep(-.02,.47,p.y))+.013*smoothstep(.52,.66,p.y),GB=mix(.200,.120,k),GC=mix(-.012,-.035,k);
+ GA=mix(.307,.158,smoothstep(-.02,.47,p.y))+.013*smoothstep(.52,.66,p.y)+.051*smoothstep(.66,.83,p.y),GB=mix(.200,.120,k),GC=mix(-.012,-.035,k);
  vec2 d=vec2(p.x,p.z-GC),q=vec2(dot(d,mix(vec2(1.,0.),tX.xz,w))/GA,dot(d,mix(vec2(0.,1.),tZ.xz,w))/GB);
  // above the belt: the same plain round column as the bodice over it (WAIST in model.js), told from how far to the side a point lies
- float s=clamp(p.x/GA,-.985,.985);return round_(mix(q,vec2(s*.9,sqrt(1.-s*s)*clamp((p.z+.045)/.045,-1.,1.)),k),p.y,lc);}
+ float s=clamp(p.x/GA,-.985,.985);return round_(mix(q,vec2(s*.9,sqrt(1.-s*s)*clamp((p.z+.045)/.045,-1.,1.)),k*smoothstep(.0,.12,p.z)),p.y,lc);}
 """
 r("const hipB={value:new T.Vector3()};","const hipB={value:new T.Vector3()},hipL={lB:{value:new T.Vector3(-.5,.6,.62)},tX:{value:new T.Vector3(1,0,0)},tZ:{value:new T.Vector3(0,0,1)}},GIRTH=`"+GIRTH+"`;")
 r("sing:faceU.sing,hipB});","sing:faceU.sing,hipB,lC:faceU.lC},hipL);")
 r("q.fragmentShader='varying vec3 vL;uniform float blink,sing;","q.fragmentShader='varying vec3 vL;uniform vec3 lC;'+GIRTH+'uniform float blink,sing;")
 r("if(vL.y<-.335)discard;","if(vL.y<-.335)discard;fQ=girth(vL,lC);fW=1.;fR=0.;")
 r("lA:faceU.lA,rb:faceU.rb});q.fragmentShader='varying vec3 vL,vM;uniform vec3 lH,lC,lA[4];","lA:faceU.lA,rb:faceU.rb},hipL);q.fragmentShader='varying vec3 vL,vM;uniform vec3 lH,lC,lA[4];'+GIRTH+'")
-r(" // Her arms: a plain round limb from"," {float wl=(1.-smoothstep(.58,.74,cy))*step(p.x,.26);if(wl>0.){float k=fW*(1.-wl);fQ=(fQ*k+girth(vL,lC)*wl)/(k+wl);fW=k+wl;}}\n // Her arms: a plain round limb from")
+r(" // Her arms: a plain round limb from"," {float wl=(1.-smoothstep(.58,.92,cy))*step(p.x,.26);if(wl>0.&&av<1.){float k=fW*(1.-wl);fQ=(fQ*k+min(girth(vL,lC),.45)*wl)/(k+wl);fW=k+wl;}}\n // Her arms: a plain round limb from")
 r("bodyM.castShadow=true;","bodyM.castShadow=true;const bodyL=(r_,s_,c_)=>{const K=hipL.lB.value.set(-.50,.60,.62).transformDirection(c_.matrixWorld);faceU.lC.value.copy(K).transformDirection(tMb.copy(chestG.matrixWorld).invert());K.transformDirection(tMb.copy(body.matrixWorld).invert())};bodyM.onBeforeRender=bodyL;")
 r("const hipB={","const tMb=new T.Matrix4(),hipB={")
 # whichever of the three is drawn first sets the light for this very picture (set by one of them only, the others would be a picture behind)

@@ -168,23 +168,25 @@ const FACE={p:"pfwKW2EI0fwBW2gI1fwxW20IDv0pW3YI9PxQW3UINv1IW4AIePwJW1oInPwuW2MIs
  // Chest and shoulder, worked out per pixel like the neck above them, so the shade is one clean shape at every angle and never a loose chip:
  // the split between light and shade fans out from the side of her neck (cx narrows toward it), and ends at one curve (cd) from the neck to the armpit;
  // past that curve the shoulder is a ball, which hands over to the arm's own shading. lC is her key light as seen from her chest.
- {float cy=vL.y,cx=p.x/mix(1.,.40,smoothstep(.92,1.15,cy)),zc=clamp((vL.z+.045)/.045,-1.,1.),
+ if(vL.y<1.37){float cy=vL.y,cx=p.x/mix(1.,.40,smoothstep(.92,1.15,cy)),zc=clamp((vL.z+.045)/.045,-1.,1.),
  cn=max(.150-p.x,0.),cd=cy-1.158-60.*cn*cn+.347*pow(clamp((p.x-.055)/.225,0.,1.5),2.8),cw=fwidth(cd)*.7+.0004,
- at=dot(vec2(p.x,cy)-vec2(.252,1.030),vec2(.7660,-.6428)),pp=dot(vec2(p.x,cy)-vec2(.252,1.030),vec2(.6428,.7660)),sg=vL.x<0.?-1.:1.,cv=smoothstep(.74,.86,cy)*(1.-smoothstep(1.17,1.21,cy))*smoothstep(-.05,.20,lC.z)*smoothstep(-.07,-.03,vL.z),yk=smoothstep(1.00,1.06,cy)*un,so=smoothstep(-cw,cw,cd)*(1.-smoothstep(1.225,1.235,cy)),
+ at=dot(vec2(p.x,cy)-vec2(.252,1.030),vec2(.7660,-.6428)),pp=dot(vec2(p.x,cy)-vec2(.252,1.030),vec2(.6428,.7660)),sg=vL.x<0.?-1.:1.,cv=smoothstep(.575,.585,cy)*(1.-smoothstep(1.17,1.21,cy))*smoothstep(-.05,.20,lC.z)*max(smoothstep(-.07,-.03,vL.z),1.-smoothstep(.90,1.00,cy)),yk=smoothstep(1.00,1.06,cy)*un,so=smoothstep(-cw,cw,cd)*(1.-smoothstep(1.225,1.235,cy)),
  qb=dot(normalize(vec3(sg*.3*max(p.x-.265,0.),max(cy-1.030,-.02)+.045,vL.z+.030)),lC);
- if(cv>0.){float qc=dot(normalize(vec3(sg*cx*12.5,.25,zc)),lC)+.5*smoothstep(-.34,-.04,sg*lC.x)+.12*smoothstep(-.03,0.,cd)+.5*smoothstep(0.,.05,-vL.x);
+ // av: how much of a point belongs to the arm. Where that is all of it, nothing of the chest is worked out
+ float av=smoothstep(.02,.14,at+1.5*min(pp+.04,0.))*smoothstep(-.16,-.13,pp);
+ if(av<1.){if(cv>0.){float qc=dot(normalize(vec3(sg*cx*12.5,.25,zc)),lC)+.5*smoothstep(-.25,-.02,sg*lC.x)*mix(.55,1.,smoothstep(.76,1.,cy))+.12*smoothstep(-.03,0.,cd)+.5*smoothstep(0.,.05,-vL.x);
  fQ=mix(.12+(mix(qc,qb,so)-.12)*4.,fQ,fW);fW=max(fW,cv);}
   // Seen from the sides, the back and in the swim stroke, where that drawn shape no longer applies (lC.z), she is one plain round column from belt to armpit:
   // one crisp line of shade runs the length of her flank and on into the arm, whatever the armpit's stretched mesh does.
-  float cb=smoothstep(.62,.76,cy)*(1.-smoothstep(1.12,1.20,cy))*(1.-fW)*(1.-smoothstep(-.05,.20,lC.z));
+  float cb=smoothstep(.62,.76,cy)*(1.-smoothstep(1.12,1.20,cy))*(1.-fW)*(1.-smoothstep(-.05,.20,lC.z)*smoothstep(-.07,-.03,vL.z));
   if(cb>0.){vec3 nb=normalize(vec3(vL.x/mix(.171,.225,smoothstep(.66,.83,cy)),.55*smoothstep(.98,1.14,cy),(vL.z+.035)/.120));
   fQ=mix(.12+(dot(nb,lC)-.12)*4.,fQ,fW/max(fW+cb,.001));fW+=cb;}
   // The slope from neck to shoulder, back included: neck on one side of the curve cd, shoulder on the other. Whatever the shapes above leave open is filled from
   // these two, never from the mesh, whose folds there tore the shade into chips.
-  yk*=1.-fW;if(yk>0.){fQ=mix(mix(nq+.6*smoothstep(-.34,-.04,sg*lC.x)*smoothstep(-.05,.20,lC.z)*(1.-smoothstep(1.165,1.265,cy)),.12+(qb-.12)*4.,so),fQ,fW/max(fW+yk,.001));fW+=yk;}
+  yk*=1.-fW;if(yk>0.){fQ=mix(mix(nq+.6*smoothstep(-.25,-.02,sg*lC.x)*smoothstep(-.05,.20,lC.z)*(1.-smoothstep(1.165,1.265,cy)),.12+(qb-.12)*4.,so),fQ,fW/max(fW+yk,.001));fW+=yk;}
+ }
  // Her arms: a plain round limb from shoulder to wrist, lit in flat colour with one crisp edge that runs down its whole length.
  // lA is her key light as seen from each upper arm and forearm; the elbow blends the two.
- float av=smoothstep(.02,.14,at+1.5*min(pp+.04,0.))*smoothstep(-.16,-.13,pp);
  if(av>0.){vec3 la=normalize(sg>0.?mix(lA[0],lA[2],smoothstep(.37,.71,at)):mix(lA[1],lA[3],smoothstep(.37,.71,at))),na=normalize(vec3(sg*.6428*pp,.7660*pp,vL.z+.030));
  fQ=mix(fQ,.12+(dot(na,la)-.12)*4.,av);fW=mix(fW,1.,av);}}
  // and a crisp edge on their shade

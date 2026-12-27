@@ -2,6 +2,20 @@
 
 Newest first. One entry per improvement: what changed, why, how it was checked.
 
+## 2026-12-27, the shade on her bodice is one strip that narrows as she turns
+
+- From the front three-quarter, as on the menu, a ragged wedge of shade sat on her left flank under the armpit, with nothing above it and a torn end at the waist. With a small turn the whole band of shade on her chest also jumped away at once. The shade is now one clean strip from collar to belt that gets narrower step by step as she turns to the light and runs out at her side. The loose square patch behind her left shoulder is gone, and so is the step in the shade at her waist in the swim stroke. Shape, colours, face, hair and every movement are the same.
+- Why it happened: the drawn shade of the chest applied only to the front of her (`vL.z` above `-.07`); on the flank behind it the stretched mesh of the armpit showed through. And the column below the chest took her for lit again past the widest point of her waist.
+- How: only drawing. Chest shape and column (`girth`) together now cover the whole bodice, front and side, and hand over slowly between waist and armpit. No added mesh.
+- Where to adjust it: `cv`, `qc` and `cb` in "Chest and shoulder" in `siren/model.js`; `smoothstep(-.25,-.02,sg*lC.x)` is how soon the shade closes as she turns (it was `-.34,-.04`, which made it jump), and it stands there twice, keep the two the same. In `mod.py`, `girth`: `smoothstep(.0,.12,p.z)` is where the plain column hands over to her true section at the side. Further back a splinter shows at the waist in the menu view, further forward (`.03,.15`) the strip breaks off below the chest. `min(girth(vL,lC),.45)` keeps the light part of the column from cutting the strip short.
+- **Speed.** Chest shade is no longer worked out for points of her face and arms, where it was thrown away. Drawing alone (`still.py`): 0.3 ms a picture less in play and as on the menu, give or take 0.1; 0.7 ms more (under 1%) with her upper body filling the screen, a view the game does not have.
+- New checks: `taper.py`, `still.py` (see README).
+- Looked at and left alone: from behind her long hair is a straight column with parallel edges, unlike the show's; Lauren asked for that.
+- Checked: front, three-quarter, side and back, at rest, swimming, singing, diving and at phone size; t3 levels 1, 3 and 5 at 4/4, level 8 at 2/4 (it varies, only drawing changed); board ends 'dive', 3; 115,286 triangles; hair 1.90 ms in `shot3.py`; game speed 1.0; `real.py`, three runs each in turn, 12.4 frames a second new and 12.4 old on average.
+- The show's drawing in lunarlauren/lunarlauren could not be read from this run; compared with `public/playseafoam/art/yunoire.webp`.
+
+Known weak spots: those listed under "even scallops" below, except the flank, the patch at the back of her shoulder and the shade that closes at once; the scallops where her right sleeve meets the chest are ragged very close up; very close up a scale can still show a tiny nick at the thigh in the stroke.
+
 ## 2026-12-27, scales up to the pearl belt, and a lighter frame
 
 - Her scales began in the middle of her thighs, so between belt and tail she was one blank pink sack, in view on the menu, while she sings and from behind in play. They now start fine just under the pearl belt, grow over the hips and run into the tail in unbroken rows. Belt and bodice now read as a top, everything below as a tail. The small step where the edge of the suit stood off the tail is gone. Colours, face, hair and every movement are the same; hips the same but for that edge.
