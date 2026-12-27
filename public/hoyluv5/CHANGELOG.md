@@ -17,6 +17,43 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-26 · Desktop: header links jump straight to their section, not through the whole journey
+Principle: an in-page link should take the visitor where they asked, at
+once; long animated scrolls waste time and disorient, and motion the visitor
+didn't ask for should be kept short (Nielsen Norman Group, "Anchors OK?
+Re-Assessing In-Page Links", and WCAG 2.3.3 Animation from Interactions;
+general practice, not re-read this run). hoylu.com could not be fetched this
+run (the fetch permission prompt went unanswered again), so no copy or claim
+changed.
+Problem shown: desktop scrolls smoothly (styles.css §2). From the top, the
+header's Platform, Customers and FAQ links glided 7,000-12,000px for about
+1.5s, through the whole journey: the drawing switched chapter six to nine
+times on the way. "Skip the project journey" glided through the very
+journey it offers to skip (about 2s), the closing "See their results"
+glided 4,400px up, and the chapter picker glided 1.3s from chapter 1 to 9.
+- script.js: a new "long jumps land at once" handler. An in-page link whose
+  target is more than 1.5 screens away switches the glide off for that one
+  jump. The chapter picker uses the same rule, and its no-glide path now
+  really jumps (scrollTo "auto" had been following the CSS glide).
+  Shorter moves still glide: "Follow a project", neighbouring chapters.
+  Phones already jumped; reduced motion already jumped. ?v=v5-97 (script.js
+  only).
+- Measured at 1440x900 (settle time, chapter switches on the way; before →
+  after): Platform 1.5s, 8 → 0.1s, 1; Customers 1.6s, 9 → 0.1s, 1; FAQ 1.6s,
+  6 → 0.1s, 1; See their results 1.2s → 0.1s; picker 1→9 1.3s, 8 → 0.1s, 1;
+  skip the journey about 2s → at once. Follow a project (0.6s) and picker
+  1→2 (0.5s) unchanged. Landing positions unchanged (header links within
+  6px), reduced-motion numbers unchanged.
+- Checked: screenshots inspected at 1440x900 after the FAQ jump (250ms
+  after the click: heading and all nine questions shown), after the
+  platform jump, and after picker jumps to chapters 9 and 8 (the handover
+  and reporting drawings framed as before; chapter 9 compared against the
+  old script, identical). 390x844: first screen and the menu's FAQ link
+  inspected, unchanged. Wheel-scrolled the whole page down and back to
+  scrollY 0 at 1440x900 and 390x844, normal and reduced motion: chapters 0-9
+  activate both ways, hero active at the top, no console errors, page width
+  stayed at the viewport width. check-content passes.
+
 ## 2026-12-26 · Desktop: the chapter picker arrives with the first chapter, not beside the hero's demo button
 Principle: the first screen should carry one clear action. Every extra
 element there competes with it, and a progress indicator before any

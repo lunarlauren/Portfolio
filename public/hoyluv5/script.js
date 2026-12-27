@@ -859,8 +859,20 @@ if (stage && site && chapters.length) {
     const chapter = chapters.find(c => c.dataset.step === link.dataset.step);
     if (!chapter) return;
     event.preventDefault();
-    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: centredAt(chapter), behavior: smooth ? "smooth" : "auto" });
+    // Neighbouring chapters glide; a jump of more than 1.5 screens lands at
+    // once, like the page's other in-page links (see LONG JUMPS LAND AT ONCE).
+    const top = centredAt(chapter);
+    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      && Math.abs(top - window.scrollY) <= window.innerHeight * 1.5;
+    if (smooth) window.scrollTo({ top, behavior: "smooth" });
+    else {
+      // "auto" follows the CSS glide, so switch it off for the jump
+      // (some browsers don't accept "instant").
+      const root = document.documentElement;
+      root.style.scrollBehavior = "auto";
+      window.scrollTo(0, top);
+      root.style.removeProperty("scroll-behavior");
+    }
     history.replaceState(null, "", link.hash);
   }));
 
@@ -1046,6 +1058,33 @@ if (closing && "IntersectionObserver" in window) {
     cancelAnimationFrame(restore);
     restore = requestAnimationFrame(() => { restore = requestAnimationFrame(() => root.style.removeProperty("scroll-behavior")); });
   }, true);
+})();
+
+
+/* =============================================================================
+   V5 · LONG JUMPS LAND AT ONCE (Dec 26 2026) — desktop scrolls smoothly
+   (styles.css §2). From the top, the header's Platform, Customers and FAQ
+   links glided 7,000-12,000px for about 1.5s, through the whole journey: the
+   drawing switched chapter six to nine times on the way, and the visitor
+   waited to reach what they asked for. An in-page link whose target is more
+   than 1.5 screens away now jumps straight there; shorter moves ("Follow a
+   project", neighbouring chapters) still glide. Phones already jump.
+   ============================================================================= */
+(() => {
+  const root = document.documentElement;
+  let restore = 0;
+  document.addEventListener("click", event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest && event.target.closest('a[href^="#"]');
+    if (!link || link.hash.length < 2) return;
+    let target = null;
+    try { target = document.getElementById(decodeURIComponent(link.hash.slice(1))); } catch (e) { return; }
+    if (!target) return;
+    if (Math.abs(target.getBoundingClientRect().top) <= window.innerHeight * 1.5) return;
+    root.style.scrollBehavior = "auto";       // the browser's own jump follows this click
+    cancelAnimationFrame(restore);
+    restore = requestAnimationFrame(() => { restore = requestAnimationFrame(() => root.style.removeProperty("scroll-behavior")); });
+  });
 })();
 
 
