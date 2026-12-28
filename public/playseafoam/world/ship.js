@@ -234,8 +234,8 @@ export function buildShip({ cards = {} } = {}) {
   for (const s of [1, -1]) for (const x of [-17.5, -7.4, 3.2]) { const p = side(x, waistTop(x), s); beam('Decks', 'gold', p, p.clone().add(V(0, 1.2, 0)), .06, 5); ball('Decks', 'lamp', .24, p.x, p.y + 1.35, p.z); }
 
   /* ================= CABINS above and below deck ================= */
-  const H = { x0: 8, x1: 26 };
-  for (const [y0, y1, w, x0, x1] of [[7, 10.2, 5.6, H.x0, H.x1], [10.2, 13.4, 4.7, 9.6, 25]]) {
+  const H = { x0: 8, x1: 23.4 };
+  for (const [y0, y1, w, x0, x1] of [[7, 10.2, 5.6, H.x0, H.x1], [10.2, 13.4, 4.7, 9.6, 22.4]]) {
     const c = [[x0, -w], [x1, -w], [x1, w], [x0, w]], part = 'Deckhouse';
     c.forEach((a, i) => { const b = c[(i + 1) % 4], A = V(a[0], 0, a[1]), B = V(b[0], 0, b[1]), len = A.distanceTo(B), n = Math.round(len / 2.25), aft = i === 3, at = (t, y, o = 0) => { const p = A.clone().lerp(B, t); const nn = V(B.z - A.z, 0, A.x - B.x).normalize(); return p.addScaledVector(nn, o).setY(y); };
       for (let k = 0; k < n; k++) { const t0 = k / n, t1 = (k + 1) / n, d = aft && k === Math.floor(n / 2) && y0 === 7, m = .24 / n, yb = d ? y0 : y0 + (i % 2 ? 1 : .15), yt = y0 + 2.5, a0 = t0 + m, a1 = t1 - m;
@@ -247,7 +247,7 @@ export function buildShip({ cards = {} } = {}) {
     for (let x = x0 + 4.5; x < x1 - 1; x += 4.5) box(part, 'cabin', .1, y1 - y0 - .2, w * 2 - .3, x > 14.8 || y0 > 7 ? x : 15.4, (y0 + y1) / 2, 0);
     for (let x = Math.max(x0, 15) + 2.2; x < x1 - 1; x += 4.5) for (const s of [1, -1]) { box(part, 'bunk', 2, .5, 1.6, x, y0 + .4, s * (w - 1.3)); box(part, 'cloth', .5, .18, 1.2, x - .7, y0 + .74, s * (w - 1.3)); }
   }
-  for (const s of [1, -1]) for (const x of [15, 20, 25]) box('Deckhouse', 'house', 1.5, .16, .6, x - 2.5, 13.9, s * 3, 0); // sun benches on the roof
+  for (const s of [1, -1]) for (const x of [15, 19.4, 23.8]) box('Deckhouse', 'house', 1.5, .16, .6, x - 2.5, 13.9, s * 3, 0); // sun benches on the roof
   // below-deck cabins, two storeys, fore and aft of the dining hall
   for (const [a, b] of [[-40, -18.3], [16.3, 38]]) { for (const y of [1, 4.05]) { floor('Cabins', ['deckB', 'deckA'], a, b, y, { inset: .2 }); const n = 5; for (let i = 0; i < n; i++) { const x0 = lerp(a, b, i / n), x1 = lerp(a, b, (i + 1) / n), xm = (x0 + x1) / 2; for (const s of [1, -1]) { const w = Math.min(halfW(x0, y), halfW(x1, y)) - .4; if (w < 2.6 || (y === 1 && a > 0 && i < 2)) continue; // the kitchen takes two bays
         const home = y > 4 && a > 0 && i === 1 && s > 0; // Alex and Jack's room is furnished further down
@@ -361,8 +361,8 @@ export function buildShip({ cards = {} } = {}) {
     const bays = [[-43.2, -39.5], [-37.5, -34], [-32, -28.5], [-26.5, -21]];
     for (const s of [1, -1]) { for (const [a, b] of bays) bookcase(side(a, 11.3, s, .42).setY(0), side(b, 11.3, s, .42).setY(0), y, 7);
       bookcase(V(-20.4, 0, s * 2.1), V(-20.4, 0, s * 6.9), y, 7);
-      for (const x of [-32.4, -29.4, -26.4]) for (const q of [1, -1]) bookcase(V(x, 0, s * 2.5), V(x, 0, s * 5.4), y, 6, .42, V(x + q, 0, s * 4)); // free-standing stacks
-      for (const x of [-32.4, -29.4, -26.4]) { ball(P, 'lamp', .2, x, y + 3.75, s * 2.6); cyl(P, 'gold', .05, .15, .2, x, y + 3.5, s * 2.6, 6); }
+      for (const x of [-32.4, -29.4, -26.4]) for (const q of [1, -1]) bookcase(V(x, 0, s * 3), V(x, 0, s * 5.4), y, 6, .42, V(x + q, 0, s * 4)); // free-standing stacks
+      for (const x of [-32.4, -29.4, -26.4]) { ball(P, 'lamp', .2, x, y + 3.75, s * 3.1); cyl(P, 'gold', .05, .15, .2, x, y + 3.5, s * 3.1, 6); }
       ladder(-36.5, s * (halfW(-36.5, 10.5) - 1), y, 3.5, s); ladder(-24.5, s * (halfW(-24.5, 10.5) - 1), y, 3.5, s); }
     cyl(P, 'cushion', 1.25, 1.25, .16, -30, y + .55, 0, 12); cyl(P, 'window', 1.15, 1.2, .5, -30, y + .25, 0, 12); // round seat about the mast
     // furniture
