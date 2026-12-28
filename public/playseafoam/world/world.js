@@ -21,12 +21,14 @@ try {
   const sky = new THREE.Mesh(new THREE.SphereGeometry(700, 32, 24), new THREE.ShaderMaterial({ uniforms: U, side: THREE.BackSide, depthWrite: false, vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: `uniform float t,storm,flash;varying vec3 d;float h(vec3 p){return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5);}
     void main(){vec3 n=normalize(d);float y=n.y;float w=.6+.4*dot(normalize(n.xz),normalize(vec2(-1.,-.35)));
-    vec3 c=mix(vec3(.36,.16,.52),vec3(.075,.07,.27),smoothstep(.0,.34,y));c=mix(c,vec3(.028,.05,.17),smoothstep(.25,.8,y));
-    c=mix(c,vec3(.93,.36,.56),w*smoothstep(.17,.0,y)*.85);c=mix(c,vec3(1.,.66,.45),w*w*smoothstep(.06,.0,y)*.9);
-    float cl=sin(n.x*7.+t*.012+sin(n.z*5.)*1.3)+sin(n.z*9.-t*.009+n.y*30.);c=mix(c,vec3(.6,.27,.62),smoothstep(1.,1.15,cl)*smoothstep(.02,.1,y)*smoothstep(.34,.12,y)*.5);
-    vec3 g=floor(n*130.);float s=h(g);vec3 f=fract(n*130.)-.5;c+=step(.994,s)*smoothstep(.32,.0,length(f))*smoothstep(.1,.4,y)*(.65+.35*sin(t*1.6+s*900.))*vec3(.9,.95,1.);
+    // always night on this side of Aeterra: no glow on the horizon but the sea's own
+    vec3 c=mix(vec3(.012,.014,.05),vec3(.005,.006,.028),smoothstep(.0,.34,y));c=mix(c,vec3(.0015,.0025,.012),smoothstep(.25,.8,y));
+    c=mix(c,vec3(.012,.035,.085),smoothstep(.1,.0,y)*(.45+.35*w));
+    float cl=sin(n.x*7.+t*.012+sin(n.z*5.)*1.3)+sin(n.z*9.-t*.009+n.y*30.);c=mix(c,vec3(.022,.02,.065),smoothstep(1.,1.15,cl)*smoothstep(.02,.1,y)*smoothstep(.34,.12,y)*.6);
+    vec3 g=floor(n*130.);float s=h(g);vec3 f=fract(n*130.)-.5;c+=step(.989,s)*smoothstep(.34,.0,length(f))*smoothstep(.03,.2,y)*1.25*(.65+.35*sin(t*1.6+s*900.))*vec3(.9,.95,1.);
     vec3 m1=normalize(vec3(-.62,.36,-.7)),m2=normalize(vec3(-.36,.52,-.77));float a=dot(n,m1),b=dot(n,m2);
-    c=mix(c,vec3(1.,.9,.93),smoothstep(.9945,.9949,a));c=mix(c,vec3(.86,.72,.95),smoothstep(.9945,.9949,a)*step(.9962,dot(n,normalize(m1+vec3(.035,-.03,0.)))));c=mix(c,vec3(.75,.96,1.),smoothstep(.9987,.9989,b));
+    c+=vec3(.05,.065,.13)*pow(max(a,0.),60.)+vec3(.03,.06,.08)*pow(max(b,0.),120.);
+    c=mix(c,vec3(1.,.95,.93),smoothstep(.9945,.9949,a));c=mix(c,vec3(.86,.72,.95),smoothstep(.9945,.9949,a)*step(.9962,dot(n,normalize(m1+vec3(.035,-.03,0.)))));c=mix(c,vec3(.75,.96,1.),smoothstep(.9987,.9989,b));
     vec3 q=mix(vec3(.16,.22,.42),vec3(.03,.045,.13),smoothstep(-.05,.5,y+.08*sin(n.x*8.+t*.4)+.06*sin(n.z*13.-t*.5)));c=mix(c,q+flash*vec3(.5,.55,.7),storm);
     gl_FragColor=vec4(c,1.);
     #include <colorspace_fragment>
@@ -34,10 +36,10 @@ try {
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(1300, 1300).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms: U, vertexShader: 'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
     fragmentShader: `uniform float t;varying vec3 w;void main(){float hull=8.2*(1.-pow(min(1.,abs(w.x+1.)/43.),2.6));if(abs(w.z)<hull-.9&&abs(w.x)<44.)discard;
     float r=length(w-cameraPosition),fade=smoothstep(330.,40.,r);float a=sin(w.x*.16+t*.7+sin(w.z*.11+t*.3)*1.6)+sin(w.z*.23-t*.5+sin(w.x*.07)*2.);float b=sin(w.x*.5+w.z*.21+t)+sin(w.z*.62-w.x*.13-t*.8);
-    vec3 c=vec3(.035,.13,.33);c=mix(c,vec3(.05,.2,.44),step(.25,a)*fade);c=mix(c,vec3(.1,.36,.58),step(1.35,a)*fade);c=mix(c,vec3(.95,.47,.62),step(1.72,b)*step(.2,a)*fade*.75);
+    vec3 c=vec3(.004,.016,.055);c=mix(c,vec3(.007,.03,.085),step(.25,a)*fade);c=mix(c,vec3(.014,.07,.15),step(1.35,a)*fade);c=mix(c,vec3(.55,.72,.95),step(1.78,b)*step(.2,a)*fade*.7);
     float foam=abs(w.z)-hull;c=mix(c,vec3(.75,.97,1.),step(foam,.55+.35*sin(w.x*.9+t*1.4))*step(abs(w.x+1.),45.)*.85);
     float isl=length((w.xz-vec2(0.,96.))/vec2(50.,33.));isl=isl>4.?9.:isl;c=mix(c,vec3(.45,.9,.95),step(isl,1.06+.025*sin(t*.9+w.x*.3))*uIsl(w.x)*.7);
-    c=mix(c,vec3(.55,.24,.5),smoothstep(120.,640.,r));gl_FragColor=vec4(c,1.);
+    c=mix(c,vec3(.011,.028,.07),smoothstep(120.,640.,r));gl_FragColor=vec4(c,1.);
     #include <colorspace_fragment>
     }`.replace('void main()', 'uniform float isle;float uIsl(float x){return isle;}void main()') })); U.isle = { value: 0 }; sea.material.uniforms = U; scene.add(sea);
   // big rolling waves for the storm
@@ -53,8 +55,8 @@ try {
   const ramp = new THREE.DataTexture(new Uint8Array([120, 185, 255]), 3, 1, THREE.RedFormat); ramp.needsUpdate = true;
   const mats = { flat: new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: ramp, side: 2 }), glow: new THREE.MeshBasicMaterial({ vertexColors: true, side: 2 }), glass: new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .3, depthWrite: false }),
     ink: new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'void main(){vec4 p=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);p.xyz+=n*(.0045+.0011*min(12.,-p.z));gl_Position=projectionMatrix*p;}', fragmentShader: 'void main(){gl_FragColor=vec4(.045,.03,.1,1.);}' }) };
-  scene.add(new THREE.HemisphereLight('#c9bcff', '#6a4a9a', 1.9));
-  const sun = new THREE.DirectionalLight('#ffd0c4', 2.3); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 55, bottom: -45, near: 1, far: 220 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .12; sun.shadow.bias = -.0016; scene.add(sun, sun.target);
+  const air = new THREE.HemisphereLight('#c9bcff', '#6a4a9a', 1.9); scene.add(air); // softer and bluer out of doors, see enter()
+  const sun = new THREE.DirectionalLight('#a9c2ff', 1.25); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 55, bottom: -45, near: 1, far: 220 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .12; sun.shadow.bias = -.0016; scene.add(sun, sun.target);
   const lamps = Array.from({ length: 5 }, () => { const l = new THREE.PointLight('#ffe2cc', 0, 26, 1.5); scene.add(l); return l; });
 
   let ship, places, school = [], sails = [], groups = {}, room = null, R = null, clock = 0, last = performance.now(), slow = 0, frames = 0;
@@ -65,10 +67,12 @@ try {
     const art = new THREE.TextureLoader(), cards = Object.fromEntries(CARDS.map(n => { const t = art.load(new URL(`cards/${n}.webp`, import.meta.url)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return [n, t]; }));
     ship = buildShip({ cards }); const toon = {};
     ship.traverse(o => { if (!o.isMesh) return; const part = o.parent.name, s = o.material, k = s.name + (s.map ? o.name : ''); toon[k] ||= new THREE.MeshToonMaterial({ color: s.color, gradientMap: ramp, emissive: s.emissive, emissiveIntensity: s.emissive.getHex() ? .75 : 1, vertexColors: s.vertexColors, side: 2, map: s.map, alphaTest: s.alphaTest, transparent: s.transparent, opacity: s.opacity, depthWrite: s.depthWrite });
-      if (s.map) { toon[k].emissive.set('#ffffff'); toon[k].emissiveMap = s.map; toon[k].emissiveIntensity = .35; } if (s.name === 'fish') toon[k].emissive.set('#3a3a4a'); if (s.name === 'sail') toon[k].emissive.set('#5a2040');
-      o.material = toon[k]; const clear = ['glass', 'tankWater', 'fish'].includes(s.name); o.castShadow = !clear && s.name !== 'rope' && part !== 'ControlRopes'; o.receiveShadow = !clear && !['Lifeboats', 'Deckhouse'].includes(part); });
+      // two colours on the same flat surface would flicker: each colour gets its own place in the pile, floors and walls at the bottom
+      if (toon[k].polygonOffsetUnits === 0) { toon[k].polygonOffset = true; toon[k].polygonOffsetUnits = (Object.keys(toon).length % 11) * 2 + (/floor|deck|wall|cabin|dark$|^wood|shelf|trim/i.test(s.name) ? 24 : 1); }
+      if (s.map) { toon[k].emissive.set('#ffffff'); toon[k].emissiveMap = s.map; toon[k].emissiveIntensity = .35; } if (s.name === 'fish') toon[k].emissive.set('#3a3a4a'); if (s.name === 'glass') toon[k].opacity = .1; if (s.name === 'sail') toon[k].emissive.set('#5a2040');
+      o.userData.mat = s.name; o.material = toon[k]; const clear = ['glass', 'tankWater', 'fish'].includes(s.name); o.castShadow = !clear && s.name !== 'rope' && part !== 'ControlRopes'; o.receiveShadow = !clear && !['Lifeboats', 'Deckhouse'].includes(part); });
     // sails breathe with the wind
-    toon.sail.onBeforeCompile = s => { s.uniforms.t = U.t; s.vertexShader = 'uniform float t;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.x+=sin(t*1.3+position.z*.35+position.y*.4)*.16;transformed.z+=sin(t*1.1+position.y*.5+position.x*.2)*.07;'); };
+    toon.sail.emissive.set('#2a1440'); toon.sail.onBeforeCompile = s => { s.uniforms.t = U.t; s.vertexShader = 'uniform float t;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.x+=sin(t*1.3+position.z*.35+position.y*.4)*.16;transformed.z+=sin(t*1.1+position.y*.5+position.x*.2)*.07;'); };
     scene.add(ship); school = ship.getObjectByName('AquariumFish').children; ship.children.forEach(g => groups[g.name] = g);
     await new Promise(r => setTimeout(r, 10)); places = buildPlaces(mats); for (const n of ['Port', 'Island', 'Lab', 'Home', 'Dream', 'Serpent']) { groups[n] = places[n]; places[n].visible = false; scene.add(places[n]); }
     mark = marker(); W.ok = true; document.body.dataset.world = 'on'; done(true); window.dispatchEvent(new Event('worldchange')); requestAnimationFrame(loop);
@@ -79,8 +83,8 @@ try {
     if (room === name) return; room = name; R = O.ROOMS[name]; const on = new Set(R.show.flatMap(s => s === 'outside' ? OUTSIDE : s === 'window' ? WINDOW : [s])); for (const n in groups) groups[n].visible = on.has(n);
     lamps.forEach((l, i) => { const p = R.lamps[i]; l.intensity = p ? R.power || 24 : 0; l.userData.base = l.intensity; if (p) { l.position.set(p[0], p[1], p[2]); l.color.set(p[3] || '#ffe2cc'); } });
     sea.visible = !R.storm && !R.indoor; swell.visible = rain.visible = !!R.storm; U.storm.value = R.storm ? 1 : 0; U.isle.value = name === 'island' ? 1 : 0; canvas.style.filter = R.grey ? 'grayscale(1) brightness(1.5) contrast(1.08)' : '';
-    const c = R.sun || (R.indoor ? [R.lamps[0]?.[0] || 640, 0, 0] : [4, 12, 0]); sun.position.set(c[0] + 31, c[1] + 50, c[2] + 70 * (name === 'port' || name === 'island' ? -1 : 1)); sun.target.position.set(...c); sun.target.updateMatrixWorld(); sun.intensity = R.indoor ? .8 : R.storm ? .7 : 2.3; renderer.shadowMap.needsUpdate = true;
-    crowd(name);
+    const c = R.sun || (R.indoor ? [R.lamps[0]?.[0] || 640, 0, 0] : [4, 12, 0]); sun.position.set(c[0] + 31, c[1] + 50, c[2] + 70 * (name === 'port' || name === 'island' ? -1 : 1)); sun.target.position.set(...c); sun.target.updateMatrixWorld(); sun.intensity = R.indoor ? .8 : R.storm ? .7 : 1.25; const out = !R.box && !R.indoor; air.color.set(out ? '#8f9dff' : '#c9bcff'); air.groundColor.set(out ? '#352a72' : '#6a4a9a'); air.intensity = out ? 1.35 : 1.9; renderer.shadowMap.needsUpdate = true;
+    crowd(name); if (R.floor.length) setTimeout(() => { if (R.floor.length) grid(R); for (const d of O.DOORS) if (d[0] === room) grid(O.ROOMS[d[2]]); }, 60);
   }
 
   /* ---------- people ---------- */
@@ -99,7 +103,7 @@ try {
     if (!W.ok) return false; W.mode = 'talk'; crumbs.visible = false; let s = shotFor(place), own = O.SCENE_SHOTS[id]; if (own?.shot) s = shotFor(own.shot); const mine = own && beat >= (own.after || 0) && own.cams, cams = mine || s.cams; enter(s.room); me = null; if (avatar) avatar.visible = false; if (mark) mark.visible = false; for (const f of figures) f.g.visible = f.name === 'crew';
     const n = wide || cams.length === 1 ? 0 : 1 + ((id || '').length + Math.floor(beat / 6)) % (cams.length - 1), c = cams[n], key = s.room + JSON.stringify(c); eyeTo.set(...c[0]); aimTo.set(...c[1]); const d = aimTo.clone().sub(eyeTo), across = V(-d.z, 0, d.x).normalize(); aimTo.addScaledVector(across, side * d.length() * .045); eyeTo.addScaledVector(across, side * .12);
     if (key !== shotKey) { shotKey = key; born = clock; eye.copy(eyeTo); aim.copy(aimTo); }
-    const sp = mine && own.serpent || s.serpent; serpent(sp); sun.intensity = s.dim ? 1.2 : R.indoor ? .8 : R.storm ? .7 : 2.3; size(); return true;
+    const sp = mine && own.serpent || s.serpent; serpent(sp); sun.intensity = s.dim ? .8 : R.indoor ? .8 : R.storm ? .7 : 1.25; size(); return true;
   };
   function serpent(p) { const g = groups.Serpent; g.visible = !!p; if (p) { g.position.set(p[0], p[1], p[2]); g.rotation.y = p[3]; g.scale.setScalar(1.35); g.userData.y = p[1]; } }
   W.title = () => { if (!W.ok) return false; W.mode = 'title'; crumbs.visible = false; me = null; enter('open'); if (avatar) avatar.visible = false; if (mark) mark.visible = false; serpent(); size(); return true; };
@@ -108,7 +112,23 @@ try {
   let me = null, avatar = null, mark = null, hooks = {}, goals = [], look = { yaw: 0, pitch: -.18 }, focus = null, busy = 0, keys = new Set(), stick = { x: 0, y: 0 }, ep = 1, seen = () => false, targets = [], dist = 4;
   function marker() { const g = new THREE.Group(), gem = new THREE.Mesh(new THREE.OctahedronGeometry(.17), new THREE.MeshBasicMaterial({ color: '#3ff7e1' })), ring = new THREE.Mesh(new THREE.RingGeometry(.42, .55, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#3ff7e1', transparent: true, opacity: .8, side: 2, depthWrite: false })), beam = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, 2.4, 20, 1, true).translate(0, 1.2, 0), new THREE.MeshBasicMaterial({ color: '#3ff7e1', transparent: true, opacity: .13, side: 2, depthWrite: false })); gem.scale.y = 1.6; ring.position.y = .04; g.add(gem, ring, beam); g.visible = false; g.userData = { gem, ring }; scene.add(g); return g; }
   const ground = (r, x, z, y, step = .36) => { let best = null; for (const f of r.floor) { if (x < f.x[0] || x > f.x[1] || z < f.z[0] || z > f.z[1]) continue; const h = f.y2 == null ? f.y : lerp(f.y, f.y2, (x - f.x[0]) / (f.x[1] - f.x[0])); if (h - y > step || y - h > Math.max(step, .8)) continue; if (f.hull && Math.abs(z) > halfW(x, f.y + .5) - f.hull) continue; if (f.round && ((x - f.round[0]) / f.round[2]) ** 2 + ((z - f.round[1]) / f.round[3]) ** 2 > 1) continue; if (best === null || h > best) best = h; } return best; };
-  const solid = (r, x, z, y, pad = .22) => r.solid.some(s => x > s[0] - pad && x < s[1] + pad && z > s[2] - pad && z < s[3] + pad && (s[4] == null || (y + 1 > s[4] && y + .1 < s[5])));
+  // What is solid is read straight from the models: every visible surface between knee and shoulder height is marked on a fine grid,
+  // widened by Alex's own width. Move or swap a model and the walls follow. A room can add invisible boxes with solid: [[x0, x1, z0, z1]].
+  const CELL = .1, SLICE = .25, SOFT = new Set(['rope', 'line', 'sail', 'fish', 'flame', 'tankWater']), grids = {};
+  function grid(r) {
+    const n = Object.keys(O.ROOMS).find(k => O.ROOMS[k] === r); if (grids[n]) return grids[n]; const f = r.floor, x0 = Math.min(...f.map(q => q.x[0])) - .5, x1 = Math.max(...f.map(q => q.x[1])) + .5, z0 = Math.min(...f.map(q => q.z[0])) - .5, z1 = Math.max(...f.map(q => q.z[1])) + .5, y0 = Math.min(...f.map(q => Math.min(q.y, q.y2 ?? q.y))), nx = Math.ceil((x1 - x0) / CELL), nz = Math.ceil((z1 - z0) / CELL), raw = new Uint32Array(nx * nz * 2), A = V(0, 0, 0), B = V(0, 0, 0), C = V(0, 0, 0), top = y0 + 64 * SLICE;
+    const names = new Set(r.show.flatMap(s => s === 'outside' ? OUTSIDE : s === 'window' ? ['Hull'] : [s])); for (const g of names) groups[g]?.traverse(o => { if (!o.isMesh || SOFT.has(o.userData.mat)) return; o.updateWorldMatrix(true, false); const P = o.geometry.attributes.position, I = o.geometry.index, m = o.matrixWorld, N = I ? I.count : P.count;
+      for (let i = 0; i < N; i += 3) { const at = k => I ? I.getX(i + k) : i + k; A.fromBufferAttribute(P, at(0)).applyMatrix4(m); B.fromBufferAttribute(P, at(1)).applyMatrix4(m); C.fromBufferAttribute(P, at(2)).applyMatrix4(m);
+        if (Math.max(A.x, B.x, C.x) < x0 || Math.min(A.x, B.x, C.x) > x1 || Math.max(A.z, B.z, C.z) < z0 || Math.min(A.z, B.z, C.z) > z1 || Math.max(A.y, B.y, C.y) < y0 + .2 || Math.min(A.y, B.y, C.y) > top) continue;
+        const u = Math.max(1, Math.ceil(Math.max(A.distanceTo(B), A.distanceTo(C), B.distanceTo(C)) / .09)); for (let j = 0; j <= u; j++) for (let k = 0; k <= u - j; k++) { const p = j / u, q = k / u, w = 1 - p - q, X = Math.floor((A.x * w + B.x * p + C.x * q - x0) / CELL), Z = Math.floor((A.z * w + B.z * p + C.z * q - z0) / CELL), Y = Math.floor((A.y * w + B.y * p + C.y * q - y0) / SLICE); if (X < 0 || Z < 0 || X >= nx || Z >= nz || Y < 0 || Y > 63) continue; raw[(Z * nx + X) * 2 + (Y >> 5)] |= 1 << (Y & 31); } } });
+    const wide = new Uint32Array(raw.length); for (let z = 0; z < nz; z++) for (let x = 0; x < nx; x++) { const i = (z * nx + x) * 2, a = raw[i], b = raw[i + 1]; if (a || b) for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) if (dx * dx + dz * dz < 6 && x + dx >= 0 && x + dx < nx && z + dz >= 0 && z + dz < nz) { const j = ((z + dz) * nx + x + dx) * 2; wide[j] |= a; wide[j + 1] |= b; } }
+    return grids[n] = { x0, z0, y0, nx, nz, raw, wide };
+  }
+  const hit = (G, bits, i, lo, hi) => { for (let k = Math.max(0, lo); k <= Math.min(63, hi); k++) if (bits[i * 2 + (k >> 5)] >>> (k & 31) & 1) return true; return false; };
+  const solid = (r, x, z, y) => { if (r.solid?.some(s => x > s[0] && x < s[1] && z > s[2] && z < s[3])) return true; const G = grid(r), X = Math.floor((x - G.x0) / CELL), Z = Math.floor((z - G.z0) / CELL); if (X < 0 || Z < 0 || X >= G.nx || Z >= G.nz) return true;
+    const step = r.floor.some(f => f.y2 != null && x > f.x[0] - .3 && x < f.x[1] + .3 && z > f.z[0] && z < f.z[1] && Math.abs(lerp(f.y, f.y2, clamp((x - f.x[0]) / (f.x[1] - f.x[0]), 0, 1)) - y) < .5); return hit(G, G.wide, Z * G.nx + X, Math.ceil((y - G.y0 + (step ? .8 : .3)) / SLICE), Math.floor((y - G.y0 + 1.4) / SLICE)); };
+  // the same grid as a picture, for the little map
+  const plans = {}; W.plan = (n, y) => { const k = n + Math.round(y / 1.2); if (plans[k]) return plans[k]; const G = grid(O.ROOMS[n]), c = document.createElement('canvas'); c.width = G.nx; c.height = G.nz; const g = c.getContext('2d'), d = g.createImageData(G.nx, G.nz); for (let i = 0; i < G.nx * G.nz; i++) if (hit(G, G.raw, i, Math.ceil((y - G.y0 + .3) / SLICE), Math.floor((y - G.y0 + 1.4) / SLICE))) d.data.set([25, 26, 85, 255], i * 4); g.putImageData(d, 0, 0); return plans[k] = { canvas: c, x: G.x0, z: G.z0, w: G.nx * CELL, h: G.nz * CELL }; };
   const people = (x, z) => figures.some(f => f.g.visible && !f.path && Math.abs(f.g.position.y - me.y) < 1.6 && Math.hypot(f.g.position.x - x, f.g.position.z - z) < .42);
   W.free = (n, x, y, z, step) => { const r = O.ROOMS[n], h = ground(r, x, z, y, step); return h !== null && !solid(r, x, z, h) ? h : null; };
   // the glowing trail on the floor: every walkable spot in the room knows its next step towards the goal
@@ -147,7 +167,7 @@ try {
   W.stick = (x, y) => { stick.x = x; stick.y = y; }; W.turn = (dx, dy) => { look.yaw -= dx; look.pitch = clamp(look.pitch - dy, -.95, .5); }; W.keys = keys; W.lookYaw = () => look.yaw;
   function walk(dt) {
     let f = (keys.has('f') ? 1 : 0) - (keys.has('b') ? 1 : 0) - stick.y, s = (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0) + stick.x; if (busy) f = s = 0; const m = Math.min(1, Math.hypot(f, s)), run = keys.has('run') || (Math.hypot(stick.x, stick.y) > .86), top = m < .12 ? 0 : m * (run ? 5.6 : 3) * (R.dist < 3 ? .72 : 1); me.v = lerp(me.v, top, Math.min(1, dt * 9));
-    if (top) { const a = look.yaw + Math.atan2(-s, f); me.yaw += turn(a - me.yaw) * Math.min(1, dt * 11); const dx = Math.sin(a) * me.v * dt, dz = Math.cos(a) * me.v * dt; me.gait = (me.gait || 0) + me.v * dt; if (me.gait > (run ? 1.15 : .78)) { me.gait = 0; window.Sound?.step(R.area); } const go = (x, z) => { const h = ground(R, x, z, me.y); if (h === null || (solid(R, x, z, h) && !solid(R, me.x, me.z, me.y)) || (people(x, z) && !people(me.x, me.z))) return false; me.x = x; me.z = z; me.y = h; return true; }; if (!go(me.x + dx, me.z + dz)) { const a = go(me.x + dx, me.z), b = go(me.x, me.z + dz); if (!a && !b) me.v *= .5; } if (Math.abs(s) > .3 && m) look.yaw += turn(me.yaw - look.yaw) * dt * .55 * (keys.has('look') ? 0 : 1); }
+    if (top) { const a = look.yaw + Math.atan2(-s, f); me.yaw += turn(a - me.yaw) * Math.min(1, dt * 11); const dx = Math.sin(a) * me.v * dt, dz = Math.cos(a) * me.v * dt; me.gait = (me.gait || 0) + me.v * dt; if (me.gait > (run ? 1.15 : .78)) { me.gait = 0; window.Sound?.step(R.area); } const go = (x, z) => { const h = ground(R, x, z, me.y); if (h === null || (solid(R, x, z, h) && !solid(R, me.x, me.z, me.y)) || (people(x, z) && !people(me.x, me.z))) return false; me.x = x; me.z = z; me.y = h; return true; }; const far = Math.hypot(dx, dz); let ok = false; for (const t of [0, .3, -.3, .6, -.6, .95, -.95, 1.3, -1.3]) { const l = far * Math.cos(t) ** .5; if (go(me.x + Math.sin(a + t) * l, me.z + Math.cos(a + t) * l)) { ok = true; break; } } if (!ok) me.v *= .6; } if (top) { if (Math.abs(s) > .3 && m) look.yaw += turn(me.yaw - look.yaw) * dt * .55 * (keys.has('look') ? 0 : 1); }
     avatar.position.x = me.x; avatar.position.z = me.z; avatar.position.y = lerp(avatar.position.y, me.y, Math.min(1, dt * 14)); if (Math.abs(avatar.position.y - me.y) > 1.2) avatar.position.y = me.y; avatar.rotation.y = me.yaw; avatar.userData.pose(dt, top ? me.v : 0, clock);
     // on a staircase the next room takes over mid-step, with no fade
     const s2 = O.DOORS.find(d => d[5] === 'walk' && d[0] === room && Math.abs(me.x - d[1][0]) < .35 && Math.abs(me.z - d[1][2]) < 1.4 && Math.abs(me.y - d[1][1]) < .9); if (s2) { enter(s2[2]); cast(); size(); hooks.room?.(s2[2]); follow(Math.min(1, dt * 4)); return; }
@@ -163,7 +183,7 @@ try {
   const head = V(0, 0, 0), dir = V(0, 0, 0);
   let lift = 0, over = 0;
   function follow(k) { const inside = !!R.box; head.set(me.x, avatar.position.y + (inside ? 1.5 : 1.6), me.z); dir.set(-Math.sin(look.yaw) * Math.cos(look.pitch), -Math.sin(look.pitch) + .02, -Math.cos(look.yaw) * Math.cos(look.pitch)).normalize(); let d = R.dist * (camera.aspect < 1 && !inside ? 1.12 : 1);
-    if (R.box) { const b = R.box; for (const [i, a, lo, hi] of [['x', head.x, b[0], b[1]], ['y', head.y, b[2], b[3]], ['z', head.z, b[4], b[5]]]) { if (dir[i] > .001) d = Math.min(d, Math.max(.7, (hi - a) / dir[i])); if (dir[i] < -.001) d = Math.min(d, Math.max(.7, (lo - a) / dir[i])); } } for (const b of R.block || []) d = Math.min(d, ray(head, dir, b, d)); const low = me.y + .35; if (dir.y < 0 && head.y + dir.y * d < low) d = Math.min(d, Math.max(.9, (low - head.y) / dir.y));
+    if (R.box) { const b = [...R.box]; if (R.hull) { const w = Math.min(halfW(head.x, head.y), halfW(head.x + dir.x * 2, head.y)) - .5; b[4] = -w; b[5] = w; } for (const [i, a, lo, hi] of [['x', head.x, b[0], b[1]], ['y', head.y, b[2], b[3]], ['z', head.z, b[4], b[5]]]) { if (dir[i] > .001) d = Math.min(d, Math.max(.7, (hi - a) / dir[i])); if (dir[i] < -.001) d = Math.min(d, Math.max(.7, (lo - a) / dir[i])); } } for (const b of R.block || []) d = Math.min(d, ray(head, dir, b, d)); const low = me.y + .35; if (dir.y < 0 && head.y + dir.y * d < low) d = Math.min(d, Math.max(.9, (low - head.y) / dir.y));
     // on deck, stay inside the railings and look down from a little higher instead of drifting out over the sea
     const d0 = d; if (R.area === 'ship' && !inside) while (d > 1.4 && Math.abs(head.z + dir.z * d) > halfW(head.x + dir.x * d, me.y + .5) - .3) d -= .12;
     lift = lerp(lift, Math.min(1.2, (d0 - d) * .5), k === 1 ? 1 : Math.min(1, k * .6));
@@ -183,7 +203,7 @@ try {
     if (drift) { for (const f of school) if (f.parent.visible) swimTo(f, U.t.value); if (groups.Lab.visible) { places.orb.rotation.y = clock * .5; places.orb.rotation.x = Math.sin(clock * .3) * .3; places.orb.position.y = 2.1 + Math.sin(clock * .9) * .07; } const s = groups.Serpent; if (s.visible) { s.position.y = s.userData.y + Math.sin(clock * .8) * .5; s.rotation.z = Math.sin(clock * .5) * .035; } lamps.forEach((l, i) => l.intensity = l.userData.base * (1 + Math.sin(clock * 2.3 + i * 2) * .035 + (R.fire && !i ? Math.sin(clock * 11) * .12 + Math.sin(clock * 17) * .08 : 0))); }
     if (rain.visible) { rain.position.set(camera.position.x, camera.position.y - 12 - (clock * 26 % 12), camera.position.z); U.flash.value = still ? 0 : .34 * Math.max(0, Math.sin(Math.min(1, (clock % 11) / 1.6) * Math.PI)) ** 2; /* one slow glow of lightning every 11 seconds, never a strobe */ }
     const mp = motes.geometry.attributes.position.array, ms = motes.userData.seed, inside = !!R.box || R.indoor, sz = inside ? 5 : 14; motes.visible = !R.storm; motes.material.color.set(R.fire ? '#ffb870' : inside ? '#ffe9b8' : '#ffd0ee'); motes.material.size = inside ? .022 : .05; for (let i = 0; i < ms.length; i += 3) { const wrap = (v, c) => c + ((v % 1 + 1) % 1 - .5) * sz * 2, u = clock * .012; mp[i] = wrap(ms[i] + u * (.6 + ms[i + 1]) - camera.position.x / sz / 2, camera.position.x); mp[i + 1] = wrap(ms[i + 1] + u * .8 - camera.position.y / sz / 2, camera.position.y); mp[i + 2] = wrap(ms[i + 2] + Math.sin(clock * .2 + ms[i] * 9) * .01 - camera.position.z / sz / 2, camera.position.z); } motes.geometry.attributes.position.needsUpdate = true;
-    movePeople(dt); sky.position.copy(camera.position); W.camera = camera; if (!W.blind) renderer.render(scene, camera); if (W.mode === 'roam') hooks.frame?.();
+    movePeople(dt); sky.position.copy(camera.position); W.camera = camera; W.scene = scene; if (!W.blind) renderer.render(scene, camera); if (W.mode === 'roam') hooks.frame?.();
   };
   W.info = renderer.info; W.scene = scene;
   function loop(t) { if (!W.ok) return; if (!W.manual) requestAnimationFrame(loop); const raw = t - last; last = t; if (document.hidden || W.mode === 'off') return; W.step(Math.min(.05, Math.max(0, raw) / 1000));

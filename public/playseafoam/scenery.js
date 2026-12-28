@@ -66,8 +66,8 @@ const Scenery = (() => {
   }
   function port() {
     const r = dice(41), town = (y, f, lit, n, min, max) => each(n, i => { const w = 1600 / n, h = min + r() * (max - min); return rect(i * w, y - h, w + 1, h, f) + (r() < .45 ? poly(`${i * w},${y - h} ${i * w + w / 2},${y - h - 46} ${i * w + w},${y - h}`, f) : '') + each(6, j => r() < .5 ? rect(i * w + 16 + (j % 2) * w * .45, y - h + 20 + (j >> 1) * 44, 16, 22, lit, 3) : ''); });
-    return `<linearGradient id="dusk" x2="0" y2="1"><stop offset="0" stop-color="#1a2470"/><stop offset=".45" stop-color="#7a3fae"/><stop offset=".8" stop-color="#ff86b8"/><stop offset="1" stop-color="#ffd0a8"/></linearGradient>` + rect(0, 0, 1600, 640, 'url(#dusk)') +
-      `<circle cx="900" cy="210" r="92" fill="#ffe9f2"/><circle cx="866" cy="196" r="84" fill="#6a3ba6"/><circle cx="690" cy="130" r="34" fill="#ffe9f2"/><circle cx="677" cy="125" r="31" fill="#3f2f90"/>` +
+    return `<linearGradient id="dusk" x2="0" y2="1"><stop offset="0" stop-color="#050a26"/><stop offset=".45" stop-color="#0b1040"/><stop offset=".8" stop-color="#141c5a"/><stop offset="1" stop-color="#1d4a78"/></linearGradient>` + rect(0, 0, 1600, 640, 'url(#dusk)') +
+      `<circle cx="900" cy="210" r="92" fill="#ffe9f2"/><circle cx="866" cy="196" r="84" fill="#080d33"/><circle cx="690" cy="130" r="34" fill="#ffe9f2"/><circle cx="677" cy="125" r="31" fill="#070b2e"/>` +
       town(600, '#5a3a9a', '#ffd98a', 15, 60, 190) + town(640, '#2e1f66', '#fff6a8', 11, 50, 170) +
       rect(0, 640, 1600, 260, '#1a2f6e') + each(26, i => rect(r() * 1600, 655 + r() * 110, 40 + r() * 130, 5, i % 3 ? '#ff9fc0' : '#56d8f0', 3)) +
       poly('0,760 1600,760 1600,900 0,900', '#160c3a') + each(14, i => rect(i * 120, 760, 5, 140, '#2e1f66')) + each(5, i => rect(120 + i * 340, 690, 34, 90, '#2e1f66', 6) + `<circle cx="${137 + i * 340}" cy="678" r="15" fill="#fff6a8"/>`) + line('M137 720q170 60 340 0t340 0t340 0t340 0', '#c94fa8', 7);
