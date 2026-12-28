@@ -26,9 +26,9 @@ try {
     c=mix(c,vec3(.012,.035,.085),smoothstep(.1,.0,y)*(.45+.35*w));
     float cl=sin(n.x*7.+t*.012+sin(n.z*5.)*1.3)+sin(n.z*9.-t*.009+n.y*30.);c=mix(c,vec3(.022,.02,.065),smoothstep(1.,1.15,cl)*smoothstep(.02,.1,y)*smoothstep(.34,.12,y)*.6);
     vec3 g=floor(n*130.);float s=h(g);vec3 f=fract(n*130.)-.5;c+=step(.989,s)*smoothstep(.34,.0,length(f))*smoothstep(.03,.2,y)*1.25*(.65+.35*sin(t*1.6+s*900.))*vec3(.9,.95,1.);
-    vec3 m1=normalize(vec3(-.62,.36,-.7)),m2=normalize(vec3(-.36,.52,-.77));float a=dot(n,m1),b=dot(n,m2);
+    vec3 m1=normalize(vec3(-.62,.36,-.7)),m2=normalize(vec3(-.42,.46,-.78));float a=dot(n,m1),b=dot(n,m2);
     c+=vec3(.05,.065,.13)*pow(max(a,0.),60.)+vec3(.03,.06,.08)*pow(max(b,0.),120.);
-    c=mix(c,vec3(1.,.95,.93),smoothstep(.9945,.9949,a));c=mix(c,vec3(.86,.72,.95),smoothstep(.9945,.9949,a)*step(.9962,dot(n,normalize(m1+vec3(.035,-.03,0.)))));c=mix(c,vec3(.75,.96,1.),smoothstep(.9987,.9989,b));
+    c=mix(c,vec3(1.,.95,.93),smoothstep(.9945,.9949,a));c=mix(c,vec3(.86,.72,.95),smoothstep(.9945,.9949,a)*step(.9962,dot(n,normalize(m1+vec3(.035,-.03,0.)))));c=mix(c,vec3(.75,.96,1.),smoothstep(.9962,.9965,b));
     vec3 q=mix(vec3(.16,.22,.42),vec3(.03,.045,.13),smoothstep(-.05,.5,y+.08*sin(n.x*8.+t*.4)+.06*sin(n.z*13.-t*.5)));c=mix(c,q+flash*vec3(.5,.55,.7),storm);
     gl_FragColor=vec4(c,1.);
     #include <colorspace_fragment>
@@ -60,7 +60,7 @@ try {
   const lamps = Array.from({ length: 5 }, () => { const l = new THREE.PointLight('#ffe2cc', 0, 26, 1.5); scene.add(l); return l; });
 
   let ship, places, school = [], sails = [], groups = {}, room = null, R = null, clock = 0, last = performance.now(), slow = 0, frames = 0;
-  const OUTSIDE = ['Hull', 'Decks', 'Deckhouse', 'Masts', 'Rigging', 'ControlRopes', 'Sails', 'Figurehead', 'Lifeboats', 'PortGlow'], WINDOW = ['Hull', 'Decks', 'Masts', 'Rigging'];
+  const OUTSIDE = ['Hull', 'Decks', 'Deckhouse', 'Masts', 'Rigging', 'ControlRopes', 'Sails', 'Figurehead', 'Lifeboats', 'PortGlow', 'Gate'], WINDOW = ['Hull', 'Decks', 'Masts', 'Rigging'];
 
   async function build() {
     await new Promise(r => setTimeout(r, 30));
@@ -73,7 +73,7 @@ try {
       o.userData.mat = s.name; o.material = toon[k]; const clear = ['glass', 'tankWater', 'fish'].includes(s.name); o.castShadow = !clear && s.name !== 'rope' && part !== 'ControlRopes'; o.receiveShadow = !clear && !['Lifeboats', 'Deckhouse'].includes(part); });
     // sails breathe with the wind
     toon.sail.emissive.set('#2a1440'); toon.sail.onBeforeCompile = s => { s.uniforms.t = U.t; s.vertexShader = 'uniform float t;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.x+=sin(t*1.3+position.z*.35+position.y*.4)*.16;transformed.z+=sin(t*1.1+position.y*.5+position.x*.2)*.07;'); };
-    scene.add(ship); school = ship.getObjectByName('AquariumFish').children; ship.children.forEach(g => groups[g.name] = g);
+    scene.add(ship); school = ship.getObjectByName('AquariumFish').children; ship.children.forEach(g => groups[g.name] = g); { const g = groups.Globe, c = V(-33.9, 8.75, 0); g.children.forEach(m => m.geometry.translate(-c.x, -c.y, -c.z)); g.position.copy(c); }
     await new Promise(r => setTimeout(r, 10)); places = buildPlaces(mats); for (const n of ['Port', 'Island', 'Lab', 'Home', 'Dream', 'Serpent']) { groups[n] = places[n]; places[n].visible = false; scene.add(places[n]); }
     mark = marker(); W.ok = true; document.body.dataset.world = 'on'; done(true); window.dispatchEvent(new Event('worldchange')); requestAnimationFrame(loop);
   }
@@ -84,6 +84,7 @@ try {
     lamps.forEach((l, i) => { const p = R.lamps[i]; l.intensity = p ? R.power || 24 : 0; l.userData.base = l.intensity; if (p) { l.position.set(p[0], p[1], p[2]); l.color.set(p[3] || '#ffe2cc'); } });
     sea.visible = !R.storm && !R.indoor; swell.visible = rain.visible = !!R.storm; U.storm.value = R.storm ? 1 : 0; U.isle.value = name === 'island' ? 1 : 0; canvas.style.filter = R.grey ? 'grayscale(1) brightness(1.5) contrast(1.08)' : '';
     const c = R.sun || (R.indoor ? [R.lamps[0]?.[0] || 640, 0, 0] : [4, 12, 0]); sun.position.set(c[0] + 31, c[1] + 50, c[2] + 70 * (name === 'port' || name === 'island' ? -1 : 1)); sun.target.position.set(...c); sun.target.updateMatrixWorld(); sun.intensity = R.indoor ? .8 : R.storm ? .7 : 1.25; const out = !R.box && !R.indoor; air.color.set(out ? '#8f9dff' : '#c9bcff'); air.groundColor.set(out ? '#352a72' : '#6a4a9a'); air.intensity = out ? 1.35 : 1.9; renderer.shadowMap.needsUpdate = true;
+    if (name === 'port') groups.Gate.visible = false; // open for the gangway
     crowd(name); if (R.floor.length) setTimeout(() => { if (R.floor.length) grid(R); for (const d of O.DOORS) if (d[0] === room) grid(O.ROOMS[d[2]]); }, 60);
   }
 
@@ -101,7 +102,8 @@ try {
   const shotFor = place => { let s = O.SHOTS[place]; if (typeof s === 'string') s = O.SHOTS[s]; return s || O.SHOTS.Deck; };
   W.stage = ({ place, scene: id, beat = 0, side = 0, wide = false }) => {
     if (!W.ok) return false; W.mode = 'talk'; crumbs.visible = false; let s = shotFor(place), own = O.SCENE_SHOTS[id]; if (own?.shot) s = shotFor(own.shot); const mine = own && beat >= (own.after || 0) && own.cams, cams = mine || s.cams; enter(s.room); me = null; if (avatar) avatar.visible = false; if (mark) mark.visible = false; for (const f of figures) f.g.visible = f.name === 'crew';
-    const n = wide || cams.length === 1 ? 0 : 1 + ((id || '').length + Math.floor(beat / 6)) % (cams.length - 1), c = cams[n], key = s.room + JSON.stringify(c); eyeTo.set(...c[0]); aimTo.set(...c[1]); const d = aimTo.clone().sub(eyeTo), across = V(-d.z, 0, d.x).normalize(); aimTo.addScaledVector(across, side * d.length() * .045); eyeTo.addScaledVector(across, side * .12);
+    // one angle for the whole scene, so the room never jumps about; it only leans towards whoever is speaking
+    const c = cams[(id || '').length % cams.length], key = s.room + JSON.stringify(c); eyeTo.set(...c[0]); aimTo.set(...c[1]); const d = aimTo.clone().sub(eyeTo), across = V(-d.z, 0, d.x).normalize(); aimTo.addScaledVector(across, side * d.length() * .05); eyeTo.addScaledVector(across, side * .16);
     if (key !== shotKey) { shotKey = key; born = clock; eye.copy(eyeTo); aim.copy(aimTo); }
     const sp = mine && own.serpent || s.serpent; serpent(sp); sun.intensity = s.dim ? .8 : R.indoor ? .8 : R.storm ? .7 : 1.25; size(); return true;
   };
@@ -200,7 +202,7 @@ try {
     else if (W.mode === 'title') { const a = .75 + Math.sin(clock * .035) * .55 * drift, tall = camera.aspect < 1, r = tall ? 128 : 96; camera.position.set(8 + Math.cos(a) * r, 15 + Math.sin(clock * .11) * 2.2 * drift, Math.sin(a) * r); camera.lookAt(tall ? 4 : -22, tall ? 6 : 19, 0); }
     else { const k = Math.min(1, dt * 1.6); eye.lerp(eyeTo, k); aim.lerp(aimTo, k); const T = clock, push = Math.min(1, (T - born) / 40) * .35 * drift, f = aim.clone().sub(eye).normalize(); camera.position.copy(eye).addScaledVector(f, push); camera.position.x += Math.sin(T * .31) * .09 * drift; camera.position.y += Math.sin(T * .43 + 1) * .05 * drift; camera.position.z += Math.sin(T * .27 + 2) * .09 * drift; if (R.storm) camera.position.y += Math.sin(T * 1.1) * .9 * drift; camera.lookAt(aim.x + Math.sin(T * .19) * .12 * drift, aim.y + Math.sin(T * .37) * .07 * drift, aim.z); }
     if (atSea && drift) camera.rotateZ(Math.sin(clock * .55) * .006 * atSea * (W.mode === 'roam' ? .5 : 1)); // the ship rolls a little
-    if (drift) { for (const f of school) if (f.parent.visible) swimTo(f, U.t.value); if (groups.Lab.visible) { places.orb.rotation.y = clock * .5; places.orb.rotation.x = Math.sin(clock * .3) * .3; places.orb.position.y = 2.1 + Math.sin(clock * .9) * .07; } const s = groups.Serpent; if (s.visible) { s.position.y = s.userData.y + Math.sin(clock * .8) * .5; s.rotation.z = Math.sin(clock * .5) * .035; } lamps.forEach((l, i) => l.intensity = l.userData.base * (1 + Math.sin(clock * 2.3 + i * 2) * .035 + (R.fire && !i ? Math.sin(clock * 11) * .12 + Math.sin(clock * 17) * .08 : 0))); }
+    if (drift) { if (groups.Globe.visible) groups.Globe.rotation.y = clock * .22; for (const f of school) if (f.parent.visible) swimTo(f, U.t.value); if (groups.Lab.visible) { places.orb.rotation.y = clock * .5; places.orb.rotation.x = Math.sin(clock * .3) * .3; places.orb.position.y = 2.1 + Math.sin(clock * .9) * .07; } const s = groups.Serpent; if (s.visible) { s.position.y = s.userData.y + Math.sin(clock * .8) * .5; s.rotation.z = Math.sin(clock * .5) * .035; } lamps.forEach((l, i) => l.intensity = l.userData.base * (1 + Math.sin(clock * 2.3 + i * 2) * .035 + (R.fire && !i ? Math.sin(clock * 11) * .12 + Math.sin(clock * 17) * .08 : 0))); }
     if (rain.visible) { rain.position.set(camera.position.x, camera.position.y - 12 - (clock * 26 % 12), camera.position.z); U.flash.value = still ? 0 : .34 * Math.max(0, Math.sin(Math.min(1, (clock % 11) / 1.6) * Math.PI)) ** 2; /* one slow glow of lightning every 11 seconds, never a strobe */ }
     const mp = motes.geometry.attributes.position.array, ms = motes.userData.seed, inside = !!R.box || R.indoor, sz = inside ? 5 : 14; motes.visible = !R.storm; motes.material.color.set(R.fire ? '#ffb870' : inside ? '#ffe9b8' : '#ffd0ee'); motes.material.size = inside ? .022 : .05; for (let i = 0; i < ms.length; i += 3) { const wrap = (v, c) => c + ((v % 1 + 1) % 1 - .5) * sz * 2, u = clock * .012; mp[i] = wrap(ms[i] + u * (.6 + ms[i + 1]) - camera.position.x / sz / 2, camera.position.x); mp[i + 1] = wrap(ms[i + 1] + u * .8 - camera.position.y / sz / 2, camera.position.y); mp[i + 2] = wrap(ms[i + 2] + Math.sin(clock * .2 + ms[i] * 9) * .01 - camera.position.z / sz / 2, camera.position.z); } motes.geometry.attributes.position.needsUpdate = true;
     movePeople(dt); sky.position.copy(camera.position); W.camera = camera; W.scene = scene; if (!W.blind) renderer.render(scene, camera); if (W.mode === 'roam') hooks.frame?.();
