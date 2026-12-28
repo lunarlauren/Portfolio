@@ -54,7 +54,7 @@ try {
   /* ---------- flat anime shading ---------- */
   const ramp = new THREE.DataTexture(new Uint8Array([72, 158, 255]), 3, 1, THREE.RedFormat); ramp.needsUpdate = true;
   const mats = { flat: new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: ramp, side: 2 }), glow: new THREE.MeshBasicMaterial({ vertexColors: true, side: 2 }), glass: new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .3, depthWrite: false }),
-    ink: new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'void main(){vec4 p=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);p.xyz+=n*(.0045+.0011*min(12.,-p.z));gl_Position=projectionMatrix*p;}', fragmentShader: 'void main(){gl_FragColor=vec4(.045,.03,.1,1.);}' }) };
+    ink: new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'void main(){vec4 p=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);p.xyz+=n*(.0028+.0009*min(12.,-p.z));gl_Position=projectionMatrix*p;}', fragmentShader: 'void main(){gl_FragColor=vec4(.045,.03,.1,1.);}' }) };
   const air = new THREE.HemisphereLight('#c9bcff', '#6a4a9a', 1.9); scene.add(air); // softer and bluer out of doors, see enter()
   const sun = new THREE.DirectionalLight('#a9c2ff', 1.25); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 55, bottom: -45, near: 1, far: 220 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .12; sun.shadow.bias = -.0016; scene.add(sun, sun.target);
   const lamps = Array.from({ length: 6 }, () => { const l = new THREE.PointLight('#ffe2cc', 0, 26, 1.5); scene.add(l); return l; });

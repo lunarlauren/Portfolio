@@ -7,7 +7,7 @@ export function kit() {
   const bins = { flat: [], glow: [], glass: [] }, Q = new THREE.Quaternion(), M = new THREE.Matrix4(), E = new THREE.Euler();
   const put = (col, g, smooth) => {
     const [kind, hex] = col.includes(':') ? col.split(':') : ['flat', col], c = new THREE.Color(hex);
-    if (!smooth && g.index) g = g.toNonIndexed(); if (smooth && !g.index) g = mergeVertices(g); g.deleteAttribute('uv'); if (!smooth) g.computeVertexNormals(); if (g.index) g = g.toNonIndexed();
+    if (!smooth && g.index) g = g.toNonIndexed(); if (smooth && !g.index) g = mergeVertices(g); g.deleteAttribute('uv'); if (!smooth || !g.attributes.normal) g.computeVertexNormals(); if (g.index) g = g.toNonIndexed();
     const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); bins[kind].push(g);
   };
   const k = {
