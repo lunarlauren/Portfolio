@@ -49,7 +49,7 @@ export function buildShip({ cards = {}, painted = {} } = {}) {
   const bins = {};
   const put = (part, mat, g) => {
     g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); g.computeVertexNormals();
-    if (!UNPAINTED.has(mat)) { const sheet = sheetOf(part); if (globalThis.UVLOG) globalThis.UVLOG.push({ sheet, label, ...piece(mat, mode, g) }); if (painted[sheet]) { (((coats[part] ||= {})[label]) ||= []).push([mat, piece(mat, mode, g), g]); return; } }
+    if (!UNPAINTED.has(mat)) { const sheet = sheetOf(part); if (globalThis.UVLOG) globalThis.UVLOG.push({ sheet, label, ...piece(mat, mode, g) }); if (painted[sheet]) { (((coats[sheet] ||= {})[label]) ||= []).push([mat, piece(mat, mode, g), g, part]); return; } }
     ((bins[part] ||= {})[mat] ||= []).push(g);
   };
   const tris = (part, mat, a) => { if (!a.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(a, 3)); put(part, mat, g); };
@@ -178,13 +178,14 @@ export function buildShip({ cards = {}, painted = {} } = {}) {
   }
   const plank = (j, y) => Math.floor((y - 1) / .75) % 2 ? 'hullB' : 'hullA';
   skin('Hull', plank, { x0: 'S', x1: 'B', y0: 1, y1: 7, wins: [...dinWin, ...portWin] });
-  as('Portholes'); for (const { x, y, r } of portWin) for (const s of [1, -1]) { // round off each square opening, then ring, pane and glazing bar
+  for (const { x, y, r } of portWin) for (const s of [1, -1]) { as('Ship side', 'view'); // round off each square opening, then ring, pane and glazing bar
     const N = 16, at = (i, sq, o = 0) => { const a = (i + .5) / N * 6.2832, c = Math.cos(a), d = Math.sin(a), k = sq ? r / Math.max(Math.abs(c), Math.abs(d)) : r; return side(x + c * k, y + d * k, s, o); };
     for (let i = 0; i < N; i++) { quads('Hull', plank(0, y + r * Math.sin((i + 1) / N * 6.2832)), [[at(i, 0), at(i + 1, 0), at(i + 1, 1), at(i, 1)]]); if ((i + .5) / N % .25 < .24) continue; }
     for (const q of [1, -1]) for (const v of [1, -1]) tris('Hull', plank(0, y + v * r * .9), [side(x + q * r, y + v * r, s), side(x + q * r, y + v * r * .669, s), side(x + q * r * .669, y + v * r, s)].flatMap(p => p.toArray()));
-    path('Hull', 'gold', Array.from({ length: N + 1 }, (_, i) => at(i, 0, .02)), .1, 5); const pane = []; for (let i = 0; i < N; i++) pane.push([side(x, y, s), at(i, 0), at(i + 1, 0)]); tris('Hull', 'glass', pane.flat().flatMap(p => p.toArray())); beam('Hull', 'gold', side(x, y - r, s), side(x, y + r, s), .035, 4); beam('Hull', 'gold', side(x - r, y, s), side(x + r, y, s), .035, 4);
+    as('Porthole frames'); path('Hull', 'gold', Array.from({ length: N + 1 }, (_, i) => at(i, 0, .02)), .1, 5); const pane = []; for (let i = 0; i < N; i++) pane.push([side(x, y, s), at(i, 0), at(i + 1, 0)]); tris('Hull', 'glass', pane.flat().flatMap(p => p.toArray())); beam('Hull', 'gold', side(x, y - r, s), side(x, y + r, s), .035, 4); beam('Hull', 'gold', side(x - r, y, s), side(x + r, y, s), .035, 4);
     tris('PortGlow', 'port', pane.flat().map((p, i) => side(p.x, p.y, s, .03)).flatMap(p => p.toArray())); // lamplight, only shown from outside
   }
+  as('Ship side', 'view');
   const waistTop = x => 8.2 + Math.max(0, (-14 - x) / 6) ** 2 * .9 + Math.max(0, (x - 23) / 6) ** 2 * 1.2;
   const GATE = 1.05; skin('Hull', () => 'castleA', { x0: -20, x1: 29, y0: 7, y1: waistTop, wins: [{ x0: -GATE, x1: GATE, y0: -1, y1: 9 }] });
   const focTop = x => 11.1 + Math.max(0, (x - 29) / 16) ** 2 * 1.5;
@@ -565,7 +566,7 @@ export function buildShip({ cards = {}, painted = {} } = {}) {
     if (GLOW[n]) { m.color.set(GLOW[n]); m.emissive.set(GLOW[n]); return m; }
     if (!PAINT[n]) throw new Error('No paint called ' + n); m.color.set(PAINT[n]); return m; })();
   // painted objects: one mesh each, wearing their box of the sheet. Anything the sheet has no box for keeps its flat colours
-  const worn = {}; for (const part in coats) for (const l in coats[part]) { const sheet = sheetOf(part), m = dress(sheet, l, coats[part][l].map(c => c[1]), mats['paint ' + sheet] ||= new THREE.MeshStandardMaterial({ name: 'paint', map: painted[sheet], roughness: .9, side: THREE.DoubleSide })); if (m) { m.userData.sheet = sheet; (worn[part] ||= []).push(m); bins[part] ||= {}; } else for (const [mat, , g] of coats[part][l]) ((bins[part] ||= {})[mat] ||= []).push(g); }
+  const worn = {}; for (const sheet in coats) for (const l in coats[sheet]) { const all = coats[sheet][l], paint = mats['paint ' + sheet] ||= new THREE.MeshStandardMaterial({ name: 'paint', map: painted[sheet], roughness: .9, side: THREE.DoubleSide }), made = dress(sheet, l, all.map(c => c[1]), paint, all.map(c => c[3])); if (made) for (const part in made) { made[part].userData.sheet = sheet; (worn[part] ||= []).push(made[part]); bins[part] ||= {}; } else for (const [mat, , g, part] of all) ((bins[part] ||= {})[mat] ||= []).push(g); }
   const ship = new THREE.Group(); ship.name = 'The_Sunset';
   for (const part in bins) { const g = new THREE.Group(); g.name = part; for (const m in bins[part]) { const mesh = new THREE.Mesh(mergeVertices(mergeGeometries(bins[part][m]), 1e-4), mat(m)); mesh.name = `${part}_${m}`; g.add(mesh); } for (const m of worn[part] || []) g.add(m); ship.add(g); }
   const SP = 'masts-and-sails', sailPiece = g => { const q = g.toNonIndexed(), c = q.attributes.color, p = piece('sail', 'net', q); if (c) p.tint = Float32Array.from(c.array); return p; };
