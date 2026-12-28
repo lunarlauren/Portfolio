@@ -2,7 +2,7 @@
    MIX says how loud each layer is in each room (0 to 1). To add your own music, see MUSIC in overworld.js. */
 {
 const MIX = {
-  open: { sea: .8, wind: .35 }, deck: { sea: .75, wind: .45 }, library: { hull: .7, sea: .1 }, dining: { hull: .6, crowd: .3 }, kitchen: { hull: .5, sizzle: .35, fire: .25 }, hall: { hull: .9 }, crew: { hull: .8, sea: .08 },
+  open: { sea: .8, wind: .35 }, deck: { sea: .75, wind: .45 }, library: { hull: .7, sea: .1 }, lobby: { hull: .5, sea: .15, crowd: .15 }, dining: { hull: .6, crowd: .3 }, kitchen: { hull: .5, sizzle: .35, fire: .25 }, hall: { hull: .9 }, crew: { hull: .8, sea: .08 },
   apollo: { hull: .5, bubbles: .7, sea: .08 }, charlotte: { hull: .5, sea: .16, wind: .1 }, port: { sea: .4, crowd: .75 }, island: { sea: .55, wind: .2, fire: .5 }, lab: { hum: .6, bubbles: .3 }, home: { wind: .12 }, dream: { chord: .5, wind: .25 }, storm: { rain: .6, wind: .7, sea: .7, rumble: .7 }
 };
 const KEY = 'seafoam-sound'; let on = true; try { on = localStorage.getItem(KEY) !== 'off'; } catch {}

@@ -58,7 +58,7 @@ try {
   const lamps = Array.from({ length: 5 }, () => { const l = new THREE.PointLight('#ffe2cc', 0, 26, 1.5); scene.add(l); return l; });
 
   let ship, places, school = [], sails = [], groups = {}, room = null, R = null, clock = 0, last = performance.now(), slow = 0, frames = 0;
-  const OUTSIDE = ['Hull', 'Decks', 'Deckhouse', 'Masts', 'Rigging', 'ControlRopes', 'Sails', 'Figurehead', 'Lifeboats'], WINDOW = ['Hull', 'Decks', 'Masts', 'Rigging'];
+  const OUTSIDE = ['Hull', 'Decks', 'Deckhouse', 'Masts', 'Rigging', 'ControlRopes', 'Sails', 'Figurehead', 'Lifeboats', 'PortGlow'], WINDOW = ['Hull', 'Decks', 'Masts', 'Rigging'];
 
   async function build() {
     await new Promise(r => setTimeout(r, 30));
@@ -76,7 +76,7 @@ try {
 
   // Show one room and light it
   function enter(name) {
-    if (room === name) return; room = name; R = O.ROOMS[name]; const on = new Set(R.show.flatMap(s => s === 'outside' ? OUTSIDE : s === 'window' ? WINDOW : s === 'port' ? ['Hull'] : [s])); for (const n in groups) groups[n].visible = on.has(n);
+    if (room === name) return; room = name; R = O.ROOMS[name]; const on = new Set(R.show.flatMap(s => s === 'outside' ? OUTSIDE : s === 'window' ? WINDOW : [s])); for (const n in groups) groups[n].visible = on.has(n);
     lamps.forEach((l, i) => { const p = R.lamps[i]; l.intensity = p ? R.power || 24 : 0; l.userData.base = l.intensity; if (p) { l.position.set(p[0], p[1], p[2]); l.color.set(p[3] || '#ffe2cc'); } });
     sea.visible = !R.storm && !R.indoor; swell.visible = rain.visible = !!R.storm; U.storm.value = R.storm ? 1 : 0; U.isle.value = name === 'island' ? 1 : 0; canvas.style.filter = R.grey ? 'grayscale(1) brightness(1.5) contrast(1.08)' : '';
     const c = R.sun || (R.indoor ? [R.lamps[0]?.[0] || 640, 0, 0] : [4, 12, 0]); sun.position.set(c[0] + 31, c[1] + 50, c[2] + 70 * (name === 'port' || name === 'island' ? -1 : 1)); sun.target.position.set(...c); sun.target.updateMatrixWorld(); sun.intensity = R.indoor ? .8 : R.storm ? .7 : 2.3; renderer.shadowMap.needsUpdate = true;
@@ -110,15 +110,15 @@ try {
   const ground = (r, x, z, y, step = .36) => { let best = null; for (const f of r.floor) { if (x < f.x[0] || x > f.x[1] || z < f.z[0] || z > f.z[1]) continue; const h = f.y2 == null ? f.y : lerp(f.y, f.y2, (x - f.x[0]) / (f.x[1] - f.x[0])); if (h - y > step || y - h > Math.max(step, .8)) continue; if (f.hull && Math.abs(z) > halfW(x, f.y + .5) - f.hull) continue; if (f.round && ((x - f.round[0]) / f.round[2]) ** 2 + ((z - f.round[1]) / f.round[3]) ** 2 > 1) continue; if (best === null || h > best) best = h; } return best; };
   const solid = (r, x, z, y, pad = .22) => r.solid.some(s => x > s[0] - pad && x < s[1] + pad && z > s[2] - pad && z < s[3] + pad && (s[4] == null || (y + 1 > s[4] && y + .1 < s[5])));
   const people = (x, z) => figures.some(f => f.g.visible && !f.path && Math.abs(f.g.position.y - me.y) < 1.6 && Math.hypot(f.g.position.x - x, f.g.position.z - z) < .42);
-  W.free = (n, x, y, z) => { const r = O.ROOMS[n], h = ground(r, x, z, y); return h !== null && !solid(r, x, z, h) ? h : null; };
+  W.free = (n, x, y, z, step) => { const r = O.ROOMS[n], h = ground(r, x, z, y, step); return h !== null && !solid(r, x, z, h) ? h : null; };
   // the glowing trail on the floor: every walkable spot in the room knows its next step towards the goal
   const DOTS = 9, STEP = .4, crumbs = new THREE.InstancedMesh(new THREE.CircleGeometry(.11, 4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#3ff7e1', transparent: true, opacity: .85, depthWrite: false }), DOTS); crumbs.frustumCulled = false; crumbs.visible = false; scene.add(crumbs);
   let field = null, fieldFor = '', crumbM = new THREE.Matrix4();
   const cell = (x, y, z) => Math.round(x / STEP) + ',' + Math.round(z / STEP) + ',' + Math.round(y / 1.5), near = (x, y, z) => { let best = null, bd = 9; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let l = -1; l <= 1; l++) { const c = field.get(cell(x + i * STEP, y + l * 1.5, z + j * STEP)); if (!c || Math.abs(c.p[1] - y) > .8) continue; const d = Math.hypot(c.p[0] - x, c.p[2] - z); if (d < bd) { bd = d; best = c; } } return best; };
-  function chart(p) { field = new Map(); const q = [], put = (x, y, z, next) => { const h = W.free(room, x, y, z); if (h === null) return; const k = cell(x, h, z); if (field.has(k)) return; const c = { p: [x, h, z], next }; field.set(k, c); q.push(c); }; const ix = Math.round(p[0] / STEP), iz = Math.round(p[2] / STEP);
+  function chart(p) { field = new Map(); const q = [], put = (x, y, z, next) => { const h = W.free(room, x, y, z, .6); if (h === null) return; const k = cell(x, h, z); if (field.has(k)) return; const c = { p: [x, h, z], next }; field.set(k, c); q.push(c); }; const ix = Math.round(p[0] / STEP), iz = Math.round(p[2] / STEP);
     for (let r = 0; r <= 4 && !q.length; r++) for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) put((ix + i) * STEP, p[1], (iz + j) * STEP, null);
     for (let n = 0; n < q.length; n++) { const c = q[n]; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) put(c.p[0] + a * STEP, c.p[1], c.p[2] + b * STEP, c); } }
-  const clear = (a, b) => { const d = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.ceil(d / .25); let y = a[1]; for (let i = 1; i <= n; i++) { y = W.free(room, lerp(a[0], b[0], i / n), y, lerp(a[2], b[2], i / n)); if (y === null) return false; } return true; };
+  const clear = (a, b) => { const d = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.ceil(d / .25); let y = a[1]; for (let i = 1; i <= n; i++) { y = W.free(room, lerp(a[0], b[0], i / n), y, lerp(a[2], b[2], i / n), .6); if (y === null) return false; } return true; };
   function trail(p) { crumbs.visible = false; if (!p) return; const id = room + p.join(); if (id !== fieldFor) { fieldFor = id; chart(p); } let c = near(me.x, me.y, me.z); if (!c) return; const line = [[me.x, me.y, me.z]]; for (let n = 0; c && n < 60; n++, c = c.next) line.push(c.p); W.trail = line; if (line.length < 5) return;
     // straighten the grid steps, then lay the dots
     const way = [line[0]]; for (let i = 0; i < line.length - 1;) { let j = Math.min(line.length - 1, i + 14); while (j > i + 1 && !clear(line[i], line[j])) j--; way.push(line[j]); i = j; }
@@ -129,7 +129,7 @@ try {
   function cast() { if (W.mode !== 'roam') return; figures = figures.filter(f => f.name === 'crew' || (scene.remove(f.g), false)); figures.forEach(f => f.g.visible = true); const waiting = new Set(goals.map(g => g.who).filter(Boolean));
     for (const g of goals) if (g.room === room && g.who) add(g.who, g.stand || g.at, g.face, { talks: true });
     for (const n in O.CREW) { const c = O.CREW[n], w = c.when.find(w => ep >= w[0] && ep <= w[1]); if (!w || w[2] !== room || waiting.has(n) || (c.after && !seen(c.after))) continue; const says = c.says.filter(s => seen(s[0])); add(n, w[3], w[4], { talks: true, says }); }
-    targets = [...goals.filter(g => g.room === room).map(g => ({ kind: 'goal', goal: g, p: g.at, r: 1.5, label: g.label || (g.who ? 'Talk to ' + g.who : 'Continue') })), ...figures.filter(f => f.says?.length).map(f => ({ kind: 'talk', who: f.name, says: f.says, p: f.home, r: 1.9, label: 'Talk to ' + f.name })), ...O.SPOTS.filter(s => s.room === room && ep >= s.from).map(s => ({ kind: 'spot', spot: s, p: s.at, r: 1.3, label: s.label })), ...O.DOORS.filter(d => d[0] === room).map(d => ({ kind: 'door', door: d, p: d[1], r: 1.15, label: O.ROOMS[d[2]].name }))]; hooks.changed?.(); }
+    targets = [...goals.filter(g => g.room === room).map(g => ({ kind: 'goal', goal: g, p: g.at, r: 1.5, label: g.label || (g.who ? 'Talk to ' + g.who : 'Continue') })), ...figures.filter(f => f.says?.length).map(f => ({ kind: 'talk', who: f.name, says: f.says, p: f.home, r: 1.9, label: 'Talk to ' + f.name })), ...O.SPOTS.filter(s => s.room === room && ep >= s.from).map(s => ({ kind: 'spot', spot: s, p: s.at, r: 1.3, label: s.label })), ...O.DOORS.filter(d => d[0] === room && d[5] !== 'walk').map(d => ({ kind: 'door', door: d, p: d[1], r: 1.15, label: O.ROOMS[d[2]].name }))]; hooks.changed?.(); }
   function place(r, at, yaw) { enter(r); const h = ground(R, at[0], at[2], at[1], 1.2); me = { x: at[0], y: h ?? at[1], z: at[2], yaw, v: 0 }; look.yaw = yaw; look.pitch = -.16; dist = R.dist || 4; if (!avatar) { avatar = person('Alex', mats); scene.add(avatar); } avatar.visible = true; cast(); follow(1); hooks.room?.(r); }
   // Start exploring. goals: where the story continues. hooks: what the page does when something is used.
   W.roam = o => { if (!W.ok) return false; W.mode = 'roam'; hooks = o; goals = o.goals; ep = o.ep; seen = o.seen; keys.clear(); stick.x = stick.y = 0; serpent(o.serpent && [10, -1.5, -30, 3.4]); const area = O.ROOMS[goals[0].room].area, s = o.at && O.ROOMS[o.at.room]?.area === area && W.free(o.at.room, o.at.x, o.at.y, o.at.z) !== null ? [o.at.room, [o.at.x, o.at.y, o.at.z], o.at.yaw] : o.start; vista = null; room = null; place(s[0], s[1], s[2]); size(); return true; };
@@ -149,6 +149,10 @@ try {
     let f = (keys.has('f') ? 1 : 0) - (keys.has('b') ? 1 : 0) - stick.y, s = (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0) + stick.x; if (busy) f = s = 0; const m = Math.min(1, Math.hypot(f, s)), run = keys.has('run') || (Math.hypot(stick.x, stick.y) > .86), top = m < .12 ? 0 : m * (run ? 5.6 : 3) * (R.dist < 3 ? .72 : 1); me.v = lerp(me.v, top, Math.min(1, dt * 9));
     if (top) { const a = look.yaw + Math.atan2(-s, f); me.yaw += turn(a - me.yaw) * Math.min(1, dt * 11); const dx = Math.sin(a) * me.v * dt, dz = Math.cos(a) * me.v * dt; me.gait = (me.gait || 0) + me.v * dt; if (me.gait > (run ? 1.15 : .78)) { me.gait = 0; window.Sound?.step(R.area); } const go = (x, z) => { const h = ground(R, x, z, me.y); if (h === null || (solid(R, x, z, h) && !solid(R, me.x, me.z, me.y)) || (people(x, z) && !people(me.x, me.z))) return false; me.x = x; me.z = z; me.y = h; return true; }; if (!go(me.x + dx, me.z + dz)) { const a = go(me.x + dx, me.z), b = go(me.x, me.z + dz); if (!a && !b) me.v *= .5; } if (Math.abs(s) > .3 && m) look.yaw += turn(me.yaw - look.yaw) * dt * .55 * (keys.has('look') ? 0 : 1); }
     avatar.position.x = me.x; avatar.position.z = me.z; avatar.position.y = lerp(avatar.position.y, me.y, Math.min(1, dt * 14)); if (Math.abs(avatar.position.y - me.y) > 1.2) avatar.position.y = me.y; avatar.rotation.y = me.yaw; avatar.userData.pose(dt, top ? me.v : 0, clock);
+    // on a staircase the next room takes over mid-step, with no fade
+    const s2 = O.DOORS.find(d => d[5] === 'walk' && d[0] === room && Math.abs(me.x - d[1][0]) < .35 && Math.abs(me.z - d[1][2]) < 1.4 && Math.abs(me.y - d[1][1]) < .9); if (s2) { enter(s2[2]); cast(); size(); hooks.room?.(s2[2]); follow(Math.min(1, dt * 4)); return; }
+    // a marker with nobody at it starts its scene when Alex walks in
+    const on = goals.find(g => g.room === room && !g.who && !g.label && Math.abs(me.y - g.at[1]) < 1.4 && Math.hypot(me.x - g.at[0], me.z - g.at[2]) < 1); if (!on) me.armed = true; else if (me.armed && !busy) { me.armed = false; keys.clear(); stick.x = stick.y = 0; fade(() => hooks.goal(on)); return; }
     // nearest thing to use
     let best = null, bd = 9; for (const t of targets) { if (Math.abs(t.p[1] - me.y) > 1.4) continue; const d = Math.hypot(t.p[0] - me.x, t.p[2] - me.z); if (d < t.r && d - (t.kind === 'goal' ? 9 : 0) < bd) { bd = d - (t.kind === 'goal' ? 9 : 0); best = t; } } if (best !== focus) { focus = best; hooks.focus?.(best); }
     // the marker stands on the goal, or on the door that leads there
@@ -157,13 +161,15 @@ try {
   }
   const ray = (o, d, b, max) => { let lo = 0, hi = max; for (const k of ['x', 'y', 'z']) { const i = 'xyz'.indexOf(k), inv = 1 / (d[k] || 1e-9), a = (b[0][i] - .25 - o[k]) * inv, c = (b[1][i] + .25 - o[k]) * inv; lo = Math.max(lo, Math.min(a, c)); hi = Math.min(hi, Math.max(a, c)); } return hi >= lo && lo > .02 ? lo : max; };
   const head = V(0, 0, 0), dir = V(0, 0, 0);
-  let lift = 0;
+  let lift = 0, over = 0;
   function follow(k) { const inside = !!R.box; head.set(me.x, avatar.position.y + (inside ? 1.5 : 1.6), me.z); dir.set(-Math.sin(look.yaw) * Math.cos(look.pitch), -Math.sin(look.pitch) + .02, -Math.cos(look.yaw) * Math.cos(look.pitch)).normalize(); let d = R.dist * (camera.aspect < 1 && !inside ? 1.12 : 1);
     if (R.box) { const b = R.box; for (const [i, a, lo, hi] of [['x', head.x, b[0], b[1]], ['y', head.y, b[2], b[3]], ['z', head.z, b[4], b[5]]]) { if (dir[i] > .001) d = Math.min(d, Math.max(.7, (hi - a) / dir[i])); if (dir[i] < -.001) d = Math.min(d, Math.max(.7, (lo - a) / dir[i])); } } for (const b of R.block || []) d = Math.min(d, ray(head, dir, b, d)); const low = me.y + .35; if (dir.y < 0 && head.y + dir.y * d < low) d = Math.min(d, Math.max(.9, (low - head.y) / dir.y));
     // on deck, stay inside the railings and look down from a little higher instead of drifting out over the sea
     const d0 = d; if (R.area === 'ship' && !inside) while (d > 1.4 && Math.abs(head.z + dir.z * d) > halfW(head.x + dir.x * d, me.y + .5) - .3) d -= .12;
     lift = lerp(lift, Math.min(1.2, (d0 - d) * .5), k === 1 ? 1 : Math.min(1, k * .6));
-    dist = d < dist ? lerp(dist, d, Math.min(1, k * 2.2)) : lerp(dist, d, k * .35); if (k === 1) dist = d; camera.position.copy(head).addScaledVector(dir, Math.max(.75, dist)); camera.position.y += lift; camera.lookAt(head.x, head.y + .12, head.z); avatar.visible = dist > .85 && !chatting; if (mark?.visible && camera.position.distanceTo(mark.position) < 2.9) mark.visible = false; }
+    dist = d < dist ? lerp(dist, d, Math.min(1, k * 2.2)) : lerp(dist, d, k * .35); if (k === 1) dist = d; camera.position.copy(head).addScaledVector(dir, Math.max(.75, dist)); camera.position.y += lift; { // coming down a staircase: look over the edge of the floor above, not through it
+      const c = camera.position; let up = 0; for (const f of R.floor) if (c.x > f.x[0] && c.x < f.x[1] && c.z > f.z[0] - .3 && c.z < f.z[1] + .3) { const h = f.y2 == null ? f.y : lerp(f.y, f.y2, (c.x - f.x[0]) / (f.x[1] - f.x[0])); if (h > me.y + .4 && h < head.y + 2.5) up = Math.max(up, h + (f.y2 == null ? 1.5 : 1) - c.y); } if (R.box) up = Math.min(up, R.box[3] - c.y); over = lerp(over, Math.max(0, up), k === 1 ? 1 : Math.min(1, k * .8)); c.y += over; }
+    camera.lookAt(head.x, head.y + .12, head.z); avatar.visible = dist > .85 && !chatting; if (mark?.visible && camera.position.distanceTo(mark.position) < 2.9) mark.visible = false; }
 
   /* ---------- every frame ---------- */
   function size() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; const tall = w < h; camera.fov = W.mode === 'roam' && !vista ? (R?.box ? (tall ? 74 : 62) : tall ? 66 : 56) : W.mode === 'title' ? (tall ? 62 : 44) : tall ? 72 : 52; camera.updateProjectionMatrix(); }
