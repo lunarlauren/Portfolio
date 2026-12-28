@@ -52,12 +52,12 @@ try {
   const motes = (() => { const n = 90, p = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) p[i] = Math.random(); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); const m = new THREE.Points(g, new THREE.PointsMaterial({ color: '#ffe9b8', size: .035, transparent: true, opacity: .75, depthWrite: false })); m.frustumCulled = false; m.userData.seed = p; scene.add(m); return m; })();
 
   /* ---------- flat anime shading ---------- */
-  const ramp = new THREE.DataTexture(new Uint8Array([120, 185, 255]), 3, 1, THREE.RedFormat); ramp.needsUpdate = true;
+  const ramp = new THREE.DataTexture(new Uint8Array([72, 158, 255]), 3, 1, THREE.RedFormat); ramp.needsUpdate = true;
   const mats = { flat: new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: ramp, side: 2 }), glow: new THREE.MeshBasicMaterial({ vertexColors: true, side: 2 }), glass: new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .3, depthWrite: false }),
     ink: new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'void main(){vec4 p=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);p.xyz+=n*(.0045+.0011*min(12.,-p.z));gl_Position=projectionMatrix*p;}', fragmentShader: 'void main(){gl_FragColor=vec4(.045,.03,.1,1.);}' }) };
   const air = new THREE.HemisphereLight('#c9bcff', '#6a4a9a', 1.9); scene.add(air); // softer and bluer out of doors, see enter()
   const sun = new THREE.DirectionalLight('#a9c2ff', 1.25); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 55, bottom: -45, near: 1, far: 220 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .12; sun.shadow.bias = -.0016; scene.add(sun, sun.target);
-  const lamps = Array.from({ length: 5 }, () => { const l = new THREE.PointLight('#ffe2cc', 0, 26, 1.5); scene.add(l); return l; });
+  const lamps = Array.from({ length: 6 }, () => { const l = new THREE.PointLight('#ffe2cc', 0, 26, 1.5); scene.add(l); return l; });
 
   let ship, places, school = [], sails = [], groups = {}, room = null, R = null, clock = 0, last = performance.now(), slow = 0, frames = 0;
   const OUTSIDE = ['Hull', 'Decks', 'Deckhouse', 'Masts', 'Rigging', 'ControlRopes', 'Sails', 'Figurehead', 'Lifeboats', 'PortGlow', 'Gate'], WINDOW = ['Hull', 'Decks', 'Masts', 'Rigging'];
@@ -69,7 +69,7 @@ try {
     ship.traverse(o => { if (!o.isMesh) return; const part = o.parent.name, s = o.material, k = s.name + (s.map ? o.name : ''); toon[k] ||= new THREE.MeshToonMaterial({ color: s.color, gradientMap: ramp, emissive: s.emissive, emissiveIntensity: s.emissive.getHex() ? .75 : 1, vertexColors: s.vertexColors, side: 2, map: s.map, alphaTest: s.alphaTest, transparent: s.transparent, opacity: s.opacity, depthWrite: s.depthWrite });
       // two colours on the same flat surface would flicker: each colour gets its own place in the pile, floors and walls at the bottom
       if (toon[k].polygonOffsetUnits === 0) { toon[k].polygonOffset = true; toon[k].polygonOffsetUnits = (Object.keys(toon).length % 11) * 2 + (/floor|deck|wall|cabin|dark$|^wood|shelf|trim/i.test(s.name) ? 24 : 1); }
-      if (s.map) { toon[k].emissive.set('#ffffff'); toon[k].emissiveMap = s.map; toon[k].emissiveIntensity = .35; } if (s.name === 'fish') toon[k].emissive.set('#3a3a4a'); if (s.name === 'glass') toon[k].opacity = .1; if (s.name === 'sail') toon[k].emissive.set('#5a2040');
+      if (s.map) { toon[k].emissive.set('#ffffff'); toon[k].emissiveMap = s.map; toon[k].emissiveIntensity = .35; } if (s.name === 'fish') toon[k].emissive.set('#3a3a4a'); if (s.name === 'glass') toon[k].opacity = .1; if (s.name === 'tankWater') { toon[k].emissive.set('#1f8fff'); toon[k].emissiveIntensity = 1; toon[k].opacity = .16; } if (s.name === 'sail') toon[k].emissive.set('#5a2040');
       o.userData.mat = s.name; o.material = toon[k]; const clear = ['glass', 'tankWater', 'fish'].includes(s.name); o.castShadow = !clear && s.name !== 'rope' && part !== 'ControlRopes'; o.receiveShadow = !clear && !['Lifeboats', 'Deckhouse'].includes(part); });
     // sails breathe with the wind
     toon.sail.emissive.set('#2a1440'); toon.sail.onBeforeCompile = s => { s.uniforms.t = U.t; s.vertexShader = 'uniform float t;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.x+=sin(t*1.3+position.z*.35+position.y*.4)*.16;transformed.z+=sin(t*1.1+position.y*.5+position.x*.2)*.07;'); };
@@ -78,12 +78,21 @@ try {
     mark = marker(); W.ok = true; document.body.dataset.world = 'on'; done(true); window.dispatchEvent(new Event('worldchange')); requestAnimationFrame(loop);
   }
 
+  // Light falling in: a glowing pane, a beam, and the patch where it lands. Listed per room as beams in overworld.js.
+  const beamMat = new THREE.ShaderMaterial({ uniforms: { t: U.t }, transparent: true, depthWrite: false, side: 2, blending: THREE.AdditiveBlending, vertexShader: 'attribute vec4 tint;varying vec4 c;varying vec3 w;void main(){c=tint;w=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `uniform float t;varying vec4 c;varying vec3 w;void main(){float r=c.a<0.?.72+.28*sin(w.x*5.+t*1.3+sin(w.z*4.-t)*1.5)*sin(w.z*4.6-t*1.1+w.y*3.):1.;gl_FragColor=vec4(c.rgb*abs(c.a)*r,1.);
+    #include <colorspace_fragment>
+    }` }), beamed = {}; let beamNow = null;
+  function shafts(name) { if (beamNow) beamNow.visible = false; const list = O.ROOMS[name].beams; if (!list) { beamNow = null; return; } if (!beamed[name]) { const P = [], C = [], floorY = O.ROOMS[name].floor[0].y + .06, tri = (q, col, al) => { for (const k of [0, 1, 2, 0, 2, 3]) { P.push(q[k].x, q[k].y, q[k].z); C.push(col.r, col.g, col.b, al[k]); } };
+      for (const b of list) for (const s of b.both ? [1, -1] : [1]) { const col = new THREE.Color(b.color || '#a9c4ff'), K = (b.water ? -1.5 : 1) * (b.k ?? .4) * .17, [w, h] = b.size, side = b.both || b.hull, c = V(b.at[0], b.at[1], side ? s * (halfW(b.at[0], b.at[1]) - .42) : b.at[2] * (b.both ? s : 1)), d = V(b.into[0], b.into[1], b.into[2] * s), u = b.across === 'x' ? V(1, 0, 0) : V(0, 0, 1), box4 = (o, g, m) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => o.clone().addScaledVector(u, i * w / 2 * g).add(V(0, j * h / 2 * m, 0)));
+        const a = box4(c, 1, 1); if (b.pane !== 0) tri(a, col, Array(4).fill(K * (b.pane ?? 1) * 2.4)); for (const [g, f] of [[1, .55], [.55, .5]]) { const n = box4(c, g, g), e = box4(c.clone().add(d), g * 1.18, g * .8); for (let i = 0; i < 4; i++) { const l = (i + 1) % 4; tri([n[i], n[l], e[l], e[i]], col, [K * f, K * f, 0, 0]); } }
+        const k = (c.y - floorY) / -d.y; if (d.y < 0 && k < 3) { const m = c.clone().addScaledVector(d, k * .92).setY(floorY), f = V(d.x, 0, d.z).normalize(), r = h * .75; for (const [g, q] of [[1.1, .5], [.8, .6]]) { const v = (i, j) => m.clone().addScaledVector(u, i * w / 2 * g).addScaledVector(f, j * r * g); tri([v(-1, -1), v(1, -1), v(1, 1), v(-1, 1)], col, Array(4).fill(K * q * (b.pool ?? .6))); } } }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('tint', new THREE.Float32BufferAttribute(C, 4)); const m = new THREE.Mesh(g, beamMat); m.frustumCulled = false; m.renderOrder = 4; scene.add(m); beamed[name] = m; } beamNow = beamed[name]; beamNow.visible = true; }
   // Show one room and light it
   function enter(name) {
     if (room === name) return; room = name; R = O.ROOMS[name]; const on = new Set(R.show.flatMap(s => s === 'outside' ? OUTSIDE : s === 'window' ? WINDOW : [s])); for (const n in groups) groups[n].visible = on.has(n);
-    lamps.forEach((l, i) => { const p = R.lamps[i]; l.intensity = p ? R.power || 24 : 0; l.userData.base = l.intensity; if (p) { l.position.set(p[0], p[1], p[2]); l.color.set(p[3] || '#ffe2cc'); } });
+    lamps.forEach((l, i) => { const p = R.lamps[i]; l.intensity = p ? p[4] ?? R.power ?? 24 : 0; l.userData.base = l.intensity; if (p) { l.position.set(p[0], p[1], p[2]); l.color.set(p[3] || '#ffe2cc'); } });
     sea.visible = !R.storm && !R.indoor; swell.visible = rain.visible = !!R.storm; U.storm.value = R.storm ? 1 : 0; U.isle.value = name === 'island' ? 1 : 0; canvas.style.filter = R.grey ? 'grayscale(1) brightness(1.5) contrast(1.08)' : '';
-    const c = R.sun || (R.indoor ? [R.lamps[0]?.[0] || 640, 0, 0] : [4, 12, 0]); sun.position.set(c[0] + 31, c[1] + 50, c[2] + 70 * (name === 'port' || name === 'island' ? -1 : 1)); sun.target.position.set(...c); sun.target.updateMatrixWorld(); sun.intensity = R.indoor ? .8 : R.storm ? .7 : 1.25; const out = !R.box && !R.indoor; air.color.set(out ? '#8f9dff' : '#c9bcff'); air.groundColor.set(out ? '#352a72' : '#6a4a9a'); air.intensity = out ? 1.35 : 1.9; renderer.shadowMap.needsUpdate = true;
+    const c = R.sun || (R.indoor ? [R.lamps[0]?.[0] || 640, 0, 0] : [4, 12, 0]); sun.position.set(c[0] + 31, c[1] + 50, c[2] + 70 * (name === 'port' || name === 'island' ? -1 : 1)); sun.target.position.set(...c); sun.target.updateMatrixWorld(); sun.intensity = R.sunlight ?? (R.indoor ? .8 : R.storm ? .7 : 1.25); const A = R.air || (R.box || R.indoor ? ['#c9bcff', '#6a4a9a', 1.9] : ['#8f9dff', '#352a72', 1.35]); air.color.set(A[0]); air.groundColor.set(A[1]); air.intensity = A[2]; shafts(name); renderer.shadowMap.needsUpdate = true;
     if (name === 'port') groups.Gate.visible = false; // open for the gangway
     crowd(name); if (R.floor.length) setTimeout(() => { if (R.floor.length) grid(R); for (const d of O.DOORS) if (d[0] === room) grid(O.ROOMS[d[2]]); }, 60);
   }
@@ -105,7 +114,7 @@ try {
     // one angle for the whole scene, so the room never jumps about; it only leans towards whoever is speaking
     const c = cams[(id || '').length % cams.length], key = s.room + JSON.stringify(c); eyeTo.set(...c[0]); aimTo.set(...c[1]); const d = aimTo.clone().sub(eyeTo), across = V(-d.z, 0, d.x).normalize(); aimTo.addScaledVector(across, side * d.length() * .05); eyeTo.addScaledVector(across, side * .16);
     if (key !== shotKey) { shotKey = key; born = clock; eye.copy(eyeTo); aim.copy(aimTo); }
-    const sp = mine && own.serpent || s.serpent; serpent(sp); sun.intensity = s.dim ? .8 : R.indoor ? .8 : R.storm ? .7 : 1.25; size(); return true;
+    const sp = mine && own.serpent || s.serpent; serpent(sp); sun.intensity = s.dim ? .8 : R.sunlight ?? (R.indoor ? .8 : R.storm ? .7 : 1.25); size(); return true;
   };
   function serpent(p) { const g = groups.Serpent; g.visible = !!p; if (p) { g.position.set(p[0], p[1], p[2]); g.rotation.y = p[3]; g.scale.setScalar(1.35); g.userData.y = p[1]; } }
   W.title = () => { if (!W.ok) return false; W.mode = 'title'; crumbs.visible = false; me = null; enter('open'); if (avatar) avatar.visible = false; if (mark) mark.visible = false; serpent(); size(); return true; };
