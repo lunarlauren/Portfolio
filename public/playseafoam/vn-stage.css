@@ -231,3 +231,58 @@ body[data-view=roam]{height:100dvh;overflow:hidden;overscroll-behavior:none}
 @media(max-width:650px){.roam-map{width:112px;height:112px}.shell:has(>.screen>.vn-frame) nav button{font-size:18px}}
 @media(max-height:520px) and (orientation:landscape){.roam-talk{--h:150%;--foot:-74%}.roam-map{width:96px;height:96px}.roam-use{bottom:var(--pad-b)}}
 @media(prefers-reduced-motion:reduce){.vn-actor>*,.vn-actor{animation:none!important}}
+
+/* ---------- Portrait phones: artwork first, controls below ---------- */
+@media(max-width:759px) and (orientation:portrait){
+ body[data-view=menu] .shell{--pad-l:max(16px,env(safe-area-inset-left));--pad-r:max(16px,env(safe-area-inset-right))}
+ body[data-view=menu] .screen{
+  align-content:start;grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"title" "tagline" "art" "lead" "actions" "notice";
+  gap:10px;padding:10px 0 18px;
+ }
+ body[data-view=menu] .intro{display:contents}
+ body[data-view=menu] .title{
+  grid-area:title;position:static;inset:auto;margin:0 auto;
+  font-size:clamp(48px,17.5vw,110px);text-align:center;
+ }
+ body[data-view=menu] .tagline{grid-area:tagline;text-align:center;font-size:clamp(10px,2.8vw,15px)}
+ body[data-view=menu] .duo{
+  grid-area:art;position:relative;inset:auto;z-index:0;
+  height:clamp(230px,36svh,340px);margin:0 calc(-1 * var(--pad-r)) 0 calc(-1 * var(--pad-l));
+ }
+ body[data-view=menu] .duo-alex{height:215%;top:7%;left:25%;transform:translateX(-58%);z-index:1}
+ body[data-view=menu] .duo-yunoire{height:235%;top:1%;left:70%;transform:translateX(-46%);z-index:0}
+ body[data-view=menu] .duo::after{inset:72% 0 0;z-index:2;background:linear-gradient(transparent,var(--navy))}
+ body[data-view=menu] .lead{grid-area:lead;max-width:30ch;margin:0 auto;text-align:center;font-size:clamp(16px,4.3vw,20px);line-height:1.35}
+ body[data-view=menu] .menu{grid-area:actions;width:100%;max-width:460px;justify-self:center;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ body[data-view=menu] .menu>button{grid-column:1/-1;min-height:48px;padding:9px 12px;font-size:16px}
+ body[data-view=menu] .menu>button:nth-last-of-type(-n+2){grid-column:auto;font-size:14px;min-height:44px}
+ body[data-view=menu] .menu>.tiny{grid-column:1/-1}
+ body[data-view=menu] .notice{grid-area:notice}
+ body[data-view=menu] .notice,body[data-view=menu] .menu>.tiny,body[data-view=menu] footer{font-size:12px;line-height:1.5}
+ body[data-view=menu] .lead,body[data-view=menu] .menu,body[data-view=menu] .notice,body[data-view=menu] footer{background:var(--navy)}
+ /* Keep story artwork in its own flex region; long choices scroll independently. */
+ body[data-view=story] .vn-frame .vn-stage{
+  position:relative;inset:auto;flex:1 1 0;min-height:0;--h:165%;
+ }
+ body[data-view=story] .vn-frame .cutout .vn-sprite,
+ body[data-view=story] .vn-frame .vn-silhouette{
+  top:clamp(82px,23%,116px);bottom:auto;
+ }
+ body[data-view=story] .vn-frame .vn-actor:not(.cutout) .vn-sprite{
+  top:clamp(82px,23%,116px);bottom:0;height:calc(100% - clamp(82px,23%,116px));width:65%;
+ }
+ body[data-view=story] .vn-frame .vn-cg{top:clamp(82px,23%,116px);max-height:65%}
+ body[data-view=story] .vn-frame .vn-dialogue{
+  flex:0 0 auto;max-height:48dvh;overflow-y:auto;overscroll-behavior:contain;
+  padding:10px 12px 12px;border-radius:16px;
+ }
+ body[data-view=story] .vn-frame .vn-speaker{
+  position:relative;left:auto;top:auto;translate:none;width:fit-content;max-width:100%;
+  padding:5px 12px;margin-bottom:8px;font-size:12px;
+ }
+ body[data-view=story] .vn-frame .vn-line{font-size:17px;line-height:1.4;margin-bottom:10px}
+ body[data-view=story] .vn-frame .vn-choice{min-height:44px;padding:9px 12px;font-size:15px}
+ body[data-view=story] .vn-frame .vn-next{min-height:44px}
+ body[data-view=story] .vn-frame .one+.vn-foot{margin-top:6px;margin-bottom:0;width:auto}
+}
