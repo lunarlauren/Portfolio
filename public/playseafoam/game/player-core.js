@@ -25,7 +25,9 @@ const el=(tag,cl,txt)=>{const e=document.createElement(tag);if(cl)e.className=cl
 function btn(label,fn,cl){const b=el('button',cl,label);b.onclick=fn;return b}// A question over the page, in place of the browser's own pop-up
 function ask(text,yes,fn){const d=el('dialog','vn-log ask');d.append(el('p','',text));const row=el('div','ask-row');row.append(btn('Cancel',()=>d.close(),'quiet'),btn(yes,()=>{d.close();fn()},'primary'));d.append(row);d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal()}
 function backdrop(theme,place){if(window.World?.ok&&World.stage({place:GAME_PLACE[theme]&&!OVERWORLD.SHOTS[place]?GAME_PLACE[theme]:place,wide:true}))return;const b=el('div','backdrop');b.innerHTML=Scenery(theme,place);main.append(b)}
-function picture(src,cl,alt=''){const i=el('img',cl);i.src='art/'+src+'.webp'+(src==='alex'?'?v=lauren-redraw-1':'');i.alt=alt;return i}
+// Keep preload, menu and dialogue URLs identical so they share the image cache.
+function spriteUrl(src){const versions={alex:'lauren-redraw-1',yunoire:'neutral-v2'};return 'art/'+src+'.webp'+(versions[src]?'?v='+versions[src]:'')}
+function picture(src,cl,alt=''){const i=el('img',cl);i.decoding='async';i.src=spriteUrl(src);i.alt=alt;return i}
 let lastCast='';
 // 3D rooms: which one a story place belongs to, and what stands behind a minigame that names no place
 const roomOf=place=>{let s=OVERWORLD.SHOTS[place];if(typeof s==='string')s=OVERWORLD.SHOTS[s];return s?.room||''};

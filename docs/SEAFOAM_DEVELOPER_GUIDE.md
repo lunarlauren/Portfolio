@@ -46,7 +46,7 @@ Open `http://localhost:8000/playseafoam/`. Do not open the player directly using
 
 ## Runtime and ownership
 
-The HTML deliberately loads classic scripts in dependency order rather than converting them to ES modules in this refactor. They share a global lexical scope, including `N` (story nodes), `E` (endings), `LINES`, `state` and `vnData`. Do not use async/defer on individual classic scripts or reorder them. The independent 3D ES module exposes `window.World` and emits `worldchange`. Bootstrap starts the game only after all player scripts have loaded. The player can continue with SVG scenery if WebGL fails.
+The HTML deliberately loads classic scripts in dependency order rather than converting them to ES modules in this refactor. They share a global lexical scope, including `N` (story nodes), `E` (endings), `LINES`, `state` and `vnData`. Classic scripts use defer uniformly to preserve execution order; do not use async or reorder them. Bootstrap imports the heavy 3D module after the first player paint. The independent 3D ES module exposes `window.World` and emits `worldchange`. Bootstrap starts the game only after all player scripts have loaded. The player can continue with SVG scenery if WebGL fails.
 
 Flow: user action → go/back/doneGame → save → render → selected view. reset handles view-specific teardown, voice playback, timers and exploration. Keep rendering and persistence separate where possible; new UI should use the existing navigation helpers. Use stable scene IDs, named constants, short single-purpose functions and comments that explain why a constraint exists rather than narrating syntax.
 
@@ -81,3 +81,7 @@ The Cloudflare Worker serves static assets. URLs with a version parameter are im
 ## Refactor scope and next steps
 
 The player entrypoint and inline ending CSS have been extracted without deliberately changing gameplay, asset paths, save schema or narrative content. Shared lexical state is still present; splitting it into explicit modules and dependency injection should be a separate, tested migration. Large legacy geometry, embedded boarding art, and standalone narrative editor code are intentionally retained rather than rewritten without regression coverage. Future passes can format dense functions and break the boarding/editor implementations into smaller components after their standalone-use requirements are confirmed.
+
+## Performance budgets
+
+The world renderer caps mobile passive scenes at 30 fps, exploration at 60 fps, and the initial drawing buffer at about 850k pixels on phones (3.2M desktop), subject to device resolution. Adaptive quality may reduce the buffer further under sustained overload. Mobile shadows use 1024px maps. Resizing is conditional, static route lookups are cached, and departed NPC geometry is disposed without touching shared materials. The minimap updates at roughly 12 Hz. The title preloads the two main sprites and initializes the 3D scene after first paint. Baseline dialogue is cached within a scene; editable overrides are not cached. Treat these as engineering budgets, not measured device benchmarks.

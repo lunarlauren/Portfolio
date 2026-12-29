@@ -21,7 +21,8 @@ const expected = [
 assert.deepEqual(classic, expected, 'Classic script load order is part of the player contract');
 assert.ok(!/<script>/.test(html), 'Keep player logic out of inline HTML');
 assert.ok(html.includes('game/ending-effects.css'), 'Ending effects must be loaded');
-assert.ok(html.includes('world/world.js'), '3D world module must be loaded');
+assert.ok(read('game/bootstrap.js').includes("world/world.js?v=3"), '3D world must be loaded by bootstrap');
+assert.ok(!/<script[^>]+src="world\/world\.js/.test(html), 'Heavy world should not block the title');
 for (const name of [...classic, 'vn-stage.css', 'game/ending-effects.css', 'stage-data.json', 'world/world.js']) {
   assert.ok(existsSync(join(root, name)), 'Missing player dependency: ' + name);
 }

@@ -8,6 +8,8 @@
 <title>SEAFOAM — Interactive Story</title>
 <meta name="description" content="A choice-based story game set in the world of the animated web series Seafoam. Play Alex, a new arrival aboard the Sunset, meet the crew and discover seven endings across branching timelines.">
 <link rel="preload" href="art/oswald.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="art/alex.webp?v=lauren-redraw-1" as="image">
+<link rel="preload" href="art/yunoire.webp?v=neutral-v2" as="image">
 <link rel="stylesheet" href="vn-stage.css?v=8">
 <script type="importmap">{"imports":{"three":"./world/three.module.min.js"}}</script>
 <link rel="stylesheet" href="game/ending-effects.css?v=1">
@@ -34,36 +36,35 @@
 <footer class="tiny">An interactive adaptation by Laur3n · First playable prototype · <a href="https://watchseafoam.com/">Original animated series</a>
 </footer>
 </div>
-<script src="scenery.js?v=1">
+<script src="scenery.js?v=1" defer>
 </script>
-<script src="script-full.js?v=2">
+<script src="script-full.js?v=2" defer>
 </script>
-<script src="minigames.js?v=1">
+<script src="minigames.js?v=1" defer>
 </script>
-<script src="endings.js?v=1">
+<script src="endings.js?v=1" defer>
 </script>
-<script src="story-project.js">
+<script src="story-project.js" defer>
 </script>
-<script src="world/overworld.js?v=1">
+<script src="world/overworld.js?v=1" defer>
 </script>
 <!-- Classic scripts share the player scope; load in this order. -->
-<script src="game/story-graph.js?v=1">
+<script src="game/story-graph.js?v=1" defer>
 </script>
-<script src="game/player-core.js?v=1">
+<script src="game/player-core.js?v=2" defer>
 </script>
-<script src="game/player-menu.js?v=1">
+<script src="game/player-menu.js?v=2" defer>
 </script>
-<script src="game/player-minigames.js?v=1">
+<script src="game/player-minigames.js?v=1" defer>
 </script>
-<script src="game/player-stage.js?v=1">
+<script src="game/player-stage.js?v=2" defer>
 </script>
-<script src="game/scene-studio.js?v=1">
+<script src="game/scene-studio.js?v=1" defer>
 </script>
-<script src="game/player-explore.js?v=1">
+<script src="game/player-explore.js?v=2" defer>
 </script>
-<script src="game/bootstrap.js?v=1">
+<script src="game/bootstrap.js?v=2" defer>
 </script>
-<script type="module" src="world/world.js?v=2" onerror="window.World={failed:true};dispatchEvent(new Event('worldchange'))">
-</script>
+<!-- bootstrap.js loads the heavy 3D world after first paint. -->
 </body>
 </html>

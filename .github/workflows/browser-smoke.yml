@@ -29,6 +29,8 @@ jobs:
           node --check public/components/case-study.js
           node --check public/components/project-content.js
           node --check public/content.js
+      - name: Test SEAFOAM loading, fallback and save progression
+        run: node tests/seafoam-smoke.mjs
       - name: Test navigation in Chromium
         run: node tests/smoke.mjs
       - name: Compare mobile and desktop visual regression snapshots

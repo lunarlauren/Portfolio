@@ -12,7 +12,9 @@ const fail = e => { console.warn('3D world unavailable, using the painted backdr
 
 try {
   const canvas = $('world'), renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  let ratio = Math.min(devicePixelRatio, phone ? 1.6 : 2); renderer.setPixelRatio(ratio); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+  // Bound the drawing buffer independently of high-density phone displays.
+  let quality = 1, ratio = 0, sizedW = 0, sizedH = 0;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); fail('context lost'); window.dispatchEvent(new Event('worldchange')); });
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 1, .1, 1600);
 
@@ -54,15 +56,15 @@ try {
   const mats = { flat: new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: ramp, side: 2 }), glow: new THREE.MeshBasicMaterial({ vertexColors: true, side: 2 }), glass: new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .3, depthWrite: false }),
     ink: new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'void main(){vec4 p=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);p.xyz+=n*(.0045+.0011*min(12.,-p.z));gl_Position=projectionMatrix*p;}', fragmentShader: 'void main(){gl_FragColor=vec4(.045,.03,.1,1.);}' }) };
   scene.add(new THREE.HemisphereLight('#c9bcff', '#6a4a9a', 1.9));
-  const sun = new THREE.DirectionalLight('#ffd0c4', 2.3); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 55, bottom: -45, near: 1, far: 220 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .12; sun.shadow.bias = -.0016; scene.add(sun, sun.target);
+  const sun = new THREE.DirectionalLight('#ffd0c4', 2.3); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 55, bottom: -45, near: 1, far: 220 }); sun.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048); sun.shadow.normalBias = .12; sun.shadow.bias = -.0016; scene.add(sun, sun.target);
   const lamps = Array.from({ length: 5 }, () => { const l = new THREE.PointLight('#ffe2cc', 0, 26, 1.5); scene.add(l); return l; });
 
-  let ship, places, school = [], sails = [], groups = {}, room = null, R = null, clock = 0, last = performance.now(), slow = 0, frames = 0;
+  let ship, places, school = [], sails = [], groups = {}, room = null, R = null, clock = 0, last = 0, slow = 0, frames = 0, lastBudgetMode = '';
   const OUTSIDE = ['Hull', 'Decks', 'Deckhouse', 'Masts', 'Rigging', 'ControlRopes', 'Sails', 'Figurehead', 'Lifeboats'], WINDOW = ['Hull', 'Decks', 'Masts', 'Rigging'];
 
   async function build() {
     await new Promise(r => setTimeout(r, 30));
-    const art = new THREE.TextureLoader(), cards = Object.fromEntries(CARDS.map(n => { const t = art.load(new URL(`cards/${n}.webp`, import.meta.url)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return [n, t]; }));
+    const art = new THREE.TextureLoader(), cards = Object.fromEntries(CARDS.map(n => { const t = art.load(new URL(`cards/${n}.webp`, import.meta.url)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(phone ? 2 : 8, renderer.capabilities.getMaxAnisotropy()); return [n, t]; }));
     ship = buildShip({ cards }); const toon = {};
     ship.traverse(o => { if (!o.isMesh) return; const part = o.parent.name, s = o.material, k = s.name + (s.map ? o.name : ''); toon[k] ||= new THREE.MeshToonMaterial({ color: s.color, gradientMap: ramp, emissive: s.emissive, emissiveIntensity: s.emissive.getHex() ? .75 : 1, vertexColors: s.vertexColors, side: 2, map: s.map, alphaTest: s.alphaTest, transparent: s.transparent, opacity: s.opacity, depthWrite: s.depthWrite });
       if (s.map) { toon[k].emissive.set('#ffffff'); toon[k].emissiveMap = s.map; toon[k].emissiveIntensity = .35; } if (s.name === 'fish') toon[k].emissive.set('#3a3a4a'); if (s.name === 'sail') toon[k].emissive.set('#5a2040');
@@ -86,14 +88,22 @@ try {
   /* ---------- people ---------- */
   let figures = [], hidden = new Set();
   const seat = (g, p) => { g.position.set(p[0], p[1], p[2]); return g; };
-  function clearPeople() { for (const f of figures) scene.remove(f.g); figures = []; }
+  // Character meshes own their geometry; outline meshes share it. Shared materials
+  // belong to the world and must never be disposed during a room change.
+  function removePerson(f) {
+    scene.remove(f.g);
+    const geometries = new Set();
+    f.g.traverse(o => { if (o.geometry) geometries.add(o.geometry); });
+    for (const geometry of geometries) geometry.dispose();
+  }
+  function clearPeople() { for (const f of figures) removePerson(f); figures = []; }
   function add(name, at, face, extra = {}) { const g = seat(person(name, mats, extra.seed || 0), at); g.rotation.y = face || 0; scene.add(g); const f = { name, g, home: at, face: face || 0, ...extra }; figures.push(f); return f; }
   function crowd(name) { clearPeople(); (O.CROWD[name] || []).forEach((c, i) => { if (c.skip) return; const at = c.path ? c.path[0] : c.at, f = add('crew', at, c.face, { path: c.path, leg: 1, wait: 1 + i, sit: c.sit, seed: i + name.length * 3 }); if (c.sit) f.g.position.y += c.sit - .82 * f.g.scale.y; }); if (W.mode === 'roam') cast(); }
   function movePeople(dt) { for (const f of figures) { if (f.path && !(f.wait > 0)) { const t = f.path[f.leg], dx = t[0] - f.g.position.x, dz = t[2] - f.g.position.z, d = Math.hypot(dx, dz), near = me && Math.hypot(me.x - f.g.position.x, me.z - f.g.position.z) < 1; if (d < .1) { f.leg = 1 - f.leg; f.wait = 2 + Math.random() * 4; } else if (!near) { f.g.position.x += dx / d * dt * 1.15; f.g.position.z += dz / d * dt * 1.15; f.g.rotation.y += turn(Math.atan2(dx, dz) - f.g.rotation.y) * Math.min(1, dt * 6); f.g.userData.pose(dt, 1.15, clock); continue; } } else f.wait -= dt;
       if (f.talks && me) { const a = Math.atan2(me.x - f.g.position.x, me.z - f.g.position.z), close = Math.hypot(me.x - f.g.position.x, me.z - f.g.position.z) < 2.6; f.g.rotation.y += turn((close ? a : f.face) - f.g.rotation.y) * Math.min(1, dt * 5); } f.g.userData.pose(dt, 0, clock, f.sit); } }
 
   /* ---------- conversations: a camera that never quite sits still ---------- */
-  const eye = V(0, 0, 0), aim = V(0, 0, 0), eyeTo = V(0, 0, 0), aimTo = V(0, 0, 0); let shotKey = '', born = 0;
+  const eye = V(0, 0, 0), aim = V(0, 0, 0), eyeTo = V(0, 0, 0), aimTo = V(0, 0, 0), shotDirection = V(0, 0, 0); let shotKey = '', born = 0;
   const shotFor = place => { let s = O.SHOTS[place]; if (typeof s === 'string') s = O.SHOTS[s]; return s || O.SHOTS.Deck; };
   W.stage = ({ place, scene: id, beat = 0, side = 0, wide = false }) => {
     if (!W.ok) return false; W.mode = 'talk'; let s = shotFor(place), own = O.SCENE_SHOTS[id]; if (own?.shot) s = shotFor(own.shot); const mine = own && beat >= (own.after || 0) && own.cams, cams = mine || s.cams; enter(s.room); me = null; if (avatar) avatar.visible = false; if (mark) mark.visible = false; for (const f of figures) f.g.visible = f.name === 'crew';
@@ -111,9 +121,25 @@ try {
   const solid = (r, x, z, y, pad = .22) => r.solid.some(s => x > s[0] - pad && x < s[1] + pad && z > s[2] - pad && z < s[3] + pad && (s[4] == null || (y + 1 > s[4] && y + .1 < s[5])));
   const people = (x, z) => figures.some(f => f.g.visible && !f.path && Math.abs(f.g.position.y - me.y) < 1.6 && Math.hypot(f.g.position.x - x, f.g.position.z - z) < .42);
   W.free = (n, x, y, z) => { const r = O.ROOMS[n], h = ground(r, x, z, y); return h !== null && !solid(r, x, z, h) ? h : null; };
-  // which door leads towards a room
-  W.route = (from, to) => { if (from === to) return []; const q = [[from, []]], been = new Set([from]); while (q.length) { const [r, path] = q.shift(); for (const d of O.DOORS) if (d[0] === r && !been.has(d[2])) { const p = [...path, d]; if (d[2] === to) return p; been.add(d[2]); q.push([d[2], p]); } } return null; };
-  function cast() { if (W.mode !== 'roam') return; figures = figures.filter(f => f.name === 'crew' || (scene.remove(f.g), false)); figures.forEach(f => f.g.visible = true); const waiting = new Set(goals.map(g => g.who).filter(Boolean));
+  // The authored room graph is static: reuse shortest routes instead of running
+  // breadth-first search every frame while drawing the objective marker.
+  const routes = new Map();
+  W.route = (from, to) => {
+    if (from === to) return [];
+    const cacheKey = from + '|' + to;
+    if (routes.has(cacheKey)) return routes.get(cacheKey);
+    const q = [[from, []]], been = new Set([from]);
+    while (q.length) {
+      const [r, path] = q.shift();
+      for (const d of O.DOORS) if (d[0] === r && !been.has(d[2])) {
+        const p = [...path, d];
+        if (d[2] === to) { routes.set(cacheKey, p); return p; }
+        been.add(d[2]); q.push([d[2], p]);
+      }
+    }
+    routes.set(cacheKey, null); return null;
+  };
+  function cast() { if (W.mode !== 'roam') return; figures = figures.filter(f => f.name === 'crew' || (removePerson(f), false)); figures.forEach(f => f.g.visible = true); const waiting = new Set(goals.map(g => g.who).filter(Boolean));
     for (const g of goals) if (g.room === room && g.who) add(g.who, g.stand || g.at, g.face, { talks: true });
     for (const n in O.CREW) { const c = O.CREW[n]; if (c.room !== room || waiting.has(n) || ep < c.from || ep > c.to || (c.after && !seen(c.after)) || (hooks.area && hooks.area !== R.area)) continue; const says = c.says.filter(s => seen(s[0])); add(n, c.at, c.face, { talks: true, says }); }
     targets = [...goals.filter(g => g.room === room).map(g => ({ kind: 'goal', goal: g, p: g.at, r: 1.5, label: g.label || (g.who ? 'Talk to ' + g.who : 'Continue') })), ...figures.filter(f => f.says?.length).map(f => ({ kind: 'talk', who: f.name, says: f.says, p: f.home, r: 1.9, label: 'Talk to ' + f.name })), ...O.SPOTS.filter(s => s.room === room && ep >= s.from).map(s => ({ kind: 'spot', spot: s, p: s.at, r: 1.3, label: s.label })), ...O.DOORS.filter(d => d[0] === room).map(d => ({ kind: 'door', door: d, p: d[1], r: 1.15, label: O.ROOMS[d[2]].name }))]; hooks.changed?.(); }
@@ -145,22 +171,50 @@ try {
     dist = d < dist ? lerp(dist, d, Math.min(1, k * 2.2)) : lerp(dist, d, k * .35); if (k === 1) dist = d; camera.position.copy(head).addScaledVector(dir, Math.max(.75, dist)); camera.lookAt(head.x, head.y + .12, head.z); avatar.visible = dist > .85 && !chatting; if (mark?.visible && camera.position.distanceTo(mark.position) < 2.9) mark.visible = false; }
 
   /* ---------- every frame ---------- */
-  function size() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; const tall = w < h; camera.fov = W.mode === 'roam' ? (R?.box ? (tall ? 74 : 62) : tall ? 66 : 56) : W.mode === 'title' ? (tall ? 62 : 44) : tall ? 72 : 52; camera.updateProjectionMatrix(); }
+  function size() {
+    const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight), tall = w < h;
+    const budget = phone ? 850000 : 3200000;
+    const nextRatio = Math.min(devicePixelRatio || 1, phone ? 1.4 : 2, Math.sqrt(budget / (w * h))) * quality;
+    // setSize reallocates buffers. A new dialogue beat should not do that.
+    if (Math.abs(nextRatio - ratio) > .001) { ratio = nextRatio; renderer.setPixelRatio(ratio); }
+    if (w !== sizedW || h !== sizedH) { sizedW = w; sizedH = h; renderer.setSize(w, h, false); }
+    const fov = W.mode === 'roam' ? (R?.box ? (tall ? 74 : 62) : tall ? 66 : 56) : W.mode === 'title' ? (tall ? 62 : 44) : tall ? 72 : 52;
+    if (camera.aspect !== w / h || camera.fov !== fov) { camera.aspect = w / h; camera.fov = fov; camera.updateProjectionMatrix(); }
+  }
   addEventListener('resize', size);
   W.step = dt => {
     clock += dt; if (!still) U.t.value += dt; if (!room) return; const drift = still ? 0 : 1, atSea = R.area === 'ship' || R.area === 'open' ? 1 : R.area === 'storm' ? 4 : 0;
     if (W.mode === 'roam' && me) walk(dt);
     else if (W.mode === 'title') { const a = .75 + Math.sin(clock * .035) * .55 * drift, tall = camera.aspect < 1, r = tall ? 128 : 96; camera.position.set(8 + Math.cos(a) * r, 15 + Math.sin(clock * .11) * 2.2 * drift, Math.sin(a) * r); camera.lookAt(tall ? 4 : -22, tall ? 6 : 19, 0); }
-    else { const k = Math.min(1, dt * 1.6); eye.lerp(eyeTo, k); aim.lerp(aimTo, k); const T = clock, push = Math.min(1, (T - born) / 40) * .35 * drift, f = aim.clone().sub(eye).normalize(); camera.position.copy(eye).addScaledVector(f, push); camera.position.x += Math.sin(T * .31) * .09 * drift; camera.position.y += Math.sin(T * .43 + 1) * .05 * drift; camera.position.z += Math.sin(T * .27 + 2) * .09 * drift; if (R.storm) camera.position.y += Math.sin(T * 1.1) * .9 * drift; camera.lookAt(aim.x + Math.sin(T * .19) * .12 * drift, aim.y + Math.sin(T * .37) * .07 * drift, aim.z); }
+    else { const k = Math.min(1, dt * 1.6); eye.lerp(eyeTo, k); aim.lerp(aimTo, k); const T = clock, push = Math.min(1, (T - born) / 40) * .35 * drift, f = shotDirection.subVectors(aim, eye).normalize(); camera.position.copy(eye).addScaledVector(f, push); camera.position.x += Math.sin(T * .31) * .09 * drift; camera.position.y += Math.sin(T * .43 + 1) * .05 * drift; camera.position.z += Math.sin(T * .27 + 2) * .09 * drift; if (R.storm) camera.position.y += Math.sin(T * 1.1) * .9 * drift; camera.lookAt(aim.x + Math.sin(T * .19) * .12 * drift, aim.y + Math.sin(T * .37) * .07 * drift, aim.z); }
     if (atSea && drift) camera.rotateZ(Math.sin(clock * .55) * .006 * atSea * (W.mode === 'roam' ? .5 : 1)); // the ship rolls a little
     if (drift) { for (const f of school) if (f.parent.visible) swimTo(f, U.t.value); if (groups.Lab.visible) { places.orb.rotation.y = clock * .5; places.orb.rotation.x = Math.sin(clock * .3) * .3; places.orb.position.y = 2.1 + Math.sin(clock * .9) * .07; } const s = groups.Serpent; if (s.visible) { s.position.y = s.userData.y + Math.sin(clock * .8) * .5; s.rotation.z = Math.sin(clock * .5) * .035; } lamps.forEach((l, i) => l.intensity = l.userData.base * (1 + Math.sin(clock * 2.3 + i * 2) * .035 + (R.fire && !i ? Math.sin(clock * 11) * .12 + Math.sin(clock * 17) * .08 : 0))); }
     if (rain.visible) { rain.position.set(camera.position.x, camera.position.y - 12 - (clock * 26 % 12), camera.position.z); U.flash.value = still ? 0 : .34 * Math.max(0, Math.sin(Math.min(1, (clock % 11) / 1.6) * Math.PI)) ** 2; /* one slow glow of lightning every 11 seconds, never a strobe */ }
-    const mp = motes.geometry.attributes.position.array, ms = motes.userData.seed, inside = !!R.box || R.indoor, sz = inside ? 5 : 14; motes.visible = !R.storm; motes.material.color.set(R.fire ? '#ffb870' : inside ? '#ffe9b8' : '#ffd0ee'); motes.material.size = inside ? .022 : .05; for (let i = 0; i < ms.length; i += 3) { const wrap = (v, c) => c + ((v % 1 + 1) % 1 - .5) * sz * 2, u = clock * .012; mp[i] = wrap(ms[i] + u * (.6 + ms[i + 1]) - camera.position.x / sz / 2, camera.position.x); mp[i + 1] = wrap(ms[i + 1] + u * .8 - camera.position.y / sz / 2, camera.position.y); mp[i + 2] = wrap(ms[i + 2] + Math.sin(clock * .2 + ms[i] * 9) * .01 - camera.position.z / sz / 2, camera.position.z); } motes.geometry.attributes.position.needsUpdate = true;
+    const mp = motes.geometry.attributes.position.array, ms = motes.userData.seed, inside = !!R.box || R.indoor, sz = inside ? 5 : 14; motes.visible = !R.storm; if (motes.visible) { motes.material.color.set(R.fire ? '#ffb870' : inside ? '#ffe9b8' : '#ffd0ee'); motes.material.size = inside ? .022 : .05; for (let i = 0; i < ms.length; i += 3) { const wrap = (v, c) => c + ((v % 1 + 1) % 1 - .5) * sz * 2, u = clock * .012; mp[i] = wrap(ms[i] + u * (.6 + ms[i + 1]) - camera.position.x / sz / 2, camera.position.x); mp[i + 1] = wrap(ms[i + 1] + u * .8 - camera.position.y / sz / 2, camera.position.y); mp[i + 2] = wrap(ms[i + 2] + Math.sin(clock * .2 + ms[i] * 9) * .01 - camera.position.z / sz / 2, camera.position.z); } motes.geometry.attributes.position.needsUpdate = true; }
     movePeople(dt); sky.position.copy(camera.position); W.camera = camera; if (!W.blind) renderer.render(scene, camera); if (W.mode === 'roam') hooks.frame?.();
   };
   W.info = renderer.info; W.scene = scene;
-  function loop(t) { if (!W.ok) return; if (!W.manual) requestAnimationFrame(loop); const raw = t - last; last = t; if (document.hidden || W.mode === 'off') return; W.step(Math.min(.05, Math.max(0, raw) / 1000));
-    // on a slow phone, draw fewer pixels rather than fewer frames
-    if (raw < 300) { slow = slow * .95 + raw * .05; if (++frames > 90 && slow > 27 && ratio > .8) { ratio = Math.max(.8, ratio * .82); renderer.setPixelRatio(ratio); size(); frames = 0; } } }
+  // Mobile backgrounds need only 30 fps; exploration stays responsive at up
+  // to 60 fps. Measure rendered-frame intervals, not deliberately skipped RAFs.
+  function loop(t) {
+    if (!W.ok) return;
+    if (!W.manual) requestAnimationFrame(loop);
+    if (document.hidden || W.mode === 'off') { last = 0; lastBudgetMode = ''; return; }
+    const mode = W.mode === 'roam' ? 'interactive' : 'passive';
+    const interval = 1000 / (phone && mode === 'passive' ? 30 : 60);
+    if (mode !== lastBudgetMode) { lastBudgetMode = mode; last = 0; slow = 0; frames = 0; }
+    const raw = last ? t - last : interval;
+    if (last && raw < interval - 2) return;
+    last = t;
+    W.step(Math.min(.05, Math.max(0, raw) / 1000));
+    // Ignore suspended-tab gaps and reduce resolution only for sustained overload.
+    if (raw < 250) {
+      slow = frames ? slow * .92 + raw * .08 : raw;
+      if (++frames >= 75) {
+        if (slow > interval * 1.35 && quality > .6) { quality = Math.max(.6, quality * .85); size(); }
+        frames = 0;
+      }
+    }
+  }
   build().catch(e => { fail(e); window.dispatchEvent(new Event('worldchange')); });
 } catch (e) { fail(e); setTimeout(() => window.dispatchEvent(new Event('worldchange'))); }
