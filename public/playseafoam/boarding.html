@@ -132,7 +132,7 @@ button{font:800 17px/1.15 Nunito,system-ui,sans-serif;color:var(--ink);border:0;
 {
 const $=i=>document.getElementById(i), T=window.THREE, calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const rnd=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
-const HORIZON=0x2f5478;
+const HORIZON=0x19243e;
 
 // ---------- Tuning: change these to change how the game feels ----------
 const TUNE={swim:12,singSwim:8,diveSwim:10,turn:1.35,look:.0062,spotRange:25};
@@ -201,7 +201,7 @@ function paint(g,f){const p=g.attributes.position,c=new Float32Array(p.count*3),
 const W=[[.045,.028,.9,.95],[-.03,.075,1.25,.5],[.13,.06,1.7,.26],[-.12,.17,2.3,.14]], amp=calm?.45:1;
 const wave=(x,z,t=S.t)=>{let h=0;for(const w of W)h+=Math.sin(x*w[0]+z*w[1]+t*w[2])*w[3];return h*amp};
 const fl=n=>{const s=String(n);return /[.e]/.test(s)?s:s+'.'};
-const SKY=`uniform vec3 s;vec3 skyCol(vec3 n){float h=clamp(n.y,0.,1.);float d=max(dot(n,s),0.);vec3 c=mix(vec3(.20,.37,.52),vec3(.13,.24,.44),smoothstep(0.,.10,h));c=mix(c,vec3(.075,.13,.33),smoothstep(.06,.32,h));c=mix(c,vec3(.035,.055,.19),smoothstep(.28,.80,h));return c+vec3(.30,.42,.62)*pow(d,9.)*.22;}`;
+const SKY=`uniform vec3 s;vec3 skyCol(vec3 n){float h=clamp(n.y,0.,1.);float d=max(dot(n,s),0.);vec3 c=mix(vec3(.10,.15,.26),vec3(.065,.09,.19),smoothstep(0.,.10,h));c=mix(c,vec3(.035,.05,.13),smoothstep(.06,.32,h));c=mix(c,vec3(.012,.022,.075),smoothstep(.28,.80,h));return c+vec3(.21,.29,.46)*pow(d,9.)*.16;}`;
 const noiseT=(()=>{const n=256,a=new Uint8Array(n*n),d=new Uint8Array(n*n*4);let q=1234567;for(let i=0;i<n*n;i++){q=(Math.imul(q,1664525)+1013904223)>>>0;a[i]=q>>>24}for(let y=0;y<n;y++)for(let x=0;x<n;x++){const k=(y*n+x)*4,X=(x+1)%n,Y=(y+1)%n;d[k]=a[y*n+x];d[k+1]=a[y*n+X];d[k+2]=a[Y*n+x];d[k+3]=a[Y*n+X]}const t=new T.DataTexture(d,n,n,T.RGBAFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=t.minFilter=T.NearestFilter;t.needsUpdate=true;return t})();
 const NOISE=`uniform sampler2D nt;float ns(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);vec4 c=texture2D(nt,(i+.5)*.00390625);vec2 m=mix(c.xz,c.yw,f.x);return mix(m.x,m.y,f.y);}`;
 const NR=14,NS=6, U={lo:{value:0},nt:{value:noiseT},s:{value:sunDir},t:{value:0},eye:{value:new T.Vector3()},rk:{value:Array.from({length:NR},()=>new T.Vector3(9999,9999,1))},sh:{value:Array.from({length:NS},()=>new T.Vector4(9999,9999,0,1))},sc:{value:new Float32Array(NS)},rng:{value:Array.from({length:10},()=>new T.Vector4(9999,9999,9,0))}};
@@ -256,9 +256,9 @@ vec3 star(vec2 q,float cut,float big){vec2 i=floor(q);vec4 a=texture2D(nt,(i+.5)
 void main(){vec3 n=normalize(p);vec3 c=skyCol(n);
  if(n.y>-.02){vec2 q=n.xz/(1.+max(n.y,0.));float up=smoothstep(.0,.07,n.y);
   // the Milky Way: two flat steps of violet with a dark rift, thick with small stars
-  float b=dot(n,normalize(vec3(.62,.38,-.46))),w=exp(-b*b*11.),f=fb(q*5.+3.);float mw=w*(.35+f*1.15);c=mix(c,vec3(.17,.20,.50),smoothstep(.40,.50,mw)*.42*up);c=mix(c,vec3(.33,.33,.68),smoothstep(.64,.74,mw)*.42*up);c=mix(c,vec3(.06,.08,.25),smoothstep(.50,.54,fb(q*9.+11.))*smoothstep(.75,.95,w)*.45*up);
+  float b=dot(n,normalize(vec3(.62,.38,-.46))),w=exp(-b*b*11.),f=fb(q*5.+3.);float mw=w*(.35+f*1.15);c=mix(c,vec3(.09,.12,.29),smoothstep(.40,.50,mw)*.38*up);c=mix(c,vec3(.18,.19,.43),smoothstep(.64,.74,mw)*.38*up);c=mix(c,vec3(.06,.08,.25),smoothstep(.50,.54,fb(q*9.+11.))*smoothstep(.75,.95,w)*.45*up);
   c+=(star(q*46.,.64,.15)+star(q*88.+17.,.55-.35*w,.10)*.85+star(q*19.+5.,.80,.12)*1.3)*up;
-  float g=fb(n.xz/(n.y+.13)*.8+vec2(t*.004,0.)),m=smoothstep(.560,.572,g-(1.-smoothstep(.02,.12,n.y))*.4);c=mix(c,mix(vec3(.12,.17,.38),vec3(.22,.29,.52),smoothstep(.60,.612,g)),m*.62);}
+  float g=fb(n.xz/(n.y+.13)*.8+vec2(t*.004,0.)),m=smoothstep(.560,.572,g-(1.-smoothstep(.02,.12,n.y))*.4);c=mix(c,mix(vec3(.055,.08,.18),vec3(.11,.14,.29),smoothstep(.60,.612,g)),m*.62);}
  {vec3 s2=normalize(vec3(-.25,.225,-.88));float d=dot(n,s2);c+=vec3(.52,.34,.80)*smoothstep(.985,1.,d)*.32;vec2 mp=(n-s2*d).xy*40.;c=mix(c,mix(vec3(.86,.74,.98),vec3(.68,.55,.88),smoothstep(.50,.54,ns(mp*1.9+21.))),smoothstep(.9984,.9986,d));}
  // moon, with a soft ring
  float d=dot(n,s);c+=vec3(.45,.60,.85)*smoothstep(.975,1.,d)*.35;vec2 mp=(n-s*d).xy*22.;c=mix(c,mix(vec3(.97,.98,.93),vec3(.80,.86,.90),smoothstep(.52,.56,ns(mp*2.1+4.))),smoothstep(.9960,.9964,d));gl_FragColor=vec4(c,1.);}`}));sky.renderOrder=5;scene.add(sky);

@@ -330,3 +330,25 @@ body[data-view=roam]{height:100dvh;overflow:hidden;overscroll-behavior:none}
  body[data-view=story] .vn-frame .vn-next{min-height:44px}
  body[data-view=story] .vn-frame .one+.vn-foot{margin-top:6px;margin-bottom:0;width:auto}
 }
+
+/* Mobile title screen: no opaque panels behind the artwork, text or controls. */
+@media(max-width:759px){
+ body[data-view=menu] .shell,body[data-view=menu] .screen,
+ body[data-view=menu] .intro,body[data-view=menu] header,
+ body[data-view=menu] .lead,body[data-view=menu] .tagline,
+ body[data-view=menu] .notice,body[data-view=menu] footer,
+ body[data-view=menu] .menu,body[data-view=menu] .menu>.tiny{
+   background:transparent;box-shadow:none;
+ }
+ body[data-view=menu] .menu{padding:0;border:0;border-radius:0}
+ body[data-view=menu] .notice{padding:4px 2px}
+ body[data-view=menu] .lead,body[data-view=menu] .notice,
+ body[data-view=menu] footer,body[data-view=menu] .menu>.tiny{
+   text-shadow:0 1px 4px #030a1a,0 0 9px #030a1a;
+ }
+ body[data-view=menu] .menu>button:nth-last-of-type(-n+2),
+ body[data-view=menu] header nav button{
+   background:#bff9ff0b;border-color:#bff9ff65;
+   box-shadow:inset 0 1px 0 #ffffff16;border-radius:15px;
+ }
+}

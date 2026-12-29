@@ -21,9 +21,9 @@ try {
   const sky = new THREE.Mesh(new THREE.SphereGeometry(700, 32, 24), new THREE.ShaderMaterial({ uniforms: U, side: THREE.BackSide, depthWrite: false, vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: `uniform float t,storm,flash;varying vec3 d;float h(vec3 p){return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5);}
     void main(){vec3 n=normalize(d);float y=n.y;float w=.6+.4*dot(normalize(n.xz),normalize(vec2(-1.,-.35)));
-    vec3 c=mix(vec3(.36,.16,.52),vec3(.075,.07,.27),smoothstep(.0,.34,y));c=mix(c,vec3(.028,.05,.17),smoothstep(.25,.8,y));
-    c=mix(c,vec3(.93,.36,.56),w*smoothstep(.17,.0,y)*.85);c=mix(c,vec3(1.,.66,.45),w*w*smoothstep(.06,.0,y)*.9);
-    float cl=sin(n.x*7.+t*.012+sin(n.z*5.)*1.3)+sin(n.z*9.-t*.009+n.y*30.);c=mix(c,vec3(.6,.27,.62),smoothstep(1.,1.15,cl)*smoothstep(.02,.1,y)*smoothstep(.34,.12,y)*.5);
+    vec3 c=mix(vec3(.075,.045,.17),vec3(.022,.025,.095),smoothstep(.0,.34,y));c=mix(c,vec3(.006,.009,.035),smoothstep(.25,.8,y));
+    c=mix(c,vec3(.24,.065,.19),w*(1.-smoothstep(.0,.17,y))*.55);c=mix(c,vec3(.36,.14,.18),w*w*(1.-smoothstep(.0,.06,y))*.46);
+    float cl=sin(n.x*7.+t*.012+sin(n.z*5.)*1.3)+sin(n.z*9.-t*.009+n.y*30.);c=mix(c,vec3(.11,.055,.20),smoothstep(1.,1.15,cl)*smoothstep(.02,.1,y)*(1.-smoothstep(.12,.34,y))*.48);
     vec3 g=floor(n*130.);float s=h(g);vec3 f=fract(n*130.)-.5;c+=step(.994,s)*smoothstep(.32,.0,length(f))*smoothstep(.1,.4,y)*(.65+.35*sin(t*1.6+s*900.))*vec3(.9,.95,1.);
     vec3 m1=normalize(vec3(-.62,.36,-.7)),m2=normalize(vec3(-.36,.52,-.77));float a=dot(n,m1),b=dot(n,m2);
     c=mix(c,vec3(1.,.9,.93),smoothstep(.9945,.9949,a));c=mix(c,vec3(.86,.72,.95),smoothstep(.9945,.9949,a)*step(.9962,dot(n,normalize(m1+vec3(.035,-.03,0.)))));c=mix(c,vec3(.75,.96,1.),smoothstep(.9987,.9989,b));
@@ -34,10 +34,10 @@ try {
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(1300, 1300).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms: U, vertexShader: 'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
     fragmentShader: `uniform float t;varying vec3 w;void main(){float hull=8.2*(1.-pow(min(1.,abs(w.x+1.)/43.),2.6));if(abs(w.z)<hull-.9&&abs(w.x)<44.)discard;
     float r=length(w-cameraPosition),fade=smoothstep(330.,40.,r);float a=sin(w.x*.16+t*.7+sin(w.z*.11+t*.3)*1.6)+sin(w.z*.23-t*.5+sin(w.x*.07)*2.);float b=sin(w.x*.5+w.z*.21+t)+sin(w.z*.62-w.x*.13-t*.8);
-    vec3 c=vec3(.035,.13,.33);c=mix(c,vec3(.05,.2,.44),step(.25,a)*fade);c=mix(c,vec3(.1,.36,.58),step(1.35,a)*fade);c=mix(c,vec3(.95,.47,.62),step(1.72,b)*step(.2,a)*fade*.75);
+    vec3 c=vec3(.035,.13,.33);c=mix(c,vec3(.05,.2,.44),step(.25,a)*fade);c=mix(c,vec3(.1,.36,.58),step(1.35,a)*fade);c=mix(c,vec3(.38,.20,.43),step(1.72,b)*step(.2,a)*fade*.6);
     float foam=abs(w.z)-hull;c=mix(c,vec3(.75,.97,1.),step(foam,.55+.35*sin(w.x*.9+t*1.4))*step(abs(w.x+1.),45.)*.85);
     float isl=length((w.xz-vec2(0.,96.))/vec2(50.,33.));isl=isl>4.?9.:isl;c=mix(c,vec3(.45,.9,.95),step(isl,1.06+.025*sin(t*.9+w.x*.3))*uIsl(w.x)*.7);
-    c=mix(c,vec3(.55,.24,.5),smoothstep(120.,640.,r));gl_FragColor=vec4(c,1.);
+    c=mix(c,vec3(.095,.052,.15),smoothstep(120.,640.,r));gl_FragColor=vec4(c,1.);
     #include <colorspace_fragment>
     }`.replace('void main()', 'uniform float isle;float uIsl(float x){return isle;}void main()') })); U.isle = { value: 0 }; sea.material.uniforms = U; scene.add(sea);
   // big rolling waves for the storm
