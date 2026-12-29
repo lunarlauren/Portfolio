@@ -15,6 +15,8 @@ jobs:
           node-version: '22'
       - name: Check UX content, delivery status, and component contracts
         run: node scripts/check-content.mjs
+      - name: Check SEAFOAM player structure and story graph
+        run: node scripts/check-seafoam.mjs
       - name: Install Playwright
         run: |
           npm install --no-save playwright

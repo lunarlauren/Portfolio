@@ -1,0 +1,11 @@
+/* Narrative ending props and stage effects. Loaded after vn-stage.css. */
+.vn-stage[data-effect="cage"] .vn-scenery,.vn-stage[data-effect="crossed"] .vn-scenery{filter:grayscale(.7) brightness(.62)}
+.vn-stage[data-effect="cage"]::after,.vn-stage[data-effect="crossed"]::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse,transparent 18%,#07091ec9 100%);pointer-events:none;z-index:3}
+.vn-stage[data-effect="glitch"]::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 13px,#9aefff15 14px 15px);pointer-events:none;z-index:3}
+.ending-prop{position:absolute;top:23%;left:50%;translate:-50% 0;z-index:4;width:min(55%,440px);max-height:40%;overflow:hidden;padding:14px 18px;border:2px solid #b4dff3;border-radius:12px;background:#0b1b32ed;box-shadow:0 14px 32px #0007;color:#dbf9ff;pointer-events:none}
+.ending-prop.journal,.ending-prop.crossed,.ending-prop.blank{color:#44324c;background:#f5e9d4;border-color:#bc9f7f}.ending-prop .kicker{font-size:11px;margin:0 0 8px;color:inherit}
+.ending-sketches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ending-sketches img{width:100%;max-height:98px;object-fit:contain;border:1px solid #b69e8a}
+.blank-paper{height:clamp(45px,14vh,140px);background:repeating-linear-gradient(0deg,transparent 0 18px,#9e896b28 19px 20px);border:1px solid #d4baa1}
+.crossout{position:absolute;inset:42% 0 auto;text-align:center;font-weight:800;color:#8f172a;transform:rotate(-9deg);background:#f5e9d4cc;padding:8px}
+.archive-record{border-top:1px solid #a8e9e84a;padding:5px 0;font-size:clamp(12px,1.5vw,16px)}
+@media(max-width:650px){.ending-prop{top:20%;width:70%;max-height:36%;padding:9px 10px}.ending-sketches img{max-height:64px}}
