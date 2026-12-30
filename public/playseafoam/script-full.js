@@ -1,4 +1,4 @@
-/* SEAFOAM — unified branching script. Each key is a story node; each object is one dialogue/action beat. Original source IDs use scene:paragraph. All 40 scenes are integrated. Edit text/staging here and choices in index.html. onlyFor/notFor/skipFor control relationship-specific dialogue. Production notes below. */
+/* SEAFOAM — unified branching script. Each key is a story node; each object is one dialogue/action beat. Original source IDs use scene:paragraph. All 40 scenes are integrated. Edit text/staging here and choices in game/story-graph.js. onlyFor/notFor/skipFor control relationship-specific dialogue. Production notes below. */
 const LINES = {
 "arrival": [
   {"speaker":"","text":"(Alex is walking down the corridors of the ship with her luggage rolling behind her. She finds her room. Nope. Wrong room. She finds the correct room on the second try, just a door away. She knocks. The door opens)","place":"Crew quarters","left":"","right":"","motion":"rise","source":"1:0"},

@@ -51,6 +51,10 @@ In V2, V3 and V5, script.js `SCENES` maps each chapter to a state of the shared 
 
 Build sources, checks and changelog: `tools/siren-reef/`.
 
+## SEAFOAM game (/playseafoam/)
+
+See [SEAFOAM developer handoff](docs/SEAFOAM_DEVELOPER_GUIDE.md) for the source map, local setup, story and save contracts, and QA checklist. Run `node scripts/check-seafoam.mjs` for the game-specific structural checks.
+
 ## Project map
 
 - `public/index.html` — page structure, header, hero, contact and theme toggle.
