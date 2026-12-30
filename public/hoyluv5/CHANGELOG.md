@@ -17,6 +17,36 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-30 · The hero says what the demo is, right under the button
+Principle: a demo ask converts better when the words next to the button say
+what the visitor is signing up for (the 2026-12-21 "what happens next?"
+entry's source: Unbounce, "Why your SaaS demo landing page isn't
+converting", mistake 4). Facts already read on hoylu.com and logged here:
+hoylu.com/meet, where every demo button goes, offers "a 1:1 demo with a
+Hoylu sales representative" (2026-12-26 entry), and hoylu.com labels its own
+button "Request 1:1 Demo" (2026-12-24 video entry). hoylu.com could not be
+fetched this run (the fetch permission prompt went unanswered), so nothing
+new is claimed: no length, format or follow-up.
+Problem shown: the page said what the demo is only in the closing section's
+"Get more from your demo", at the end of the page, far below the first ask.
+- index.html: under the hero's "Request a demo" a muted 13px line: "A
+  one-to-one demo, about your own project." Nothing else changes.
+- styles.css: .hero-cta-note sits in its own row of the hero actions, pulled
+  up against the button. To keep the first screen as it was, the hero's
+  gaps tighten by about the line's height on mid-height desktops, short
+  laptops and phones (spacing only, no type sizes). ?v=v5-111 (styles.css
+  only).
+- Measured (top-bottom, px, before then after): 1440x900 role links 812-892
+  both; 1366x768 names row 663-762 then 663-761; 1280x720 names 592-691 then
+  604-702 (still in); 390x844 user count 778-820 then 796-837 (still in);
+  demo button unchanged at every size; 320px phones wrap the line to two.
+- Checked at 1440x900, 1366x768, 390x844 and 320x568 (screenshots
+  inspected: the line reads under the button, nothing clipped), and at
+  1440x900 and 390x844 with reduced motion. Scrolled the journey through
+  chapters 1-9 and back to the top at both sizes: no console errors, no
+  horizontal overflow. axe-core (WCAG 2.2 AA + best practice): no
+  violations at 1440 and 390. check-content passes.
+
 ## 2026-12-30 · The three longest FAQ answers read in short paragraphs, direct answer first
 Principle: people scan web text rather than read it, so a long answer should
 lead with its point and keep one idea per paragraph (Nielsen Norman Group,
