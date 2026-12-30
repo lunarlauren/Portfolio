@@ -8,7 +8,7 @@ import { kit, V } from './kit.js';
 const INK = '#17102f', BLACK = '#1b1a26', WHITE = '#ffffff';
 // build: slim, curvy or broad. outfit for Alex: 'dress' (as in the conversations) or 'sheet' (as on the turnaround: camisole and bloomers)
 export const LOOKS = {
-  Alex: { build: 'slim', skin: '#f9cdb0', hair: '#3d2c27', cut: 'flick', eyes: '#14704f', brow: -.06, fringe: 1, outfit: 'dress', top: '#e7d6f2', shine: '#87482e', tall: 1 },
+  Alex: { build: 'slim', skin: '#f9cdb0', hair: '#5a3424', cut: 'pixie', eyes: '#14704f', brow: -.06, fringe: 1, outfit: 'dress', top: '#e7d6f2', shine: '#b8692f', tall: 1 },
   Jack: { build: 'broad', skin: '#cf9566', hair: '#1a1722', cut: 'beanie', eyes: '#4a5a8a', lids: 1, brow: -.12, outfit: 'tee', stubble: '#a8744f', tall: 1.07 },
   Apollo: { build: 'broad', skin: '#e84d62', hair: '#7fd49a', cut: 'waves', shades: 1, ears: 'long', smile: 1, brow: -.1, outfit: 'vest', calf: '#d8455c', tall: 1.13 },
   Charlotte: { build: 'curvy', skin: '#8d5648', hair: '#ff6a9c', cut: 'long bob', eyes: '#2a1520', patch: 1, lips: '#1b0f18', outfit: 'gown', tall: 1.06 },
@@ -23,7 +23,7 @@ const mix = (a, b, t) => a + (b - a) * t;
      build   'slim', 'curvy' or 'broad'      weight  -.4 (thinner) to .6 (heavier), 0 is as the build is
      tall    1 is Alex's height (about .9 to 1.15 looks right)
      skin, hair, eyes, top, legs, dress, boots   colours
-     cut     'flick', 'crop', 'long bob', 'waves', 'sea', 'beanie' or 'bob'
+     cut     'pixie', 'flick', 'crop', 'long bob', 'waves', 'sea', 'beanie' or 'bob'
      outfit  'plain' (top and trousers), 'dress', 'tee', 'vest', 'gown', 'offshoulder'
    generate(seed) rolls one from the palettes below, the same look for the same seed. person() takes a name from LOOKS, 'crew', or a look itself.
    character-maker.html shows all of this with sliders and gives you the line to paste into LOOKS. */
@@ -33,7 +33,7 @@ export const PALETTE = {
   eyes: ['#14704f', '#3a5a4a', '#4a3020', '#2f4a7a', '#5a4a8a', '#7a5a2a'],
   top: ['#3f6fd0', '#c94fa8', '#16a4b4', '#ffb35a', '#7a5cff', '#2fae8f', '#e7d6f2', '#f2f0f6', '#d8455c'],
   legs: ['#1e2550', '#23184f', '#2a2f5c', '#31245f', '#1b2050', '#241c50', '#3a3448'],
-  cut: ['flick', 'crop', 'long bob', 'waves', 'bob'], outfit: ['plain', 'plain', 'plain', 'dress'], build: ['slim', 'slim', 'curvy', 'broad']
+  cut: ['pixie', 'flick', 'crop', 'long bob', 'waves', 'bob'], outfit: ['plain', 'plain', 'plain', 'dress'], build: ['slim', 'slim', 'curvy', 'broad']
 };
 export function generate(seed = 0) { let h = (seed * 2654435761 + 1013904223) >>> 0; const r = () => { h = (h + 0x6D2B79F5) >>> 0; let t = Math.imul(h ^ (h >>> 15), 1 | h); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, pick = a => a[Math.floor(r() * a.length) % a.length], build = pick(PALETTE.build), outfit = pick(PALETTE.outfit);
   return { build, weight: Math.round((r() * .7 - .25) * 100) / 100, tall: Math.round((.95 + r() * .14 + (build === 'broad' ? .03 : 0)) * 100) / 100, skin: pick(PALETTE.skin), hair: pick(PALETTE.hair), eyes: pick(PALETTE.eyes), cut: pick(PALETTE.cut), outfit, top: pick(PALETTE.top), legs: outfit === 'dress' ? undefined : pick(PALETTE.legs), dress: outfit === 'dress' ? pick(PALETTE.legs) : undefined, boots: '#15122a' }; }
@@ -63,7 +63,7 @@ export function person(name, mats, seed = 0) {
   // a drawn line, thick in the middle and gone at both ends, floating just above the surface. out: which way the surface faces
   const stroke = (c, pts, w, out) => { const cv = new THREE.CatmullRomCurve3(pts.map(p => V(...p))), N = 10, o = []; let A = null; for (let i = 0; i <= N; i++) { const t = i / N, p = cv.getPoint(t), d = cv.getTangent(t), n = out(p).normalize(), s = d.clone().cross(n).normalize().multiplyScalar(w * Math.sin(Math.PI * Math.min(1, t * .92 + .06)) ** .7), q = [p.clone().add(s), p.clone().sub(s)]; if (A) for (const v of [A[0], q[0], q[1], A[0], q[1], A[1]]) o.push(v.x, v.y, v.z); A = q; } K.tris(c, o); };
   // a lock of hair (or a pointed ear): follows the points, widest near the root, ending in a tip
-  const lock = (c, pts, w, th = .4, root = .75, from = V(0, .07, -.01), lines = 0, { curl = 0, brush = null, hold = .4, taper = 1.7, rings = 16, sides = 10 } = {}) => { const curve = new THREE.CatmullRomCurve3(pts.map(p => V(...p))), N = fine < 1 ? Math.min(10, rings) : rings, M = fine < 1 ? Math.min(7, sides) : sides, o = [], R = [], F = []; for (let i = 0; i <= N; i++) { const t = i / N, p = curve.getPoint(t), d = curve.getTangent(t), out = p.clone().sub(from).normalize(), s = d.clone().cross(out).normalize(), u = s.clone().cross(d).normalize(), k = w * (t < hold ? mix(root, 1, soft(0, Math.min(.4, hold), t)) : Math.max(0, 1 - ((t - hold) / (1 - hold)) ** taper)); F.push([p, s, u, k]); R.push(Array.from({ length: M }, (_, j) => { const a = j / M * 6.2832; return p.clone().addScaledVector(s, k * Math.cos(a)).addScaledVector(u, k * th * Math.sin(a) - k * curl * Math.cos(a) ** 2); })); }
+  const lock = (c, pts, w, th = .4, root = .75, from = V(0, .07, -.01), lines = 0, { curl = 0, brush = null, hold = .4, taper = 1.7, rings = 16, sides = 10, across = null } = {}) => { const curve = new THREE.CatmullRomCurve3(pts.map(p => V(...p))), N = fine < 1 ? Math.min(10, rings) : rings, M = fine < 1 ? Math.min(7, sides) : sides, o = [], R = [], F = []; for (let i = 0; i <= N; i++) { const t = i / N, p = curve.getPoint(t), d = curve.getTangent(t), out = p.clone().sub(from).normalize(), s = across ? across(p).addScaledVector(d, -across(p).dot(d)).normalize() : d.clone().cross(out).normalize(), u = s.clone().cross(d).normalize(), k = w * (t < hold ? mix(root, 1, soft(0, Math.min(.4, hold), t)) : Math.max(0, 1 - ((t - hold) / (1 - hold)) ** taper)); F.push([p, s, u, k]); R.push(Array.from({ length: M }, (_, j) => { const a = j / M * 6.2832; return p.clone().addScaledVector(s, k * Math.cos(a)).addScaledVector(u, k * th * Math.sin(a) - k * curl * Math.cos(a) ** 2); })); }
     for (let i = 1; i <= N; i++) for (let j = 0; j < M; j++) { const l = (j + 1) % M; for (const q of [R[i - 1][j], R[i - 1][l], R[i][l], R[i - 1][j], R[i][l], R[i][j]]) o.push(q.x, q.y, q.z); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(o, 3)); K.put(c, g, true, brush);
     for (let q = 0; q < lines; q++) { const off = lines === 1 ? -.2 : mix(-.45, .4, q / (lines - 1)); stroke(dark(c), [.15, .38, .58, .76].map(t => { const [p, s, u, k] = F[Math.round(t * N)]; return p.clone().addScaledVector(s, k * off).addScaledVector(u, k * th * Math.sqrt(1 - off * off) + .0016).toArray(); }), .002, p => p.clone().sub(from)); } };
@@ -116,7 +116,7 @@ const slit = y => { const g = .02 + .62 * soft(.665, .32, y); return [.62 + g, .
   { // a few drawn lines: collarbones, folds
     const face = q => V(q.x, 0, q.z + .001), on = (x, y, o = .004) => { const f = at(y, o); return [x, y, f[4] + f[2] * Math.sqrt(Math.max(.02, 1 - (x / f[1]) ** 2))]; };
     if (['gown', 'offshoulder', 'sheet'].includes(L.outfit)) for (const s of [1, -1]) stroke(under, [on(s * .018, 1.312), on(s * .05, 1.318), on(s * .085, 1.314)], .0026, face);
-    if (L.outfit === 'dress') { stroke('#3b3a52', [on(-.05, 1.09, .016), on(-.03, 1.045, .02), on(-.045, .99, .026)], .003, face); stroke('#3b3a52', [on(.062, 1.07, .016), on(.045, 1.02, .022), on(.06, .95, .03)], .003, face); }
+    if (L.outfit === 'dress') for (const s of [1, -1]) stroke('#3b3a52', [on(s * .056, 1.08, .016), on(s * .038, 1.032, .021), on(s * .052, .97, .028)], .003, face);
     if (L.outfit === 'tee') for (const [a, b] of [[[-.11, 1.08], [-.075, 1.03]], [[.12, 1.12], [.08, 1.06]], [[.1, .98], [.06, .95]]]) stroke('#c9c6dd', [on(...a, .045), on((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - .004, .048), on(...b, .05)], .0045, face);
     if (L.outfit === 'vest') { stroke('#3b3a4e', [on(-.08, 1.2, .009), on(0, 1.183, .009), on(.08, 1.2, .009)], .003, face); stroke(under, [on(0, 1.03, .004), on(0, 1.01, .004), on(0, .99, .004)], .002, face); }
   }
@@ -162,7 +162,38 @@ const slit = y => { const g = .02 + .62 * soft(.665, .32, y); return [.62 + g, .
   const head = part('head', 0, 1.425, 0); head.scale.setScalar(1.14);
   K.as('Hair', 'wrap'); const H = L.hair;
   const bangs = list => { for (const [w, ...p] of list) lock(H, p, w, .34, .6, undefined, 2); };
-  if (L.cut === 'flick') { // Alex, built like Maxis Match and anime game hair: a darker base, then a few broad, solid clumps from the crown with blunt ends kicked outward,
+  if (L.cut === 'pixie') { // Alex: a pixie cut grown out to the jaw, with volume on top. Built the way Yunoire's and Maxis Match hair are: one smooth mass carries the
+    // whole shape, its lower edge cut into broad pieces that flick out and up. Bangs are laid over the face, and strand lines and shine are painted on. One outline goes round it all
+    const O = V(0, .08, -.01), tri = (a, k, ph = 0) => { const q = ((a / 6.2832 * k + ph) % 1 + 1) % 1; return 1 - Math.abs(2 * q - 1); };
+    const PR = new THREE.CatmullRomCurve3([[0, .232], [.05, .226], [.088, .206], [.112, .172], [.121, .128], [.12, .085], [.114, .045], [.108, .012], [.106, -.03]].map(([r, y]) => V(r, y, 0)), false, 'centripetal'), PT = PR.getSpacedPoints(80);
+    const prof = y => { if (y >= PT[0].y) return 0; let i = 1; while (i < PT.length - 1 && PT[i].y > y) i++; const a = PT[i - 1], b = PT[i]; return mix(a.x, b.x, (y - a.y) / (b.y - a.y || 1)); };
+    // the pieces round a lower edge: 1 at the point of each, 0 between. k round the head, placed so one falls at the back and none at the very front
+    const lobe = (a, k = 11, ph = .5) => { a = Math.abs(a); // the same on both sides
+      const q = a / 6.2832 * k + ph, i = Math.floor(q + .5), r = Math.abs(i % 5); return tri(a, k, ph) ** 1.6 * (.62 + .38 * [1, .35, .8, .55, .95][r]) * (i % 2 ? 1 : .85); }, side = a => soft(.55, 1.2, Math.abs(a));
+    // where the hair ends at each angle (0 is the front, minus is her right): above the brow at the front, the jaw at the sides, the nape at the back
+    const hem = a => { const b = Math.abs(a); return (b < .42 ? .15 : b < 1.0 ? mix(.15, .05, soft(.42, 1.0, b)) : b < 1.55 ? mix(.05, -.008, soft(1.0, 1.55, b)) : mix(-.008, .016, soft(1.7, 3.14, b))) - .026 * lobe(a) * side(a); };
+    const flare = a => side(a) * mix(.066, .04, soft(2, 3, Math.abs(a))) * (.25 + .75 * lobe(a)); // how far each piece kicks out at the end
+    // a shorter top layer over the sides and back, so the outline steps the way a grown-out cut does
+    const hem2 = a => mix(hem(a) + .004, .112 - .02 * Math.abs(Math.sin(a)) - .06 * lobe(a, 8, .2) ** 1.6, side(a)), flare2 = a => side(a) * .04 * (.1 + .9 * lobe(a, 8, .2));
+    const width = (a, y) => { const b = Math.max(0, -Math.cos(a)); return (1 + .07 * soft(.08, .0, y) * Math.sin(a) ** 2 - .1 * soft(.08, .0, y) * b * b) * (1 + .035 * lobe(a, 7, .1) * soft(.2, .14, y) * soft(.12, .16, y)); };
+    const at = (a, y, r) => { const c = Math.cos(a), d = c > 0 ? mix(.84, 1, soft(.15, .06, y)) : 1.1; return V(Math.sin(a) * r, y, c * r * d + O.z); };
+    const on = (a, y, lift = 0) => at(a, y, prof(y) * width(a, y) + lift);
+    // one shell of hair, from the crown down to its edge and then out and up into the flicks. Closed on the inside, so it has a clean outline
+    const shell = (lift, hemOf, flareOf, brush) => { const column = a => { const h = hemOf(a), F = flareOf(a), c = []; for (let j = 0; j <= 18; j++) c.push(on(a, mix(PT[0].y, h, (j / 18) ** .85), lift)); const r = prof(h) * width(a, h) + lift; for (const [t, dy] of [[.35, -.009], [.7, -.005], [1, .016]]) c.push(at(a, h + dy * F / .05, r + F * t)); return c; };
+      const n = 112, P = [], Q = [], o = []; for (let i = 0; i <= n; i++) { const c = column(i / n * 6.2832 - Math.PI); P.push(c); Q.push(c.map((p, j) => p.clone().sub(O).multiplyScalar(j > c.length - 4 ? .965 : .94).add(O))); }
+      const m = P[0].length - 1, f = (a, b, d) => o.push(a.x, a.y, a.z, b.x, b.y, b.z, d.x, d.y, d.z); for (let i = 0; i < n; i++) { for (let j = 0; j < m; j++) { f(P[i][j], P[i][j + 1], P[i + 1][j + 1]); f(P[i][j], P[i + 1][j + 1], P[i + 1][j]); f(Q[i][j], Q[i + 1][j + 1], Q[i][j + 1]); f(Q[i][j], Q[i + 1][j], Q[i + 1][j + 1]); } f(P[i][m], Q[i][m], Q[i + 1][m]); f(P[i][m], Q[i + 1][m], P[i + 1][m]); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(o, 3)); K.put(H, g, true, brush); };
+    const d = dark(H); shell(0, hem, flare, (x, y, z, q) => toward(q, d, .6 * soft(.1, -.01, y) + .2 * soft(-.06, -.12, z))); shell(.007, hem2, flare2, (x, y, z, q) => toward(q, d, .35 * soft(.13, .07, y) + .15 * soft(-.06, -.12, z)));
+    // bangs: each falls from the crown to a point in front of the face. Its width runs across the face, so it lies flat
+    const flat = { across: () => V(1, 0, 0), curl: .3, hold: .5, taper: 1.3, rings: 14, sides: 8 };
+    const fall = (w, x, x0, y0, x1, y1, opt) => lock(H, [on(x * .3, .224).toArray(), on(x, .19, .006).toArray(), on(x * 1.06, .158, .01).toArray(), [x0, y0, surf(x0, y0) + .016], [x1, y1, surf(x1, y1) + .009]], w, .26, .55, O, 0, { ...flat, ...opt });
+    fall(.03, .04, .006, .1, .002, .044); // the strand between her eyes
+    for (const s of [1, -1]) { fall(.042, s * .3, s * .036, .112, s * .05, .07); fall(.044, s * .6, s * .072, .09, s * .086, .02, { curl: .45 }); }
+    // strand lines from the crown down into the gaps between the pieces
+    for (let i = 0; i < 13; i++) { const a = (i - 6) / 13 * 6.2832; if (Math.abs(a) < .9) continue; const y1 = hem2(a) + .012; stroke(dark(H), [.205, .17, .13, y1].map(y => on(a + .05 * Math.sin(a * 3) * soft(.205, y1, y), y, .0086).toArray()), .0026, p => p.clone().sub(O)); }
+    // shine: a band across the top with its lower edge cut into points, painted unlit like the streaks in the drawings. Not across the front, where the bangs are
+    if (L.shine) for (const [a0, a1] of [[-2.75, -.95], [2.75, .95]]) { const N = Math.round(Math.abs(a1 - a0) * 10) * 2, oo = []; for (let i = 0; i < N; i++) { const e = k => { const t = k / N, a = mix(a0, a1, t), fd = Math.sin(Math.PI * t) ** .6, dd = k % 2 ? .024 + .018 * ((k * 7) % 3) / 2 : .004; return [on(a, .186 + .009 * fd, .0094), on(a + (k % 2 ? .02 * Math.sign(a1 - a0) : 0), .186 - dd * fd, .0094)]; }, [A, B] = e(i), [C, D] = e(i + 1); for (const q of [A, B, D, A, D, C]) oo.push(q.x, q.y, q.z); } K.tris('glow:' + L.shine, oo); }
+  } else if (L.cut === 'flick') { // built like Maxis Match and anime game hair: a darker base, then a few broad, solid clumps from the crown with blunt ends kicked outward,
     // strand lines painted on rather than modelled, a pointed fringe and one strand between the eyes. The silhouette does the work, with few triangles
     mass(dark(H), { prof: [[0, .204], [.058, .198], [.1, .158], [.115, .1], [.118, .05], [.108, .01], [.11, -.006]], clumps: 10, bite: .25, groove: .05, lines: 0, back: .95, front: .32, around: 60, down: 12 });
     const RING = [[.02, .214], [.07, .2], [.11, .162], [.128, .104], [.13, .05], [.12, .004]], fold = (a, r, y) => [Math.sin(a) * r, y, Math.cos(a) * r * 1.1 - .012];
@@ -213,12 +244,12 @@ const slit = y => { const g = .02 + .62 * soft(.665, .32, y); return [.62 + g, .
   const arms = [1, -1].map(s => { K.as('Upper arm', 'wrap'); const sleeve = L.outfit === 'dress' ? L.top || WHITE : L.outfit === 'tee' ? WHITE : L.outfit === 'plain' ? L.top : null, long = L.outfit === 'offshoulder' ? BLACK : null, g = Math.sqrt(f), wide = L.build === 'broad' ? 1.12 : 1;
     loft(L.skin, [[.04, .014, .02, -s * .02], [.024, .028 * g * wide, .036 * g, -s * .01], [-.002, .037 * g * wide, .042 * g], [-.05, .038 * g * wide, .042 * g], [-.15, .031 * g * wide, .033 * g], [-.235, .027 * g, .028 * g]], 10, null, true, skinny(-.17, -.24));
     if (long) loft(long, [[-.012, .043 * g, .048 * g], [-.05, .043 * g, .047 * g], [-.15, .036 * g, .038 * g], [-.24, .031 * g, .032 * g]], 10);
-    if (sleeve) loft(sleeve, L.outfit === 'dress' ? [[.048, .018, .028, -s * .026], [.028, .046, .053, -s * .01], [-.01, .057, .06, s * .002], [-.08, .061, .062, s * .008], [-.15, .064, .062, s * .012]] : L.outfit === 'tee' ? [[.048, .02, .03, -s * .026], [.028, .046, .054, -s * .01], [-.01, .06, .062], [-.1, .066, .066, s * .006], [-.18, .068, .066, s * .01]] : [[.048, .018, .026, -s * .02], [.026, .042, .05, -s * .008], [-.01, .053, .056], [-.09, .054, .056], [-.16, .053, .055]], 12);
+    if (sleeve) loft(sleeve, L.outfit === 'dress' ? [[.048, .018, .028, -s * .026], [.028, .044, .05, -s * .01], [-.01, .05, .053, s * .002], [-.08, .051, .053, s * .004], [-.14, .053, .054, s * .006]] : L.outfit === 'tee' ? [[.048, .02, .03, -s * .026], [.028, .046, .054, -s * .01], [-.01, .06, .062], [-.1, .066, .066, s * .006], [-.18, .068, .066, s * .01]] : [[.048, .018, .026, -s * .02], [.026, .042, .05, -s * .008], [-.01, .053, .056], [-.09, .054, .056], [-.16, .053, .055]], 12);
     const A = part('arm', side(false, s), 1.274, 0); K.as('Forearm and hand', 'wrap');
     loft(long || L.skin, [[.012, .027 * g, .028 * g], [-.05, .031 * g, .032 * g, s * .003], [-.12, .027 * g, .026 * g, s * .003], [-.205, .018 * g, .016 * g]], 10, null, true, long ? null : (x, y, z, q) => toward(toward(q, blush, .6 * soft(-.05, .012, y) + .35 * soft(-.12, -.2, y)), under, .35 * soft(.008, .03, x))); if (long) loft(long, [[-.16, .03, .03], [-.205, .034, .032]], 10);
     const gl = L.outfit === 'vest' ? BLACK : null, pc = gl || L.skin; if (gl) loft(gl, [[-.165, .029, .028], [-.215, .024, .022]], 10);
     const hs = 1.15; loft(pc, [[-.2, .017 * hs, .014 * hs], [-.225, .024 * hs, .015 * hs, 0, .002], [-.264, .027 * hs, .014 * hs, 0, .004], [-.284, .024 * hs, .0125 * hs, 0, .005]], 10); for (let i = 0; i < 4; i++) { const x = (i - 1.5) * .0125 * hs, l = [.05, .058, .056, .044][i] * 1.12; loft(L.skin, [[-.276, .0072, .008, x, .005], [-.276 - l * .55, .0064, .0072, x * 1.12, .009], [-.276 - l, .0026, .0034, x * 1.16, .004]], 6, null, true, (X, y, z, q) => toward(q, blush, .9 * soft(-.28, -.33, y))); } loft(pc, [[-.222, .0105, .0105, 0, .013], [-.252, .0098, .0102, 0, .031], [-.288, .0036, .0045, 0, .038]], 7);
-    const F = part('fore', 0, -.228, 0, A); F.rotation.y = -s * .35; A.userData.low = F; A.userData.x0 = A.position.x; A.rotation.z = s * .12; return A; });
+    const F = part('fore', 0, -.228, 0, A); F.rotation.y = -s * .35; A.userData.low = F; A.userData.x0 = A.position.x; A.rotation.z = s * .32; return A; });
   G.scale.setScalar(L.tall);
 
   let ph = seed * 2.1, sp = 0;
@@ -227,7 +258,7 @@ const slit = y => { const g = .02 + .62 * soft(.665, .32, y); return [.62 + g, .
   G.userData.pose = (dt, speed, t, sit) => {
     sp += (speed - sp) * Math.min(1, dt * 10); ph += dt * (3.2 + sp * 1.75); const m = Math.min(1, sp / 1.6), run = Math.min(1, Math.max(0, sp - 3) / 2), size = Math.min(.8, .28 + sp * .11) * m * (L.outfit === 'dress' ? .72 : 1), idle = Math.sin(t * 1.7 + seed * 2) * (1 - m);
     legs.forEach((l, i) => { const s = i ? 1 : -1, q = ph + (i ? 0 : Math.PI); l.rotation.x = sit ? -1.5 : -Math.sin(q) * size - run * .12; l.userData.low.rotation.x = sit ? 1.45 : m * (.08 + Math.max(0, Math.cos(q + .2)) ** 1.5 * (.6 + run * .85)); l.rotation.z = sit ? 0 : -s * -.0; });
-    arms.forEach((a, i) => { const s = i ? -1 : 1, q = ph + (i ? Math.PI : 0); a.rotation.x = sit ? -.65 : Math.sin(q + Math.PI) * -size * .85 + idle * .03; a.userData.low.rotation.x = sit ? -.7 : -.16 - m * .2 - m * .32 * Math.max(0, Math.sin(q + Math.PI)) - run * 1.05; a.rotation.z = s * (.12 + idle * .015 + m * .04); });
+    arms.forEach((a, i) => { const s = i ? -1 : 1, q = ph + (i ? Math.PI : 0); a.rotation.x = sit ? -.65 : Math.sin(q + Math.PI) * -size * .85 + idle * .03; a.userData.low.rotation.x = sit ? -.7 : -.16 - m * .2 - m * .32 * Math.max(0, Math.sin(q + Math.PI)) - run * 1.05; a.rotation.z = s * (mix(.32, .2, m) + idle * .015); });
     const up = Math.abs(Math.cos(ph)) * .04 * m, br = idle * .005, lean = m * Math.min(.17, sp * .026);
     // lean from the hips, not the feet, so the waist and skirt stay over the legs
     body.position.y = up + br * .5 + .84 * (1 - Math.cos(lean)); body.position.z = -.84 * Math.sin(lean); body.rotation.x = lean; head.position.y = 1.425 + up + br; head.position.z = lean * .62; for (const a of arms) { a.position.y = 1.274 + up + br; a.position.z = lean * .46; } for (const l of legs) l.position.y = .84 + up; { const sway = Math.sin(ph) * .011 * m * (1 - run); body.position.x = sway; head.position.x = sway * 1.2; arms.forEach((a, i) => a.position.x = a.userData.x0 + sway); legs.forEach((l, i) => l.position.x = l.userData.x0 + sway * .6); } swish(legs.map(l => l.rotation.x));

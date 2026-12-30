@@ -22,9 +22,9 @@ export function cel(edge = EDGE, shade = SHADE) {
 }
 
 // The outline: the model drawn again, pushed out a little and inside out. It follows inkN, normals averaged where pieces meet (see people.js),
-// so the line doesn't split at hard edges, and it widens with distance so it looks the same weight near and far.
+// so the line doesn't split at hard edges, and it widens with distance so it looks the same weight near and far. Flat painted marks (inkW 0) get no line.
 export function ink() {
   return new THREE.ShaderMaterial({ side: THREE.BackSide,
-    vertexShader: 'attribute vec3 inkN; void main(){vec4 p=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*inkN);p.xyz+=n*(.0026+.00135*min(14.,-p.z));gl_Position=projectionMatrix*p;}',
+    vertexShader: 'attribute vec3 inkN; attribute float inkW; void main(){if(inkW<.5){gl_Position=vec4(0.,0.,2.,1.);return;}vec4 p=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*inkN);p.xyz+=n*(.0026+.00135*min(14.,-p.z));gl_Position=projectionMatrix*p;}',
     fragmentShader: `void main(){gl_FragColor=vec4(${INK.join(',')},1.);}` });
 }

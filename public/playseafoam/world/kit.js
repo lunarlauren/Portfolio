@@ -5,12 +5,18 @@ import { dress, piece } from './paint.js';
 export const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const dice = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 // sheet: the painting sheet these shapes belong to (see paint.js). as('Tent') names what is built next.
+// wind a solid shape outward, so its normals (and the ink outline that follows them) point away from its middle. Returns true if it was turned
+function outward(g) { const P = g.attributes.position, I = g.index.array, c = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3(); for (let i = 0; i < P.count; i++) c.x += P.getX(i), c.y += P.getY(i), c.z += P.getZ(i); c.divideScalar(P.count || 1); let v = 0;
+  for (let i = 0; i < I.length; i += 3) { a.fromBufferAttribute(P, I[i]).sub(c); b.fromBufferAttribute(P, I[i + 1]).sub(c); d.fromBufferAttribute(P, I[i + 2]).sub(c); v += a.dot(b.cross(d)); }
+  if (v >= 0) return false; for (let i = 0; i < I.length; i += 3) { const t = I[i]; I[i] = I[i + 1]; I[i + 1] = t; } g.index.needsUpdate = true; return true; }
 export function kit(sheet) {
   let label = 'Everything else', mode = 'net'; const named = {};
   const bins = { flat: [], glow: [], glass: [] }, Q = new THREE.Quaternion(), M = new THREE.Matrix4(), E = new THREE.Euler();
   const put = (col, g, smooth, brush) => {
     const [kind, hex] = col.includes(':') ? col.split(':') : ['flat', col], c = new THREE.Color(hex);
-    if (!smooth && g.index) g = g.toNonIndexed(); if (smooth && !g.index) g = mergeVertices(g); g.deleteAttribute('uv'); if (!smooth || !g.attributes.normal) g.computeVertexNormals(); if (g.index) g = g.toNonIndexed();
+    if (!smooth && g.index) g = g.toNonIndexed(); if (smooth && !g.index) g = mergeVertices(g); g.deleteAttribute('uv'); if (smooth && outward(g)) g.deleteAttribute('normal'); if (!smooth || !g.attributes.normal) g.computeVertexNormals(); if (g.index) g = g.toNonIndexed();
+    // inkW: 1 where the ink outline is drawn (solid shapes), 0 for flat painted marks such as eyes, strand lines and straps, which would leave stray lines
+    { const w = new Float32Array(g.attributes.position.count).fill(smooth ? 1 : 0); g.setAttribute('inkW', new THREE.BufferAttribute(w, 1)); }
     const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { if (brush) { const P = g.attributes.position, q = brush(P.getX(i), P.getY(i), P.getZ(i), c.clone()); a.set([q.r, q.g, q.b], i * 3); } else a.set([c.r, c.g, c.b], i * 3); } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); if (kind === 'flat' && sheet) { const p = piece('#' + c.getHexString(), mode, g); if (brush) p.tint = a; if (globalThis.UVLOG) globalThis.UVLOG.push({ sheet, label, ...p }); (named[label] ||= []).push([p, g]); } else bins[kind].push(g);
   };
   const k = {
