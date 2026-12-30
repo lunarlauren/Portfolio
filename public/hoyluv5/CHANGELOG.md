@@ -17,6 +17,35 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-30 · Short screens: the closing demo button comes before the building
+Principle: the final call to action should be visible the moment a reader
+arrives at it; a decorative picture shouldn't push the button below the
+fold (standing CTA-placement guidance, the same reasoning as the Dec 21 and
+Dec 22 closing fixes; not re-read this run: hoylu.com could not be fetched
+again, the fetch permission went unanswered, and a web search for the
+Gilbane quote found nothing). A problem shown by measurement: with the
+closing section scrolled in under the sticky header, "Request a demo" ended
+at 644px on a 360x640 Android phone, 736px on a 320x568 phone, and 542px on
+sideways phones (844x390, 667x375), each past the bottom of the screen.
+The building's 176px floor sat above a five-to-seven-line headline.
+- styles.css: on screens up to 700px tall, the finished building (aria-
+  hidden, decorative) moves below the "already planning with Hoylu" line,
+  before "Get more from your demo". Taller screens keep it on top. No word,
+  claim or drawing changed. styles.css ?v= bumped to v5-112.
+- Re-measured at 320x568, 360x640, 375x667, 390x844, 414x896, 768x1024,
+  844x390, 667x375, 1024x768, 1280x720, 1366x768, 1440x900 and 1920x1080:
+  the button now ends inside the screen everywhere (554 of 568, 462 of 640,
+  360 of 390); screens taller than 700px are unchanged.
+- Checked: screenshots of the closing section at 360x640, 320x568, 844x390,
+  390x844 and 1440x900, plus 360x640 and 1440x900 with reduced motion
+  (headline and button together on short screens; building shown one
+  scroll on; desktop unchanged). Wheel-scrolled the journey to the platform
+  section and back at 1440x900 and 390x844, normal and reduced motion:
+  chapters 0-9 activate both ways, no console errors, no horizontal
+  overflow. axe-core: 0 violations at 1440x900 and 390x844 (before the
+  change; CSS order only). check-content passes.
+- Still unverified: the Gilbane quote's link to the hoylu.com homepage.
+
 ## 2026-12-30 · The solutions section's heading says it shows what Hoylu does for your team
 Principle: headings carry the message for people who scan, so they should
 name what the section holds (Nielsen Norman Group's guidance on specific,

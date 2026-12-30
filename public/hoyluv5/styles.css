@@ -1887,6 +1887,19 @@ body:not(.show-review) .int-groups li { display: block; }
 /* Short phones (667px tall): the header already shows the logo, so the closing
    mark steps aside to keep the button on screen. */
 @media (max-height: 700px) and (max-width: 960px) { .closing-hoylu .close-mark { display: none; } }
+/* V5 · Short screens: the closing demo button comes before the building
+   (Dec 30 2026). Re-measured with the section under the sticky header:
+   "Request a demo" ended at 644 of 640 on a 360×640 phone, 736 of 568 at
+   320×568 and 542 of 390 on sideways phones, because the drawing's 176px
+   floor sat above a 5-7 line headline. On screens up to 700px tall the
+   (decorative, aria-hidden) building now follows the proof line, so the
+   headline and button share the first screen and the finished building
+   is still there one scroll on. Taller screens keep the
+   building on top. */
+@media (max-height: 700px) {
+  .v3-close .close-site { order: 1; margin: 30px auto 0; }
+  .v3-close :is(.demo-prep, .concept-footnote) { order: 2; }
+}
 
 /* V5 · The header shows where you are (Dec 22 2026).
    script.js marks the link for the section on screen with
