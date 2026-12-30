@@ -17,6 +17,32 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-30 · Every apostrophe on the page is a typographic one
+Principle: small typographic slips are part of how polished, and so how
+credible, a page reads, and straight "typewriter" quotes in running text are
+the classic one (Butterick's Practical Typography, "Straight and curly
+quotes"; standing guidance, not re-read this run). The page already set
+curly apostrophes in most of its copy ("don’t", "you’re", "Walbridge’s").
+Problem shown: a scan of the page's visible text found 8 straight
+apostrophes next to the curly ones, including in the integrations lede
+("It doesn't replace your master schedule"), Swinerton's result
+("Brodsky's"), chapter 9 ("they're done"), the FAQ's demo card and "Get
+more from your demo", plus one in the look-ahead drawing's spoken label.
+Research this run: hoylu.com's design-firm and getting-started pages were
+read looking for a pre-design customer voice for chapter 1 (the only chapter
+without proof); they publish none usable (the design-firm interview's
+heading and attribution name different people), so chapter 1 is unchanged.
+- index.html: the 8 visible apostrophes and the look-ahead aria-label now
+  use ’. Same words. No CSS or JS change, so no ?v= bump.
+- scripts/hoyluv5-site.py: the look-ahead label is written with ’ too, so a
+  rebuild keeps it; rebuilt, index.html identical to the hand edit.
+- Checked at 1440x900 and 390x844, normal and reduced motion: screenshots of
+  the integrations lede, Swinerton's result, the FAQ card, the demo-prep
+  list and chapter 9 inspected (apostrophes render, nothing reflows or
+  clips). Scrolled the journey 1→9 and back to 1 at all four: every chapter
+  activates both ways, no console errors, no horizontal overflow.
+  check-content passes.
+
 ## 2026-12-30 · The hero says what the demo is, right under the button
 Principle: a demo ask converts better when the words next to the button say
 what the visitor is signing up for (the 2026-12-21 "what happens next?"

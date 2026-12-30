@@ -338,7 +338,7 @@ def build_shots():
         "visual": shot("visual", v2.layer_views(), (SX - 14, SY - 14, SW + 28, SH + 28),
                        "Illustration of a Hoylu workspace: whiteboard, kanban and planning boards holding the same tasks"),
         "plan": shot("plan", sheet({"head-lookahead"}) + cards("sched", {"c1": "committed", "c2": "committed"}, "plan"), view,
-                     "Illustration of a Hoylu look-ahead: six trade tasks across four weeks under the master schedule's milestones"),
+                     "Illustration of a Hoylu look-ahead: six trade tasks across four weeks under the master schedule’s milestones"),
         "coordinate": shot("coordinate", sheet({"head-lookahead"}) + deps(SHOT_CLASH, clash={("c3", "c5"), ("c4", "c5")})
                            + cards(SHOT_CLASH, {"c1": "complete", "c2": "complete", "c3": "clash", "c4": "clash", "c5": "committed"}, "co"), view,
                            "Illustration of linked tasks in Hoylu: electrical and plumbing are booked on Level 2 in the same days, and the links to drywall show the clash"),
