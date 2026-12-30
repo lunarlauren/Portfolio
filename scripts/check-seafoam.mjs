@@ -14,6 +14,7 @@ const classic = [...html.matchAll(/<script\s+src="([^"]+)"[^>]*>/g)]
 const expected = [
   'scenery.js', 'script-full.js', 'minigames.js', 'endings.js',
   'story-project.js', 'world/overworld.js',
+  'world/sound.js',
   'game/story-graph.js', 'game/player-core.js', 'game/player-menu.js',
   'game/player-minigames.js', 'game/player-stage.js', 'game/scene-studio.js',
   'game/player-explore.js', 'game/bootstrap.js'
@@ -21,7 +22,7 @@ const expected = [
 assert.deepEqual(classic, expected, 'Classic script load order is part of the player contract');
 assert.ok(!/<script>/.test(html), 'Keep player logic out of inline HTML');
 assert.ok(html.includes('game/ending-effects.css'), 'Ending effects must be loaded');
-assert.ok(read('game/bootstrap.js').includes("world/world.js?v=3"), '3D world must be loaded by bootstrap');
+assert.ok(read('game/bootstrap.js').includes("world/world.js?v=11"), '3D world must be loaded by bootstrap');
 assert.ok(!/<script[^>]+src="world\/world\.js/.test(html), 'Heavy world should not block the title');
 for (const name of [...classic, 'vn-stage.css', 'game/ending-effects.css', 'stage-data.json', 'world/world.js']) {
   assert.ok(existsSync(join(root, name)), 'Missing player dependency: ' + name);

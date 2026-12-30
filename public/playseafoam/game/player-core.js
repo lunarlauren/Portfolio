@@ -24,7 +24,7 @@ const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));localStorage
 const el=(tag,cl,txt)=>{const e=document.createElement(tag);if(cl)e.className=cl;if(txt!=null)e.textContent=txt;return e};
 function btn(label,fn,cl){const b=el('button',cl,label);b.onclick=fn;return b}// A question over the page, in place of the browser's own pop-up
 function ask(text,yes,fn){const d=el('dialog','vn-log ask');d.append(el('p','',text));const row=el('div','ask-row');row.append(btn('Cancel',()=>d.close(),'quiet'),btn(yes,()=>{d.close();fn()},'primary'));d.append(row);d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal()}
-function backdrop(theme,place){if(window.World?.ok&&World.stage({place:GAME_PLACE[theme]&&!OVERWORLD.SHOTS[place]?GAME_PLACE[theme]:place,wide:true}))return;const b=el('div','backdrop');b.innerHTML=Scenery(theme,place);main.append(b)}
+function backdrop(theme,place){Sound.room(roomOf(place)||roomOf(GAME_PLACE[theme]||'')||'deck');if(window.World?.ok&&World.stage({place:GAME_PLACE[theme]&&!OVERWORLD.SHOTS[place]?GAME_PLACE[theme]:place,wide:true}))return;const b=el('div','backdrop');b.innerHTML=Scenery(theme,place);main.append(b)}
 // Keep preload, menu and dialogue URLs identical so they share the image cache.
 function spriteUrl(src){const versions={alex:'lauren-redraw-1',yunoire:'neutral-v2'};return 'art/'+src+'.webp'+(versions[src]?'?v='+versions[src]:'')}
 function picture(src,cl,alt=''){const i=el('img',cl);i.decoding='async';i.src=spriteUrl(src);i.alt=alt;return i}
@@ -37,7 +37,7 @@ let activeVoice=null;
 function stopVoice(){if(activeVoice){activeVoice.pause();activeVoice=null}}
 
 // Tear down the previous view before mounting its replacement.
-function reset(v){stopVoice();view=v;if(v!=='game')side=null;document.getElementById('mapBtn').hidden=v!=='roam';if(window.World?.ok&&!['story','roam','game','menu'].includes(v))World.mode='off';if(v!=='roam')stopWalking();if(v!=='story')lastCast='';main.replaceChildren();document.body.dataset.view=v;backBtn.hidden=!(["story","roam"].includes(v)&&(state?.history?.length||state?.beat));document.getElementById("logBtn").hidden=v!=="story";document.getElementById("autoBtn").hidden=v!=="story";clearTimeout(vnTimer);window.scrollTo(0,0)}
+function reset(v){stopVoice();view=v;if(v!=='game')side=null;document.getElementById('mapBtn').hidden=v!=='roam';if(window.World?.ok&&!['story','roam','game','menu'].includes(v))World.mode='off';stopWalking();if(v!=='story')lastCast='';main.replaceChildren();document.body.dataset.view=v;backBtn.hidden=!(["story","roam"].includes(v)&&(state?.history?.length||state?.beat));document.getElementById("logBtn").hidden=v!=="story";document.getElementById("autoBtn").hidden=v!=="story";clearTimeout(vnTimer);window.scrollTo(0,0)}
 
 // Snapshot first, apply choice effects, then advance and save.
 function go(id,delta={},record=true){if(record){let snap=JSON.parse(JSON.stringify({...state,history:undefined}));state.history.push(snap)}for(const [k,v] of Object.entries(delta||{}))state[k]=typeof v==='number'?(state[k]||0)+v:v;if(id==='resist'&&!state.antidote)id='noAntidote';state.lastRoom=N[state.node]?roomOf(beats(state.node).at(-1).place):state.lastRoom;state.node=id;state.beat=0;state.roam=!!OVERWORLD.GOALS[id];state.walking='';save();render()}

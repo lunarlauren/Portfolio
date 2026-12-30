@@ -263,4 +263,14 @@ The shipped Hoylu **Mobile Insights** case study now opens with the design audie
 
 After an edit, bump the `?v=` on the CSS and JS links in `index.html`. Uploaded sprites and backgrounds from the scene studio (`?studio`) still take priority over the built-in art.
 
-Between scenes Alex explores in 3D and walks to the next one; conversations put the 2D cut-outs over a slowly moving 3D shot of the same room. `GOALS` in `overworld.js` decides which scenes get a walk; a scene not listed there starts straight away. Crew members met while exploring only repeat lines from scenes already played, listed by scene and line number in `CREW`, so no new dialogue is needed. If 3D is unavailable the story plays on the painted backdrops. three.js r170 is kept in `world/` so nothing loads from another site.
+Between scenes Alex explores in 3D and walks to the next one; conversations put the 2D cut-outs over a slowly moving 3D shot of the same room. `GOALS` in `overworld.js` decides which scenes get a walk; a scene not listed there starts straight away. Crew members met while exploring only repeat lines from scenes already played, listed by scene and line number in `CREW`, so no new dialogue is needed. If 3D is unavailable the story plays on the painted backdrops. The crew move around as the episodes go by: each `when` row in `CREW` is first episode, last episode, room, position, direction faced. `SPOTS` with a `vista` are places where Alex stops to take in the view. `EPISODES` holds optional episode names for the title cards (blank shows just the number). Sea, wind, rain, fire, footsteps and doors are made in the browser by `world/sound.js`, with no sound files; to add music, put a file in the folder and name it in `MUSIC` in `overworld.js`. A glowing trail on the floor always leads to the next scene; it is worked out for you, so moving a goal moves the trail. Walls and furniture need no setting up: the game reads them from the models, so if you move a table people walk round it (a room can add invisible boxes with `solid` if you ever want one). It is always night outdoors; the sky and sea colours are at the top of `world/world.js`. In `DOORS`, a row ending in `'walk'` is a staircase: the room changes as Alex passes that point, with no button. A goal with nobody waiting (`who`) starts its scene as soon as Alex walks into the marker. The speaker button mutes everything and is remembered. three.js r170 is kept in `world/` so nothing loads from another site.
+
+
+### Painting the 3D world
+
+Every room, place and main character in `/playseafoam` has a painting sheet (the PSDs are in Dropbox, in "Seafoam UV maps").
+
+1. Save the painted sheet as a PNG in `public/playseafoam/textures/`, for example `crew-quarters.png`.
+2. Add its name to `PAINTED` at the top of `public/playseafoam/world/overworld.js`: `PAINTED: ['crew-quarters'],`
+
+Sheets that aren't listed keep their flat colours. Changing a model's shape or its `as('...')` name moves its spot on the sheet, so the sheet then has to be made again.

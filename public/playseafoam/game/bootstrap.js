@@ -2,6 +2,9 @@
 // Owns browser event wiring, published stage initialization and URL-based launch.
 // The 3D module initializes independently after the first player paint; painted scenery remains the fallback.
 document.getElementById('logBtn').onclick=logView;
+// Sound switch: its picture and label follow the saved setting.
+const soundIcon=()=>{const b=document.getElementById('soundBtn');b.setAttribute('aria-pressed',String(Sound.on));b.setAttribute('aria-label',Sound.on?'Turn sound off':'Turn sound on');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/>'+(Sound.on?'<path class="w" d="M16 9q2.5 3 0 6M18.7 6.5q4.6 5.500 0 11"/>':'<path class="w" d="M17 9.500l5 5M22 9.500l-5 5"/>')+'</svg>'};
+document.getElementById('soundBtn').onclick=()=>{Sound.toggle();soundIcon()};soundIcon();
 document.getElementById('autoBtn').onclick=()=>{autoPlay=!autoPlay;document.getElementById('autoBtn').setAttribute('aria-pressed',String(autoPlay));document.getElementById('autoBtn').textContent=autoPlay?'Auto on':'Auto';render()};
 document.addEventListener('keydown',e=>{if(view!=='story'||e.target.matches('input,textarea,select,button')||document.querySelector('dialog[open]'))return;if(e.code==='Space'||e.key==='Enter'){const next=document.querySelector('.vn-next');if(next){e.preventDefault();next.click()}}});
 
@@ -15,7 +18,7 @@ function startWorld(){
     dispatchEvent(new Event('worldchange'));
   };
   const deadline=setTimeout(()=>{if(!window.World)failed()},25000);
-  import(new URL('world/world.js?v=3',document.baseURI).href)
+  import(new URL('world/world.js?v=11',document.baseURI).href)
     .catch(failed).finally(()=>clearTimeout(deadline));
 }
 addEventListener('worldchange',()=>{

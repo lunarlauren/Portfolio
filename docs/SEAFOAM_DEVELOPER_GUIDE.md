@@ -35,6 +35,8 @@ Open `http://localhost:8000/playseafoam/`. Do not open the player directly using
 | scenery.js | Painted SVG scenery fallback |
 | stage-data.json | Published staging defaults |
 | world/overworld.js | Room definitions, goals, camera shots, crew and interaction points |
+| world/sound.js | Sea, wind, footsteps, doors and optional music (MUSIC in overworld.js) |
+| world/paint.js, uv-layout.js | Optional painted textures (PAINTED in overworld.js, off by default) |
 | world/world.js | Three.js scene, sky/ocean shaders, cameras, walking and rendering |
 | world/ship.js, places.js, people.js, kit.js | Ship geometry, locations, characters and shared construction helpers |
 | world/three.module.min.js, BufferGeometryUtils.js | Vendor dependencies; don't hand-edit |

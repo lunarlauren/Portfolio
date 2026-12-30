@@ -10,7 +10,7 @@
 <link rel="preload" href="art/oswald.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="art/alex.webp?v=lauren-redraw-1" as="image">
 <link rel="preload" href="art/yunoire.webp?v=neutral-v2" as="image">
-<link rel="stylesheet" href="vn-stage.css?v=8">
+<link rel="stylesheet" href="vn-stage.css?v=11">
 <script type="importmap">{"imports":{"three":"./world/three.module.min.js"}}</script>
 <link rel="stylesheet" href="game/ending-effects.css?v=1">
 </head>
@@ -29,6 +29,7 @@
 <button id="backBtn" hidden>Back</button>
 <button id="logBtn" hidden>Log</button>
 <button id="autoBtn" hidden aria-pressed="false">Auto</button>
+<button id="soundBtn" aria-label="Sound"></button>
 </nav>
 </header>
 <main id="main" class="screen" aria-live="polite">
@@ -36,7 +37,7 @@
 <footer class="tiny">An interactive adaptation by Laur3n · First playable prototype · <a href="https://watchseafoam.com/">Original animated series</a>
 </footer>
 </div>
-<script src="scenery.js?v=1" defer>
+<script src="scenery.js?v=2" defer>
 </script>
 <script src="script-full.js?v=2" defer>
 </script>
@@ -46,24 +47,26 @@
 </script>
 <script src="story-project.js" defer>
 </script>
-<script src="world/overworld.js?v=1" defer>
+<script src="world/overworld.js?v=11" defer>
+</script>
+<script src="world/sound.js?v=2" defer>
 </script>
 <!-- Classic scripts share the player scope; load in this order. -->
 <script src="game/story-graph.js?v=1" defer>
 </script>
-<script src="game/player-core.js?v=2" defer>
+<script src="game/player-core.js?v=3" defer>
 </script>
-<script src="game/player-menu.js?v=2" defer>
+<script src="game/player-menu.js?v=3" defer>
 </script>
 <script src="game/player-minigames.js?v=1" defer>
 </script>
-<script src="game/player-stage.js?v=2" defer>
+<script src="game/player-stage.js?v=3" defer>
 </script>
 <script src="game/scene-studio.js?v=1" defer>
 </script>
-<script src="game/player-explore.js?v=2" defer>
+<script src="game/player-explore.js?v=3" defer>
 </script>
-<script src="game/bootstrap.js?v=2" defer>
+<script src="game/bootstrap.js?v=3" defer>
 </script>
 <!-- bootstrap.js loads the heavy 3D world after first paint. -->
 </body>
