@@ -7,8 +7,8 @@ WHAT THIS MAKES
 
         svg.close-site   the finished building, for the closing section
         svg.vg-gc / vg-trade / vg-owner / vg-design
-                         four small scenes for "Every team. One shared
-                         understanding." (general contractors, trade partners,
+                         four small scenes for "What Hoylu does for
+                         your team." (general contractors, trade partners,
                          owners, design teams), in the same line style
 
     It writes only V5 files: public/hoyluv5/index.html (the SVGs, and the

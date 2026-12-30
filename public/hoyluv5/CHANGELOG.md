@@ -17,6 +17,33 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-30 · The solutions section's heading says it shows what Hoylu does for your team
+Principle: headings carry the message for people who scan, so they should
+name what the section holds (Nielsen Norman Group's guidance on specific,
+information-carrying headings; standing guidance, not re-read this run:
+hoylu.com could not be fetched again, the fetch permission went unanswered,
+and a web search found no page confirming the Gilbane quote). This is the
+same principle as today's chapter 1, customer and FAQ headings, applied to
+the last generic one a visitor reaches from the hero's "Built for" chips.
+"Every team. / One shared understanding." restated the hero and didn't say
+the section is four role cards, each saying what Hoylu does for that role.
+- index.html: the solutions heading reads "What Hoylu does / for your
+  team." It promises only what the cards show; no new claim. No CSS or JS
+  change, so no ?v= bump. scripts/hoyluv5-site.py: its comment naming the
+  section updated to match (drawings unchanged, not regenerated).
+- Measured five drafts at 320x568, 390x844, 768x1024, 844x390, 1024x768,
+  1440x900 and 1920x1080. The new heading is two lines everywhere; on
+  phones (320px and 390px) it drops from three lines to two. Dropped
+  "Contractors, trades, / owners and designers." (four lines at 320px),
+  "Built for every team / on the project." (three at 320px) and "Find your
+  team. / See how it plans in Hoylu." (three on phones).
+- Checked at 1440x900 and 390x844, normal and reduced motion: screenshots
+  of the solutions section inspected (heading on two lines, cards
+  unchanged, nothing clipped). Wheel-scrolled the journey to the platform
+  section and back to the top at all four: chapters 0-9 activate both ways,
+  no console errors, no horizontal overflow. check-content passes.
+- Still unverified: the Gilbane quote's link to the hoylu.com homepage.
+
 ## 2026-12-30 · The FAQ's heading says it holds answers to your questions
 Principle: headings carry the message for people who scan, so they should
 name what the section holds (Nielsen Norman Group's guidance on specific,
