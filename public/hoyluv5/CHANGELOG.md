@@ -17,6 +17,33 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-30 · Chapter 1's heading says what Hoylu does at pre-design
+Principle: in scrollytelling, the first chapter after "Follow a project" is
+where a reader decides whether to keep scrolling, and headings carry the
+message for people who scan (Nielsen Norman Group's guidance on writing
+specific, information-carrying headings; standing guidance, not re-read
+this run: hoylu.com and outside pages could not be fetched this run, the
+fetch permission went unanswered). Every other chapter heading names a
+concrete moment ("Rain stops the pour. The reason goes on the task."); only
+chapter 1 was a generic line that said nothing about planning or Hoylu.
+- index.html: chapter 1 reads "Plan it together / from day one." instead of
+  "Every great project / starts with an idea." It echoes the hero's promise
+  (everyone plans together, from the first sketch). The body's closing
+  "open to everyone from day one" becomes "open to everyone on the project"
+  so the phrase isn't said twice. No new claim; no CSS or JS change, so no
+  ?v= bump.
+- Measured the heading before and after at 320x568, 360x640, 360x740,
+  390x664, 390x844, 768x1024, 844x390, 1024x768 and 1440x900: two lines
+  everywhere, card heights unchanged, and on a sideways phone (844x390) the
+  heading drops from four lines to two (the card is 77px shorter).
+- Checked at 1440x900 and 390x844, normal and reduced motion: screenshots of
+  chapter 1 inspected (heading on two lines, nothing clipped). Wheel-scrolled
+  the journey to the platform section and back to the top at all four:
+  chapters 0-9 activate both ways, no console errors, no horizontal
+  overflow. axe-core: 0 violations at both sizes. check-content passes.
+- Seen, not fixed: research for new published facts (getting-started,
+  pricing, story list) was blocked this run; worth retrying next run.
+
 ## 2026-12-30 · "Why switch?" answers teams already on a general whiteboard
 Principle: answer the objections a buyer actually has before they reach the
 demo form, in the customer's own words where possible (B2B objection
