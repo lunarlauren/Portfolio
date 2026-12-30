@@ -17,6 +17,35 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-30 · The FAQ's heading says it holds answers to your questions
+Principle: headings carry the message for people who scan, so they should
+name what the section holds (Nielsen Norman Group's guidance on specific,
+information-carrying headings; standing guidance, not re-read this run:
+hoylu.com and outside pages could not be fetched again, the fetch
+permission went unanswered). The same principle informed today's chapter 1
+and customer-section headings. "Good to know / before you start." didn't
+say the section is nine buying questions with answers, and at 1440x900 it
+ran to three lines in the narrow column.
+- index.html: the FAQ heading reads "Your questions, / answered." It
+  promises only what the section shows, and sits beside the existing
+  "Question not on the list? Ask it in a demo" card. No new claim. No CSS
+  or JS change, so no ?v= bump.
+- Measured four other drafts ("Questions, answered / before your demo.",
+  "Straight answers / before your demo.", "Buying questions, / answered.",
+  "Before you / book a demo.") and dropped them: each ran longer than the
+  old heading at one or more sizes.
+- Measured old and new at 320x568, 390x844, 768x1024, 844x390, 1024x768,
+  1440x900 and 1920x1080: two lines everywhere except 1920x1080 (three, as
+  before); at 1440x900 it drops from three lines to two, so the resource
+  links and the demo card move up about 50px.
+- Checked at 1440x900 and 390x844, normal and reduced motion: screenshots
+  of the FAQ inspected (heading on two lines, nothing clipped). Wheel-
+  scrolled the journey to the platform section and back to the top at all
+  four: chapters 0-9 activate both ways, no console errors, no horizontal
+  overflow. axe-core: 0 violations at all four. check-content passes.
+- Still unverified: the Gilbane quote's link to the hoylu.com homepage
+  (noted in the previous entry); pages could not be fetched this run.
+
 ## 2026-12-30 · The customer section's heading says it holds published results
 Principle: headings carry the message for people who scan, so they should
 name what the section holds rather than make a general claim (Nielsen Norman
