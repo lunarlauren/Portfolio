@@ -17,6 +17,38 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-30 · Desktop keyboard users can reach the chapter picker, and a jump moves focus into the chapter
+Principle: everything a mouse can do must work from the keyboard, in a focus
+order that follows the page, and focus should land where a jump took you
+(WCAG 2.2 SC 2.1.1 Keyboard, 2.4.3 Focus Order, 2.4.7 Focus Visible; general
+practice, not re-read this run). hoylu.com could not be fetched this run (the
+fetch permission prompt went unanswered), so no copy or claim changed.
+Problem shown: the chapter picker (the nine circles on the right, desktop and
+landscape tablets) was visibility:hidden until the journey was on screen.
+Tabbing from the hero ("Skip the project journey" next) went straight past
+it into chapter 1's links, so going forward the picker could never be
+reached by keyboard, only by Shift+Tab back from inside the journey. And
+choosing a circle scrolled the page but left focus on the circle, so the
+next Tab went to the neighbouring circle and then back to chapter 1.
+- styles.css: out of the journey the picker is only faded (opacity 0, no
+  pointer events) instead of hidden, and it shows while it holds focus
+  (:focus-within). Mouse users see no change: it still arrives with the
+  first chapter and the hero area under it is not clickable. ?v=v5-108.
+- script.js: choosing a circle (click or Enter) focuses that chapter
+  (tabindex -1, no scroll, no outline since it is a jump target, not a
+  control), so the next Tab continues inside it. ?v=v5-108.
+- Checked at 1440x900 (also with reduced motion): Tab from "Skip the project
+  journey" lands on "Pre-design" with the picker and its label showing
+  (screenshot inspected); Tab to "Mark it done", Enter: chapter 5 active and
+  focused, next Tab is its "Supported browsers" link (screenshot inspected).
+  Mouse: picker invisible at the hero, the point under it is not the
+  picker; clicking circle 8 lands on "Clear reporting" with no focus ring
+  (screenshot inspected). 844x390 and 390x844 hide the picker as before and
+  tab straight into the journey. Wheel-scrolled the journey forward and back
+  at 1440x900, 1440x900 reduced motion, 844x390 and 390x844: no console
+  errors, page width equals the viewport. axe (WCAG 2.2 AA + best practice)
+  reports no violations at 1440x900 and 390x844. check-content passes.
+
 ## 2026-12-27 · Phones: the pre-design drawing says "Concept sketches"
 Principle: in scrollytelling the picture must show what the words claim, and
 on phones a detail too small to read is named or brought closer (TRAJECTORY.md

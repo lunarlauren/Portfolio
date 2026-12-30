@@ -934,6 +934,10 @@ if (stage && site && chapters.length) {
       root.style.removeProperty("scroll-behavior");
     }
     history.replaceState(null, "", link.hash);
+    // Focus follows the jump, so the next Tab continues inside that chapter
+    // instead of going back to the picker's neighbours and chapter 1.
+    if (!chapter.hasAttribute("tabindex")) chapter.setAttribute("tabindex", "-1");
+    chapter.focus({ preventScroll: true });
   }));
 
   // A short move interrupted mid-way (the drawing left the screen or the tab

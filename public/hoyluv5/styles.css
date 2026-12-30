@@ -519,9 +519,12 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   .chapter-nav {
     display: block; position: fixed; z-index: 15; top: 50%; right: 30px;
     transform: translateY(-50%);
-    opacity: 0; visibility: hidden; transition: opacity .4s var(--ease), visibility .4s;
+    opacity: 0; pointer-events: none; transition: opacity .4s var(--ease);
   }
-  .chapter-nav.is-on { opacity: 1; visibility: visible; }
+  /* Out of the journey it is only faded, not hidden: Tab still reaches it in
+     page order (after "Skip the project journey") and it shows while focused. */
+  .chapter-nav:is(.is-on, :focus-within) { opacity: 1; pointer-events: auto; }
+  .j-step[tabindex="-1"]:focus { outline: none; }    /* a jump target, not a control */
   .chapter-nav ol { position: relative; display: flex; flex-direction: column; gap: 22px; margin: 0; padding: 0; list-style: none; }
   .chapter-nav ol::before { content: ""; position: absolute; top: 6px; bottom: 6px; left: 50%; width: 1px; margin-left: -.5px; background: #4a5683; }
   .chapter-nav a {
