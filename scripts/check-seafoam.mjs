@@ -22,7 +22,7 @@ const expected = [
 assert.deepEqual(classic, expected, 'Classic script load order is part of the player contract');
 assert.ok(!/<script>/.test(html), 'Keep player logic out of inline HTML');
 assert.ok(html.includes('game/ending-effects.css'), 'Ending effects must be loaded');
-assert.ok(read('game/bootstrap.js').includes("world/world.js?v=11"), '3D world must be loaded by bootstrap');
+assert.ok(read('game/bootstrap.js').includes("world/world.js?v=12"), '3D world must be loaded by bootstrap');
 assert.ok(!/<script[^>]+src="world\/world\.js/.test(html), 'Heavy world should not block the title');
 for (const name of [...classic, 'vn-stage.css', 'game/ending-effects.css', 'stage-data.json', 'world/world.js']) {
   assert.ok(existsSync(join(root, name)), 'Missing player dependency: ' + name);
@@ -30,7 +30,7 @@ for (const name of [...classic, 'vn-stage.css', 'game/ending-effects.css', 'stag
 for (const name of classic) new vm.Script(read(name), { filename: name });
 // A combined parse detects accidental duplicate global lexical declarations.
 new vm.Script(classic.map(name => read(name)).join('\n;\n'), { filename: 'combined-player.js' });
-for (const name of ['world/world.js', 'world/ship.js', 'world/places.js', 'world/people.js', 'world/kit.js']) {
+for (const name of ['world/world.js', 'world/ship.js', 'world/ship-kit.js', 'world/sections.js', ...['below','lobby','crew','dining','kitchen','library','apollo','charlotte'].map(n => `world/rooms/${n}.js`), 'world/places.js', 'world/people.js', 'world/kit.js']) {
   const result = spawnSync(process.execPath, ['--input-type=module', '--check'], { input: read(name), encoding: 'utf8' });
   assert.equal(result.status, 0, name + ': ' + result.stderr);
 }

@@ -1,8 +1,8 @@
 // The 3D side of the game: draws every place, moves the camera behind conversations, and runs the walking-about parts.
 // What goes where is in overworld.js. index.html talks to this file only through window.World.
 import * as THREE from 'three';
-import { buildShip, swimTo, halfW, CARDS } from './ship.js';
-import { buildPlaces } from './places.js';
+import outside, { toolbox, swimTo, halfW, CARDS } from './ship.js';
+import { SECTIONS, OFFSETS, load } from './sections.js';
 import { person } from './people.js';
 const O = window.OVERWORLD, $ = id => document.getElementById(id), V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches, phone = matchMedia('(pointer:coarse)').matches, turn = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -62,7 +62,7 @@ try {
   const sun = new THREE.DirectionalLight('#a9c2ff', 1.25); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 55, bottom: -45, near: 1, far: 220 }); sun.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048); sun.shadow.normalBias = .12; sun.shadow.bias = -.0016; scene.add(sun, sun.target);
   const lamps = Array.from({ length: 6 }, () => { const l = new THREE.PointLight('#ffe2cc', 0, 26, 1.5); scene.add(l); return l; });
 
-  let ship, places, school = [], sails = [], groups = {}, room = null, R = null, clock = 0, last = 0, slow = 0, frames = 0, lastBudgetMode = '';
+  let ship, orb = null, toolArgs, school = [], sails = [], groups = {}, room = null, R = null, clock = 0, last = 0, slow = 0, frames = 0, lastBudgetMode = '';
   const OUTSIDE = ['Hull', 'Decks', 'Deckhouse', 'Masts', 'Rigging', 'ControlRopes', 'Sails', 'Figurehead', 'Lifeboats', 'PortGlow', 'Gate'], WINDOW = ['Hull', 'Decks', 'Masts', 'Rigging'];
 
   async function build() {
@@ -72,19 +72,51 @@ try {
     const painted = {}; await Promise.all((O.PAINTED || []).map(async n => { try { const t = await art.loadAsync(new URL(`../textures/${n}.png`, import.meta.url)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (phone && t.image.width > 2048) { const c = document.createElement('canvas'); c.width = c.height = 2048; c.getContext('2d').drawImage(t.image, 0, 0, 2048, 2048); t.image = c; } painted[n] = t; } catch { console.warn('No picture called textures/' + n + '.png'); } }));
     mats.paperPainted = Object.fromEntries(Object.entries(painted).map(([n, map]) => [n, new THREE.MeshBasicMaterial({ map, side: 2 })]));
     mats.painted = Object.fromEntries(Object.entries(painted).map(([n, map]) => [n, new THREE.MeshToonMaterial({ map, gradientMap: ramp, side: 2 })]));
-    ship = buildShip({ cards, painted }); const toon = {};
-    ship.traverse(o => { if (!o.isMesh) return; const part = o.parent.name, s = o.material, k = s.name + (s.map ? o.name : ''); toon[k] ||= new THREE.MeshToonMaterial({ color: s.color, gradientMap: ramp, emissive: s.emissive, emissiveIntensity: s.emissive.getHex() ? .75 : 1, vertexColors: s.vertexColors, side: 2, map: s.map, alphaTest: s.alphaTest, transparent: s.transparent, opacity: s.opacity, depthWrite: s.depthWrite });
-      // two colours on the same flat surface would flicker: each colour gets its own place in the pile, floors and walls at the bottom
-      if (toon[k].polygonOffsetUnits === 0) { toon[k].polygonOffset = true; toon[k].polygonOffsetUnits = (Object.keys(toon).length % 11) * 2 + (/floor|deck|wall|cabin|dark$|^wood|shelf|trim/i.test(s.name) ? 24 : 1); }
-      if (s.map) { toon[k].emissive.set('#ffffff'); toon[k].emissiveMap = s.map; toon[k].emissiveIntensity = .35; } if (s.name === 'fish') toon[k].emissive.set('#3a3a4a'); if (s.name === 'glass') toon[k].opacity = .1; if (s.name === 'tankWater') { toon[k].emissive.set('#1f8fff'); toon[k].emissiveIntensity = 1; toon[k].opacity = .16; } if (s.name === 'sail') toon[k].emissive.set('#5a2040');
-      o.userData.mat = s.name; if (s.name.startsWith('paint')) { o.material = s.userData.toon ||= new THREE.MeshToonMaterial({ map: s.map, gradientMap: ramp, side: 2 }); o.castShadow = true; o.receiveShadow = !['Lifeboats', 'Deckhouse'].includes(part); return; } o.material = toon[k]; const clear = ['glass', 'tankWater', 'fish'].includes(s.name); o.castShadow = !clear && s.name !== 'rope' && part !== 'ControlRopes'; o.receiveShadow = !clear && !['Lifeboats', 'Deckhouse'].includes(part); });
-    // sails breathe with the wind
-    const breathe = m => { m.onBeforeCompile = s => { s.uniforms.t = U.t; s.vertexShader = 'uniform float t;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.x+=sin(t*1.3+position.z*.35+position.y*.4)*.16;transformed.z+=sin(t*1.1+position.y*.5+position.x*.2)*.07;'); }; m.customProgramCacheKey = () => 'sail'; return m; };
-    if (toon.sail) breathe(toon.sail).emissive.set('#2a1440'); { let cloth; ship.getObjectByName('Sails')?.traverse(o => { if (o.isMesh && o.userData.mat.startsWith('paint')) o.material = cloth ||= breathe(o.material.clone()); }); }
-    scene.add(ship); school = ship.getObjectByName('AquariumFish').children; ship.children.forEach(g => groups[g.name] = g); { const g = groups.Globe, c = V(-33.9, 8.75, 0); g.children.forEach(m => m.geometry.translate(-c.x, -c.y, -c.z)); g.position.copy(c); }
-    await new Promise(r => setTimeout(r, 10)); places = buildPlaces(mats); for (const n of ['Port', 'Island', 'Lab', 'Home', 'Dream', 'Serpent']) { groups[n] = places[n]; places[n].visible = false; scene.add(places[n]); }
+    toolArgs = { cards, painted }; ship = new THREE.Group(); ship.name = 'The_Sunset'; scene.add(ship);
+    { const T = toolbox(toolArgs); outside(T); const work = T.finish(); let r, t = performance.now(); while (!(r = work.next()).done) if (performance.now() - t > 24) { await new Promise(q => setTimeout(q)); t = performance.now(); } for (const n in r.value) hang(r.value[n], ship); }
     mark = marker(); W.ok = true; document.body.dataset.world = 'on'; done(true); window.dispatchEvent(new Event('worldchange')); requestAnimationFrame(loop);
   }
+
+  // The game's own materials, shared by every section
+  const toon = {};
+  // sails breathe with the wind
+  const breathe = m => { m.onBeforeCompile = s => { s.uniforms.t = U.t; s.vertexShader = 'uniform float t;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.x+=sin(t*1.3+position.z*.35+position.y*.4)*.16;transformed.z+=sin(t*1.1+position.y*.5+position.x*.2)*.07;'); }; m.customProgramCacheKey = () => 'sail'; return m; };
+  function hang(part, to) {
+    part.traverse(o => { if (!o.isMesh) return; const of = part.name, s = o.material, k = s.name + (s.map ? o.name : ''); toon[k] ||= new THREE.MeshToonMaterial({ color: s.color, gradientMap: ramp, emissive: s.emissive, emissiveIntensity: s.emissive.getHex() ? .75 : 1, vertexColors: s.vertexColors, side: 2, map: s.map, alphaTest: s.alphaTest, transparent: s.transparent, opacity: s.opacity, depthWrite: s.depthWrite });
+      // two colours on the same flat surface would flicker: each colour has its own place in the pile, see OFFSETS in sections.js
+      if (toon[k].polygonOffsetUnits === 0) { toon[k].polygonOffset = true; toon[k].polygonOffsetUnits = OFFSETS[s.name] ?? 1; }
+      if (s.map) { toon[k].emissive.set('#ffffff'); toon[k].emissiveMap = s.map; toon[k].emissiveIntensity = .35; } if (s.name === 'fish') toon[k].emissive.set('#3a3a4a'); if (s.name === 'glass') toon[k].opacity = .1; if (s.name === 'tankWater') { toon[k].emissive.set('#1f8fff'); toon[k].emissiveIntensity = 1; toon[k].opacity = .16; } if (s.name === 'sail') toon[k].emissive.set('#5a2040');
+      o.userData.mat = s.name; if (s.name.startsWith('paint')) { o.material = s.userData.toon ||= new THREE.MeshToonMaterial({ map: s.map, gradientMap: ramp, side: 2 }); o.castShadow = true; o.receiveShadow = !['Lifeboats', 'Deckhouse'].includes(of); return; } o.material = toon[k]; const clear = ['glass', 'tankWater', 'fish'].includes(s.name); o.castShadow = !clear && s.name !== 'rope' && of !== 'ControlRopes'; o.receiveShadow = !clear && !['Lifeboats', 'Deckhouse'].includes(of); });
+    if (part.name === 'Sails') { let cloth; part.traverse(o => { if (o.isMesh) o.material = cloth ||= breathe(o.material.clone()); }); if (!cloth.map) cloth.emissive.set('#2a1440'); }
+    if (part.name === 'Globe') { const c = V(-33.9, 8.75, 0); part.children.forEach(m => m.geometry.translate(-c.x, -c.y, -c.z)); part.position.copy(c); } if (part.name === 'AquariumFish') school = part.children;
+    part.visible = false; groups[part.name] = part; to.add(part);
+  }
+
+  /* ---------- sections ----------
+     Each room or place is a section: its own file, fetched and built when it is needed, and let go again when there are too many.
+     enter() needs the room's sections now; the rooms next door are then made ready a few milliseconds at a time while Alex walks. */
+  const jobs = {}, queue = []; let uses = 0, waiting = '', weight = 0;
+  const BUDGET = phone ? 260000 : 1200000; // triangles kept in memory besides the outside of the ship
+  const shown = r => r.show.flatMap(s => s === 'outside' ? OUTSIDE : s === 'window' ? WINDOW : [s]).concat((r.close || []));
+  const needs = name => { const list = new Set(shown(O.ROOMS[name])); return Object.keys(SECTIONS).filter(k => SECTIONS[k].some(g => list.has(g))); };
+  const ready = name => needs(name).every(k => jobs[k]?.done || jobs[k]?.failed);
+  function* work(k) { const j = jobs[k], made = j.mod(toolArgs, toolbox, mats); let r; while (!(r = made.next()).done) yield; j.parts = Object.values(r.value); j.tris = 0;
+    for (const g of j.parts) { if (g.isGroup && !SECTIONS[k].places) hang(g, ship); else { g.visible = false; scene.add(g); groups[g.name] = g; } g.traverse(o => { if (o.isMesh) j.tris += (o.geometry.index || o.geometry.attributes.position).count / 3; }); }
+    if (k === 'lab') orb = groups.Lab.getObjectByName('orb'); weight += j.tris; j.done = true;
+    if (j.failed) { j.failed = 0; for (const n in grids) if (needs(n).includes(k)) delete grids[n]; } const on = room && shown(R); for (const g of j.parts) if (on && on.includes(g.name)) g.visible = true; }
+  const finishNow = k => { const j = jobs[k]; if (!j || j.done || !j.mod) return; j.work ||= work(k); while (!j.work.next().done); j.work = null; };
+  // Fetch a section's file. If it can't be fetched, the room is shown without it and it is asked for again next time.
+  const fetchSection = k => { const j = jobs[k] ||= {}; return j.mod ? Promise.resolve() : j.wait ||= load(k, j.failed).then(m => { j.mod = m; }, () => { j.failed = (j.failed || 0) + 1; console.warn('Could not load the section ' + k); }).finally(() => { j.wait = null; }); };
+  // Everything a room needs, now. True if it is all there; otherwise the picture is faded out until the files arrive.
+  function need(name) { const list = needs(name); for (const k of list) { (jobs[k] ||= {}).used = ++uses; finishNow(k); } if (ready(name)) { waiting = ''; delete document.body.dataset.fetching; return true; }
+    waiting = name; document.body.dataset.fetching = '1'; Promise.all(list.map(fetchSection)).then(() => { if (waiting !== name) return; for (const k of list) finishNow(k); waiting = ''; delete document.body.dataset.fetching; if (room === name) { room = null; enter(name); fieldFor = ''; } }); return false; }
+  // The rooms through each door from here
+  function nextDoor(name) { queue.length = 0; const near = new Set([...needs(name), ...O.DOORS.filter(d => d[0] === name).flatMap(d => needs(d[2]))]); for (const k of near) if (!jobs[k]?.done && !(jobs[k]?.failed > 3)) { queue.push(k); fetchSection(k); } for (const n of new Set([name, ...O.DOORS.filter(d => d[0] === name).map(d => d[2])])) if (O.ROOMS[n].floor.length && !grids[n]) queue.push('walls ' + n);
+    // let go of the sections used longest ago, never one from here or next door
+    for (const k of Object.keys(jobs).filter(k => jobs[k].done && !near.has(k)).sort((a, b) => jobs[a].used - jobs[b].used)) { if (weight <= BUDGET) break; const j = jobs[k]; for (const g of j.parts) { g.traverse(o => o.geometry?.dispose()); g.removeFromParent(); delete groups[g.name]; } if (k === 'apollo') school = []; if (k === 'lab') orb = null; weight -= j.tris; j.done = false; j.parts = null; } }
+  function chip(ms) { const k = queue[0]; if (!k) return; const j = jobs[k] ||= {}; if (k.startsWith('walls ')) { const n = k.slice(6); if (!ready(n)) { queue.shift(); return; } j.work ||= survey(O.ROOMS[n], n); }
+    else if (j.done) { queue.shift(); return; } if (!j.mod) { queue.shift(); if (j.wait) queue.push(k); return; } j.work ||= work(k); j.used ??= ++uses; const t = performance.now(); do { if (j.work.next().done) { j.work = null; queue.shift(); break; } } while (performance.now() - t < ms); }
+  W.sections = () => ({ weight, waiting, queue: [...queue], done: Object.keys(jobs).filter(k => jobs[k].done) });
 
   // Light falling in: a glowing pane, a beam, and the patch where it lands. Listed per room as beams in overworld.js.
   const beamMat = new THREE.ShaderMaterial({ uniforms: { t: U.t }, transparent: true, depthWrite: false, side: 2, blending: THREE.AdditiveBlending, vertexShader: 'attribute vec4 tint;varying vec4 c;varying vec3 w;void main(){c=tint;w=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `uniform float t;varying vec4 c;varying vec3 w;void main(){float r=c.a<0.?.72+.28*sin(w.x*5.+t*1.3+sin(w.z*4.-t)*1.5)*sin(w.z*4.6-t*1.1+w.y*3.):1.;gl_FragColor=vec4(c.rgb*abs(c.a)*r,1.);
@@ -97,12 +129,12 @@ try {
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('tint', new THREE.Float32BufferAttribute(C, 4)); const m = new THREE.Mesh(g, beamMat); m.frustumCulled = false; m.renderOrder = 4; scene.add(m); beamed[name] = m; } beamNow = beamed[name]; beamNow.visible = true; }
   // Show one room and light it
   function enter(name) {
-    if (room === name) return; room = name; R = O.ROOMS[name]; const on = new Set(R.show.flatMap(s => s === 'outside' ? OUTSIDE : s === 'window' ? WINDOW : [s])); for (const n in groups) groups[n].visible = on.has(n);
+    if (room === name) return; room = name; R = O.ROOMS[name]; need(name); const on = new Set(shown(R)); for (const n in groups) groups[n].visible = on.has(n);
     lamps.forEach((l, i) => { const p = R.lamps[i]; l.intensity = p ? p[4] ?? R.power ?? 24 : 0; l.userData.base = l.intensity; if (p) { l.position.set(p[0], p[1], p[2]); l.color.set(p[3] || '#ffe2cc'); } });
     sea.visible = !R.storm && !R.indoor; swell.visible = rain.visible = !!R.storm; U.storm.value = R.storm ? 1 : 0; U.isle.value = name === 'island' ? 1 : 0; canvas.style.filter = R.grey ? 'grayscale(1) brightness(1.5) contrast(1.08)' : '';
     const c = R.sun || (R.indoor ? [R.lamps[0]?.[0] || 640, 0, 0] : [4, 12, 0]); sun.position.set(c[0] + 31, c[1] + 50, c[2] + 70 * (name === 'port' || name === 'island' ? -1 : 1)); sun.target.position.set(...c); sun.target.updateMatrixWorld(); sun.intensity = R.sunlight ?? (R.indoor ? .8 : R.storm ? .7 : 1.25); const out = !R.box && !R.indoor, A = R.air || (R.box || R.indoor ? ['#c9bcff', '#6a4a9a', 1.9] : ['#8f9dff', '#352a72', 1.35]); air.color.set(A[0]); air.groundColor.set(A[1]); air.intensity = A[2]; { const t = R.tint || (R.storm ? '#aab4e0' : out ? '#dfe2ff' : '#f6efff'); mats.paper.color.set(t); for (const k in mats.paperPainted || {}) mats.paperPainted[k].color.set(t); } shafts(name); renderer.shadowMap.needsUpdate = true;
     if (name === 'port') groups.Gate.visible = false; // open for the gangway
-    crowd(name); if (R.floor.length) setTimeout(() => { if (R.floor.length) grid(R); for (const d of O.DOORS) if (d[0] === room) grid(O.ROOMS[d[2]]); }, 60);
+    crowd(name); nextDoor(name);
   }
 
   /* ---------- people ---------- */
@@ -132,7 +164,7 @@ try {
     if (key !== shotKey) { shotKey = key; born = clock; eye.copy(eyeTo); aim.copy(aimTo); }
     const sp = mine && own.serpent || s.serpent; serpent(sp); sun.intensity = s.dim ? .8 : R.sunlight ?? (R.indoor ? .8 : R.storm ? .7 : 1.25); size(); return true;
   };
-  function serpent(p) { const g = groups.Serpent; g.visible = !!p; if (p) { g.position.set(p[0], p[1], p[2]); g.rotation.y = p[3]; g.scale.setScalar(1.35); g.userData.y = p[1]; } }
+  let callSerpent = null; function serpent(p) { const g = groups.Serpent; if (g) g.visible = !!p; if (p && !g) { const k = 'serpent'; fetchSection(k).then(() => { finishNow(k); if (callSerpent === p) serpent(p); }); } callSerpent = p; if (p && g) { g.position.set(p[0], p[1], p[2]); g.rotation.y = p[3]; g.scale.setScalar(1.35); g.userData.y = p[1]; } }
   W.title = () => { if (!W.ok) return false; W.mode = 'title'; crumbs.visible = false; me = null; enter('open'); if (avatar) avatar.visible = false; if (mark) mark.visible = false; serpent(); size(); return true; };
 
   /* ---------- walking about ---------- */
@@ -142,20 +174,20 @@ try {
   // What is solid is read straight from the models: every visible surface between knee and shoulder height is marked on a fine grid,
   // widened by Alex's own width. Move or swap a model and the walls follow. A room can add invisible boxes with solid: [[x0, x1, z0, z1]].
   const CELL = .1, SLICE = .25, SOFT = new Set(['rope', 'line', 'sail', 'fish', 'flame', 'tankWater']), grids = {};
-  function grid(r) {
-    const n = Object.keys(O.ROOMS).find(k => O.ROOMS[k] === r); if (grids[n]) return grids[n]; const f = r.floor, x0 = Math.min(...f.map(q => q.x[0])) - .5, x1 = Math.max(...f.map(q => q.x[1])) + .5, z0 = Math.min(...f.map(q => q.z[0])) - .5, z1 = Math.max(...f.map(q => q.z[1])) + .5, y0 = Math.min(...f.map(q => Math.min(q.y, q.y2 ?? q.y))), nx = Math.ceil((x1 - x0) / CELL), nz = Math.ceil((z1 - z0) / CELL), raw = new Uint32Array(nx * nz * 2), A = V(0, 0, 0), B = V(0, 0, 0), C = V(0, 0, 0), top = y0 + 64 * SLICE;
-    const names = new Set(r.show.flatMap(s => s === 'outside' ? OUTSIDE : s === 'window' ? ['Hull'] : [s])); for (const g of names) groups[g]?.traverse(o => { if (!o.isMesh || SOFT.has(o.userData.mat)) return; o.updateWorldMatrix(true, false); const P = o.geometry.attributes.position, I = o.geometry.index, m = o.matrixWorld, N = I ? I.count : P.count;
+  function grid(r) { const n = Object.keys(O.ROOMS).find(k => O.ROOMS[k] === r); if (grids[n]) return grids[n]; for (const k of needs(n)) finishNow(k); if (!ready(n)) return null; const w = survey(r, n); while (!w.next().done); return grids[n]; }
+  function* survey(r, n) { const f = r.floor, x0 = Math.min(...f.map(q => q.x[0])) - .5, x1 = Math.max(...f.map(q => q.x[1])) + .5, z0 = Math.min(...f.map(q => q.z[0])) - .5, z1 = Math.max(...f.map(q => q.z[1])) + .5, y0 = Math.min(...f.map(q => Math.min(q.y, q.y2 ?? q.y))), nx = Math.ceil((x1 - x0) / CELL), nz = Math.ceil((z1 - z0) / CELL), raw = new Uint32Array(nx * nz * 2), A = V(0, 0, 0), B = V(0, 0, 0), C = V(0, 0, 0), top = y0 + 64 * SLICE;
+    const names = new Set(r.show.flatMap(s => s === 'outside' ? OUTSIDE : s === 'window' ? ['Hull'] : [s]).concat(r.close || [])); const all = []; for (const g of names) groups[g]?.traverse(o => { if (o.isMesh && !SOFT.has(o.userData.mat)) all.push(o); }); for (const o of all) { yield; o.updateWorldMatrix(true, false); const P = o.geometry.attributes.position, I = o.geometry.index, m = o.matrixWorld, N = I ? I.count : P.count;
       for (let i = 0; i < N; i += 3) { const at = k => I ? I.getX(i + k) : i + k; A.fromBufferAttribute(P, at(0)).applyMatrix4(m); B.fromBufferAttribute(P, at(1)).applyMatrix4(m); C.fromBufferAttribute(P, at(2)).applyMatrix4(m);
         if (Math.max(A.x, B.x, C.x) < x0 || Math.min(A.x, B.x, C.x) > x1 || Math.max(A.z, B.z, C.z) < z0 || Math.min(A.z, B.z, C.z) > z1 || Math.max(A.y, B.y, C.y) < y0 + .2 || Math.min(A.y, B.y, C.y) > top) continue;
-        const u = Math.max(1, Math.ceil(Math.max(A.distanceTo(B), A.distanceTo(C), B.distanceTo(C)) / .09)); for (let j = 0; j <= u; j++) for (let k = 0; k <= u - j; k++) { const p = j / u, q = k / u, w = 1 - p - q, X = Math.floor((A.x * w + B.x * p + C.x * q - x0) / CELL), Z = Math.floor((A.z * w + B.z * p + C.z * q - z0) / CELL), Y = Math.floor((A.y * w + B.y * p + C.y * q - y0) / SLICE); if (X < 0 || Z < 0 || X >= nx || Z >= nz || Y < 0 || Y > 63) continue; raw[(Z * nx + X) * 2 + (Y >> 5)] |= 1 << (Y & 31); } } });
-    const wide = new Uint32Array(raw.length); for (let z = 0; z < nz; z++) for (let x = 0; x < nx; x++) { const i = (z * nx + x) * 2, a = raw[i], b = raw[i + 1]; if (a || b) for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) if (dx * dx + dz * dz < 6 && x + dx >= 0 && x + dx < nx && z + dz >= 0 && z + dz < nz) { const j = ((z + dz) * nx + x + dx) * 2; wide[j] |= a; wide[j + 1] |= b; } }
+        const u = Math.max(1, Math.ceil(Math.max(A.distanceTo(B), A.distanceTo(C), B.distanceTo(C)) / .09)); for (let j = 0; j <= u; j++) for (let k = 0; k <= u - j; k++) { const p = j / u, q = k / u, w = 1 - p - q, X = Math.floor((A.x * w + B.x * p + C.x * q - x0) / CELL), Z = Math.floor((A.z * w + B.z * p + C.z * q - z0) / CELL), Y = Math.floor((A.y * w + B.y * p + C.y * q - y0) / SLICE); if (X < 0 || Z < 0 || X >= nx || Z >= nz || Y < 0 || Y > 63) continue; raw[(Z * nx + X) * 2 + (Y >> 5)] |= 1 << (Y & 31); } } }
+    const wide = new Uint32Array(raw.length); for (let z = 0; z < nz; z++) { if (z % 12 === 0) yield; for (let x = 0; x < nx; x++) { const i = (z * nx + x) * 2, a = raw[i], b = raw[i + 1]; if (a || b) for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) if (dx * dx + dz * dz < 6 && x + dx >= 0 && x + dx < nx && z + dz >= 0 && z + dz < nz) { const j = ((z + dz) * nx + x + dx) * 2; wide[j] |= a; wide[j + 1] |= b; } } }
     return grids[n] = { x0, z0, y0, nx, nz, raw, wide };
   }
   const hit = (G, bits, i, lo, hi) => { for (let k = Math.max(0, lo); k <= Math.min(63, hi); k++) if (bits[i * 2 + (k >> 5)] >>> (k & 31) & 1) return true; return false; };
-  const solid = (r, x, z, y) => { if (r.solid?.some(s => x > s[0] && x < s[1] && z > s[2] && z < s[3])) return true; const G = grid(r), X = Math.floor((x - G.x0) / CELL), Z = Math.floor((z - G.z0) / CELL); if (X < 0 || Z < 0 || X >= G.nx || Z >= G.nz) return true;
+  const solid = (r, x, z, y) => { if (r.solid?.some(s => x > s[0] && x < s[1] && z > s[2] && z < s[3])) return true; const G = grid(r); if (!G) return false; const X = Math.floor((x - G.x0) / CELL), Z = Math.floor((z - G.z0) / CELL); if (X < 0 || Z < 0 || X >= G.nx || Z >= G.nz) return true;
     const step = r.floor.some(f => f.y2 != null && x > f.x[0] - .3 && x < f.x[1] + .3 && z > f.z[0] && z < f.z[1] && Math.abs(lerp(f.y, f.y2, clamp((x - f.x[0]) / (f.x[1] - f.x[0]), 0, 1)) - y) < .5); return hit(G, G.wide, Z * G.nx + X, Math.ceil((y - G.y0 + (step ? .8 : .3)) / SLICE), Math.floor((y - G.y0 + 1.4) / SLICE)); };
   // the same grid as a picture, for the little map
-  const plans = {}; W.plan = (n, y) => { const k = n + Math.round(y / 1.2); if (plans[k]) return plans[k]; const G = grid(O.ROOMS[n]), c = document.createElement('canvas'); c.width = G.nx; c.height = G.nz; const g = c.getContext('2d'), d = g.createImageData(G.nx, G.nz); for (let i = 0; i < G.nx * G.nz; i++) if (hit(G, G.raw, i, Math.ceil((y - G.y0 + .3) / SLICE), Math.floor((y - G.y0 + 1.4) / SLICE))) d.data.set([25, 26, 85, 255], i * 4); g.putImageData(d, 0, 0); return plans[k] = { canvas: c, x: G.x0, z: G.z0, w: G.nx * CELL, h: G.nz * CELL }; };
+  const plans = {}; W.plan = (n, y) => { const k = n + Math.round(y / 1.2); if (plans[k]) return plans[k]; const G = grid(O.ROOMS[n]), c = document.createElement('canvas'); if (!G) return { canvas: c, x: 0, z: 0, w: 1, h: 1 }; c.width = G.nx; c.height = G.nz; const g = c.getContext('2d'), d = g.createImageData(G.nx, G.nz); for (let i = 0; i < G.nx * G.nz; i++) if (hit(G, G.raw, i, Math.ceil((y - G.y0 + .3) / SLICE), Math.floor((y - G.y0 + 1.4) / SLICE))) d.data.set([25, 26, 85, 255], i * 4); g.putImageData(d, 0, 0); return plans[k] = { canvas: c, x: G.x0, z: G.z0, w: G.nx * CELL, h: G.nz * CELL }; };
   const people = (x, z) => figures.some(f => f.g.visible && !f.path && Math.abs(f.g.position.y - me.y) < 1.6 && Math.hypot(f.g.position.x - x, f.g.position.z - z) < .42);
   W.free = (n, x, y, z, step) => { const r = O.ROOMS[n], h = ground(r, x, z, y, step); return h !== null && !solid(r, x, z, h) ? h : null; };
   // the glowing trail on the floor: every walkable spot in the room knows its next step towards the goal
@@ -209,7 +241,7 @@ try {
   W.hold = (on, who) => { busy = on ? 1 : 0; chatting = !!(on && who); for (const f of figures) if (f.name !== 'crew') f.g.visible = !(on && f.name === who); keys.clear(); stick.x = stick.y = 0; };
   W.stick = (x, y) => { stick.x = x; stick.y = y; }; W.turn = (dx, dy) => { look.yaw -= dx; look.pitch = clamp(look.pitch - dy, -.95, .5); }; W.keys = keys; W.lookYaw = () => look.yaw;
   function walk(dt) {
-    let f = (keys.has('f') ? 1 : 0) - (keys.has('b') ? 1 : 0) - stick.y, s = (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0) + stick.x; if (busy) f = s = 0; const m = Math.min(1, Math.hypot(f, s)), run = keys.has('run') || (Math.hypot(stick.x, stick.y) > .86), top = m < .12 ? 0 : m * (run ? 5.6 : 3) * (R.dist < 3 ? .72 : 1); me.v = lerp(me.v, top, Math.min(1, dt * 9));
+    let f = (keys.has('f') ? 1 : 0) - (keys.has('b') ? 1 : 0) - stick.y, s = (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0) + stick.x; if (busy || waiting) f = s = 0; const m = Math.min(1, Math.hypot(f, s)), run = keys.has('run') || (Math.hypot(stick.x, stick.y) > .86), top = m < .12 ? 0 : m * (run ? 5.6 : 3) * (R.dist < 3 ? .72 : 1); me.v = lerp(me.v, top, Math.min(1, dt * 9));
     if (top) { const a = look.yaw + Math.atan2(-s, f); me.yaw += turn(a - me.yaw) * Math.min(1, dt * 11); const dx = Math.sin(a) * me.v * dt, dz = Math.cos(a) * me.v * dt; me.gait = (me.gait || 0) + me.v * dt; if (me.gait > (run ? 1.15 : .78)) { me.gait = 0; window.Sound?.step(R.area); } const go = (x, z) => { const h = ground(R, x, z, me.y); if (h === null || (solid(R, x, z, h) && !solid(R, me.x, me.z, me.y)) || (people(x, z) && !people(me.x, me.z))) return false; me.x = x; me.z = z; me.y = h; return true; }; const far = Math.hypot(dx, dz); let ok = false; for (const t of [0, .3, -.3, .6, -.6, .95, -.95, 1.3, -1.3]) { const l = far * Math.cos(t) ** .5; if (go(me.x + Math.sin(a + t) * l, me.z + Math.cos(a + t) * l)) { ok = true; break; } } if (!ok) me.v *= .6; } if (top) { if (Math.abs(s) > .3 && m) look.yaw += turn(me.yaw - look.yaw) * dt * .55 * (keys.has('look') ? 0 : 1); }
     avatar.position.x = me.x; avatar.position.z = me.z; avatar.position.y = lerp(avatar.position.y, me.y, Math.min(1, dt * 14)); if (Math.abs(avatar.position.y - me.y) > 1.2) avatar.position.y = me.y; avatar.rotation.y = me.yaw; avatar.userData.pose(dt, top ? me.v : 0, clock);
     // on a staircase the next room takes over mid-step, with no fade
@@ -252,10 +284,10 @@ try {
     else if (W.mode === 'title') { const a = .75 + Math.sin(clock * .035) * .55 * drift, tall = camera.aspect < 1, r = tall ? 128 : 96; camera.position.set(8 + Math.cos(a) * r, 15 + Math.sin(clock * .11) * 2.2 * drift, Math.sin(a) * r); camera.lookAt(tall ? 4 : -22, tall ? 6 : 19, 0); }
     else { const k = Math.min(1, dt * 1.6); eye.lerp(eyeTo, k); aim.lerp(aimTo, k); const T = clock, push = Math.min(1, (T - born) / 40) * .35 * drift, f = shotDirection.subVectors(aim, eye).normalize(); camera.position.copy(eye).addScaledVector(f, push); camera.position.x += Math.sin(T * .31) * .09 * drift; camera.position.y += Math.sin(T * .43 + 1) * .05 * drift; camera.position.z += Math.sin(T * .27 + 2) * .09 * drift; if (R.storm) camera.position.y += Math.sin(T * 1.1) * .9 * drift; camera.lookAt(aim.x + Math.sin(T * .19) * .12 * drift, aim.y + Math.sin(T * .37) * .07 * drift, aim.z); }
     if (atSea && drift) camera.rotateZ(Math.sin(clock * .55) * .006 * atSea * (W.mode === 'roam' ? .5 : 1)); // the ship rolls a little
-    if (drift) { if (groups.Globe.visible) groups.Globe.rotation.y = clock * .22; for (const f of school) if (f.parent.visible) swimTo(f, U.t.value); if (groups.Lab.visible) { places.orb.rotation.y = clock * .5; places.orb.rotation.x = Math.sin(clock * .3) * .3; places.orb.position.y = 2.1 + Math.sin(clock * .9) * .07; } const s = groups.Serpent; if (s.visible) { s.position.y = s.userData.y + Math.sin(clock * .8) * .5; s.rotation.z = Math.sin(clock * .5) * .035; } lamps.forEach((l, i) => l.intensity = l.userData.base * (1 + Math.sin(clock * 2.3 + i * 2) * .035 + (R.fire && !i ? Math.sin(clock * 11) * .12 + Math.sin(clock * 17) * .08 : 0))); }
+    if (drift) { if (groups.Globe?.visible) groups.Globe.rotation.y = clock * .22; for (const f of school) if (f.parent?.visible) swimTo(f, U.t.value); if (groups.Lab?.visible && orb) { orb.rotation.y = clock * .5; orb.rotation.x = Math.sin(clock * .3) * .3; orb.position.y = 2.1 + Math.sin(clock * .9) * .07; } const s = groups.Serpent; if (s?.visible) { s.position.y = s.userData.y + Math.sin(clock * .8) * .5; s.rotation.z = Math.sin(clock * .5) * .035; } lamps.forEach((l, i) => l.intensity = l.userData.base * (1 + Math.sin(clock * 2.3 + i * 2) * .035 + (R.fire && !i ? Math.sin(clock * 11) * .12 + Math.sin(clock * 17) * .08 : 0))); }
     if (rain.visible) { rain.position.set(camera.position.x, camera.position.y - 12 - (clock * 26 % 12), camera.position.z); U.flash.value = still ? 0 : .34 * Math.max(0, Math.sin(Math.min(1, (clock % 11) / 1.6) * Math.PI)) ** 2; /* one slow glow of lightning every 11 seconds, never a strobe */ }
     const mp = motes.geometry.attributes.position.array, ms = motes.userData.seed, inside = !!R.box || R.indoor, sz = inside ? 5 : 14; motes.visible = !R.storm; if (motes.visible) { motes.material.color.set(R.fire ? '#ffb870' : inside ? '#ffe9b8' : '#ffd0ee'); motes.material.size = inside ? .022 : .05; for (let i = 0; i < ms.length; i += 3) { const wrap = (v, c) => c + ((v % 1 + 1) % 1 - .5) * sz * 2, u = clock * .012; mp[i] = wrap(ms[i] + u * (.6 + ms[i + 1]) - camera.position.x / sz / 2, camera.position.x); mp[i + 1] = wrap(ms[i + 1] + u * .8 - camera.position.y / sz / 2, camera.position.y); mp[i + 2] = wrap(ms[i + 2] + Math.sin(clock * .2 + ms[i] * 9) * .01 - camera.position.z / sz / 2, camera.position.z); } motes.geometry.attributes.position.needsUpdate = true; }
-    movePeople(dt); sky.position.copy(camera.position); W.camera = camera; W.scene = scene; if (!W.blind) renderer.render(scene, camera); if (W.mode === 'roam') hooks.frame?.();
+    movePeople(dt); sky.position.copy(camera.position); W.camera = camera; W.scene = scene; if (!W.blind) renderer.render(scene, camera); if (W.mode === 'roam') hooks.frame?.(); if (queue.length) chip(phone ? 4 : 6);
   };
   W.info = renderer.info; W.scene = scene;
   // Mobile backgrounds need only 30 fps; exploration stays responsive at up
