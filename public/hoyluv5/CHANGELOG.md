@@ -17,6 +17,34 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-30 · "Why switch?" answers teams already on a general whiteboard
+Principle: answer the objections a buyer actually has before they reach the
+demo form, in the customer's own words where possible (B2B objection
+handling; the FAQ entries of 2026-12-21 and 2026-12-24 follow the same
+practice). Hoylu's boards look like a general online whiteboard, so "we
+already plan on one" is a likely objection, and the FAQ only spoke to
+sticky-note and Excel teams.
+Source read this run: hoylu.com, "Veidekke and AFRY strengthen and
+streamline Oslo's government quarter"
+(https://www.hoylu.com/veidekke-and-afry-strengthen-and-streamline-oslos-government-quarter/):
+the team had used Miro before; project engineer Thomas Hov, Veidekke: "It's
+Miro, just better"; its smart stickies hold discipline, root cause and delay
+information. The story publishes no figures, so none are added.
+- index.html: the question now reads "We plan on sticky notes, in Excel or
+  on a general whiteboard today. Why switch?" and gains one paragraph after
+  EllisDon and Veidekke Sweden: Veidekke had planned in Miro on Oslo's
+  government quarter, Thomas Hov's quote, and that each sticky can carry its
+  discipline, root cause and delay. The links add "Veidekke's Oslo story";
+  the existing Veidekke link becomes "Veidekke's Stockholm story" so the two
+  are told apart. No CSS or JS change, so no ?v= bump.
+- FAQ structured data rebuilt with `python3 scripts/hoyluv5-site.py
+  --faq-only`; only this question and answer changed.
+- Checked at 1440x900 and 390x844, normal and reduced motion: screenshots of
+  the open answer inspected (new paragraph reads in the muted colour, four
+  links wrap cleanly, nothing clipped). Wheel-scrolled the journey forward
+  to the platform section and back at all four: chapters 0-9 activate both
+  ways, no console errors, no horizontal overflow. check-content passes.
+
 ## 2026-12-30 · Every apostrophe on the page is a typographic one
 Principle: small typographic slips are part of how polished, and so how
 credible, a page reads, and straight "typewriter" quotes in running text are
