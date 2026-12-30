@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import outside, { toolbox, swimTo, halfW, CARDS } from './ship.js';
 import { SECTIONS, OFFSETS, load } from './sections.js';
 import { person } from './people.js';
+import { cel, ink, FACE_EDGE } from './cel.js';
 const O = window.OVERWORLD, $ = id => document.getElementById(id), V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches, phone = matchMedia('(pointer:coarse)').matches, turn = a => Math.atan2(Math.sin(a), Math.cos(a));
 const W = window.World = { ok: false, failed: false, mode: 'off' };
@@ -55,9 +56,9 @@ try {
 
   /* ---------- flat anime shading ---------- */
   const ramp = new THREE.DataTexture(new Uint8Array([72, 158, 255]), 3, 1, THREE.RedFormat); ramp.needsUpdate = true;
-  // paper: the cast's material. No light or shadow falls on it; only a faint tint from the room, set in enter()
-  const mats = { paper: new THREE.MeshBasicMaterial({ vertexColors: true, side: 2 }), flat: new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: ramp, side: 2 }), glow: new THREE.MeshBasicMaterial({ vertexColors: true, side: 2 }), glass: new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .3, depthWrite: false }),
-    ink: new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'void main(){vec4 p=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);p.xyz+=n*(.0026+.00135*min(14.,-p.z));gl_Position=projectionMatrix*p;}', fragmentShader: 'void main(){gl_FragColor=vec4(.045,.03,.1,1.);}' }) };
+  // paper: the cast's material (cel.js). Room lights never touch it: one fixed shadow step, and a faint tint from the room, set in enter(). paperHead keeps faces clean
+  const mats = { paper: cel(), paperHead: cel(FACE_EDGE), flat: new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: ramp, side: 2 }), glow: new THREE.MeshBasicMaterial({ vertexColors: true, side: 2 }), glass: new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .3, depthWrite: false }),
+    ink: ink() };
   const air = new THREE.HemisphereLight('#c9bcff', '#6a4a9a', 1.9); scene.add(air); // softer and bluer out of doors, see enter()
   const sun = new THREE.DirectionalLight('#a9c2ff', 1.25); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 55, bottom: -45, near: 1, far: 220 }); sun.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048); sun.shadow.normalBias = .12; sun.shadow.bias = -.0016; scene.add(sun, sun.target);
   const lamps = Array.from({ length: 6 }, () => { const l = new THREE.PointLight('#ffe2cc', 0, 26, 1.5); scene.add(l); return l; });
@@ -132,7 +133,7 @@ try {
     if (room === name) return; room = name; R = O.ROOMS[name]; need(name); const on = new Set(shown(R)); for (const n in groups) groups[n].visible = on.has(n);
     lamps.forEach((l, i) => { const p = R.lamps[i]; l.intensity = p ? p[4] ?? R.power ?? 24 : 0; l.userData.base = l.intensity; if (p) { l.position.set(p[0], p[1], p[2]); l.color.set(p[3] || '#ffe2cc'); } });
     sea.visible = !R.storm && !R.indoor; swell.visible = rain.visible = !!R.storm; U.storm.value = R.storm ? 1 : 0; U.isle.value = name === 'island' ? 1 : 0; canvas.style.filter = R.grey ? 'grayscale(1) brightness(1.5) contrast(1.08)' : '';
-    const c = R.sun || (R.indoor ? [R.lamps[0]?.[0] || 640, 0, 0] : [4, 12, 0]); sun.position.set(c[0] + 31, c[1] + 50, c[2] + 70 * (name === 'port' || name === 'island' ? -1 : 1)); sun.target.position.set(...c); sun.target.updateMatrixWorld(); sun.intensity = R.sunlight ?? (R.indoor ? .8 : R.storm ? .7 : 1.25); const out = !R.box && !R.indoor, A = R.air || (R.box || R.indoor ? ['#c9bcff', '#6a4a9a', 1.9] : ['#8f9dff', '#352a72', 1.35]); air.color.set(A[0]); air.groundColor.set(A[1]); air.intensity = A[2]; { const t = R.tint || (R.storm ? '#aab4e0' : out ? '#dfe2ff' : '#f6efff'); mats.paper.color.set(t); for (const k in mats.paperPainted || {}) mats.paperPainted[k].color.set(t); } shafts(name); renderer.shadowMap.needsUpdate = true;
+    const c = R.sun || (R.indoor ? [R.lamps[0]?.[0] || 640, 0, 0] : [4, 12, 0]); sun.position.set(c[0] + 31, c[1] + 50, c[2] + 70 * (name === 'port' || name === 'island' ? -1 : 1)); sun.target.position.set(...c); sun.target.updateMatrixWorld(); sun.intensity = R.sunlight ?? (R.indoor ? .8 : R.storm ? .7 : 1.25); const out = !R.box && !R.indoor, A = R.air || (R.box || R.indoor ? ['#c9bcff', '#6a4a9a', 1.9] : ['#8f9dff', '#352a72', 1.35]); air.color.set(A[0]); air.groundColor.set(A[1]); air.intensity = A[2]; { const t = R.tint || (R.storm ? '#aab4e0' : out ? '#dfe2ff' : '#f6efff'); mats.paper.color.set(t); mats.paperHead.color.set(t); for (const k in mats.paperPainted || {}) mats.paperPainted[k].color.set(t); } shafts(name); renderer.shadowMap.needsUpdate = true;
     if (name === 'port') groups.Gate.visible = false; // open for the gangway
     crowd(name); nextDoor(name);
   }

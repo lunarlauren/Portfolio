@@ -43,6 +43,7 @@ Open `http://localhost:8000/playseafoam/`. Do not open the player directly using
 | world/sections.js | Which file each part of the world is in, and the layering of colours on flat surfaces |
 | world/ship-kit.js | Ship colours, sizes, openings shared by inside and outside, and building tools |
 | world/places.js, people.js, kit.js | Locations off the ship, characters and shared construction helpers |
+| world/cel.js | How the cast is drawn: shadow colour, where shadows start, face shading and the ink outline |
 | world/three.module.min.js, BufferGeometryUtils.js | Vendor dependencies; don't hand-edit |
 | boarding.html | Self-contained prologue/minigame, with embedded art and shared Siren Reef Three.js dependency |
 | story-editor.html | Standalone narrative editor with embedded initial project snapshot |
