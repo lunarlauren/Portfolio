@@ -252,6 +252,15 @@ if (toggle && nav) {
   };
   document.addEventListener("keydown", event => { if (event.key === "Escape") closeMenu(true); });
   document.addEventListener("click", event => { if (!nav.contains(event.target) && !toggle.contains(event.target)) closeMenu(); });
+  // V5 · Dec 30 2026: focus moving on to the page closes it as well (Tab or
+  // Shift+Tab out of the header, or Tab after opening it with a tap while
+  // focus was in the page). The open panel covers most of a phone screen,
+  // so that focus went to links hidden behind it (WCAG 2.4.11), with the
+  // menu still open. Focus in the header (the Demo button, the logo) keeps it open.
+  const header = toggle.closest(".site-header") || nav;
+  document.addEventListener("focusin", event => {
+    if (!header.contains(event.target)) closeMenu();
+  });
 }
 
 

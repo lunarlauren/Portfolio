@@ -17,6 +17,33 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-30 · Phones: tabbing out of the open menu closes it, so focus never lands behind it
+Principle: a focused control must not be hidden by content the page itself
+put on top (WCAG 2.2 SC 2.4.11 Focus Not Obscured (Minimum)), and a
+disclosure menu closes when focus leaves it (WAI-ARIA APG disclosure
+navigation pattern; general practice, not re-read this run). hoylu.com could
+not be fetched this run (the fetch permission prompt went unanswered), so no
+copy or claim changed.
+Problem shown: at 390x844, with the menu opened from mid-page, Tab ran
+through the menu and the header's Demo button, then on to the hero's
+"Request a demo". The menu stayed open, the page scrolled to the top under
+it, and the focused button sat entirely behind the panel (elementFromPoint at
+its centre was a menu link; screenshot inspected). Shift+Tab past the logo
+did the same with the draft-bar picker.
+- script.js: when focus moves anywhere outside the site header, an open menu
+  closes. Focus on the header's Demo button or logo keeps it open; Escape, a
+  tap outside and choosing a link work as before. Desktop (no menu) is
+  unaffected. ?v=v5-109 (script.js only).
+- Checked at 390x844, 390x844 reduced motion and 844x390: menu opened by tap
+  and by Enter; Tab 1-9 stay in the menu and header, Tab 10 lands on the
+  hero's "Request a demo" with the menu closed and the button visible with
+  its focus ring (screenshot inspected); Shift+Tab out past the logo closes
+  it; tapping "FAQ" still lands on the FAQ heading; Escape returns focus to
+  Menu. Wheel-scrolled the whole page forward and back at 1440x900 and
+  390x844, normal and reduced motion: chapters 0-9 activate both ways, back
+  at scrollY 0, no console errors, no horizontal overflow. check-content
+  passes.
+
 ## 2026-12-30 · Desktop keyboard users can reach the chapter picker, and a jump moves focus into the chapter
 Principle: everything a mouse can do must work from the keyboard, in a focus
 order that follows the page, and focus should land where a jump took you
