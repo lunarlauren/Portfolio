@@ -17,6 +17,36 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-30 · The Sweco result names its client once, not twice
+Principle: cut what repeats; a fact said twice in one card reads as filler
+and slows the scan of a results row (Nielsen Norman Group heuristic 8,
+"Aesthetic and minimalist design"; standing guidance, not re-read this run:
+hoylu.com could not be fetched again, the fetch permission went unanswered).
+The same principle as the Dec 26 owners-card fix, applied to the card it
+left in place. Problem shown: the "15 hours" card's body ended "Sweco checks
+construction on the East Link rail project for the client, the Swedish
+Transport Administration." and the source line right under it says "Sweco ·
+for the Swedish Transport Administration". It was the longest results card
+at every width (7 lines at 320px, 6 at 390px, 4 at 1440px) and set the
+height of its row.
+- index.html: the body reads "of meeting time a week saved for his team
+  checking construction on the East Link rail project, Henrik Karlsson of
+  Sweco estimates." Same facts as before (his estimate, his team, East
+  Link), taken from the Sweco story earlier runs read on hoylu.com; the
+  client stays named once, in the source line. No new claim. No CSS or JS
+  change, so no ?v= bump; the copy isn't in the generator.
+- Measured at 320x568, 390x844, 768x1024, 1024x768, 1440x900 and 1920x1080:
+  the body is 5 lines at 320px (was 7), 4 at 390px (was 6), 2 at 768px
+  (was 3) and 3 at 1440px and 1920px (was 4); the Customers section is 52px
+  shorter on phones, 26-27px on desktop, unchanged at 1024px.
+- Checked at 1440x900 and 390x844, normal and reduced motion: screenshots
+  of the results row inspected (card reads in full, lines up with
+  Swinerton's beside it on desktop, nothing clipped). Wheel-scrolled the
+  journey to the platform section and back to the top at all four:
+  chapters 0-9 activate both ways, no console errors, no horizontal
+  overflow. check-content passes.
+- Still unverified: the Gilbane quote's link to the hoylu.com homepage.
+
 ## 2026-12-30 · The platform section's heading names what it shows: sketch, plan, track
 Principle: headings carry the message for people who scan, so they should
 name what the section holds (Nielsen Norman Group's guidance on specific,
