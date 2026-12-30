@@ -17,6 +17,35 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-30 · The customer section's heading says it holds published results
+Principle: headings carry the message for people who scan, so they should
+name what the section holds rather than make a general claim (Nielsen Norman
+Group's guidance on specific, information-carrying headings; standing
+guidance, not re-read this run: hoylu.com and outside pages could not be
+fetched this run, the fetch permission went unanswered again). The same
+principle informed this morning's chapter 1 heading. "Already planning
+complex projects." said nothing a scanner could use; the section below it
+is four named, linked customer results.
+- index.html: the customer section's heading reads "Real projects. /
+  Published results." instead of "Already planning / complex projects." It
+  promises only what the section shows (results as published on hoylu.com,
+  each linked to its story); no new claim. No CSS or JS change, so no ?v=
+  bump.
+- A longer draft ("Results from real projects. / Schedule regained. Meeting
+  time saved.") was measured and dropped: it ran to three lines at 1440x900
+  and four at 390x844.
+- Measured old and new headings at 320x568, 360x640, 390x844, 768x1024,
+  844x390, 1024x768, 1440x900 and 1920x1080: identical heights everywhere
+  (two lines; three at 320px, as before).
+- Checked at 1440x900 and 390x844, normal and reduced motion: screenshots of
+  the customer section inspected (heading on two lines, cards unchanged,
+  nothing clipped). Wheel-scrolled the journey to the platform section and
+  back to the top at all four: chapters 0-9 activate both ways, no console
+  errors, no horizontal overflow. check-content passes.
+- Seen, not fixed: the Gilbane quote's source link points at the hoylu.com
+  homepage; worth re-checking it is still quoted there once pages can be
+  fetched.
+
 ## 2026-12-30 · Chapter 1's heading says what Hoylu does at pre-design
 Principle: in scrollytelling, the first chapter after "Follow a project" is
 where a reader decides whether to keep scrolling, and headings carry the
