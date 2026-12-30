@@ -17,6 +17,37 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-30 · The platform section's heading names what it shows: sketch, plan, track
+Principle: headings carry the message for people who scan, so they should
+name what the section holds (Nielsen Norman Group's guidance on specific,
+information-carrying headings; standing guidance, not re-read this run:
+hoylu.com and /meet/ could not be fetched again, the fetch permission went
+unanswered). The same principle as today's chapter 1, customer, FAQ and
+solutions headings, applied to the last generic one. "One visual platform.
+/ Every stage of the project." restated what the journey above had just
+shown and didn't say the section is four capability tabs.
+- index.html: the platform heading reads "Sketch, plan, track. / One
+  workspace." It names what the tabs cover (collaborate visually; plan
+  together; coordinate and understand performance, i.e. progress,
+  constraints and PPC) and uses hoylu.com's own word, workspace, which the
+  section's first link already points to. No new claim. No CSS or JS
+  change, so no ?v= bump; drawings unchanged, not regenerated.
+- Measured seven drafts at 320x568, 390x844, 768x1024, 844x390, 1024x768,
+  1440x900 and 1920x1080. The new heading is two lines everywhere from
+  390px up (three before at 390px) and three at 320px (four before), so
+  the first capability sits a line higher on phones. Dropped "Collaborate,
+  plan, coordinate / and measure in one place." (four lines on phones),
+  "What you can do / in Hoylu." (too close to the solutions heading's
+  "What Hoylu does for your team") and "Sketch, plan, track. / One shared
+  workspace." (three lines at 390px).
+- Checked at 1440x900 and 390x844, normal and reduced motion: screenshots
+  of the platform section inspected (heading on two lines, tabs and
+  placeholder labels unchanged, nothing clipped). Wheel-scrolled the
+  journey to the platform section and back to the top at all four:
+  chapters 0-9 activate both ways, no console errors, no horizontal
+  overflow. check-content passes.
+- Still unverified: the Gilbane quote's link to the hoylu.com homepage.
+
 ## 2026-12-30 · Short screens: the closing demo button comes before the building
 Principle: the final call to action should be visible the moment a reader
 arrives at it; a decorative picture shouldn't push the button below the
