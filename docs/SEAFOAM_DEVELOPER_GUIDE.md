@@ -38,7 +38,11 @@ Open `http://localhost:8000/playseafoam/`. Do not open the player directly using
 | world/sound.js | Sea, wind, footsteps, doors and optional music (MUSIC in overworld.js) |
 | world/paint.js, uv-layout.js | Optional painted textures (PAINTED in overworld.js, off by default) |
 | world/world.js | Three.js scene, sky/ocean shaders, cameras, walking and rendering |
-| world/ship.js, places.js, people.js, kit.js | Ship geometry, locations, characters and shared construction helpers |
+| world/ship.js | The outside of the ship; always loaded |
+| world/rooms/*.js | One file per interior, loaded when Alex is in the room or next door |
+| world/sections.js | Which file each part of the world is in, and the layering of colours on flat surfaces |
+| world/ship-kit.js | Ship colours, sizes, openings shared by inside and outside, and building tools |
+| world/places.js, people.js, kit.js | Locations off the ship, characters and shared construction helpers |
 | world/three.module.min.js, BufferGeometryUtils.js | Vendor dependencies; don't hand-edit |
 | boarding.html | Self-contained prologue/minigame, with embedded art and shared Siren Reef Three.js dependency |
 | story-editor.html | Standalone narrative editor with embedded initial project snapshot |
@@ -87,3 +91,10 @@ The player entrypoint and inline ending CSS have been extracted without delibera
 ## Performance budgets
 
 The world renderer caps mobile passive scenes at 30 fps, exploration at 60 fps, and the initial drawing buffer at about 850k pixels on phones (3.2M desktop), subject to device resolution. Adaptive quality may reduce the buffer further under sustained overload. Mobile shadows use 1024px maps. Resizing is conditional, static route lookups are cached, and departed NPC geometry is disposed without touching shared materials. The minimap updates at roughly 12 Hz. The title preloads the two main sprites and initializes the 3D scene after first paint. Baseline dialogue is cached within a scene; editable overrides are not cached. Treat these as engineering budgets, not measured device benchmarks.
+
+
+## Loading the 3D world in sections
+
+Only the outside of the ship is built at startup. `enter()` in world.js builds the sections a room shows; `nextDoor()` then fetches the rooms through each door and builds them a few milliseconds per frame. Beyond a triangle budget (`BUDGET`, lower on phones) the sections used longest ago are disposed, never the current room or its neighbours. If a section's file can't be fetched, the room is shown without it and it is tried again later.
+
+To add detail to a room: in its `rooms/` file, build it as a part of its own, for example `KitchenClose`; add that name to the room's list in sections.js; and add `close: ['KitchenClose']` to the room in overworld.js. It is drawn only while Alex is inside, so it costs nothing on deck. The library is the worked example. Put `yield;` between blocks so the work can be spread out.
