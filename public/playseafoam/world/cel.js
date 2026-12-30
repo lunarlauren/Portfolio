@@ -4,13 +4,14 @@
 // Change the look here:
 //   SHADE      the colour multiplied into the shadow side. A soft lilac keeps shadows cool, like the 2D art
 //   EDGE       where the shadow starts: -1 means almost never, 1 almost everywhere
-//   FACE_EDGE  the same for heads and hair, kept low so faces stay clean
+//   FACE_EDGE  the same for faces, kept low so faces stay clean
+//   HAIR_EDGE  the same for hair: a little shadow under each clump and at the back. HAIR_SHADE is its darker shadow colour
 //   LIGHT      where the light comes from, seen from the camera: [left/right, up/down, toward the viewer]
 import * as THREE from 'three';
-export const SHADE = '#cdb2cc', EDGE = .3, FACE_EDGE = -.45, LIGHT = [-.5, .62, .6], INK = [.045, .03, .1];
+export const SHADE = '#cdb2cc', EDGE = .3, FACE_EDGE = -.45, HAIR_EDGE = .05, HAIR_SHADE = '#a088ab', LIGHT = [-.5, .62, .6], INK = [.045, .03, .1];
 
-export function cel(edge = EDGE) {
-  const m = new THREE.MeshBasicMaterial({ vertexColors: true, side: 2 }), u = { celShade: { value: new THREE.Color(SHADE) }, celEdge: { value: edge }, celLight: { value: new THREE.Vector3(...LIGHT).normalize() } };
+export function cel(edge = EDGE, shade = SHADE) {
+  const m = new THREE.MeshBasicMaterial({ vertexColors: true, side: 2 }), u = { celShade: { value: new THREE.Color(shade) }, celEdge: { value: edge }, celLight: { value: new THREE.Vector3(...LIGHT).normalize() } };
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = 'varying vec3 vCelN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vCelN = normalize(normalMatrix * normal);');

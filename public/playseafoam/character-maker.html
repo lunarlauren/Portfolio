@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Seafoam character maker</title>
+<!-- Try looks on the shared Seafoam body: build, weight, height, colours, hair and outfit.
+     Copy the line under the picture into LOOKS in world/people.js to give a character that look.
+     Background crew are rolled the same way with generate(seed). -->
+<script type="importmap">{"imports":{"three":"./world/three.module.min.js"}}</script>
+<style>
+  :root { color-scheme: dark; font: 15px/1.4 system-ui, sans-serif; }
+  body { margin: 0; background: #1b1638; color: #f1ecff; display: grid; grid-template-columns: 1fr 320px; min-height: 100vh; }
+  #view { position: relative; min-height: 60vh; }
+  canvas { display: block; width: 100%; height: 100%; }
+  aside { padding: 16px; background: #241d4a; overflow: auto; }
+  h1 { font-size: 18px; margin: 0 0 12px; }
+  label { display: grid; grid-template-columns: 90px 1fr; align-items: center; gap: 8px; margin: 8px 0; }
+  input[type=range], select { width: 100%; }
+  input[type=color] { width: 100%; height: 30px; border: 0; background: none; }
+  .row { display: flex; gap: 8px; margin: 12px 0; }
+  button { flex: 1; padding: 9px; border-radius: 8px; border: 0; background: #7a5cff; color: #fff; font: inherit; cursor: pointer; }
+  button.quiet { background: #3a3170; }
+  textarea { width: 100%; box-sizing: border-box; height: 92px; background: #120e28; color: #cfc6ff; border: 1px solid #3a3170; border-radius: 8px; font: 12px/1.4 ui-monospace, monospace; padding: 8px; }
+  small { color: #a99fd6; }
+  @media (max-width: 760px) { body { grid-template-columns: 1fr; } #view { height: 62vh; } }
+</style>
+</head>
+<body>
+<div id="view"><canvas id="c"></canvas></div>
+<aside>
+  <h1>Seafoam character maker</h1>
+  <label>Start from <select id="from"></select></label>
+  <label>Build <select id="build"><option>slim</option><option>curvy</option><option>broad</option></select></label>
+  <label>Weight <input id="weight" type="range" min="-.4" max=".6" step=".02"></label>
+  <label>Height <input id="tall" type="range" min=".88" max="1.18" step=".01"></label>
+  <label>Hair <select id="cut"><option>flick</option><option>crop</option><option>long bob</option><option>waves</option><option>sea</option><option>beanie</option><option>bob</option></select></label>
+  <label>Outfit <select id="outfit"><option>plain</option><option>dress</option><option>tee</option><option>vest</option><option>gown</option><option>offshoulder</option></select></label>
+  <label>Skin <input id="skin" type="color"></label>
+  <label>Hair colour <input id="hair" type="color"></label>
+  <label>Eyes <input id="eyes" type="color"></label>
+  <label>Top <input id="top" type="color"></label>
+  <label>Trousers <input id="legs" type="color"></label>
+  <label>Dress <input id="dress" type="color"></label>
+  <label>Boots <input id="boots" type="color"></label>
+  <label>Turn <input id="turn" type="range" min="-3.14" max="3.14" step=".02" value="-.5"></label>
+  <div class="row"><button id="roll">Random look</button><button id="walk" class="quiet">Walk</button></div>
+  <small>Paste this into LOOKS in world/people.js, with the character's name in front:</small>
+  <textarea id="out" readonly></textarea>
+</aside>
+<script type="module">
+import * as THREE from 'three';
+import { person, LOOKS, generate } from './world/people.js';
+import { cel, ink, FACE_EDGE, HAIR_EDGE, HAIR_SHADE } from './world/cel.js';
+const $ = id => document.getElementById(id), canvas = $('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setClearColor('#cfc6ec');
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(24, 1, .1, 50);
+const mats = { paper: cel(), paperHead: cel(FACE_EDGE), paperHair: cel(HAIR_EDGE, HAIR_SHADE), flat: new THREE.MeshBasicMaterial({ vertexColors: true, side: 2 }), glow: new THREE.MeshBasicMaterial({ vertexColors: true, side: 2 }), glass: new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .3, depthWrite: false }), ink: ink() };
+const KEYS = ['build', 'weight', 'tall', 'cut', 'outfit', 'skin', 'hair', 'eyes', 'top', 'legs', 'dress', 'boots'], COLOURS = ['skin', 'hair', 'eyes', 'top', 'legs', 'dress', 'boots'];
+for (const n of ['Alex', 'Jack', 'Apollo', 'Charlotte', 'Yunoire']) $('from').add(new Option(n, n)); $('from').add(new Option('Random crew', 'crew'));
+let look = {}, fig = null, walking = false, seed = 1;
+const hex = c => '#' + new THREE.Color(c).getHexString();
+function show(L) { look = { ...L }; for (const k of KEYS) { const el = $(k); if (!el) continue; el.value = COLOURS.includes(k) ? hex(L[k] || (k === 'boots' ? '#1b1a26' : k === 'dress' ? '#1b1a26' : '#888888')) : L[k] ?? (k === 'weight' ? 0 : k === 'tall' ? 1 : el.value); } build(); }
+function read() { for (const k of KEYS) { const el = $(k); look[k] = ['weight', 'tall'].includes(k) ? +el.value : el.value; } if (look.outfit === 'dress') delete look.legs; else delete look.dress; build(); }
+function build() {
+  if (fig) { scene.remove(fig); fig.traverse(o => o.geometry?.dispose()); }
+  fig = person({ ...look, name: 'look' }, mats); fig.rotation.y = +$('turn').value; scene.add(fig);
+  const out = { ...look }; for (const k of Object.keys(out)) if (out[k] === undefined || out[k] === '') delete out[k];
+  $('out').value = JSON.stringify(out).replace(/"(\w+)":/g, '$1: ').replace(/,/g, ', ').replace(/"/g, "'");
+}
+function size() { const r = $('view').getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); const d = 2.15 / (2 * Math.tan(12 * Math.PI / 180)) / Math.min(1, camera.aspect * 1.4); camera.position.set(0, 1.02, d); camera.lookAt(0, .95, 0); }
+for (const k of KEYS) $(k)?.addEventListener('input', read);
+$('from').onchange = () => { const v = $('from').value; show(v === 'crew' ? generate(seed++) : LOOKS[v]); };
+$('roll').onclick = () => { $('from').value = 'crew'; show(generate(seed = Math.floor(Math.random() * 1e6))); };
+$('walk').onclick = () => { walking = !walking; $('walk').textContent = walking ? 'Stand' : 'Walk'; };
+$('turn').oninput = () => { if (fig) fig.rotation.y = +$('turn').value; };
+addEventListener('resize', size); size(); show(LOOKS.Alex);
+let last = performance.now(); renderer.setAnimationLoop(now => { const dt = Math.min(.05, (now - last) / 1000); last = now; fig?.userData.pose(dt, walking ? 1.4 : 0, now / 1000); renderer.render(scene, camera); });
+</script>
+</body>
+</html>
