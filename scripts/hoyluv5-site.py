@@ -357,7 +357,9 @@ def faq_schema(html):
     faq = re.search(r'<section class="section faq".*?</section>', html, flags=re.S)
     assert faq, "no FAQ section in the V5 page"
     items = []
-    for q, a in re.findall(r"<details(?: id=\"[^\"]*\")?><summary>(.*?)</summary><p>(.*?)</p></details>", faq.group(0), flags=re.S):
+    # An answer may run over several short paragraphs; they join with a space.
+    for q, a in re.findall(r"<details(?: id=\"[^\"]*\")?><summary>(.*?)</summary>((?:<p>.*?</p>)+)</details>", faq.group(0), flags=re.S):
+        a = re.sub(r"</p>\s*<p>", " ", a)[3:-4]
         a = re.sub(r"<a\b.*?</a>", "", a, flags=re.S)
         a = re.sub(r'<span class="review-note">.*?</span>', "", a, flags=re.S)
         a = re.sub(r"<[^>]+>", "", a)

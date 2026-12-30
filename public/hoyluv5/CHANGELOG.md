@@ -17,6 +17,42 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-30 · The three longest FAQ answers read in short paragraphs, direct answer first
+Principle: people scan web text rather than read it, so a long answer should
+lead with its point and keep one idea per paragraph (Nielsen Norman Group,
+"How users read on the web" and "Concise, scannable, and objective", both
+already cited in this log; general practice, not re-read this run).
+hoylu.com could not be fetched this run (the fetch permission prompt went
+unanswered), so no claim, quote or link is new: every word was already in
+these answers.
+Problem shown: three FAQ answers were single blocks of 93-133 words. At
+390x844 "Will our superintendents and trade partners actually use it?" was
+one paragraph of about 25 lines, and its most direct answer, Sweco's "After
+thirty minutes, one hour, everybody can do it.", sat at the end, after
+EllisDon and W. M. Jordan.
+- index.html: "We plan on sticky notes or in Excel today. Why switch?",
+  "Will our superintendents and trade partners actually use it?" and "Can we
+  plan safety alongside the work?" now run in 3, 5 and 3 short paragraphs:
+  the direct answer first, then one customer per paragraph, then the closing
+  line with the links. In the adoption answer Sweco's learning-curve quote
+  moves up to second, and its story link moves first to match. Same words
+  otherwise.
+- styles.css: when an answer has more than one paragraph, the first (the
+  direct answer) is white and the paragraphs sit 12px apart; one-paragraph
+  answers look as before. Print keeps its dark text. ?v=v5-110 (styles.css
+  only).
+- scripts/hoyluv5-site.py: the FAQ structured data reads answers of several
+  paragraphs and joins them with a space. Rebuilt with --faq-only; compared
+  with before, only the adoption answer's text changed (Sweco sentence moved
+  up); all nine questions are still there.
+- Checked at 1440x900 and 390x844, normal and reduced motion: opened each of
+  the three answers by its link (#faq-adoption, #faq-why-switch,
+  #faq-safety) and screenshotted them (inspected): lead paragraph white,
+  the rest in the muted colour, links intact, nothing clipped. Wheel-scrolled
+  the journey to the platform section and back: chapters 0-9 activate both
+  ways, back at the top, no console errors, no horizontal overflow.
+  check-content passes.
+
 ## 2026-12-30 · Phones: tabbing out of the open menu closes it, so focus never lands behind it
 Principle: a focused control must not be hidden by content the page itself
 put on top (WCAG 2.2 SC 2.4.11 Focus Not Obscured (Minimum)), and a

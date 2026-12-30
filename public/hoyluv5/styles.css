@@ -1441,6 +1441,11 @@ html { scroll-snap-type: none !important; }
 .faq-list summary:hover::after { border-color: #fff; }
 .faq-list summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .faq-list details p { margin: 0 4px 20px; max-width: 60ch; color: var(--muted); font-size: 16px; line-height: 1.6; }
+/* A long answer comes in short paragraphs: the direct answer first, in white,
+   then one customer per paragraph, so it can be skimmed (NN/g, "How users
+   read on the web": readers scan; one idea per paragraph). */
+.faq-list details p:not(:last-of-type) { margin-bottom: 12px; }
+.faq-list details p:first-of-type:not(:only-of-type) { color: #fff; }
 /* V5: the resource links follow the questions in the source, so phones show
    the answers first (secondary links last); on wide screens they sit back in
    the left column under the heading. */
