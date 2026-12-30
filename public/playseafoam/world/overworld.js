@@ -22,8 +22,8 @@ window.OVERWORLD = {
   GOALS: {
     // With nobody waiting there, the scene starts as soon as Alex walks into the marker. With someone (who), she talks to them.
     // scene:      { room, at: marker, face, who: waiting there, start: where Alex begins if she isn't already nearby }
-    arrival:       { room: 'hall', at: [27.15, 4.05, .55], start: ['deck', [-1.6, 7, 4.4], 1.95], note: 'Find your room' },
-    jackRoom:      { room: 'hall', at: [22.81, 4.05, .55], start: ['hall', [27.15, 4.05, 0], -1.57], note: 'Try the next door' },
+// (arrival has no walk: the interview with the Captain plays first, then Alex goes looking for her room)
+    jackRoom:      { room: 'hall', at: [22.81, 4.05, .55], start: ['hall', [35.6, 4.05, 0], -1.57], note: 'Find your room' },
     deck:          { room: 'deck', at: [6.6, 7, 6.3], start: ['crew', [22.8, 4.07, 2.6], 3.14] },
     library:       { room: 'library', at: [-27, 7, 0], start: ['crew', [22.8, 4.07, 2.6], 3.14] },
     opal:          { room: 'charlotte', at: [-37.2, 16.05, 0], who: 'Charlotte', stand: [-41.9, 16.05, -.9], face: 1.57, start: ['library', [-34.4, 7, 3.4], 1.57] },
@@ -132,6 +132,7 @@ window.OVERWORLD = {
   },
   // A scene that needs its own view. Lines from "after" onwards use it.
   SCENE_SHOTS: {
+    arrival: { only: 0, shot: 'Ship hallway' }, // the first line only: Alex looking for her door
     kitchen:  { shot: 'Kitchen' }, perfectJack: { shot: 'Kitchen' },
     tarot:    { after: 11, cams: [[[-38.2, 18.05, 0], [-39.95, 16.95, 0]], [[-37.7, 17.9, 1.2], [-41.4, 16.9, -.3]]] },
     sisters:  { after: 0, cams: [[[-38, 18, .7], [-41, 16.95, -.2]], [[-36.3, 18.1, 2.2], [-44, 17.1, -.9]]] },

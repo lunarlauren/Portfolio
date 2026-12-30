@@ -18,7 +18,7 @@ function startWorld(){
     dispatchEvent(new Event('worldchange'));
   };
   const deadline=setTimeout(()=>{if(!window.World)failed()},25000);
-  import(new URL('world/world.js?v=12',document.baseURI).href)
+  import(new URL('world/world.js?v=13',document.baseURI).href)
     .catch(failed).finally(()=>clearTimeout(deadline));
 }
 addEventListener('worldchange',()=>{

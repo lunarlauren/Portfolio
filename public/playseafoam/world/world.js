@@ -158,7 +158,7 @@ try {
   const eye = V(0, 0, 0), aim = V(0, 0, 0), eyeTo = V(0, 0, 0), aimTo = V(0, 0, 0), shotDirection = V(0, 0, 0); let shotKey = '', born = 0;
   const shotFor = place => { let s = O.SHOTS[place]; if (typeof s === 'string') s = O.SHOTS[s]; return s || O.SHOTS.Deck; };
   W.stage = ({ place, scene: id, beat = 0, side = 0, wide = false }) => {
-    if (!W.ok) return false; W.mode = 'talk'; crumbs.visible = false; let s = shotFor(place), own = O.SCENE_SHOTS[id]; if (own?.shot) s = shotFor(own.shot); const mine = own && beat >= (own.after || 0) && own.cams, cams = mine || s.cams; enter(s.room); me = null; if (avatar) avatar.visible = false; if (mark) mark.visible = false; for (const f of figures) f.g.visible = f.name === 'crew';
+    if (!W.ok) return false; W.mode = 'talk'; crumbs.visible = false; let s = shotFor(place), own = O.SCENE_SHOTS[id]; if (own && beat > (own.only ?? 1e9)) own = null; if (own?.shot) s = shotFor(own.shot); const mine = own && beat >= (own.after || 0) && own.cams, cams = mine || s.cams; enter(s.room); me = null; if (avatar) avatar.visible = false; if (mark) mark.visible = false; for (const f of figures) f.g.visible = f.name === 'crew';
     // one angle for the whole scene, so the room never jumps about; it only leans towards whoever is speaking
     const c = cams[(id || '').length % cams.length], key = s.room + JSON.stringify(c); eyeTo.set(...c[0]); aimTo.set(...c[1]); const d = aimTo.clone().sub(eyeTo), across = V(-d.z, 0, d.x).normalize(); aimTo.addScaledVector(across, side * d.length() * .05); eyeTo.addScaledVector(across, side * .16);
     if (key !== shotKey) { shotKey = key; born = clock; eye.copy(eyeTo); aim.copy(aimTo); }
