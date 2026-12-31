@@ -1430,11 +1430,14 @@ html { scroll-snap-type: none !important; }
    compare teams across the row instead of hunting for each card's heading
    (centred content left them up to 26px apart). Each card spans four shared row
    tracks (subgrid); its text column reuses them. Phones and tablets stack the
-   cards, so this applies only to the two-column layout. */
+   cards, so this applies only to the two-column layout.
+   Each drawing starts level with its team name (as it does on tablets and
+   phones), so the picture reads as that team's label, not as art beside the
+   quote; centred, it began 80-118px below the name. */
 @supports (grid-template-rows: subgrid) {
   @media (min-width: 1101px), (min-width: 961px) and (min-aspect-ratio: 801/1000) {
     .team-list li { grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; }
-    .team-list li > .vg { grid-row: 1 / -1; align-self: center; }
+    .team-list li > .vg { grid-row: 1 / -1; align-self: start; }
     .team-list li > div { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; align-items: start; }
     .team-list li > div > .team-actions { align-self: start; }
   }

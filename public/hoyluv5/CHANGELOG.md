@@ -17,6 +17,29 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-31 · Desktop: each team's drawing sits beside its team name
+Principle: proximity (Gestalt; NN/g "Proximity principle in visual design"):
+a picture placed next to a heading reads as that heading's label, and a
+picture beside unrelated text reads as decoration. Standing guidance;
+hoylu.com could not be fetched this run (fetch permission unanswered for the
+homepage, /success-stories/ and /meet/), so no copy or claim changed.
+Problem shown, measured: in the solutions section's two-column layout
+(1101px and up, and landscape 961-1100px) each team drawing was centred on
+the whole card, so it started 80-118px below the team name (1440x900: 81,
+109, 80, 100px; 1100x800: 95, 118, 99, 116px) and sat beside the customer
+quote. Tablets and phones already put the drawing level with the name, so
+the same card read two ways depending on the screen.
+- styles.css: in the subgrid layout the drawing aligns to the top of the
+  card (align-self: start), level with the team name; the rows still line
+  up across each pair of cards. ?v=v5-120 (script.js unchanged).
+- Checked: offset from team name to drawing measured 0px for all four cards
+  at 1440x900, 1100x800 and 820x1180; 390x844 unchanged (drawing centred on
+  the name, as before). Solutions screenshots inspected at 1440, 1100, 820
+  and 390px. Wheel-scrolled from the top to the platform section and back
+  at 1440x900 and 390x844 (normal and reduced motion): chapters 0-9
+  activate both ways, no console errors, no horizontal overflow. axe: 0
+  violations at 1440x900 and 390x844. check-content passes.
+
 ## 2026-12-31 · The handover board's closed issues show Hoylu's tick, not only a green stripe
 Principle: status shouldn't be carried by colour alone (WCAG 1.4.1 Use of
 color), and the drawing should use Hoylu's own task-card vocabulary: a status
