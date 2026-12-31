@@ -1960,6 +1960,20 @@ body:not(.show-review) .int-groups li { display: block; }
   color: #dfe5ff; font-size: 13px; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none;
   transition: border-color .25s var(--ease), background .25s var(--ease);
 }
+/* Dec 31 2026: each tile opens its hoylu.com story in a new tab, like every
+   other ↗ link on the page, but was the only new-tab link without the arrow;
+   on touch screens nothing told a visitor the boxes were links at all. The
+   arrow follows the last word (no-break space), so two-line names keep it.
+   Under 390px a tile is too narrow for "Construction ↗" on one line, so the
+   arrow moves to the tile's top-right corner instead; under 340px the names
+   drop to 11px so "Construction" stays inside its border (it ran 4px past
+   each side at 320px). */
+.name-tile .tile-arrow { color: var(--blue-soft); font-weight: 600; }
+@media (max-width: 389px) {
+  .name-tile { position: relative; }
+  .name-tile .tile-arrow { position: absolute; top: 3px; right: 4px; font-size: 9px; line-height: 1; }
+}
+@media (max-width: 339px) { .name-row .name-tile { padding-inline: 4px; font-size: 11px; } }
 .name-tile:hover { border-color: var(--blue-soft); background: rgba(142, 165, 252, .1); }
 .name-tile:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 @media (max-width: 960px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) { .name-tile { font-size: 12px; } }

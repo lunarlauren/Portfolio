@@ -17,6 +17,37 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-31 · The hero's six customer names show they open a story, with the same ↗ as every other story link
+Principle: links that do the same job should look the same, and a link that
+opens a new tab should say so (Nielsen's heuristic 4, consistency and
+standards; NN/g "Opening links in new browser windows and tabs"; WCAG
+technique G201). Standing guidance; hoylu.com and its /meet/ page could not
+be fetched this run (fetch permission unanswered), so no copy or claim
+changed. go.hoylu.com/construction-planning-software was read: it leans on
+named customers (logos and G2 reviews) right under its demo button, the same
+job these tiles do here.
+Problem shown, measured: the six name tiles under the hero's proof
+(Chandos Construction ... AFRY) each open that customer's hoylu.com story in
+a new tab, but they were the page's only new-tab links without the ↗ arrow,
+so they read as plain labels, the same bordered shape as the in-page
+"Built for" chips beside them. On a phone nothing hinted they were tappable.
+- index.html: each tile's name ends in a small ↗ (aria-hidden; the
+  screen-reader text "story (opens in a new tab)" is unchanged). The arrow
+  follows the last word with a no-break space, so two-line names keep it.
+- styles.css: the arrow takes the link blue. Under 390px a tile is too
+  narrow for "Construction ↗", so the arrow sits in the tile's top-right
+  corner instead; under 340px the names drop to 11px, which also fixes a
+  pre-existing fault: "Construction" ran 4px past each side of its border
+  at 320px. ?v=v5-126 (script.js unchanged).
+- Checked: tile heights identical to before at 320, 360, 375, 390, 430,
+  700, 768, 820, 1024x768, 1024x1366, 1280, 1366, 1440, 1920 and phones held
+  sideways (844x390); no arrow splits from its word; no text past a tile's
+  border at any of those widths (measured). Tile screenshots inspected at
+  320, 390 and 1440, and the first screen at 1440x900 and 390x844.
+  Wheel-scrolled the journey forward and back at 1440x900 and 390x844, plus
+  reduced motion at both: chapters 0-9 activate both ways, no console
+  errors, no horizontal overflow. check-content passes.
+
 ## 2026-12-31 · Portrait tablets: customer results and quotes sit two to a row, at a readable line length
 Principle: body text reads best at roughly 45-75 characters a line; much
 longer lines make the eye lose its place on the return sweep (Baymard
