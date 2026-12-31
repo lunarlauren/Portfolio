@@ -1089,6 +1089,8 @@ html { scroll-snap-type: none !important; }
 .site :is(.v2-view, .tn-package, .tn-bidders, .tn-proposal, .iss-link, #v2-walk) { transition: opacity .6s var(--ease), transform .7s var(--ease-in-out); }
 .site .iss { transition: transform .9s var(--ease-in-out); }
 .site .iss-st, .site .pin-dot, .site .pin-halo { transition: fill .5s var(--ease); }
+.site .iss-tick { opacity: 0; transition: opacity .4s var(--ease) .5s; }   /* Dec 31: Hoylu's tick in the status notch once an issue is done */
+.site .iss-2 .iss-tick, [data-step="6"][data-sub="2"] .site .iss-tick { opacity: 1; }
 .site .pin-dot { fill: var(--coral); }
 .site .pin-halo { fill: var(--coral); opacity: .22; }
 .site :is(.pin-b, .pin-c) .pin-dot, .site :is(.pin-b, .pin-c) .pin-halo { fill: var(--yellow); }
@@ -1235,6 +1237,7 @@ html { scroll-snap-type: none !important; }
   .site .tn-line { animation: none; }
   .close-site { opacity: 1; transform: none; transition: none; }
   .site :is(.mep, .v2-view, .tn-package, .tn-bidders, .tn-proposal, .iss, #v2-walk) { transition: none; }
+  .site .iss-tick { transition: none; }
 }
 
 

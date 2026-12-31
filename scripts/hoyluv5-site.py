@@ -280,7 +280,7 @@ def layer_kanban():
         p.append(f'<rect x="{cx}" y="{y0 + 40}" width="{cw}" height="{SH - 50}" rx="4" fill="{UI_PANEL}"/>')
         p.append(f'<circle cx="{cx + 10}" cy="{y0 + 53}" r="3.2" fill="{col}"/>' + text(cx + 18, y0 + 56.5, name, 9))
     slot = {0: 0, 1: 0, 2: 0}
-    h, gap = 36, 44
+    h, gap, W = 36, 44, cw - 8
     for i, (name, c) in enumerate(ISSUES):
         k = slot[c]; slot[c] += 1
         x, y = x0 + 14 + c * (cw + 6), y0 + 66 + k * gap
@@ -289,7 +289,13 @@ def layer_kanban():
         p.append(f'<g class="iss iss-{i}" style="--dx:{done_x - x}px;--dy:{done_y - y}px">'
                  f'<clipPath id="v5-iss-{i}"><rect x="{x}" y="{y}" width="{cw - 8}" height="{h}" rx="4"/></clipPath>'
                  f'<rect x="{x}" y="{y}" width="{cw - 8}" height="{h}" rx="4" fill="#f1f3fa"/>'
-                 f'<rect class="iss-st" x="{x}" y="{y + h - 4}" width="{cw - 8}" height="4" fill="{st}" clip-path="url(#v5-iss-{i})"/>'
+                 # Hoylu's status notch (as on the task cards, v1.layer_cards): the stripe rises at 45° into a
+                 # block in the bottom-right corner; a done issue shows Hoylu's tick in it (Dec 31: on phones the
+                 # Done column's header sits under the stage rail, so the cards themselves say they're closed)
+                 f'<g clip-path="url(#v5-iss-{i})">'
+                 f'<path d="M{x + W - 23.7} {y + h} L{x + W - 8.9} {y + h - 14.8}" stroke="#000" stroke-opacity=".16" stroke-width="3"/>'
+                 f'<path class="iss-st" d="M{x} {y + h - 4} H{x + W - 21.2} L{x + W - 8} {y + h - 14.8} H{x + W} V{y + h} H{x} Z" fill="{st}"/></g>'
+                 f'<path class="iss-tick" d="M{x + W - 8.6} {y + h - 6.4} l2 2.1 l3.8 -4.4" fill="none" stroke="{v1.NOTCH_INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
                  + text(x + 6, y + 19.5, name, 10, "#1b2134", 700) + '</g>')
     a = v1.iso(*v2.PINS[0][1])
     p.append(f'<path class="iss-link" d="M{x0 + 14 + cw - 8} {y0 + 84} C{x0 + 200} {y0 + 160} {a[0] - 80} {a[1] - 60} {a[0]} {a[1]}" fill="none" stroke="{v1.CORAL}" stroke-width="1.1" stroke-dasharray="3 3"/>')

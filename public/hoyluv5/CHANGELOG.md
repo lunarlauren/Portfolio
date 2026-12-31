@@ -17,6 +17,31 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-31 · The handover board's closed issues show Hoylu's tick, not only a green stripe
+Principle: status shouldn't be carried by colour alone (WCAG 1.4.1 Use of
+color), and the drawing should use Hoylu's own task-card vocabulary: a status
+notch in the card's bottom-right corner with an icon in it (tick = complete),
+as the journey's task cards already do (measured from Hoylu's task card, see
+scripts/hoylu-site.py layer_cards). Standing guidance; no hoylu.com copy or
+claim changed.
+Problem shown, measured: on phones chapter 9 frames only the board's Done
+column, and its "Done" header sits under the stage rail (390x844: header
+85-100px, rail 73-103px; 375x667, 360x740 and 390x664 hide it under the
+9.5px floor). The chapter is about issues moving until they're done, but the
+three cards said "done" only through a thin green stripe.
+- scripts/hoyluv5-site.py: each issue card's stripe rises into Hoylu's status
+  notch, with the tick in it (drawing regenerated).
+- styles.css: the tick shows on the issue already in Done and fades in on the
+  other two once they arrive (after the move; instant with reduced motion);
+  scrolling back to chapter 8 hides it again. ?v=v5-119 (script.js unchanged).
+- Checked: chapter 9 screenshots inspected at 390x844 (normal and reduced
+  motion), 375x667 and 1440x900 (all three ticks read; desktop still shows
+  the Open / In progress / Done headers). Tick opacity measured forward
+  (1, 1, 1) and back at chapter 8 (0, 0, 1) at 390x844, 375x667, 768x1024 and
+  1440x900. Wheel-scrolled from the top to the platform section and back at
+  1440x900 and 390x844 (normal and reduced motion): every scene activates both
+  ways, no console errors, no horizontal overflow. check-content passes.
+
 ## 2026-12-31 · The header's demo button is no longer the smallest text in the header
 Principle: the one persistent conversion button should read at least as
 strongly as the links around it (visual hierarchy: the primary action is
