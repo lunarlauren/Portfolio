@@ -17,6 +17,51 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-30 · Chandos and EllisDon proof links open the story pages hoylu.com links today; John Kyle carries his published title
+Principle: proof only persuades if it checks out. A visitor who clicks the
+page's strongest result should land on the story that states it, and the
+person quoted should carry the title the source gives (Stanford Web
+Credibility Project, "Make it easy to verify the accuracy of the
+information on your site"; standing guidance, not re-read this run).
+Problem shown, from hoylu.com pages read this run:
+- hoylu.com/success-stories/ links "Chandos taps Hoylu to get Canmore
+  project back on track" to https://www.hoylu.com/chandos-customer-story/
+  and "How Hoylu digitized construction planning for EllisDon" to
+  https://www.hoylu.com/ellisdon-customer-story/. V5 linked older slugs
+  (/chandos-taps-hoylu-to-get-canmore-project-back-on-track/ and
+  /how-hoylu-digitized-construction-planning-for-ellisdon/), four links
+  each, including the hero's "2 months" proof and the EllisDon result. The
+  old Chandos slug could not be fetched this run (fetch permission), so
+  whether it still resolves is unknown; the new URLs both loaded and carry
+  the same stories ("Within three weeks of using Hoylu, the team was able
+  to regain two months on the schedule"; "pull plans for each floor, over
+  20 in total that are managed by multiple superintendents" on the Royal
+  Columbian Hospital redevelopment).
+- The Chandos story credits John Kyle as "General superintendent, Chandos"
+  (body: "Chandos General Superintendent John Kyle"), and so does
+  hoylu.com/hoylu-for-general-contractors/. Chapter 4 called him
+  "Superintendent".
+Change:
+- index.html: the eight Chandos and EllisDon links point to the URLs above;
+  chapter 4's caption reads "John Kyle, General superintendent, Chandos
+  Construction" (sentence case, as the page sets titles). No CSS, JS or
+  drawing change, so no ?v= bump.
+- Checked: chapter 4 settled at 1440x900 and 390x844, screenshots
+  inspected (the caption wraps to two lines on the phone, nothing clipped).
+  Wheel-scrolled the journey to the platform section and back to the top at
+  1440x900 and 390x844, normal and reduced motion: chapters 0-9 activate
+  both ways, no console errors, no horizontal overflow. axe-core (WCAG 2.2
+  AA + best practice) reports no violations at either size. check-content
+  passes.
+- Still unverified: the Gilbane quote. hoylu.com's homepage still could not
+  be fetched; the success-stories page shows a Gilbane logo but no Gilbane
+  quote or story, and none of the four hoylu.com pages read this run
+  carries Scott Carrico's words.
+- Noted, not changed: on a 390x844 phone the "Settle the order" chapter
+  shows the last card ("Inspection · L2") half cut by the fade above the
+  words; script.js's short-phone framing accepts that trade-off to keep the
+  card titles readable.
+
 ## 2026-12-30 · Phones held sideways: the hero's eyebrow no longer runs into the stage rail
 Principle: separate things should look separate. Two labels set side by side
 at the same height, in the same small capitals, read as one phrase (Gestalt
