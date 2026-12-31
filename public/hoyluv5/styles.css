@@ -1420,7 +1420,7 @@ html { scroll-snap-type: none !important; }
 
 /* --- Teams --------------------------------------------------------------- */
 .team-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px clamp(24px, 4vw, 64px); margin: 0; padding: 0; list-style: none; }
-.team-list li { display: grid; grid-template-columns: clamp(140px, 14vw, 190px) 1fr; gap: 20px; align-items: center; padding: 18px 0; border-top: 1px solid var(--line); }
+.team-list li { display: grid; grid-template-columns: clamp(140px, 14vw, 176px) 1fr; gap: 20px; align-items: center; padding: 18px 0; border-top: 1px solid var(--line); }   /* drawing column at most 176px (was 190): on 1366-2560px windows the text column then holds "Hoylu for general contractors ↗" (322px) on one line, so all four team links read alike (Dec 31) */
 .team-list .vg { width: 100%; height: auto; overflow: visible; }
 .team-list h3 { margin: 0 0 8px; font-size: 20px; }
 .team-list p { margin: 0 0 12px; color: var(--muted); font-size: 16px; line-height: 1.55; }

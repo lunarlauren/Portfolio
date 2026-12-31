@@ -17,6 +17,29 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-31 · Desktop: "Hoylu for general contractors ↗" reads on one line, like the other team links
+Principle: links that do the same job should look the same (Nielsen's
+usability heuristic 4, consistency and standards). Standing guidance;
+hoylu.com could not be fetched this run (fetch permission unanswered for
+the homepage and /meet/), so no copy or claim changed.
+Problem shown, measured: in the solutions section, the GC card's link to
+Hoylu's general-contractor page needs 322px on one line, but its text
+column was 300-315px at 1366-1920px windows (the drawing column grows to
+190px there). It broke into "HOYLU FOR GENERAL / CONTRACTORS ↗" (61px tall)
+while the trade, owner and design links sit on one line (44px).
+- styles.css: the team drawings' column tops out at 176px (was 190), so
+  the text column is 324-331px and the link holds one line. ?v=v5-124
+  (script.js unchanged).
+- Checked: link height 44px for all four cards at 1101, 1180, 1280, 1366,
+  1440, 1536, 1680, 1920 and 2560px. 1024px (landscape tablets) still
+  balances it over two lines: its column is 300px whatever the cap.
+  Solutions screenshots inspected at 1440x900, 1920x1080 and 390x844
+  (phones unchanged). Wheel-scrolled the journey forward and back at
+  1440x900, 1920x1080, 1366x768 and 390x844, plus reduced motion at 1440
+  and 390: chapters 0-9 activate both ways, no console errors, no
+  horizontal overflow. axe-core: no violations at 1440 or 390 (run before
+  the change). check-content passes.
+
 ## 2026-12-31 · Desktop: the hero's crane stands clear of the stage names
 Principle: the first screen's picture should show its subject whole, and
 words should never sit on the drawing's lines (the same rule the rail's soft
