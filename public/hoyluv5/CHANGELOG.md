@@ -17,6 +17,35 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-31 · The customers section says what kinds of project its results come from
+Principle: social proof persuades most when it comes from people like the
+reader (Cialdini's "similarity" in social proof, Influence ch. 4), and a
+section should say what it holds before the details (NN/g, "Inverted
+pyramid"). Standing guidance; hoylu.com could not be fetched this run
+(fetch permission unanswered for the homepage and /success-stories/), so
+the new line only restates projects the page already cites, each with its
+hoylu.com story link.
+Problem: the journey tells one building's story, so a rail, civil or
+retrofit buyer reaches "Real projects. Published results." still asking
+"is this for work like mine?". The section went straight from its heading
+to four figures; the range of project types (hospital redevelopment,
+hospital MEP retrofits, a rail line, a wastewater project) was only
+discoverable by reading every result and quote.
+- index.html: a one-line lede under the heading: "Hospital redevelopments
+  and retrofits, a rail line, a wastewater project: what changed when these
+  teams planned the work in Hoylu, as their published stories tell it."
+  (EllisDon Royal Columbian, Swinerton healthcare MEP retrofits, Gilbane
+  healthcare quote, Sweco East Link, Veidekke Sickla; all already on the page.)
+- styles.css: .proof-lede, same measure and size as the integrations lede.
+  ?v=v5-128 for styles.css (script.js unchanged).
+- Checked: lede measured at 1440x900, 1024x768, 820x1180, 390x844 and
+  320x640 (no horizontal overflow; 3-6 lines, 34px above the results);
+  screenshots inspected at 1440x900 and 390x844. Wheel-scrolled the journey
+  forward and back at 1440x900 and 390x844, plus reduced motion at both:
+  every scene activates both ways, no console errors, no horizontal
+  overflow. axe-core (WCAG 2.2 AA + best practice): no violations at 1440
+  or 390. check-content passes.
+
 ## 2026-12-31 · Desktop: the handover chapter shows the whole finished building, clear of the chapter picker
 Principle: the end of a story is its payoff, so the picture that closes it
 should show the outcome whole; and controls laid over content must not hide

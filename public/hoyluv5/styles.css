@@ -1448,6 +1448,7 @@ html { scroll-snap-type: none !important; }
 
 /* --- Integrations ---------------------------------------------------------- */
 .int-lede { max-width: 60ch; margin: -14px 0 34px; color: var(--muted); font-size: 18px; line-height: 1.55; }
+.proof-lede { max-width: 60ch; margin: -14px 0 34px; color: var(--muted); font-size: 18px; line-height: 1.55; }   /* names the kinds of project in the results, so a visitor whose work isn't a building like the journey's sees one like theirs (Dec 31) */
 .int-groups { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(20px, 3vw, 40px); }
 .int-groups h3 { margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); color: var(--blue-soft); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
 .int-groups ul { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
