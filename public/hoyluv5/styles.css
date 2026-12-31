@@ -229,10 +229,10 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 /* Navigation links: uppercase, with a blue underline that draws in on hover */
 .site-nav { display: flex; align-items: center; gap: clamp(14px, 2.5vw, 30px); }
 .site-nav a:not(.btn) {
-  position: relative; display: inline-flex; min-height: 44px; align-items: center;
+  position: relative; display: inline-flex; min-height: 44px; align-items: center; gap: 6px;
   color: var(--text); font-size: 12px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; text-decoration: none;
   transition: color .25s var(--ease);
-}
+}   /* flex drops the space before "↗", so the gap puts it back: "Pricing ↗", not "Pricing↗" */
 .site-nav a:not(.btn)::after {
   content: ""; position: absolute; left: 0; right: .2em; bottom: 8px; height: 2px;
   background: var(--blue);

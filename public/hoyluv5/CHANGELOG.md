@@ -17,6 +17,32 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-31 · Header: "Pricing ↗" and "Log in ↗" get the space before their arrow
+Principle: the arrow marks a link that leaves the page, so it should read as
+a mark beside the word, spaced the way every other "↗" on the page is
+(Butterick's Practical Typography: keep consistent word spacing, and
+letterspaced caps need their spaces kept, not squeezed). Standing guidance;
+hoylu.com could not be fetched this run (fetch permission unanswered for
+the homepage and /meet/), so no copy or claim changed.
+Problem shown, measured: header links are flex boxes, and flex drops the
+space between "Pricing" and its arrow. Measured from the last letter to the
+arrow: 0px for "Pricing" and "Log in" at every width from 1041 to 1440px
+and in the phone menu, so they read "PRICING↗" and "LOG IN↗". The demo
+buttons on the page keep 10px, and text links 8px.
+- styles.css: header links get a 6px gap, so the arrow sits a space after
+  the word, desktop and phone menu. ?v=v5-122 (script.js unchanged).
+- Checked: arrow gap measured 6px at 1041, 1060, 1100, 1180, 1181, 1280
+  and 1440px and in the open phone menu at 390x844; the desktop header
+  stays one row with no overlap down to 1041px (demo button ends 28px
+  inside the header at 1041). Header screenshots inspected at 1041, 1440
+  and 390 (menu open). Wheel-scrolled from the top to the platform section
+  and back at 1440x900 and 390x844, normal and reduced motion: chapters
+  0-9 activate both ways, no console errors, no horizontal overflow.
+  Section screenshots (platform to contact) at 1440 and 390 show no errors.
+  Also ran, no change needed: WCAG 1.4.12 text spacing (no clipped text at
+  1440 or 390), forced colours (hero, platform, solutions, contact) and
+  load metrics (CLS 0, LCP is the headline). check-content passes.
+
 ## 2026-12-31 · Feature lists no longer end a line on a stray dot
 Principle: line breaks should fall between items, never leave a separator
 hanging (Butterick's Practical Typography, "keep separators with what they
