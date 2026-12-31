@@ -17,6 +17,34 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-31 · Gilbane's quote links to the hoylu.com page that publishes it
+Principle: every customer quote must be checkable at its source (this
+playground's ground rules: only what hoylu.com publishes, linked to the
+source), and a source link should land where the claim is, not on a page
+the visitor has to search (NN/g, "Information scent"). Source read this run:
+https://www.hoylu.com/hoylu-for-construction/ (fetched 2026-12-31), section
+"Hear from our 130,000+ users", which carries Scott Carrico, "Scheduling
+Executive at Gilbane Building Company": "We use Hoylu on a $2.5 billion
+healthcare project and it is working great for the trade partners and
+staff."
+Problem shown: the customers section's Gilbane quote linked "As quoted on
+hoylu.com" to the hoylu.com homepage, and runs since 12-30 logged it as
+unverified because no page read carried his words. It is now verified: the
+wording, name, title and company on this page match the published quote
+word for word (title kept in this page's sentence case).
+- index.html: the link points to /hoylu-for-construction/ and reads "As
+  quoted on Hoylu for construction". HTML only, no ?v= bump; no drawing
+  changed, so the generator wasn't run.
+- Checked: screenshots of the quotes inspected at 1440x900 and 390x844 (the
+  link fits on one line in its card at both, nothing clipped). With touch
+  at 390x844, a tap 8px above and below the link lands on it (the existing
+  coarse-pointer hit area). Wheel-scrolled the journey to the platform
+  section and back to scrollY 0 at 1440x900 and 390x844, normal and reduced
+  motion: chapters 1-9 activate both ways, no console errors, no horizontal
+  overflow at any step. check-content passes.
+- Also on that page, not used yet: John Kyle (Chandos), "We have been using
+  Hoylu for four years with outstanding results!"
+
 ## 2026-12-31 · Phones: the reporting chapter's "Why work slipped" shows all three reasons, not two and a ghost
 Principle: in scrollytelling the picture has to show what the words claim
 (TRAJECTORY.md principle 4, "Phones first"), and nothing in it should be
