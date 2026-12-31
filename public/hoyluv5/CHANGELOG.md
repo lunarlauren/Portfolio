@@ -17,6 +17,35 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-31 · The design card's heading matches the "Design teams" link that leads to it
+Principle: a link's words should match the heading it lands on, so the
+visitor knows they arrived where they meant to (NN/g, "Information scent";
+the same rule behind the 12-30 heading entries), and a heading should sit
+with its own text (Gestalt proximity). Standing guidance; hoylu.com could
+not be fetched this run (fetch permission unanswered for /success-stories/,
+/getting-started/ and /meet/), so no claim changed. The new name follows
+hoylu.com's own page title, "Hoylu for design and design build firms"
+(cited in the 12-21 design-card entry), and this page's footer link
+"Design and design-build".
+Problem shown, measured: the hero's "Built for" chip says "Design teams",
+the card's link says "Hoylu for design teams", the footer says "Design and
+design-build", but the card the chip jumps to was headed "Architects and
+design-build teams", the one team whose heading didn't start with its
+chip's words. On desktop that heading wrapped to two lines at every window
+from 1100 to 1920px, and because the side-by-side cards line up row by row
+(12-23), "Owners and developers" then floated 30px above its own text
+instead of 8px.
+- index.html: the heading reads "Design and design-build teams".
+  scripts/hoyluv5-site.py: the design vignette's docstring says the same
+  (no drawing changed, so the generator wasn't run). HTML only, no ?v= bump.
+- Measured heading-to-text gaps: 8px on all four cards at 1100, 1180, 1280,
+  1366, 1440, 1536 and 1920px (owners was 30px at each before); 1024px
+  still wraps the design heading as before. Phones unchanged in layout.
+- Checked: screenshots of the solutions section inspected at 1440x900 and
+  390x844. Wheel-scrolled the journey forward and back at 1440x900 and
+  390x844, plus reduced motion at both: every scene activates both ways, no
+  console errors, no horizontal overflow. check-content passes.
+
 ## 2026-12-31 · The customers section says what kinds of project its results come from
 Principle: social proof persuades most when it comes from people like the
 reader (Cialdini's "similarity" in social proof, Influence ch. 4), and a

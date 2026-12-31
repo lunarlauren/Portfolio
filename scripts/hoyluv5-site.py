@@ -110,7 +110,7 @@ def vg_owner():
 
 
 def vg_design():
-    """Architects and design-build teams: a drawing on the table, the massing model, two designers."""
+    """Design and design-build teams: a drawing on the table, the massing model, two designers."""
     x0, y0, w, h = 1, 1, 7, 5
     b = [poly([(x0, y0, .03), (x0 + w, y0, .03), (x0 + w, y0 + h, .03), (x0, y0 + h, .03)], fill="#3a4f9c", stroke="#c9d4ff", sw=1.6)]
     b.append(poly([(x0 + .8, y0 + .8, .05), (x0 + 4.2, y0 + .8, .05), (x0 + 4.2, y0 + 3.4, .05), (x0 + .8, y0 + 3.4, .05)], fill="#46589f", stroke="#eef1ff", sw=2))
