@@ -17,6 +17,37 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-31 · Small laptops and landscape tablets: the design-phase planning board reads, chapters 2-3
+Principle: the same rule as the chapters 7-9 run, TRAJECTORY.md's "if a
+detail can't be read, cut it or zoom in"; the board "Project workspace ·
+same tasks, every view" is the page's proof of what Hoylu does in design,
+and at small-laptop widths its view names were unreadable. This picks up
+that run's "Not done" item (standing guidance; no hoylu.com copy or claim
+changed, so nothing was re-read from hoylu.com this run).
+Problem shown, measured: at 1024x768 the schematic and detailed design
+chapters kept the desktop frame in a 543px drawing box: the board's view
+names, the tender package and "Bidder A-C" had a median size of 5.9px
+(smallest 4.8px), against 9.4px at 1440x900.
+- script.js: chapter 2's camera and its detailed-design beat get a narrow
+  frame, [-31, -45, 480, 540]: the planning board and the tender package,
+  with the design model out of frame (its "Detailed design model" pill is
+  hidden there, as chapter 7's is). Both chapters share it, so the camera
+  holds still from 2 to 3. ?v=v5-111.
+- Now: 1024x768 median 9.7px (smallest 7.9px), 1112x834 10.6px, 1194x834
+  11.7px. 1280x800 and wider, phones and landscape phones (844x390,
+  932x430) keep their frames (same word sizes as before, measured).
+- Caught while checking: a first, shorter frame (420 units tall) also won
+  on landscape phones and pushed the board's title under their stage rail
+  and the tender pill out of view; the 540-unit frame does not win there.
+- Trade-off: at 1024-1194px the detailed design chapter shows the board
+  and the model's edge, not the whole model.
+- Checked: chapters 2 and 3 settled, screenshots inspected at 1024x768,
+  1194x834, 1440x900, 390x844 and 844x390 (and 1024x768 reduced motion).
+  Wheel-scrolled the journey to the end and back to the top at 1024x768,
+  1440x900, 390x844 and 844x390, normal and reduced motion: every scene
+  activates both ways, the hero is active at the top, no console errors,
+  no horizontal overflow. check-content passes.
+
 ## 2026-12-30 · Small laptops and landscape tablets: the construction boards read, chapters 7-9
 Principle: TRAJECTORY.md's own rule, "if a detail can't be read, cut it or
 zoom in", applied beyond phones; a product picture is only proof if its
