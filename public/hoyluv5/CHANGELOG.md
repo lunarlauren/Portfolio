@@ -17,6 +17,33 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-31 · Desktop: the hero's crane stands clear of the stage names
+Principle: the first screen's picture should show its subject whole, and
+words should never sit on the drawing's lines (the same rule the rail's soft
+patch and the 2026-12-26 "chapter picker" entries follow; NN/g "First
+impressions matter": visitors judge a page within seconds of the first
+screen). Standing guidance; hoylu.com could not be fetched this run (fetch
+permission unanswered for the homepage and /meet/), so no copy or claim
+changed.
+Problem shown, measured: the hero framed the drawing in the whole box, but
+the stage rail sits over the box's top ~40px. On the commonest laptop and
+desktop screens the crane's peak and counterweight ran up under the stage
+names: crane top 33px above the rail's bottom at 1280x720 and 1366x768, 31px
+at 1536x864, 6px at 1920x1080, while 59-109px of empty plaza showed under
+the ground.
+- script.js: the hero's desktop frame is centred in the part of the box
+  below the rail (12px under the stage names), and is 20 units shorter
+  (740, was 760; the cut is empty plaza under the mixer). Phones and every
+  later chapter frame as before. ?v=v5-123 (styles.css unchanged).
+- Checked: crane top now 16-100px under the rail at 1024x768, 1101x800,
+  1280x720, 1366x768, 1440x900, 1536x864, 1680x1050, 1920x1080 and
+  2560x1440; the mixer stays 65px or more above the box's bottom edge.
+  Hero screenshots inspected at 1280x720, 1440x900, 1920x1080 and 390x844
+  (phone unchanged). Wheel-scrolled from the top to the platform section and
+  back at 1440x900, 1280x720 and 390x844, normal and reduced motion: every
+  scene activates both ways, the hero frame returns with the crane clear, no
+  console errors, no horizontal overflow. check-content passes.
+
 ## 2026-12-31 · Header: "Pricing ↗" and "Log in ↗" get the space before their arrow
 Principle: the arrow marks a link that leaves the page, so it should read as
 a mark beside the word, spaced the way every other "↗" on the page is

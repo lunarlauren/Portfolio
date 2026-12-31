@@ -68,7 +68,7 @@
    ----------------------------------------------------------------------------- */
 const CHAPTERS = [
   { // 0 · Hero — "Visual Construction Collaboration"
-    camera: { desktop: [40, 20, 900, 760], phone: [150, 10, 700, 720] },
+    camera: { desktop: [40, 20, 900, 740], phone: [150, 10, 700, 720] },   // desktop (Dec 31): framed below the stage rail (CLEAR_RAIL), 740 tall (was 760: the 20 units cut sit under the mixer, empty plaza)
     cards: "sched", status: { c1: "committed", c2: "committed" }, links: false,
     labels: [["board", "The plan, in the site trailer", "blue", [0, -18]]],
     pulse: true,
@@ -325,6 +325,13 @@ if (stage && site && chapters.length) {
   // at least 15% larger (landscape phones, short and wide, keep the desktop frame).
   const zoomOf = f => Math.min(artW / f[2], artH / f[3]);
   const narrowWins = f => Boolean(f.narrow) && artW < NARROW_MAX_W && zoomOf(f.narrow) > 1.15 * zoomOf(f.desktop);
+  /* V5 · Desktop frames centred in the part of the box below the stage rail,
+     not the whole box: the rail sits over the box's top ~40px, so the hero's
+     crane (drawing y 26) ran 6-33px up under the stage names at 1280x720,
+     1366x768, 1536x864 and 1920x1080 while 60-110px of empty plaza showed
+     under the ground. Only the hero: later chapters frame their own subject. */
+  const CLEAR_RAIL = new Set([CHAPTERS[0].camera.desktop]);
+  const RAIL_GAP = 12;        // px between the rail's stage names and the framed drawing
   let camNarrow = false;      // the camera is on a narrow frame (placeLabels hides pills whose point is out of it)
   const TABLET_MIN_W = 560;   // phone layout this wide or wider: a frame's optional "tablet" framing wins
   const frameFor = (n, b = beat) => {
@@ -418,10 +425,11 @@ if (stage && site && chapters.length) {
     const fitX = (boxW - DRAWING[2] * fitScale) / 2, fitY = (boxH - DRAWING[3] * fitScale) / 2;
     // …and the scale and shift that centre `frame` in the box (on phones, in
     // the part of it above the chapter's words) instead.
-    const scale = Math.min(boxW / frame[2], fitH / frame[3]);
+    const top = !isPhone.matches && CLEAR_RAIL.has(frame) ? Math.max(0, Math.min(boxH / 4, Math.round((L.railBottom || 0) - (L.artTop || 0) + RAIL_GAP) || 0)) : 0;
+    const scale = Math.min(boxW / frame[2], (fitH - top) / frame[3]);
     const zoom = scale / fitScale;
     const moveX = boxW / 2 - scale * (frame[0] + frame[2] / 2) - zoom * fitX;
-    const moveY = fitH / 2 - scale * (frame[1] + frame[3] / 2) - zoom * fitY;
+    const moveY = top + (fitH - top) / 2 - scale * (frame[1] + frame[3] / 2) - zoom * fitY;
 
     const transform = `translate(${moveX.toFixed(1)}px, ${moveY.toFixed(1)}px) scale(${zoom.toFixed(4)})`;
     cam = { x: moveX + zoom * fitX, y: moveY + zoom * fitY, s: scale, w: boxW, h: boxH };
