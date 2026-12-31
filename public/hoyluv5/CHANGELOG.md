@@ -17,6 +17,34 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-30 · Phones held sideways: the hero's eyebrow no longer runs into the stage rail
+Principle: separate things should look separate. Two labels set side by side
+at the same height, in the same small capitals, read as one phrase (Gestalt
+proximity; Nielsen Norman Group, "Proximity principle in visual design";
+standing guidance, not re-read this run: hoylu.com could not be fetched
+again, the fetch permission went unanswered, so the Gilbane quote stays
+unverified, and a web search found no other page that carries it). Problem
+shown: in landscape on phones (up to 960px wide, under 500px tall) the stage
+rail starts 13-17px inside the hero's text column, level with the eyebrow,
+with its first name set flush left. Measured at 844x390 and 932x430, the
+eyebrow's first line "Collaborative construction" ended 3px before
+"Pre-design", so the top line of the page read "Collaborative construction
+pre-design planning". At 640x360 the 13px eyebrow took three lines.
+- styles.css: in that landscape layout the hero eyebrow takes the portrait
+  phone size (11px, .16em tracking, 10px below) and stops 32px short of
+  the column's edge. Now 59px clear of "Pre-design" at 844x390, 92px at
+  932x430; two lines at 640x360 (was three), so the headline sits higher.
+  Desktop, tablets and portrait phones are unchanged. ?v=v5-114. No JS,
+  copy or drawing change.
+- Checked: eyebrow and rail positions measured at 568x320, 640x360,
+  667x375, 740x360, 844x390, 932x430 and 960x500; hero screenshots at
+  844x390 (normal and reduced motion), 1440x900 and 390x844 inspected.
+  Wheel-scrolled the journey to the platform section and back to the top at
+  1440x900, 390x844 and 844x390, normal and reduced motion: chapters 0-9
+  activate both ways, no console errors, no horizontal overflow.
+  check-content passes.
+- Still unverified: the Gilbane quote's link to the hoylu.com homepage.
+
 ## 2026-12-30 · The concept footnote shows on screen again, not only in print
 Principle: a concept that borrows a real brand should say so where visitors
 can see it (the V5 ground rule: keep the "not an official Hoylu property"

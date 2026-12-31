@@ -2257,3 +2257,15 @@ body:not(.show-review) .int-groups li { display: block; }
   .site-nav .nav-video { grid-column: 1 / -1; margin-top: 4px; padding-top: 4px; }
   .nav-video-ask { display: inline; margin-right: 8px; }
 }
+
+/* V5 · Phones held sideways: the eyebrow ends before the stage rail (Dec 30
+   2026). In landscape (up to 960px wide, under 500px tall) the stage rail
+   starts 13-17px inside the words' column, level with the hero's eyebrow, and
+   its first name is set flush left. At 844x390 and 932x430 "Collaborative
+   construction" ran into "Pre-design" with a 3px gap, so the top line read
+   "Collaborative construction pre-design". The eyebrow now takes the phone
+   size (11px, as in portrait) and stops 32px short of the column's edge, so
+   it wraps before the rail and a clear gap separates the two. */
+@media (max-width: 960px) and (max-height: 500px) {
+  .hero .eyebrow { max-width: calc(100% - 32px); margin-bottom: 10px; font-size: 11px; letter-spacing: .16em; }
+}
