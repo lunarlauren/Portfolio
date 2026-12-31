@@ -17,6 +17,49 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-30 · Small laptops and landscape tablets: the construction boards read, chapters 7-9
+Principle: TRAJECTORY.md's own rule, "if a detail can't be read, cut it or
+zoom in", applied beyond phones; a product picture is only proof if its
+words can be read (standing guidance, not re-read this run: hoylu.com could
+not be fetched again, the fetch permission went unanswered for the homepage,
+/p6-integration/, /integrations/ and /success-stories/, so no copy or claim
+changed and the Gilbane quote stays unverified).
+Problem shown, measured: between 961px and about 1200px wide (a 1024x768 or
+1112x834 window, landscape iPads at 1180-1194px), the side-by-side journey
+keeps the full desktop frame in a drawing box only 543-736px wide. At
+1024x768 the look-ahead board, Insights and the handover issue board had a
+median word size of 6.0-6.5px (smallest 4.7px), against 10.3px at 1440x900:
+"Inspection · L2", "Why work slipped" and the closed issues were unreadable.
+- script.js: frames can carry an optional "narrow" framing, used on the
+  side-by-side layout when the drawing box is under 760px wide and the
+  narrow frame lands at least 15% larger (so landscape phones, short and
+  wide, keep their frame). Chapters 7-8's shared board frame and the
+  handover beat get the same narrow frame, [-20, -40, 472, 584]: the board
+  with the trailer below, so the camera holds still from 7 through 9. On a
+  narrow frame a label whose point falls outside it is hidden instead of
+  pushed to the edge: chapter 7's "Trades collide here" points at Level 2
+  of the building, now out of frame, and had landed on the site trailer
+  (the coral clash outlines on the cards still show the collision).
+  ?v=v5-110.
+- styles.css: on a narrow frame the handover board takes chapters 7-8's
+  thin edge fades instead of the oval, which had faded "Handover" to
+  "andover". ?v=v5-115.
+- Now at 1024x768: median 10.3px in chapters 7-9 (smallest 8px), at
+  1194x834: 11.3px. 1280x800 and wider, phones and landscape phones
+  (844x390, 932x430) keep their frames and labels (checked: same label
+  states, same word sizes at 1280x800).
+- Trade-off: at 1024-1194px the handover chapter shows the board and the
+  building's edge, not the whole finished building.
+- Checked: chapters 7, 8, 9 settled, screenshots inspected at 1024x768 and
+  1194x834 (and 1024x768 reduced motion); chapter 7 at 1440x900 and 390x844
+  unchanged. Wheel-scrolled the journey to the platform section and back to
+  the top at 1440x900, 390x844 and 1024x768, normal and reduced motion:
+  chapters 0-9 activate both ways, hero active at the top, no console
+  errors, no horizontal overflow. check-content passes.
+- Not done: chapters 2-3 (the planning board beside the design model) have
+  the same small words at 1024px (median 6.2px), but their model sits right
+  of the board, so a narrow frame would cut it; left for its own run.
+
 ## 2026-12-30 · Chandos and EllisDon proof links open the story pages hoylu.com links today; John Kyle carries his published title
 Principle: proof only persuades if it checks out. A visitor who clicks the
 page's strongest result should land on the story that states it, and the

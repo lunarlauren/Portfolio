@@ -111,7 +111,7 @@ const CHAPTERS = [
   { // 6 · Daily planning becomes clear reporting — the board becomes reports
     camera: { desktop: [-60, -40, 640, 500], phone: [182, 76, 196, 230], short: [182, 78, 196, 177, 1.06] },   // short (Dec 27): with 188-204px of room (390x664, 390x844) the full frame put PPC and "Why work slipped" at 7-8px (hidden); at zoom 1.06 they land at 9.5px
       // close on the board so the reports are readable; phones: Insights only (pass 6)
-    beats: { 2: { desktop: [-120, -80, 810, 740], phone: [244, 102, 112, 186], tablet: [16, 32, 346, 266], short: [244, 100, 112, 96] } },   // short: phones with less room than the phone frame is tall (an iPhone in Safari, 375x667, 360x740) crop it from the bottom to that room, never under 96 units, so the closed issues keep ~10px names instead of three nameless grey bars (Dec 27)   // desktop (Dec 26): the board and the finished building only, no empty plaza, so the board reads ~1.2x larger (at 1440x900 "Open" 7.9 → 9.5px, issue titles ~8.6 → 10.6px)   // tablet: portrait tablets (phone layout, box ≥ 560px wide) see the whole board, its title and the Open / In progress / Done headers, instead of the Done column with two nameless grey columns beside it (Dec 26)   // handover: the finished building and the issue board; phones: the board's Done column, its three closed issues just under the stage rail, clear of the fade above the tall final card (Dec 26: y 98 → 102, so the first card starts ~8px under the rail)
+    beats: { 2: { desktop: [-120, -80, 810, 740], phone: [244, 102, 112, 186], tablet: [16, 32, 346, 266], short: [244, 100, 112, 96], narrow: [-20, -40, 472, 584] } },   // narrow (Dec 30): the board frame of chapters 7-8 (SHARED_FRAMES), so on small laptops and landscape tablets the camera holds still from 7 to 9 and the issue board reads   // short: phones with less room than the phone frame is tall (an iPhone in Safari, 375x667, 360x740) crop it from the bottom to that room, never under 96 units, so the closed issues keep ~10px names instead of three nameless grey bars (Dec 27)   // desktop (Dec 26): the board and the finished building only, no empty plaza, so the board reads ~1.2x larger (at 1440x900 "Open" 7.9 → 9.5px, issue titles ~8.6 → 10.6px)   // tablet: portrait tablets (phone layout, box ≥ 560px wide) see the whole board, its title and the Open / In progress / Done headers, instead of the Done column with two nameless grey columns beside it (Dec 26)   // handover: the finished building and the issue board; phones: the board's Done column, its three closed issues just under the stage rail, clear of the fade above the tall final card (Dec 26: y 98 → 102, so the first card starts ~8px under the rail)
     cards: "reports", status: { c1: "complete", c2: "complete", c3: "complete", c4: "complete", c5: "committed", c6: "incomplete" }, links: false,
     labels: [["handover", "One handover plan", "green", [0, -16], 2]],     // handover
   },
@@ -126,7 +126,7 @@ const CHAPTERS = [
    their own frames for 7-8, because pass 6 framed each on its one subject. */
 const SHARED_FRAMES = {
   site:  { desktop: [190, 40, 690, 620], phone: [230, 60, 640, 700] },   // 4-6: the trailer board, the building, the foreman
-  board: { desktop: [-115, -45, 750, 614] },                              // 7-8: the look-ahead board becomes the reports
+  board: { desktop: [-115, -45, 750, 614], narrow: [-20, -40, 472, 584] },   // 7-8: the look-ahead board becomes the reports; narrow: see NARROW_MAX_W
 };
 const FRAME_OF_CHAPTER = { 4: "site", 5: "site", 6: "site", 7: "board", 8: "board" };
 
@@ -316,12 +316,20 @@ if (stage && site && chapters.length) {
   let beat = "0";        // the scene's beat (data-sub)
   let sceneStep = null;  // the scene on screen
   let chapterNow = null;  // the chapter being read (pass 8: some share a frame)
+  const NARROW_MAX_W = 760;   // side-by-side layout with a drawing box narrower than this (1024-1194px windows: landscape tablets, small laptops): a frame's optional "narrow" framing wins
+  const NARROW_FRAMES = new Set([...Object.values(SHARED_FRAMES), ...CHAPTERS.flatMap(c => [c.camera, ...Object.values(c.beats || {})])].map(f => f.narrow).filter(Boolean));
+  // Only where it really zooms in: a box this narrow and tall enough that the narrow frame lands
+  // at least 15% larger (landscape phones, short and wide, keep the desktop frame).
+  const zoomOf = f => Math.min(artW / f[2], artH / f[3]);
+  const narrowWins = f => Boolean(f.narrow) && artW < NARROW_MAX_W && zoomOf(f.narrow) > 1.15 * zoomOf(f.desktop);
+  let camNarrow = false;      // the camera is on a narrow frame (placeLabels hides pills whose point is out of it)
   const TABLET_MIN_W = 560;   // phone layout this wide or wider: a frame's optional "tablet" framing wins
   const frameFor = (n, b = beat) => {
     const device = isPhone.matches ? "phone" : "desktop";
     const shared = SHARED_FRAMES[FRAME_OF_CHAPTER[chapterNow]];
-    if (shared && shared[device]) return shared[device];
+    if (shared && shared[device]) return device === "desktop" && narrowWins(shared) ? shared.narrow : shared[device];
     const c = CHAPTERS[n], frame = (c.beats && c.beats[b]) || c.camera;
+    if (device === "desktop" && narrowWins(frame)) return frame.narrow;
     if (device === "phone" && frame.tablet && artW >= TABLET_MIN_W) return frame.tablet;
     if (device === "phone" && frame.short) {
       // Short phones: when the phone frame would land below the short frame's zoom (5th value,
@@ -394,6 +402,8 @@ if (stage && site && chapters.length) {
   const moveCamera = (frame, instant = false) => {
     const boxW = artW, boxH = artH;
     if (!boxW || !boxH) return;
+    camNarrow = NARROW_FRAMES.has(frame);
+    stage.classList.toggle("cam-narrow", camNarrow);   // styles.css: the handover board keeps its corners
     const fitH = roomFor(chapterNow);   // phones: the part of the box above the pinned words
     if (fitH !== fitWritten) {
       fitWritten = fitH;
@@ -462,6 +472,11 @@ if (stage && site && chapters.length) {
       // 72% of the room above the words (styles.css), so the pill stays above that.
       const [w, h] = labelSize.get(label) || [120, 28];
       const half = w / 2 + 8, halfH = h / 2 + 8;
+      // Narrow drawing boxes (NARROW_MAX_W) frame the board alone: a pill whose point is
+      // out of frame is hidden, not pushed to the edge where it would name something else
+      // (chapter 7's "Trades collide here" landed on the site trailer).
+      const sx = cam.x + cam.s * x, sy = cam.y + cam.s * y;
+      label.style.visibility = !phone && camNarrow && (sx < 0 || sx > cam.w - 64 || sy < 0 || sy > cam.h) ? "hidden" : "";
       const bottom = phone ? Math.min(cam.h, fitWritten > 0 ? fitWritten : cam.h) * .72 : cam.h;
       label.style.left = `${Math.max(half, Math.min(cam.w - half - (phone ? 0 : 64), cam.x + cam.s * x)).toFixed(1)}px`;
       label.style.top = `${Math.max(halfH, Math.min(bottom - halfH, cam.y + cam.s * y)).toFixed(1)}px`;

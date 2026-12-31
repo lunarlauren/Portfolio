@@ -1148,6 +1148,22 @@ html { scroll-snap-type: none !important; }
     mask-image: radial-gradient(farthest-side, #000 82%, transparent 100%);
   }
 }
+/* V5 · Narrow frames (script.js, NARROW_MAX_W: 1024-1194px windows) put the
+   handover board where the look-ahead board was, near the box's top-left, so
+   the oval faded "Handover" to "andover". It takes chapters 7-8's thin
+   edge bands instead. */
+@media (min-width: 961px) {
+  .journey-stage.cam-narrow[data-step="6"][data-sub="2"] .stage-art {
+    -webkit-mask-image:
+      linear-gradient(90deg, transparent, #000 12%, #000 90%, transparent),
+      linear-gradient(transparent, #000 6%, #000 88%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(90deg, transparent, #000 12%, #000 90%, transparent),
+      linear-gradient(transparent, #000 6%, #000 88%, transparent);
+    mask-composite: intersect;
+  }
+}
 
 /* --- The lifecycle rail ----------------------------------------------------
    Pre-design → Schematic → Detailed → Construction → Client handover. Quiet:
