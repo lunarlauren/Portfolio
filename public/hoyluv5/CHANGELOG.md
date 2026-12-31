@@ -17,6 +17,40 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-31 · Phones: the reporting chapter's "Why work slipped" shows all three reasons, not two and a ghost
+Principle: in scrollytelling the picture has to show what the words claim
+(TRAJECTORY.md principle 4, "Phones first"), and nothing in it should be
+clipped or unreadable (this playground's ground rules). Standing guidance;
+hoylu.com could not be fetched this run (fetch permission unanswered for
+the homepage and /meet/), so no copy or claim changed.
+Problem shown, measured: chapter 8 ("Daily planning becomes clear
+reporting") says work slips for reasons the report rolls up, but on phones
+the Insights card's last rows sat in the drawing's bottom fade. At 390x844
+and 414x896 "Crew" was a ghost; at 375x667 and 360x740 "Why work slipped"
+was dim and Weather, Materials and Crew all but gone (the 12-25 entry noted
+Crew as "softened by the fade"). The card was 198 units tall with 15-19
+units of spare gap above and below its donut, framed from y 76-78.
+- scripts/hoyluv5-site.py, simplify_insights: the card closes up 12 units:
+  donut and legend up 5, "Why work slipped" up 11, its three bars up 12;
+  nothing resized or removed. Re-ran the generator (the journey drawing and
+  the platform section's "Understand performance" picture both change).
+- script.js, chapter 8 camera: phone and short frames start at the card's
+  top edge (y 82 and 84, were 76 and 78). ?v=v5-129 for script.js
+  (styles.css unchanged).
+- Measured with the chapter active (screenshots at 2x): 390x844 and
+  414x896 all three bar names read, Crew only slightly softened; 375x667
+  "Why work slipped" and Weather now read (Materials and Crew still fade:
+  the room above the words is too short at the zoom that keeps 9.5px text);
+  360x740 Weather and Materials read, Crew fades.
+- Checked: chapter 8 screenshots at 1440x900 (card sits in the board, clear
+  of its edges) and 390x844 normal and reduced motion; the platform
+  "Understand performance" picture at 1440x900 and 390x844. Wheel-scrolled
+  the journey to the platform section and back at 1440x900 and 390x844,
+  normal and reduced motion: chapters 0-9 activate both ways, no console
+  errors, no horizontal overflow. axe-core (WCAG 2.2 AA + best practice):
+  no violations at 1440 and 390, after the change.
+  check-content passes.
+
 ## 2026-12-31 · The design card's heading matches the "Design teams" link that leads to it
 Principle: a link's words should match the heading it lands on, so the
 visitor knows they arrived where they meant to (NN/g, "Information scent";

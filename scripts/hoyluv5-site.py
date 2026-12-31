@@ -258,6 +258,30 @@ def simplify_insights(svg):
     svg, n = re.subn(r'(<text x="192" y="98" fill="#fff" font-size="10" font-weight="700">Insights</text>)',
                      r'\1<text class="rep-example" x="360" y="98" text-anchor="end" fill="#a3a2b3" font-size="9" font-weight="600">Example data</text>', svg)
     assert n >= 1, "Insights header not found"
+    # Dec 31 · Phones frame chapter 8 on this card alone, at the zoom that keeps
+    # its 9-unit words at 9.5px or more; on a 390x844 phone that leaves ~190
+    # units above the chapter's words, and the last ~26 fade into the page.
+    # The card was 198 tall, so "Crew" (y 266) sat in the fade and read as a
+    # ghost. The card closes up instead: the donut and legend move up 5, "Why
+    # work slipped" up 11 and its bars up 12 (taken from the spare gaps above
+    # and below the donut), and the card ends 12 units sooner. Nothing is
+    # resized or removed; script.js frames the card from its top edge.
+    svg, n = re.subn(r'(<rect x="184" y="84" width="184" height=")198(")', r"\g<1>186\2", svg)
+    assert n >= 1, "Insights card not found"
+    svg, n = re.subn(r'<g class="rep rep-donut" transform="translate\(232 156\)">',
+                     '<g class="rep rep-donut" transform="translate(232 151)">', svg)
+    assert n >= 1, "Insights donut not found"
+    for cy, ty in ((135, 138), (148, 151), (161, 164), (174, 177)):
+        svg, n = re.subn(rf'<circle cx="284" cy="{cy}" r="3" (fill="#[0-9a-f]+"/>)<text x="291" y="{ty}" ',
+                         rf'<circle cx="284" cy="{cy - 5}" r="3" \1<text x="291" y="{ty - 5}" ', svg)
+        assert n >= 1, f"Insights legend row {cy} not found"
+    svg, n = re.subn(r'<text class="rep" x="192" y="212" ', '<text class="rep" x="192" y="201" ', svg)
+    assert n >= 1, "Why-work-slipped heading not found"
+    for ty, ry in ((230, 222), (248, 240), (266, 258)):
+        svg, n = re.subn(rf'<text x="192" y="{ty}" (fill="#a3a2b3" font-size="9" font-weight="600">\w+</text>)'
+                         rf'<rect x="252" y="{ry}" (width="106" height="9" rx="2" fill="#454452"/>)<rect class="rep-fill" x="252" y="{ry}" ',
+                         rf'<text x="192" y="{ty - 12}" \1<rect x="252" y="{ry - 12}" \2<rect class="rep-fill" x="252" y="{ry - 12}" ', svg)
+        assert n >= 1, f"Why-work-slipped row {ty} not found"
     return svg
 
 
