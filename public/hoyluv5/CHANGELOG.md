@@ -17,6 +17,36 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-31 · Desktop: the chapter picker sits on its own pill, not on the building's lines
+Principle: a navigation control must read as separate from the content it
+sits on (WCAG 1.4.11 non-text contrast intent, and the scrollytelling rule
+that the picture carries the step: nothing should look like part of the
+drawing that isn't). Standing guidance; hoylu.com was read this run
+(/meet/, the P&H and W. M. Jordan stories, go.hoylu.com's construction
+planning landing page) looking for unused published proof or demo details;
+nothing new or usable turned up (/meet/ still gives no demo length or
+follow-up), so no copy or claim changed.
+Problem shown: on desktop and landscape tablets the chapter picker's nine
+circles sit fixed 30px from the right edge, where the construction drawing
+runs to the edge. In chapters 4-9 (seen at 1440x900, 1920x1080 and
+1024x768) the circles and their joining line lay across the crane mast and
+the building's facade lines, so the picker read as part of the drawing and
+the unread (outlined) circles were hard to pick out.
+- styles.css: .chapter-nav gets a navy pill behind the circles
+  (rgba(27,34,54,.82), a faint blue hairline, 12px/8px padding) and moves
+  from right 30px to 21px so the circles stay where they were (35px from
+  the edge, was 36). Circles, colours, hover labels, focus ring and the
+  forced-colours rules are unchanged. ?v=v5-117 (script.js unchanged).
+- Checked: screenshots of chapters 4 and 8 inspected at 1440x900 (normal and
+  reduced motion), 1920x1080 and 1024x768: the pill separates the circles
+  from the drawing; hover label and keyboard focus ring inspected at
+  1440x900 (both clear of the pill). Wheel-scrolled from the top to the
+  platform section and back at those sizes plus 390x844 (normal and
+  reduced motion) and 844x390: chapters 1-9 activate both ways, the hero is
+  active at the top, no console errors, no horizontal overflow. Phones and
+  sideways phones still hide the picker (the stage rail shows the stage).
+  check-content passes.
+
 ## 2026-12-31 · 375x667 phones: "Settle the order together" names its trades
 Principle: in scrollytelling the picture carries the step, and on phones a
 closer, readable crop beats a shrunken whole (the same reasoning as the

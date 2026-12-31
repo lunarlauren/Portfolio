@@ -520,8 +520,13 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 .chapter-nav { display: none; }
 @media (min-width: 1101px), (min-width: 961px) and (min-aspect-ratio: 801/1000), (max-width: 960px) and (max-height: 500px) {
   .chapter-nav {
-    display: block; position: fixed; z-index: 15; top: 50%; right: 30px;
+    display: block; position: fixed; z-index: 15; top: 50%; right: 21px;
     transform: translateY(-50%);
+    /* A navy pill behind the circles: the construction drawing runs to the
+       right edge, and without it the circles sat on the crane and facade
+       lines and read as part of the building. */
+    padding: 12px 8px; border-radius: 999px;
+    background: rgba(27, 34, 54, .82); box-shadow: 0 0 0 1px rgba(132, 148, 207, .22);
     opacity: 0; pointer-events: none; transition: opacity .4s var(--ease);
   }
   /* Out of the journey it is only faded, not hidden: Tab still reaches it in
