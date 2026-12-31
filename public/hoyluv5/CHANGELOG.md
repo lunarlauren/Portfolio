@@ -21,8 +21,7 @@ researched conversion or clarity improvement.
 Principle: the end of a story is its payoff, so the picture that closes it
 should show the outcome whole; and controls laid over content must not hide
 it (WCAG 2.2 SC 2.4.11, focus not obscured, applies the same idea to
-focus; NN/g "Scrollytelling" guidance on keeping the visual subject in
-frame). Standing guidance; hoylu.com could not be fetched this run (fetch
+focus). Standing guidance; hoylu.com could not be fetched this run (fetch
 permission unanswered for the homepage and /success-stories/), so no copy
 or claim changed.
 Problem shown, measured: "Deliver what you planned" (chapter 9) is the
