@@ -17,6 +17,47 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-31 · Large tablets held upright get the tablet layout: the journey's boards read at twice the size
+Principle: TRAJECTORY.md's "if a detail can't be read, cut it or zoom in",
+and the layout rule behind the portrait-tablet run of 2026-12-23: on a tall
+screen the drawing belongs above the words, full width, not in a narrow
+column beside them (standing guidance; hoylu.com could not be fetched this
+run, fetch permission unanswered for the homepage and /success-stories/, so
+no copy or claim changed).
+Problem shown, measured: the tablet layout stopped at 960px wide, so a
+12.9-13" iPad held upright (1024x1366; 1032x1376 for the newest) got the
+desktop side-by-side layout: a ~500px drawing column beside the text, with
+roughly half of each screen empty above and below. Board words were small:
+median 9.7px in chapters 2-3, 11.5px in chapters 7-9 (smallest 7.9px), and
+the site's floating labels 7.9px, where an 834x1194 iPad (tablet layout)
+already shows them at about twice that.
+- styles.css: every phone/tablet query (max-width: 960px ...) gets a second
+  query for screens 961-1100px wide with an aspect ratio of 4:5 or taller,
+  and every desktop query (min-width: 961px ...) is split so those screens
+  are left out (min-width: 1101px, or 961px+ and wider than 4:5). Done by a
+  mechanical rewrite of 74 media queries; landscape-phone queries
+  (max-height: 500px) are untouched. ?v=v5-116.
+- script.js: isPhone uses the same two queries, so the camera, label
+  hiding and pinned cards follow the CSS. ?v=v5-112.
+- Now at 1024x1366 (and 1032x1376): chapter 2's tender board median 23.3px
+  (was 9.7), chapter 3's planning board 15.5px (was 9.7, smallest 12.6),
+  chapters 7, 8 and 9: 23.8, 20.4 and 19.6px (were 11.5).
+- Unchanged, checked by pixel comparison of settled screenshots (reduced
+  motion, hero, chapters 3 and 7, FAQ): 1024x768, 1366x1024 (the same iPad
+  sideways), 1440x900, 1100x1200 (portrait but wider than 4:5), 768x1024,
+  390x844 and 844x390. Only the hero's looping figures differ.
+- Trade-off: a desktop browser window 961-1100px wide and much taller than
+  wide (a rotated monitor, say) also gets the tablet layout; that is the
+  layout this shape suits.
+- Checked: every chapter settled at 1024x1366, normal and reduced motion,
+  screenshots inspected (each board and label reads, chapter text below,
+  nothing clipped); hero, platform, solutions and closing inspected too.
+  Wheel-scrolled from the top through the journey to the platform section
+  and back at 1024x1366, 1032x1376, 1440x900, 390x844 and 844x390, normal
+  and reduced motion: chapters 1-9 activate both ways, the hero is active
+  at the top, no console errors, no horizontal overflow. axe-core reports
+  no violations at 1440x900 and 390x844. check-content passes.
+
 ## 2026-12-31 · Small laptops and landscape tablets: the design-phase planning board reads, chapters 2-3
 Principle: the same rule as the chapters 7-9 run, TRAJECTORY.md's "if a
 detail can't be read, cut it or zoom in"; the board "Project workspace ·

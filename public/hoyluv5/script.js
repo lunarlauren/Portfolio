@@ -277,7 +277,10 @@ const blueprint = site ? JSON.parse(site.dataset.blueprint) : null;    // named 
 // text card below) is for screens up to 960px wide AND over 500px tall.
 // Phones held sideways (≤500px tall) get the side-by-side layout instead: a
 // pinned card under a 200px drawing had only ~120px left and cut chapters off.
-const isPhone = window.matchMedia("(max-width: 960px) and (min-height: 501px)");
+// Tall portrait tablets up to 1100px wide (a 12.9-13" iPad held upright,
+// 1024x1366) get the phone layout too: side by side, their drawing was a
+// 500px-wide strip with half the screen empty above and below it.
+const isPhone = window.matchMedia("(max-width: 960px) and (min-height: 501px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5)");
 const isTouch = window.matchMedia("(hover: none) and (pointer: coarse)");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 

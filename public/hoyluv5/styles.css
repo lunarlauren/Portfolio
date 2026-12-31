@@ -46,7 +46,10 @@
 
    Conventions
      • Breakpoints: phones and small tablets ≤ 960px; desktop ≥ 961px; the menu
-       collapses ≤ 1040px. Phone rules sit right after the rule they adjust.
+       collapses ≤ 1040px. Tall portrait tablets 961-1100px wide (aspect
+       4:5 or taller, e.g. a 13" iPad upright at 1024x1366) count as small
+       tablets: every ≤ 960px query carries a second query for them, and
+       every ≥ 961px query is split so they are left out (Dec 31 2026). Phone rules sit right after the rule they adjust.
      • [data-step="N"] is on the stage (figure.journey-stage) and on each
        chapter (.j-step). .is-active / .is-past mark the chapter being read
        and the ones above it. .js is on <html> when JavaScript runs; without
@@ -119,7 +122,7 @@ body {
   font: 16px/1.6 var(--font);
   -webkit-font-smoothing: antialiased;
 }
-@media (max-width: 960px) and (min-height: 501px) {
+@media (max-width: 960px) and (min-height: 501px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) {
   html { scroll-behavior: auto; }     /* phones: instant jumps, no fighting the pinned drawing */
 }
 
@@ -133,11 +136,11 @@ h1, h2, h3 { line-height: 1.1; letter-spacing: -.015em; font-weight: 400; }
    one side margin (24px; 20px on the smallest screens) so everything hangs
    from the same left edge; only the drawing runs edge to edge. */
 .wrap { max-width: var(--wrap); margin: 0 auto; padding-inline: 28px; }
-@media (max-width: 960px) { .wrap { padding-inline: var(--side, 24px); } }
+@media (max-width: 960px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) { .wrap { padding-inline: var(--side, 24px); } }
 @media (max-width: 360px) { :root { --side: 20px; } }
 
 .section { padding: 90px 0; }
-@media (max-width: 960px) { .section { padding-block: 64px; } }
+@media (max-width: 960px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) { .section { padding-block: 64px; } }
 
 /* "Skip to content" for keyboard users: hidden above the screen until focused. */
 .skip-link {
@@ -221,7 +224,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 /* Hoylu's logo (white version, public/hoyluv5/hoylu-logo.svg) */
 .wordmark { display: inline-flex; min-height: 44px; align-items: center; color: var(--text); font-size: 1.25rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
 .wordmark-logo { display: block; width: auto; height: 26px; }
-@media (max-width: 960px) { .wordmark-logo { height: 24px; } }
+@media (max-width: 960px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) { .wordmark-logo { height: 24px; } }
 
 /* Navigation links: uppercase, with a blue underline that draws in on hover */
 .site-nav { display: flex; align-items: center; gap: clamp(14px, 2.5vw, 30px); }
@@ -333,7 +336,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   height: 44vh; right: -5vw; top: 46vh;
   background: linear-gradient(180deg, rgba(249, 102, 127, .11), rgba(249, 102, 127, .03));
 }
-@media (max-width: 960px) {
+@media (max-width: 960px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) {
   .bg-hexes span:first-child { height: 46vh; left: -22vw; top: -16vh; }
   .bg-hexes span:last-child { height: 32vh; right: -16vw; top: 52vh; }
 }
@@ -349,10 +352,10 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   overflow: visible; overflow-x: clip;   /* the drawing may reach the screen edge, but never scrolls the page sideways */
   padding: 0;
 }
-@media (max-width: 960px) and (min-height: 501px) { .hero { overflow: visible; } }
+@media (max-width: 960px) and (min-height: 501px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) { .hero { overflow: visible; } }
 
 .hero-copy { max-width: 580px; }
-@media (max-width: 960px) and (min-height: 501px) { .hero-copy { max-width: 640px; } }
+@media (max-width: 960px) and (min-height: 501px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) { .hero-copy { max-width: 640px; } }
 
 /* "One visual plan for everyone who builds it." — the second line in a blue-to-coral gradient */
 .hero-copy { container-type: inline-size; }   /* lets the headline size itself to this column (cqi below) */
@@ -366,17 +369,17 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   background: linear-gradient(90deg, #8ea5fc, var(--blue) 45%, var(--coral));
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
-@media (max-width: 960px) and (min-height: 501px) {
+@media (max-width: 960px) and (min-height: 501px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) {
   .hero h1 { margin-bottom: 14px; font-size: clamp(2.2rem, 9.4vw, 3rem); line-height: 1.04; }   /* the whole headline fits under the drawing */
 }
 
 /* "Construction planning software": plain small caps, like the chapter labels */
 .eyebrow { margin: 0 0 16px; color: var(--blue-soft); font-size: 13px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; }
-@media (max-width: 960px) and (min-height: 501px) { .hero .eyebrow { margin-bottom: 10px; font-size: 11px; letter-spacing: .16em; } }
+@media (max-width: 960px) and (min-height: 501px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) { .hero .eyebrow { margin-bottom: 10px; font-size: 11px; letter-spacing: .16em; } }
 
 /* Intro paragraph */
 .lede { max-width: 520px; margin: 0 0 30px; color: var(--muted); font-size: clamp(18px, 1.5vw, 21px); line-height: 1.55; }
-@media (max-width: 960px) and (min-height: 501px) { .lede { margin-bottom: 22px; font-size: 17px; line-height: 1.5; } }
+@media (max-width: 960px) and (min-height: 501px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) { .lede { margin-bottom: 22px; font-size: 17px; line-height: 1.5; } }
 
 .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; }
 @media (max-width: 700px) { .hero-actions .btn { flex: 1 1 100%; } }   /* full-width demo button on small phones */
@@ -439,7 +442,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    An even split gives the words the ~430px they have on wider screens, and
    the drawing, its tags and the stage rail start further right to match
    (--art-start, the share of the content width left of the drawing). */
-@media (min-width: 961px) and (max-width: 1179px) {
+@media (min-width: 1101px) and (max-width: 1179px), (min-width: 961px) and (min-aspect-ratio: 801/1000) and (max-width: 1179px) {
   .journey-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); --art-start: .47; }
   /* The stage rail starts past the words and its five stages share the width
      evenly, two-line labels where needed, so "Client handover" stays on screen. */
@@ -451,7 +454,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   .journey-grid .art-tags .art-tag { padding: 5px 10px 5px 9px; font-size: 12px; }
   .journey-grid .art-tags .art-tag.is-on { transform: translate(-50%, calc(-50% - 6px)); }
 }
-@media (max-width: 960px) and (min-height: 501px) {
+@media (max-width: 960px) and (min-height: 501px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) {
   .journey-grid {
     display: flex; flex-direction: column;
     --story-header: 69px;                                      /* header height incl. its border */
@@ -470,7 +473,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   padding: 48px 0;
 }
 .j-hero { min-height: calc(100vh - var(--header-h)); padding: 40px 0; }   /* the words centre on the screen below the header, level with the drawing */
-@media (min-width: 961px), (max-width: 960px) and (max-height: 500px) {
+@media (min-width: 1101px), (min-width: 961px) and (min-aspect-ratio: 801/1000), (max-width: 960px) and (max-height: 500px) {
   .j-step { position: relative; z-index: 2; }
   /* The stage spans both columns, so each chapter gets its own row beside it. */
   .j-step[data-step="0"] { grid-row: 1; }
@@ -481,7 +484,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   .j-step[data-step="5"] { grid-row: 6; }
   .j-step[data-step="6"] { grid-row: 7; }
 }
-@media (max-width: 960px) and (min-height: 501px) {
+@media (max-width: 960px) and (min-height: 501px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) {
   /* The hero text starts over the drawing's faded bottom edge, and stays in
      front of the drawing (z-index above the stage's 3) as it scrolls up. */
   .j-hero { position: relative; z-index: 4; min-height: 0; padding: calc(var(--art-h) - 36px) 0 28px; }
@@ -502,7 +505,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    words to the centre of the screen. "proximity" only acts when you stop close
    to one, so fast scrolling, the scrollbar and the keyboard are never blocked.
    Off on phones and for reduced motion. */
-@media (min-width: 961px) and (prefers-reduced-motion: no-preference), (max-width: 960px) and (max-height: 500px) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 1101px) and (prefers-reduced-motion: no-preference), (min-width: 961px) and (min-aspect-ratio: 801/1000) and (prefers-reduced-motion: no-preference), (max-width: 960px) and (max-height: 500px) and (prefers-reduced-motion: no-preference) {
   html { scroll-snap-type: y proximity; scroll-padding-top: var(--header-h); }
   .j-step { scroll-snap-align: center; }
 }
@@ -515,7 +518,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    .is-on while the story is on screen and aria-current="step" to the chapter
    being read; read chapters get .is-read. Each circle's colour is --c. */
 .chapter-nav { display: none; }
-@media (min-width: 961px), (max-width: 960px) and (max-height: 500px) {
+@media (min-width: 1101px), (min-width: 961px) and (min-aspect-ratio: 801/1000), (max-width: 960px) and (max-height: 500px) {
   .chapter-nav {
     display: block; position: fixed; z-index: 15; top: 50%; right: 30px;
     transform: translateY(-50%);
@@ -555,7 +558,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   isolation: isolate;
   pointer-events: none;                             /* clicks pass through to the text */
 }
-@media (min-width: 961px), (max-width: 960px) and (max-height: 500px) {
+@media (min-width: 1101px), (min-width: 961px) and (min-aspect-ratio: 801/1000), (max-width: 960px) and (max-height: 500px) {
   .journey-stage {
     grid-column: 1 / -1;
     margin: 0 calc(50% - 50vw);                     /* full screen width */
@@ -563,7 +566,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
     --edge: calc((100vw - var(--content)) / 2);     /* …and the space beside it */
   }
 }
-@media (max-width: 960px) and (min-height: 501px) {
+@media (max-width: 960px) and (min-height: 501px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) {
   .journey-grid > .journey-stage { order: -1; align-self: stretch; flex: none; }   /* first in the column: the site is the first thing you see */
   .journey-stage {
     top: var(--story-header);
@@ -597,7 +600,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    fade only a thin band at each edge instead: two linear fades, intersected.
    The label sits 18-19% in from the left and 9-12% down; the bands stop at
    12% and 6%. (Handover, scene 6 beat 2, keeps its oval: rule further down.) */
-@media (min-width: 961px), (max-width: 960px) and (max-height: 500px) {
+@media (min-width: 1101px), (min-width: 961px) and (min-aspect-ratio: 801/1000), (max-width: 960px) and (max-height: 500px) {
   :is([data-step="5"], [data-step="6"]) .stage-art {
     -webkit-mask-image:
       linear-gradient(90deg, transparent, #000 12%, #000 90%, transparent),
@@ -612,10 +615,10 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 /* Phones: words the camera would show below ~10px are hidden (script.js,
    sizeWords; TRAJECTORY.md pass 6); the boards read as shapes instead. */
 .site text.too-small, .site .cursor:has(text.too-small) rect { visibility: hidden; }   /* a cursor's name pill goes with its name */
-@media (max-width: 960px) and (min-height: 501px) {                                   /* reporting on phones: Insights alone, no strip of cut-off cards */
+@media (max-width: 960px) and (min-height: 501px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) {                                   /* reporting on phones: Insights alone, no strip of cut-off cards */
   [data-step="6"][data-sub="0"] .site #cards { opacity: 0; }
 }
-@media (max-width: 960px) and (min-height: 501px) {
+@media (max-width: 960px) and (min-height: 501px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) {
   /* Phones: a plain clip plus a page-coloured overlay for the soft edges,
      instead of a CSS mask. A mask makes the browser re-composite the whole
      zoomed drawing through it on every camera frame; the overlay is a static
@@ -690,7 +693,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    over the drawing's lower edge (a soft navy gradient keeps the text
    readable). It stays put while you read; the next card slides up to
    replace it, and cards you've passed fade out (.is-past, from script.js). */
-@media (max-width: 960px) and (min-height: 501px) {
+@media (max-width: 960px) and (min-height: 501px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) {
   .js .j-step:not(.j-hero) > * { transform: translateY(22px); }
   .j-card {
     position: sticky; bottom: 0;
@@ -731,7 +734,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    while it is pinned (or leaves the drawing no room to show). The page colour fades in behind its words over the
    card's top padding, so the eyebrow and headline never sit on the rail's
    stage name or the drawing's lines. Cards that fit are unchanged. */
-@media (max-width: 960px) and (min-height: 501px) {
+@media (max-width: 960px) and (min-height: 501px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) {
   .j-card.is-tall { background: linear-gradient(rgba(37, 45, 67, 0), rgb(37, 45, 67) 34px); }
 }
 /* V5 · Very short phones (600px of page or less: an iPhone SE in Safari with
@@ -741,13 +744,13 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    (the rail above already names the stage), and the room left under the
    words for Safari's toolbar is 40px, not 64px: at this height its bars are
    showing below the page, not floating over it. */
-@media (max-width: 960px) and (min-height: 501px) and (max-height: 600px) {
+@media (max-width: 960px) and (min-height: 501px) and (max-height: 600px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) and (max-height: 600px) {
   .j-step:not(.j-hero) .j-card .step-label {
     position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
     overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
   }
 }
-@media (max-width: 960px) and (min-height: 501px) and (max-height: 600px) and (hover: none) and (pointer: coarse) {
+@media (max-width: 960px) and (min-height: 501px) and (max-height: 600px) and (hover: none) and (pointer: coarse), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) and (max-height: 600px) and (hover: none) and (pointer: coarse) {
   .j-step .j-card { padding-bottom: max(40px, calc(30px + env(safe-area-inset-bottom, 0px))); }   /* beats the 64px touch rule below */
 }
 /* Short phones (e.g. iPhone SE): slightly smaller text so the card fits.
@@ -758,18 +761,18 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    into 96-128px (script.js, roomFor), and the board's words were too small
    to show. See the matching "Short phones: room for the drawing" rules in
    the journey proof block below. */
-@media (max-width: 960px) and (min-height: 501px) and (max-height: 800px) {
+@media (max-width: 960px) and (min-height: 501px) and (max-height: 800px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) and (max-height: 800px) {
   .j-card h2 { font-size: clamp(1.6rem, 7.2vw, 2.1rem); }
   .j-card .step-detail { font-size: 15px; line-height: 1.4; }
 }
 /* Safari with its bars showing (700px of page or less): the toolbar sits
    below the page, not over it, so 40px is enough room under the words, as
    on the very short phones above. */
-@media (max-width: 960px) and (min-height: 501px) and (max-height: 700px) and (hover: none) and (pointer: coarse) {
+@media (max-width: 960px) and (min-height: 501px) and (max-height: 700px) and (hover: none) and (pointer: coarse), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) and (max-height: 700px) and (hover: none) and (pointer: coarse) {
   .j-step .j-card { padding-bottom: max(40px, calc(30px + env(safe-area-inset-bottom, 0px))); }
 }
 /* Touch phones: room under the text for Safari's floating toolbar. */
-@media (max-width: 960px) and (min-height: 501px) and (hover: none) and (pointer: coarse) {
+@media (max-width: 960px) and (min-height: 501px) and (hover: none) and (pointer: coarse), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) and (hover: none) and (pointer: coarse) {
   .j-card { padding-bottom: max(64px, calc(30px + env(safe-area-inset-bottom, 0px))); }
 }
 
@@ -786,7 +789,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    on the two chapters that share the wide site frame ("mark it done", "rain
    stops the pour"; script.js, phoneLabel), whose one change is too small to
    see at phone size. The box matches the drawing's (.stage-art on phones). */
-@media (max-width: 960px) and (min-height: 501px) {
+@media (max-width: 960px) and (min-height: 501px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) {
   .art-tags { inset: 34px 0 auto; height: calc(var(--art-h) - 38px); }
   .art-tags .art-tag:not(.on-phone) { display: none; }
   .art-tags .art-tag.on-phone { padding: 5px 10px 5px 9px; font-size: 12px; }
@@ -836,7 +839,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   transition: transform .8s var(--ease-in-out);
 }
 .site.cam-moving { will-change: transform; }
-@media (max-width: 960px) and (min-height: 501px) { .site { transition-duration: .4s; } }   /* phones: a quicker camera (script.js waits the same .4s) */
+@media (max-width: 960px) and (min-height: 501px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) { .site { transition-duration: .4s; } }   /* phones: a quicker camera (script.js waits the same .4s) */
 .site { -webkit-user-select: none; user-select: none; }   /* the drawing's words are pictures, not text to select */   /* only while moving, so the drawing re-renders sharp when it lands */
 
 /* Every layer fades in and out with the chapters. */
@@ -973,7 +976,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 .site .rain line { animation: rain .9s linear var(--d) 2; animation-play-state: paused; }   /* each drop (own delay --d) falls twice, then the slanted drops hold still */
 [data-step="4"] .site .rain line { animation-play-state: running; }
 /* Phones: a third of the drops (each moving drop repaints the drawing). */
-@media (max-width: 960px) and (min-height: 501px) { .site .rain line:not(:nth-child(3n + 1)) { display: none; } }
+@media (max-width: 960px) and (min-height: 501px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) { .site .rain line:not(:nth-child(3n + 1)) { display: none; } }
 @keyframes rain { from { transform: translate(0, -20px); opacity: 0; } 30% { opacity: 1; } to { transform: translate(-12px, 26px); opacity: 0; } }
 
 /* --- Chapter 5: every trade wants Level 2.
@@ -1049,7 +1052,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   .site .dep { stroke-dashoffset: 0; }                    /* dependency lines fully drawn */
   .cm-bar, .cm-dot { transform: none; }                   /* the closing mark already built */
 }
-@media (max-width: 960px) and (min-height: 501px) and (prefers-reduced-motion: reduce) {
+@media (max-width: 960px) and (min-height: 501px) and (prefers-reduced-motion: reduce), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) and (prefers-reduced-motion: reduce) {
   .js .j-step.is-past > .j-card { opacity: 0 !important; }   /* passed phone cards still hide */
   .js .j-step.is-rising:not(.is-past) > .j-card { opacity: var(--card-fade, 1) !important; }   /* and leaving ones still fade: it's not motion */
   .js .hero-copy > * { opacity: var(--line-fade, 1) !important; }   /* hero lines still fade under the drawing instead of scrolling over it */
@@ -1122,7 +1125,7 @@ html { scroll-snap-type: none !important; }
 [data-step="2"][data-sub="2"] .site :is(.level.lv2, .mep.lv2) { transform: translateY(-112px); }
 [data-step="2"][data-sub="2"] .site :is(.level.lv3, .mep.lv3) { transform: translateY(-172px); }
 [data-step="2"][data-sub="2"] .site :is(.level.lv4, .mep.lv4) { transform: translateY(-232px); }
-@media (min-width: 961px), (max-width: 960px) and (max-height: 500px) {                                   /* a wider oval: the workspace and the model both stay clear of the fade */
+@media (min-width: 1101px), (min-width: 961px) and (min-aspect-ratio: 801/1000), (max-width: 960px) and (max-height: 500px) {                                   /* a wider oval: the workspace and the model both stay clear of the fade */
   [data-step="2"] .stage-art {
     -webkit-mask-image: radial-gradient(farthest-side, #000 82%, transparent 100%);
     mask-image: radial-gradient(farthest-side, #000 82%, transparent 100%);
@@ -1142,7 +1145,7 @@ html { scroll-snap-type: none !important; }
 [data-step="6"][data-sub="2"] .site .iss-st { fill: #9af371; }
 [data-step="6"][data-sub="2"] .site :is(.pin-dot, .pin-halo) { fill: var(--green); }
 [data-step="6"][data-sub="2"] .site .iss-link { opacity: 0; }
-@media (min-width: 961px), (max-width: 960px) and (max-height: 500px) {
+@media (min-width: 1101px), (min-width: 961px) and (min-aspect-ratio: 801/1000), (max-width: 960px) and (max-height: 500px) {
   [data-step="6"][data-sub="2"] .stage-art {
     -webkit-mask-image: radial-gradient(farthest-side, #000 82%, transparent 100%);
     mask-image: radial-gradient(farthest-side, #000 82%, transparent 100%);
@@ -1152,7 +1155,7 @@ html { scroll-snap-type: none !important; }
    handover board where the look-ahead board was, near the box's top-left, so
    the oval faded "Handover" to "andover". It takes chapters 7-8's thin
    edge bands instead. */
-@media (min-width: 961px) {
+@media (min-width: 1101px), (min-width: 961px) and (min-aspect-ratio: 801/1000) {
   .journey-stage.cam-narrow[data-step="6"][data-sub="2"] .stage-art {
     -webkit-mask-image:
       linear-gradient(90deg, transparent, #000 12%, #000 90%, transparent),
@@ -1201,8 +1204,8 @@ html { scroll-snap-type: none !important; }
 .lc-rail[data-phase="detail"] li[data-p="detail"]::before, .lc-rail[data-phase="build"] li[data-p="build"]::before,
 .lc-rail[data-phase="hand"] li[data-p="hand"]::before { background: var(--green); border-color: var(--green); transform: scale(1.25); }
 .journey-stage.is-offscreen .lc-rail, .journey-stage.is-done .lc-rail { opacity: 0; }
-@media (max-width: 1200px) and (min-width: 961px), (max-width: 1200px) and (max-width: 960px) and (max-height: 500px) { .lc-rail { font-size: 9.5px; } .lc-rail li { padding-inline: 8px; } }
-@media (max-width: 960px) and (min-height: 501px) {
+@media (max-width: 1200px) and (min-width: 1101px), (max-width: 1200px) and (min-width: 961px) and (min-aspect-ratio: 801/1000), (max-width: 1200px) and (max-width: 960px) and (max-height: 500px) { .lc-rail { font-size: 9.5px; } .lc-rail li { padding-inline: 8px; } }
+@media (max-width: 960px) and (min-height: 501px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) {
   /* Phones: the dots, with only the current stage named (the hero names the
      first and last), and the drawing starts below the rail. */
   .lc-rail { left: 0; right: 0; top: 4px; font-size: 0; letter-spacing: .05em; }
@@ -1250,7 +1253,7 @@ html { scroll-snap-type: none !important; }
    each chapter's colour from data-tone (blue, yellow, green, coral) rather
    than its number, so chapters can be added or reordered freely.
    ============================================================================= */
-@media (min-width: 961px), (max-width: 960px) and (max-height: 500px) {
+@media (min-width: 1101px), (min-width: 961px) and (min-aspect-ratio: 801/1000), (max-width: 960px) and (max-height: 500px) {
   .j-step[data-step="0"] { grid-row: 1; }
   .j-step[data-step="1"] { grid-row: 2; }
   .j-step[data-step="2"] { grid-row: 3; }
@@ -1276,7 +1279,7 @@ html { scroll-snap-type: none !important; }
    put until the last step has been read. A bottom margin grows the grid row
    without moving the words, so the picture holds while the ask rises to about
    40% of the screen, then both scroll on together. */
-@media (min-width: 961px) {
+@media (min-width: 1101px), (min-width: 961px) and (min-aspect-ratio: 801/1000) {
   .j-step[data-step="9"] { margin-bottom: 40vh; }
 }
 .j-step[data-tone="blue"] { --accent: var(--blue-soft); }
@@ -1300,7 +1303,7 @@ html { scroll-snap-type: none !important; }
 .skip-journey { display: inline-block; margin-top: 18px; color: #8f9cc9; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .skip-journey:hover { color: #fff; }
 .v3 .section { padding: clamp(64px, 7vh, 96px) 0; position: relative; z-index: 5; }   /* desktop: was clamp(72px, 11vh, 128px), which left 200-260px of blank navy between sections (a false floor); now about 150px, in step with phones */
-@media (max-width: 960px) { .v3 .section { padding-block: 64px; } }   /* phones and tablets: the 64px set in §1 (line 140), which this rule's higher specificity used to override with 11vh (93px at 390x844) */
+@media (max-width: 960px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) { .v3 .section { padding-block: 64px; } }   /* phones and tablets: the 64px set in §1 (line 140), which this rule's higher specificity used to override with 11vh (93px at 390x844) */
 .v3 .section h2 { margin: 10px 0 34px; font-size: clamp(2.1rem, 3.4vw, 3.4rem); line-height: 1.04; letter-spacing: -.025em; font-weight: 400; max-width: 22ch; text-wrap: balance; }
 .v3 .section h2 em { font-style: normal; font-weight: 700; color: var(--blue-soft); }
 .fine { margin: 26px 0 0; color: #8f9cc9; font-size: 13px; line-height: 1.6; }
@@ -1345,7 +1348,7 @@ html { scroll-snap-type: none !important; }
 .showcase-grid.is-stacked .show-kicker { display: flex; gap: 10px; align-items: baseline; margin: 0 0 10px !important; color: #fff; font-size: 15px; font-weight: 600; }
 .shot-chrome { display: flex; gap: 6px; padding: 10px 12px; background: #1b2133; }
 .shot-chrome i { width: 9px; height: 9px; border-radius: 50%; background: #3d476b; }
-@media (max-width: 960px) {
+@media (max-width: 960px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) {
   .showcase-grid { grid-template-columns: 1fr; }
   .show-tabs { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; border-left: 0; border-bottom: 1px solid var(--line); scrollbar-width: none; }
   .show-tabs [role="tab"] { padding: 12px 14px; margin: 0 0 -1px; border-left: 0; border-bottom: 2px solid transparent; font-size: 15px; white-space: nowrap; }
@@ -1358,7 +1361,7 @@ html { scroll-snap-type: none !important; }
 /* V5: tablets (701-960px) show all four tabs at once in four equal columns,
    labels wrapping, instead of a sideways strip that cut "Understand
    performance" off at the edge with no scrollbar or cue (768-920px). */
-@media (min-width: 701px) and (max-width: 960px) {
+@media (min-width: 701px) and (max-width: 960px), (min-width: 701px) and (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) {
   .show-tabs { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; }
   .show-tabs [role="tab"] { gap: 8px; padding: 12px 10px 14px; white-space: normal; line-height: 1.3; }
 }
@@ -1383,7 +1386,7 @@ html { scroll-snap-type: none !important; }
    "Understand performance" (automatic PPC and Project Insights) sat below
    the screen. Same fix as from 1180px, a step tighter: a 272px column, names
    at 16px on one line, so the list ends above the fold. */
-@media (min-width: 961px) and (max-width: 1179px) {
+@media (min-width: 1101px) and (max-width: 1179px), (min-width: 961px) and (min-aspect-ratio: 801/1000) and (max-width: 1179px) {
   .showcase-grid { grid-template-columns: 272px minmax(0, 1fr); }
   .show-tabs [role="tab"] { gap: 8px; padding: 14px 12px; font-size: 16px; }
   .show-tabs .tab-text { white-space: nowrap; }
@@ -1391,7 +1394,7 @@ html { scroll-snap-type: none !important; }
 }
 /* Under 1040px a step smaller again (256px, 15px names), so the panel's
    heading and links keep the line breaks they had with the old column. */
-@media (min-width: 961px) and (max-width: 1039px) {
+@media (min-width: 1101px) and (max-width: 1039px), (min-width: 961px) and (min-aspect-ratio: 801/1000) and (max-width: 1039px) {
   .showcase-grid { grid-template-columns: 256px minmax(0, 1fr); }
   .show-tabs [role="tab"] { font-size: 15px; }
 }
@@ -1405,7 +1408,7 @@ html { scroll-snap-type: none !important; }
 .results p { margin: 0; color: var(--muted); font-size: 17px; line-height: 1.55; }
 .res-who { color: #fff; font-weight: 600; font-size: 14px; }
 .results .text-link { margin-top: auto; }
-@media (max-width: 960px) { .results { grid-template-columns: 1fr; } }
+@media (max-width: 960px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) { .results { grid-template-columns: 1fr; } }
 
 /* --- Teams --------------------------------------------------------------- */
 .team-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px clamp(24px, 4vw, 64px); margin: 0; padding: 0; list-style: none; }
@@ -1413,7 +1416,7 @@ html { scroll-snap-type: none !important; }
 .team-list .vg { width: 100%; height: auto; overflow: visible; }
 .team-list h3 { margin: 0 0 8px; font-size: 20px; }
 .team-list p { margin: 0 0 12px; color: var(--muted); font-size: 16px; line-height: 1.55; }
-@media (max-width: 960px) { .team-list { grid-template-columns: 1fr; } .team-list li { grid-template-columns: 120px 1fr; gap: 16px; } }
+@media (max-width: 960px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) { .team-list { grid-template-columns: 1fr; } .team-list li { grid-template-columns: 120px 1fr; gap: 16px; } }
 /* Side-by-side team cards line up row by row: team name, description, quote
    and demo button start at the same height in both cards, so readers can
    compare teams across the row instead of hunting for each card's heading
@@ -1421,7 +1424,7 @@ html { scroll-snap-type: none !important; }
    tracks (subgrid); its text column reuses them. Phones and tablets stack the
    cards, so this applies only to the two-column layout. */
 @supports (grid-template-rows: subgrid) {
-  @media (min-width: 961px) {
+  @media (min-width: 1101px), (min-width: 961px) and (min-aspect-ratio: 801/1000) {
     .team-list li { grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; }
     .team-list li > .vg { grid-row: 1 / -1; align-self: center; }
     .team-list li > div { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; align-items: start; }
@@ -1465,13 +1468,13 @@ html { scroll-snap-type: none !important; }
 /* V5: the resource links follow the questions in the source, so phones show
    the answers first (secondary links last); on wide screens they sit back in
    the left column under the heading. */
-@media (min-width: 961px) {
+@media (min-width: 1101px), (min-width: 961px) and (min-aspect-ratio: 801/1000) {
   .faq-grid { grid-template-rows: auto auto 1fr; row-gap: 0; }
   .faq-list { grid-column: 2; grid-row: 1 / span 3; }
   .faq-grid > .resources { grid-column: 1; grid-row: 2; align-self: start; }
   .faq-grid > .faq-ask { grid-column: 1; grid-row: 3; align-self: start; margin-top: 40px; }
 }
-@media (max-width: 960px) { .faq-grid { grid-template-columns: 1fr; } .faq-grid > .resources { margin-top: 8px; } }
+@media (max-width: 960px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) { .faq-grid { grid-template-columns: 1fr; } .faq-grid > .resources { margin-top: 8px; } }
 /* V5 (2026-12-25): a next step for the visitor whose question isn't listed, so
    the FAQ doesn't end in "documentation and no contact" (NN/g, "FAQs Still
    Deliver Great Value"). Desktop: under the resource links in the left column,
@@ -1482,7 +1485,7 @@ html { scroll-snap-type: none !important; }
 .faq-ask p { margin: 0 0 14px; color: #fff; font-size: 16px; font-weight: 600; line-height: 1.45; }
 .faq-ask p span { display: block; color: var(--muted); font-weight: 500; }
 .faq-ask .btn-small { font-size: 13px; letter-spacing: .12em; }   /* same size as the team-card demo buttons */
-@media (max-width: 960px) { .faq-ask { max-width: none; margin: 8px 0 16px; } }
+@media (max-width: 960px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) { .faq-ask { max-width: none; margin: 8px 0 16px; } }
 
 /* --- Closing ------------------------------------------------------------------ */
 .close-lede { max-width: 46ch; margin: -14px auto 28px; color: var(--muted); font-size: 18px; line-height: 1.55; }
@@ -1564,7 +1567,7 @@ html { scroll-snap-type: none !important; }
 .role-chips a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .team-list li:target { outline: 2px solid var(--blue-soft); outline-offset: 6px; border-radius: 4px; }
 /* Phones: a shorter drawing above the hero, so its words and the demo button land in the first screen */
-@media (max-width: 960px) and (min-height: 501px) {
+@media (max-width: 960px) and (min-height: 501px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) {
   .journey-grid { --art-h: clamp(200px, 34svh, 360px); }
   .hero-methods { margin-bottom: 18px; font-size: 13px; }
   .logo-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1574,7 +1577,7 @@ html { scroll-snap-type: none !important; }
    screen under every chapter's words (≈316px at 768×1024). A taller drawing
    fills it; the hero's headline, demo button and proof still fit the first
    screen. Landscape phones and short windows keep the phone value. */
-@media (max-width: 960px) and (min-height: 501px) and (min-width: 600px) and (min-height: 880px) {
+@media (max-width: 960px) and (min-height: 501px) and (min-width: 600px) and (min-height: 880px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) and (min-width: 600px) and (min-height: 880px) {
   .journey-grid { --art-h: clamp(300px, 44svh, 560px); }
 }
 
@@ -1614,13 +1617,13 @@ html { scroll-snap-type: none !important; }
 /* Customers: results lead; the logo and badge row sits after the demo ask,
    beside the link to every story (it was above the results). */
 .logo-row-wide { grid-template-columns: repeat(8, minmax(0, 1fr)); margin: 40px 0 0; }
-@media (max-width: 960px) { .logo-row-wide { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 960px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) { .logo-row-wide { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .quotes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 3vw, 48px); margin-top: 40px; }
 .quotes figure { margin: 0; padding-left: 20px; border-left: 3px solid var(--blue-soft); }
 .quotes blockquote { margin: 0 0 12px; color: #fff; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.4; font-weight: 500; }
 .quotes figcaption { color: var(--muted); font-size: 14px; }
 .quotes figcaption strong { color: #fff; }
-@media (max-width: 960px) { .quotes { grid-template-columns: 1fr; } }
+@media (max-width: 960px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) { .quotes { grid-template-columns: 1fr; } }
 
 /* --- Integrations: a logo placeholder beside each name -------------------------- */
 .int-groups li { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px; }
@@ -1698,12 +1701,12 @@ body:not(.show-review) .int-groups li { display: block; }
 .j-cta p { margin: 0 0 14px; color: #fff; font-size: clamp(16px, 1.3vw, 19px); font-weight: 600; line-height: 1.45; }
 .j-cta-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
 .js .j-step:not(.j-hero):not(.is-active) .j-cta p { color: var(--text-dim); }
-@media (max-width: 960px) and (min-height: 501px) {
+@media (max-width: 960px) and (min-height: 501px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) {
   .j-cta { margin-top: 14px; padding-top: 14px; }
   .j-cta p { margin-bottom: 10px; font-size: 15px; }
   .j-cta-actions { gap: 4px 18px; }
 }
-@media (max-width: 960px) and (min-height: 501px) and (max-height: 960px) {
+@media (max-width: 960px) and (min-height: 501px) and (max-height: 960px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) and (max-height: 960px) {
   /* Phones: room for the ask, and for the drawing. With the Walbridge fact
      and the ask, the handover card was so tall that the camera's room above
      it (script.js, roomFor) fell to 142px on a 390x844 phone (96px at
@@ -1730,12 +1733,12 @@ body:not(.show-review) .int-groups li { display: block; }
    button-weight ask stays at the end of the journey. */
 .j-ask { margin: 14px 0 0; }
 .j-ask .text-link { display: inline-block; min-height: 44px; padding-block: 13px; line-height: 1.4; text-wrap: balance; }   /* on 375px phones it takes two lines; the arrow follows "demo" */
-@media (max-width: 960px) { .j-ask { margin-top: 6px; } }
+@media (max-width: 960px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) { .j-ask { margin-top: 6px; } }
 .j-proof-note { color: #fff; font-size: 15px; font-weight: 500; line-height: 1.5; }
 .j-proof-note a { display: block; width: fit-content; margin-top: 4px; color: var(--blue-soft); font-size: 13px; font-weight: 600; white-space: nowrap; }
 .js .j-step:not(.j-hero):not(.is-active) .j-proof :is(blockquote, figcaption),
 .js .j-step:not(.j-hero):not(.is-active) .j-proof-note { color: var(--text-dim); }
-@media (max-width: 960px) and (min-height: 501px) {
+@media (max-width: 960px) and (min-height: 501px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) {
   .j-proof { margin-top: 12px; padding-left: 12px; }
   .j-proof blockquote { margin-bottom: 4px; font-size: 15px; line-height: 1.4; }
   .j-proof figcaption { font-size: 13px; line-height: 1.45; }   /* was 12px: the speaker and source are the proof; matches the team cards and quotes (13px) */
@@ -1745,7 +1748,7 @@ body:not(.show-review) .int-groups li { display: block; }
 /* Short phones: room for the drawing (V5 · Dec 27 2026; 800px, was 700px).
    The "In Hoylu" line gives way to the quote, and "Read the story" follows
    the speaker on the same line instead of taking a line of its own. */
-@media (max-width: 960px) and (min-height: 501px) and (max-height: 800px) {
+@media (max-width: 960px) and (min-height: 501px) and (max-height: 800px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) and (max-height: 800px) {
   .j-step:is([data-step="2"], [data-step="3"], [data-step="4"], [data-step="5"], [data-step="6"], [data-step="7"], [data-step="8"]) .j-meta { display: none; }   /* short phones: room for the quote */
   .j-proof figcaption a { display: inline-block; margin: 0; }   /* the space before it in the markup separates it */
 }
@@ -1766,7 +1769,7 @@ body:not(.show-review) .int-groups li { display: block; }
    about 700px the user count) were cut off at the bottom of the first screen.
    The hero tightens its spacing and type a step, so proof and names come up
    with the demo button. Taller screens are untouched. */
-@media (min-width: 961px) and (max-height: 820px) {
+@media (min-width: 1101px) and (max-height: 820px), (min-width: 961px) and (min-aspect-ratio: 801/1000) and (max-height: 820px) {
   .j-hero { padding-top: 24px; }
   .hero .eyebrow { margin-bottom: 12px; }
   .hero h1 { margin-bottom: 14px; font-size: 2.5rem; }
@@ -1781,7 +1784,7 @@ body:not(.show-review) .int-groups li { display: block; }
    address bar take their share) the "Built for" role links sat across the
    bottom edge of the first screen, cut in half. Spacing only tightens here
    (type sizes stay), so the four role links come fully into the first screen. */
-@media (min-width: 961px) and (min-height: 821px) and (max-height: 980px) {
+@media (min-width: 1101px) and (min-height: 821px) and (max-height: 980px), (min-width: 961px) and (min-aspect-ratio: 801/1000) and (min-height: 821px) and (max-height: 980px) {
   .j-hero { padding-top: 24px; }
   .hero .eyebrow { margin-bottom: 12px; }
   .hero h1 { margin-bottom: 14px; }
@@ -1791,7 +1794,7 @@ body:not(.show-review) .int-groups li { display: block; }
   .hero-logos-label { margin-bottom: 6px; }
   .hero-copy .hero-logos { margin-bottom: 14px; }
 }
-@media (min-width: 961px) and (max-height: 760px) {
+@media (min-width: 1101px) and (max-height: 760px), (min-width: 961px) and (min-aspect-ratio: 801/1000) and (max-height: 760px) {
   .j-hero { padding-top: 16px; }
   .hero .eyebrow { margin-bottom: 8px; }
   .hero h1 { margin-bottom: 12px; font-size: 2.25rem; }
@@ -1799,7 +1802,7 @@ body:not(.show-review) .int-groups li { display: block; }
   .hero-copy .hero-trust { margin-bottom: 14px; padding-top: 10px; }
   .hero-copy .hero-trust .hero-proof { font-size: 14px; }
 }
-@media (max-width: 960px) and (min-height: 501px) {
+@media (max-width: 960px) and (min-height: 501px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) {
   .hero-copy .hero-actions { gap: 10px 18px; margin-bottom: 14px; }
   .hero-copy .hero-trust { margin-bottom: 22px; padding-top: 12px; }
   .hero-copy .hero-trust .hero-proof { font-size: 14px; }
@@ -1818,7 +1821,7 @@ body:not(.show-review) .int-groups li { display: block; }
 /* Integrations' panel has a button and a link: let its words take the
    room left beside them, so the actions sit on the right as they do in the
    customers panel instead of dropping to a row of their own (2026-12-26). */
-@media (min-width: 961px) {
+@media (min-width: 1101px), (min-width: 961px) and (min-aspect-ratio: 801/1000) {
   .int-cta p { flex: 1 1 340px; }
   .int-cta .j-cta-actions { flex: none; }
 }
@@ -1832,7 +1835,7 @@ body:not(.show-review) .int-groups li { display: block; }
 .team-list .team-proof blockquote { margin: 0 0 4px; color: #fff; font-size: 15px; font-weight: 500; line-height: 1.45; }
 .team-list .team-proof figcaption, .team-list p.team-proof-note { color: var(--muted); font-size: 13px; line-height: 1.5; }
 .team-list .team-proof a { display: block; width: fit-content; margin-top: 2px; color: var(--blue-soft); font-weight: 600; white-space: nowrap; }
-@media (max-width: 960px) { .team-list li { align-items: start; } }
+@media (max-width: 960px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) { .team-list li { align-items: start; } }
 /* Phones: the drawing sits beside the team name only; the description, quote
    and links run the full card width instead of a ~23-character column
    (Baymard, "Readability: the optimal line length": too-short lines break
@@ -1861,7 +1864,7 @@ body:not(.show-review) .int-groups li { display: block; }
    under the proof and the named customers, where each audience can find its
    card before the planning methods. */
 .hero-copy .role-chips { margin: 0 0 22px; }
-@media (max-width: 960px) and (min-height: 501px) { .hero-copy .role-chips { margin-bottom: 18px; } }
+@media (max-width: 960px) and (min-height: 501px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) { .hero-copy .role-chips { margin-bottom: 18px; } }
 
 /* V5 · Proof links get a full-size tap target on touch screens (Dec 21 2026).
    The "Read the story" links under the journey and team quotes, the two quote
@@ -1902,7 +1905,7 @@ body:not(.show-review) .int-groups li { display: block; }
 .v3-close .close-site { width: min(520px, 90%, max(180px, calc(100svh - 610px))); }
 /* Short phones (667px tall): the header already shows the logo, so the closing
    mark steps aside to keep the button on screen. */
-@media (max-height: 700px) and (max-width: 960px) { .closing-hoylu .close-mark { display: none; } }
+@media (max-height: 700px) and (max-width: 960px), (max-height: 700px) and (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) { .closing-hoylu .close-mark { display: none; } }
 /* V5 · Short screens: the closing demo button comes before the building
    (Dec 30 2026). Re-measured with the section under the sticky header:
    "Request a demo" ended at 644 of 640 on a 360×640 phone, 736 of 568 at
@@ -1936,7 +1939,7 @@ body:not(.show-review) .int-groups li { display: block; }
 }
 .name-tile:hover { border-color: var(--blue-soft); background: rgba(142, 165, 252, .1); }
 .name-tile:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-@media (max-width: 960px) { .name-tile { font-size: 12px; } }
+@media (max-width: 960px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) { .name-tile { font-size: 12px; } }
 
 /* Solutions: each team card ends with its own demo ask, next to the off-site team page (2026-12-22) */
 .team-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
@@ -1991,7 +1994,7 @@ body:not(.show-review) .int-groups li { display: block; }
 .back-to-platform[hidden] { display: none; }
 .back-to-platform:hover { background: var(--surface); }
 .back-to-platform:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
-@media (max-width: 960px) and (min-height: 501px) {
+@media (max-width: 960px) and (min-height: 501px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) {
   .back-to-platform { top: calc(var(--header-h) + 44px); bottom: auto; right: 12px; padding: 0 14px; font-size: 11px; }
 }
 
@@ -2135,7 +2138,7 @@ body:not(.show-review) .int-groups li { display: block; }
    Each stage now takes one equal column and its name is centred under its
    dot, spilling evenly past the column on both sides, so only the lit dot
    and the name change. */
-@media (max-width: 960px) {
+@media (max-width: 960px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) {
   .lc-rail li { flex: none; width: min(17vw, 88px); min-width: 0; display: flex; justify-content: center; padding-inline: 0; }
   .lc-rail li::after { left: calc(50% + 6px); right: calc(-50% + 6px); }
 }
@@ -2160,7 +2163,7 @@ body:not(.show-review) .int-groups li { display: block; }
    chapter eyebrows below it are already 11px. The name is now 11px. It stays
    centred under its dot; the first and last names, which spill past the row's
    ends on narrow phones, are held inside the screen. */
-@media (max-width: 960px) {
+@media (max-width: 960px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) {
   .lc-rail[data-phase="pre"] li[data-p="pre"], .lc-rail[data-phase="schem"] li[data-p="schem"],
   .lc-rail[data-phase="detail"] li[data-p="detail"], .lc-rail[data-phase="build"] li[data-p="build"],
   .lc-rail[data-phase="hand"] li[data-p="hand"],
@@ -2208,21 +2211,21 @@ body:not(.show-review) .int-groups li { display: block; }
    hero's gaps tighten by about the line's height below, so the proof, names and
    role links stay where they were in the first screen. */
 .hero-cta-note { flex: 1 1 100%; margin: -10px 0 0; color: var(--muted); font-size: 13px; line-height: 1.35; }
-@media (min-width: 961px) and (min-height: 821px) and (max-height: 980px) {
+@media (min-width: 1101px) and (min-height: 821px) and (max-height: 980px), (min-width: 961px) and (min-aspect-ratio: 801/1000) and (min-height: 821px) and (max-height: 980px) {
   .hero h1 { margin-bottom: 10px; }
   .hero .lede { margin-bottom: 18px; }
   .hero-copy .hero-actions { margin-bottom: 10px; }
   .hero-copy .hero-trust { margin-bottom: 12px; }
   .hero-copy .hero-logos { margin-bottom: 6px; }
 }
-@media (min-width: 961px) and (max-height: 820px) {
+@media (min-width: 1101px) and (max-height: 820px), (min-width: 961px) and (min-aspect-ratio: 801/1000) and (max-height: 820px) {
   .hero-cta-note { margin-top: -12px; }
   .hero h1 { margin-bottom: 10px; }
   .hero .lede { margin-bottom: 16px; }
   .hero-copy .hero-actions { margin-bottom: 8px; }
   .hero-copy .hero-trust { margin-bottom: 12px; padding-top: 10px; }
 }
-@media (max-width: 960px) and (min-height: 501px) {
+@media (max-width: 960px) and (min-height: 501px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) {
   .hero-cta-note { margin-top: -4px; }
   .hero-copy .hero-actions { margin-bottom: 10px; }
   .hero-copy .hero-trust { padding-top: 10px; }
