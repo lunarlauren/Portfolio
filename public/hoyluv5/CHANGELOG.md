@@ -17,6 +17,34 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-31 · Feature lists no longer end a line on a stray dot
+Principle: line breaks should fall between items, never leave a separator
+hanging (Butterick's Practical Typography, "keep separators with what they
+separate"; the same reason the 2026-12-24 entry stopped method names
+splitting). Standing guidance; no hoylu.com copy or claim changed.
+Problem shown, measured: the hero's methods line and each chapter's
+"In Hoylu" line separate items with " · ". Where a line wraps, the dot
+stayed at the end of the line: at 1440x900, 1100x800 and 820x1180 the hero
+read "Takt ·" and chapters 1, 4, 8 and 9 ended lines on "meeting notes ·",
+"look-ahead ·", "(PPC) ·" and "inspection scheduling ·"; at 390x844 chapter
+2 ended "kanban ·". The chapter lines were plain text, so "sequence
+planning" or "weekly work plans" could also split across two lines.
+- index.html: each "In Hoylu" line is a list (role=list, aria-label
+  "In Hoylu"), one item per feature, like the hero's methods list; the
+  visible "In Hoylu:" label is hidden from screen readers so it isn't read
+  twice. Words unchanged.
+- styles.css: both lists are wrapping flex rows; each item stays on one
+  line and its dot is drawn in the gap to its left, and the list clips its
+  left edge, so an item that starts a new line takes its dot out of view.
+  Dots use CanvasText in forced colours. ?v=v5-121 (script.js unchanged).
+- Checked: measured every dot at 1440x900, 1100x800, 820x1180, 390x844,
+  360x740 and 320x568: a dot shows only between two items on the same line,
+  and no item runs past its list. Screenshots of the hero list and chapters
+  1, 4 and 8 inspected at those widths, and chapter 8 at 1440x900 and
+  390x844. Wheel-scrolled from the top to the platform section and back at
+  1440x900 and 390x844 (normal and reduced motion): chapters 0-9 activate
+  both ways, no console errors, no horizontal overflow. check-content passes.
+
 ## 2026-12-31 · Desktop: each team's drawing sits beside its team name
 Principle: proximity (Gestalt; NN/g "Proximity principle in visual design"):
 a picture placed next to a heading reads as that heading's label, and a

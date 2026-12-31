@@ -1298,7 +1298,7 @@ html { scroll-snap-type: none !important; }
    above "Read the story" links, so blue bold text read as one more link (NN/g:
    static items should not share the link colour). Same quiet grey as the hero's
    methods line. */
-.j-meta { max-width: 44ch; margin: 16px 0 0; color: var(--muted); font-size: 14px; font-weight: 500; letter-spacing: 0; line-height: 1.5; }
+.j-meta { max-width: 44ch; margin: 16px 0 0; padding: 0; color: var(--muted); font-size: 14px; font-weight: 500; letter-spacing: 0; line-height: 1.5; }
 .js .j-step:not(.j-hero):not(.is-active) .j-meta { color: var(--text-dim); }
 
 
@@ -1551,8 +1551,17 @@ html { scroll-snap-type: none !important; }
    so it looks as before, but a method name no longer splits across lines
    ("Weekly / work plans" at 320px); the dots are drawn by CSS, not read. */
 .hero-methods { padding: 0; list-style: none; }
-.hero-methods li { display: inline; white-space: nowrap; }
-.hero-methods li:not(:last-child)::after { content: " ·"; content: " ·" / ""; color: #8f9cc9; margin-inline: 2px; }
+/* Dot-separated lists (the hero's methods, each chapter's "In Hoylu" line):
+   each item is a flex item that never splits, and its dot sits in the gap to
+   its left. The list clips its own left edge, so an item that starts a new
+   line takes its dot with it out of view: no line ends on a stray "·" or
+   starts with one (seen at 1440x900: "Takt ·", "meeting notes ·"). The dots
+   are drawn, not text, so screen readers hear only the items. */
+.hero-methods, .j-meta { display: flex; flex-wrap: wrap; column-gap: 15px; row-gap: 0; padding: 0; list-style: none; overflow: hidden; }
+.hero-methods li, .j-meta li { position: relative; white-space: nowrap; }
+.hero-methods li + li::before, .j-meta li + li:not(:nth-child(2))::before { content: ""; position: absolute; left: -9px; top: 50%; width: 3px; height: 3px; margin-top: -1px; border-radius: 50%; background: #8f9cc9; }
+.j-meta-lead { margin-inline-end: -10px; }
+@media (forced-colors: active) { .hero-methods li + li::before, .j-meta li + li::before { background: CanvasText; } }   /* "In Hoylu:" is followed by a space-wide gap, not a dot-wide one */
 .hero-trust { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); }
 .hero-trust .hero-proof { margin: 0 0 6px; padding: 0; border: 0; }
 .hero-scale { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
