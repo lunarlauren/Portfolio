@@ -1416,7 +1416,7 @@ html { scroll-snap-type: none !important; }
 .results p { margin: 0; color: var(--muted); font-size: 17px; line-height: 1.55; }
 .res-who { color: #fff; font-weight: 600; font-size: 14px; }
 .results .text-link { margin-top: auto; }
-@media (max-width: 960px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) { .results { grid-template-columns: 1fr; } }
+@media (max-width: 699px) { .results { grid-template-columns: 1fr; } }   /* one column on phones only (was up to 960px and portrait large tablets): on 700-1100px tablets a full-width result ran ~95 characters a line; two per row keeps it near 45-60 (Dec 31) */
 
 /* --- Teams --------------------------------------------------------------- */
 .team-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px clamp(24px, 4vw, 64px); margin: 0; padding: 0; list-style: none; }
@@ -1646,7 +1646,7 @@ html { scroll-snap-type: none !important; }
 .quotes blockquote { margin: 0 0 12px; color: #fff; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.4; font-weight: 500; }
 .quotes figcaption { color: var(--muted); font-size: 14px; }
 .quotes figcaption strong { color: #fff; }
-@media (max-width: 960px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) { .quotes { grid-template-columns: 1fr; } }
+@media (max-width: 699px) { .quotes { grid-template-columns: 1fr; } }   /* two quotes per row from 700px, like the results above (Dec 31) */
 
 /* --- Integrations: a logo placeholder beside each name -------------------------- */
 .int-groups li { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px; }

@@ -17,6 +17,32 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-31 · Portrait tablets: customer results and quotes sit two to a row, at a readable line length
+Principle: body text reads best at roughly 45-75 characters a line; much
+longer lines make the eye lose its place on the return sweep (Baymard
+Institute, "Readability: the optimal line length"; Butterick's Practical
+Typography, "Line length"). Standing guidance; hoylu.com could not be
+fetched this run (fetch permission unanswered for the homepage and
+/success-stories/), so no copy or claim changed.
+Problem shown, measured: from 700 to 960px wide, and on large tablets held
+upright (to 1100px), the four results and two quotes in the customers
+section stacked one per row across the full width. A result's text ran up
+to ~80 characters a line at 744-834px and ~96 at 1024x1366, and the
+section's demo ask ("Planning a project like these?") sat 1,450-1,490px
+below the section's top, a screen and a half of scrolling on those tablets.
+- styles.css: results and quotes stay two per row down to 700px; one per
+  row is for phones (699px and narrower) only. Desktop unchanged.
+  ?v=v5-125 (script.js unchanged).
+- Checked: two columns at 700, 744, 768, 820, 834 and 1024x1366; result
+  text now ~32-48 characters a line, the big figures stay on one line, and
+  the demo ask moves up to 1,027-1,122px (390px narrower in every case).
+  Phones (390, 699) and desktop (1024x768, 1100, 1440) measure exactly as
+  before. Screenshots inspected at 700x1000, 820x1180 and 1024x1366, and the
+  print view at 794px (two columns, readable). Wheel-scrolled the journey
+  forward and back at 1440x900, 820x1180 and 390x844, plus reduced motion
+  at 1440 and 390: chapters 0-9 activate both ways, no console errors, no
+  horizontal overflow. check-content passes.
+
 ## 2026-12-31 · Desktop: "Hoylu for general contractors ↗" reads on one line, like the other team links
 Principle: links that do the same job should look the same (Nielsen's
 usability heuristic 4, consistency and standards). Standing guidance;
