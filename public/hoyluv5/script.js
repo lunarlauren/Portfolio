@@ -103,7 +103,7 @@ const CHAPTERS = [
     phoneLabel: true,
   },
   { // 5 · Every trade, one floor — they settle the order together; see SEQUENCES[5]
-    camera: { desktop: [-115, -45, 750, 614], phone: [26, 80, 348, 230], short: [26, 86, 348, 174, 0.92] },   // short (Dec 27): the quote under the words leaves 160-193px even on a 390x844 phone, so the full frame put the card titles at 7-8px (hidden); at zoom 0.92 they land at 9.7px
+    camera: { desktop: [-115, -45, 750, 614], phone: [26, 80, 348, 230], short: [26, 94, 348, 150, 0.92] },   // short (Dec 31): 150 units at least (was 174; centre 4 units higher, so the top card clears the stage rail), so a 375x667 phone (146px of room) also reaches zoom 0.92 and names the cards instead of six nameless bars; 390x664 and taller crop as before   // short (Dec 27): the quote under the words leaves 160-193px even on a 390x844 phone, so the full frame put the card titles at 7-8px (hidden); at zoom 0.92 they land at 9.7px
             // phones: the six cards, titles at 10px (pass 6)
     cards: "conflict", status: { c1: "complete", c2: "complete", c3: "clash", c4: "clash", c5: "committed" }, links: true,
     labels: [["conflict", "Trades collide here", "coral", [60, -10]]],

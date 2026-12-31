@@ -17,6 +17,36 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-31 · 375x667 phones: "Settle the order together" names its trades
+Principle: in scrollytelling the picture carries the step, and on phones a
+closer, readable crop beats a shrunken whole (the same reasoning as the
+2026-12-27 "short" crop runs). This closes the item the 2026-12-27 run left
+open ("375x667 still shows 'Settle the order' without names"). hoylu.com
+could not be fetched this run (the fetch permission went unanswered for the
+homepage, /success-stories/ and /meet/), so no copy or claim changed.
+Problem shown, measured: on a 375x667 phone (iPhone SE/8 size) chapter 7
+leaves the drawing 146px of room. Its short frame would not crop below 174
+drawing units, so the camera landed at 0.84px per unit and every card title
+fell under the 9.5px floor (hidden). The chapter about six trades agreeing
+an order showed six nameless coloured bars. 390x664 and taller phones named
+all six.
+- script.js: chapter 7's short frame is [26, 94, 348, 150, 0.92] (was
+  [26, 86, 348, 174, 0.92]): it may crop down to 150 units, centred 4 units
+  higher so the top card clears the stage rail. ?v=v5-114.
+- Now: 375x667 names all six cards (Framing to Drywall clear, Inspection
+  under the fade, as on 390x844), normal and reduced motion. 390x664 and
+  390x844 still name all six; their crop moved by 4 units at most.
+  412x780 is unchanged. Not fixed: 360x640 and 320x568 (96-106px of room)
+  still show the cards without names; a crop that small would cut half the
+  board.
+- Checked: chapter 7 screenshots inspected at 375x667 (normal and reduced
+  motion), 390x664 and 390x844, with touch emulation. Card names measured
+  inside the drawing at all three sizes. Scrolled from the top through the
+  journey to the platform section and back to the top at 1440x900 and
+  390x844 (normal and reduced motion) and 375x667: chapters 0-9 activate
+  both ways, no console errors, no horizontal overflow. Desktop uses a
+  different frame and is untouched. check-content passes.
+
 ## 2026-12-31 · Reduced motion: "Settle the order together" shows the project manager holding plumbing, not pointing at empty board
 Principle: reduced motion should show the same end state the animation
 reaches (WCAG 2.3.3 intent: the still version carries the same meaning).
