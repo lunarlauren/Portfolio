@@ -17,6 +17,33 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-30 · Job titles and roles follow the page's sentence case
+Principle: one capitalisation style throughout. The page sets job titles in
+sentence case ("Senior superintendent", "Design manager"), and a stray
+Title Case title reads as a pasted-in fragment rather than the page's own
+voice (the V5 ground rule: sentence case; Nielsen Norman Group heuristic 4,
+"Consistency and standards"; standing guidance, not re-read this run:
+hoylu.com could not be fetched again, the fetch permission went unanswered,
+so the Gilbane quote stays unverified). Problem shown: a scan of every
+"name, title," caption found one outlier, "James Lessard, General
+Superintendent," on the trade partners card, and the two FAQ answers on
+adoption and pricing ended "a Customer Success Manager".
+- index.html: "General superintendent" and "a customer success manager"
+  (both FAQ answers). Same words, same facts; only capitalisation. Product
+  and feature names (Project Insights, the Management Portal, the Project
+  plan) keep their capitals. FAQ structured data rebuilt with
+  `python3 scripts/hoyluv5-site.py --faq-only`. No CSS or JS change, so no
+  ?v= bump; drawings unchanged.
+- An axe-core scan (WCAG 2.0-2.2 A/AA plus best practice) at 1440x900 and
+  390x844 found no violations before the change.
+- Checked at 1440x900 and 390x844, normal and reduced motion: screenshots
+  of the trade partners card and the opened pricing answer inspected (both
+  read in full, nothing clipped, line breaks as before). Wheel-scrolled the
+  journey to the platform section and back to the top at all four:
+  chapters 0-9 activate both ways, no console errors, no horizontal
+  overflow. check-content passes.
+- Still unverified: the Gilbane quote's link to the hoylu.com homepage.
+
 ## 2026-12-30 · The Sweco result names its client once, not twice
 Principle: cut what repeats; a fact said twice in one card reads as filler
 and slows the scan of a results row (Nielsen Norman Group heuristic 8,
