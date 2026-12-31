@@ -613,6 +613,11 @@ if (stage && site && chapters.length) {
       moveCursor(cursorDry, dx + 80, dy + 50);
       if (reduceMotion.matches) {                     // no dragging: show the settled plan
         arrangeCards("resolved", { ...status, c3: "plan", c4: "plan" });
+        // Cursors end where the animated version leaves them (Dec 31): the
+        // project manager holds plumbing, the drywall lead rides drywall,
+        // instead of pointing at empty board where the cards used to be.
+        moveCursor(cursorPM, ...grip("c4"));
+        moveCursor(cursorDry, cardPos.c5[0] + 80, cardPos.c5[1] + 50);
         drawLinks(true, false); stage.classList.add("seq-done");
         return;
       }

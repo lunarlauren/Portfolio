@@ -17,6 +17,30 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-31 · Reduced motion: "Settle the order together" shows the project manager holding plumbing, not pointing at empty board
+Principle: reduced motion should show the same end state the animation
+reaches (WCAG 2.3.3 intent: the still version carries the same meaning).
+Chapter 7's point is that the project manager moves plumbing into place and
+the trades agree; the still version should show that, not a stray cursor
+(standing guidance; no hoylu.com copy or claim changed, so nothing was
+re-read from hoylu.com this run).
+Problem shown: with reduced motion on, chapter 7 jumps straight to the
+agreed order, but the cursors were placed against the old card positions.
+The project manager's orange cursor sat on empty board below and left of
+the cards (seen at 390x844), and the drywall lead's cursor was left behind
+where drywall used to be.
+- script.js: in the reduced-motion branch of chapter 7's sequence, after the
+  cards take their agreed places, the project manager's cursor moves to its
+  grip on plumbing and the drywall lead's cursor to its place on drywall,
+  where the animated version ends. ?v=v5-113.
+- Checked: settled cursor positions are identical with and without reduced
+  motion at 390x844 and 1440x900 (measured); screenshots of chapter 7
+  inspected at both sizes with reduced motion ("Project manager" tag on
+  plumbing, "Drywall" by the drywall card). Wheel-scrolled the whole page
+  forward and back at both sizes, normal and reduced motion: chapters 0-9
+  activate both ways, no console errors, no horizontal overflow.
+  check-content passes.
+
 ## 2026-12-31 · Large tablets held upright get the tablet layout: the journey's boards read at twice the size
 Principle: TRAJECTORY.md's "if a detail can't be read, cut it or zoom in",
 and the layout rule behind the portrait-tablet run of 2026-12-23: on a tall
