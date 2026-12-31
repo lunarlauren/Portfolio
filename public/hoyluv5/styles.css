@@ -604,7 +604,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    1280-1920px: the label was 0-20% visible, its "M" gone), so these scenes
    fade only a thin band at each edge instead: two linear fades, intersected.
    The label sits 18-19% in from the left and 9-12% down; the bands stop at
-   12% and 6%. (Handover, scene 6 beat 2, keeps its oval: rule further down.) */
+   12% and 6%. (Handover, scene 6 beat 2, takes the same bands: rule further down.) */
 @media (min-width: 1101px), (min-width: 961px) and (min-aspect-ratio: 801/1000), (max-width: 960px) and (max-height: 500px) {
   :is([data-step="5"], [data-step="6"]) .stage-art {
     -webkit-mask-image:
@@ -1161,9 +1161,12 @@ html { scroll-snap-type: none !important; }
 /* V5 · Narrow frames (script.js, NARROW_MAX_W: 1024-1194px windows) put the
    handover board where the look-ahead board was, near the box's top-left, so
    the oval faded "Handover" to "andover". It takes chapters 7-8's thin
-   edge bands instead. */
+   edge bands instead. Dec 31: so does every desktop handover frame. Its
+   wider frame (script.js, keeps the finished building clear of the chapter
+   picker) puts the board's title nearer the oval's edge, where "Han" faded
+   to 54-70% at 1280-1920px; inside the bands it stays at 100%. */
 @media (min-width: 1101px), (min-width: 961px) and (min-aspect-ratio: 801/1000) {
-  .journey-stage.cam-narrow[data-step="6"][data-sub="2"] .stage-art {
+  .journey-stage[data-step="6"][data-sub="2"] .stage-art {
     -webkit-mask-image:
       linear-gradient(90deg, transparent, #000 12%, #000 90%, transparent),
       linear-gradient(transparent, #000 6%, #000 88%, transparent);

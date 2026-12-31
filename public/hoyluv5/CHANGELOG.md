@@ -17,6 +17,39 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-31 · Desktop: the handover chapter shows the whole finished building, clear of the chapter picker
+Principle: the end of a story is its payoff, so the picture that closes it
+should show the outcome whole; and controls laid over content must not hide
+it (WCAG 2.2 SC 2.4.11, focus not obscured, applies the same idea to
+focus; NN/g "Scrollytelling" guidance on keeping the visual subject in
+frame). Standing guidance; hoylu.com could not be fetched this run (fetch
+permission unanswered for the homepage and /success-stories/), so no copy
+or claim changed.
+Problem shown, measured: "Deliver what you planned" (chapter 9) is the
+journey's last picture, right above "That's one project, first sketch to
+handover" and its demo button. From 1440px windows up, the camera frame's
+right edge lands on the window's edge, where the chapter picker floats, so
+the finished building's right face ran under the picker and off-screen
+(1440x900: building to 1422px, picker from 1391px; 1920x1080: to 2116px of
+drawing past a 1920px window). The delivered building read as cut in half.
+- script.js: the desktop handover frame is 850 drawing units wide from
+  x -110 (was 810 from -120). The building now ends 19-85px left of the
+  picker at 1280, 1366, 1440, 1536, 1680, 1920 and 2560px windows; the board
+  is about 5% smaller. Shifting the frame instead (tried first) faded the
+  board's "Handover" and "Open".
+- styles.css: every desktop handover frame takes the thin edge bands that
+  narrow frames and chapters 7-8 already use, not the oval. With the wider
+  frame the oval faded the board title's first letters to 54-70%
+  (computed at 1280-1920px); in the bands it stays at 100%. Chapter 8 to 9
+  no longer swaps mask shapes mid-move. ?v=v5-127 for both files.
+- Phones, portrait tablets and 1024-1194px windows (narrow frame) are
+  unchanged; screenshots at 390x844 and 1024x768 match before.
+- Checked: chapter 9 screenshots inspected at 1280x720, 1440x900, 1536x864
+  and 1920x1080, plus reduced motion at 1440x900. Wheel-scrolled the journey
+  forward and back at 1440x900, 1920x1080 and 390x844, plus reduced motion
+  at 1440 and 390: all ten chapter scenes activate both ways, no console
+  errors, no horizontal overflow. check-content passes.
+
 ## 2026-12-31 · The hero's six customer names show they open a story, with the same ↗ as every other story link
 Principle: links that do the same job should look the same, and a link that
 opens a new tab should say so (Nielsen's heuristic 4, consistency and
