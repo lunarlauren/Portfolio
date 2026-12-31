@@ -17,6 +17,35 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-31 · The header's demo button is no longer the smallest text in the header
+Principle: the one persistent conversion button should read at least as
+strongly as the links around it (visual hierarchy: the primary action is
+the most prominent item in the navigation bar; the page already sets every
+other demo button at 13px for this reason, see the 2026-12-23 and 2026-12-24
+entries). Standing guidance; hoylu.com could not be fetched this run (fetch
+permission unanswered for the homepage and /success-stories/), so no copy
+or claim changed.
+Problem shown, measured: the header's "Request a demo" ("Demo" on phones)
+was set at 11px, smaller than the 12px nav links and the 12px Menu button
+beside it, and smaller than the page's other demo buttons (13px). It is the
+only demo button that stays on screen the whole way down.
+- styles.css: .header-demo is 13px with .12em tracking, like the other demo
+  buttons. To pay for the wider label: from 1181px the nav links sit 26px
+  apart (were 30px), so the logo keeps its ~30px of room (33px now); at
+  1041-1180px the links sit 14px apart (were 16px) and the button's padding
+  is 16px (was 18px), logo room 30px at 1041px; under 360px the button's
+  padding is 10px (was 12px) so Menu stays inside the 20px margin.
+  ?v=v5-118 (script.js unchanged).
+- A first try at 13px without the gap changes wrapped "Log in" onto two
+  lines at 1440x900 (seen in a screenshot); that is what the gap changes fix.
+- Checked: header measured at 19 widths from 320 to 1920px and 4 sideways
+  phones (667-932 x 390): one row, every item 44px tall (nothing wraps),
+  no overflow, Demo and Menu inside the margins. Header screenshots
+  inspected at 1440, 1041, 390 and 320px. Wheel-scrolled from the top to
+  the platform section and back at 1440x900 and 390x844 (normal and reduced
+  motion), 1041x800 and 320x568: chapters 0-9 activate both ways, no
+  console errors, no horizontal overflow. check-content passes.
+
 ## 2026-12-31 · Desktop: the chapter picker sits on its own pill, not on the building's lines
 Principle: a navigation control must read as separate from the content it
 sits on (WCAG 1.4.11 non-text contrast intent, and the scrollytelling rule

@@ -1507,9 +1507,12 @@ html { scroll-snap-type: none !important; }
 /* --- Header: page-order nav, Pricing, Log in, and a demo button at every width */
 .header-inner { gap: 14px; }
 .site-nav { margin-left: auto; }
-.header-demo { flex: none; }
+.header-demo { flex: none; font-size: 13px; letter-spacing: .12em; }   /* the same 13px as the page's other demo buttons (was 11px, smaller than the nav links) */
+/* From 1181px the seven links sat 30px apart and left the logo 30px of room;
+   26px gaps pay for the larger demo label and keep that room. */
+@media (min-width: 1181px) { .site-nav { gap: clamp(14px, 2.5vw, 26px); } }
 .header-demo .hd-short { display: none; }
-@media (max-width: 1180px) and (min-width: 1041px) { .site-nav { gap: 16px; } .site-nav a:not(.btn) { letter-spacing: .14em; } }
+@media (max-width: 1180px) and (min-width: 1041px) { .site-nav { gap: 14px; } .site-nav a:not(.btn) { letter-spacing: .14em; } .header-demo { padding-inline: 16px; } }   /* 14px gaps and 16px button padding (were 16px, 18px) make room for the 13px demo label */
 @media (max-width: 1040px) {
   .header-inner { justify-content: flex-start; }
   .wordmark { margin-right: auto; }
@@ -1527,7 +1530,7 @@ html { scroll-snap-type: none !important; }
    same 20px margins as the content below. */
 @media (max-width: 359px) {
   .header-inner { gap: 10px; }
-  .header-demo { padding-inline: 12px; }
+  .header-demo { padding-inline: 10px; }   /* 10px, not 12, since the label went to 13px */
   .nav-toggle { padding-inline: 10px; }
 }
 
