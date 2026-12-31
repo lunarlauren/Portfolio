@@ -17,6 +17,35 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-30 · The concept footnote shows on screen again, not only in print
+Principle: a concept that borrows a real brand should say so where visitors
+can see it (the V5 ground rule: keep the "not an official Hoylu property"
+footer and the concept footnote; Stanford Web Credibility Project guideline
+"Make it easy to verify the accuracy of the information on your site";
+standing guidance, not re-read this run: hoylu.com could not be fetched
+again, the fetch permission went unanswered, so the Gilbane quote stays
+unverified, and a web search turned up no other page carrying it). Problem
+shown: since the Dec 21 audit run, the closing section's footnote ("Concept
+website by Laur3n · Product screenshots are placeholders. Customer names,
+results and product claims need Hoylu's review and sign-off before
+production.") carried .review-note, so it was display:none on screen and
+appeared only in print or with "Show review notes" switched on. The commit
+history shows it visible in the V3 seed and hidden from the audit commit
+(1dd8947) on; no changelog entry gave a reason.
+- index.html: the footnote is a plain p.concept-footnote again, same words.
+  It sits after "Get more from your demo" and its button, in 12px muted
+  type (#b8c0d6 on navy, 8.9:1), so it doesn't compete with any demo ask.
+- styles.css: the print rule now targets .concept-footnote alone (same
+  result in print). ?v=v5-113. No JS or drawing change.
+- Checked at 1440x900, 390x844 and 390x640: screenshots of the closing
+  section inspected; the note reads in full, centred under the demo-prep
+  button, nothing clipped, footer unchanged below it. Wheel-scrolled the
+  journey to the platform section and back to the top at 1440x900 and
+  390x844, normal and reduced motion: chapters 0-9 activate both ways, no
+  console errors, no horizontal overflow, footnote visible in all four.
+  check-content passes.
+- Still unverified: the Gilbane quote's link to the hoylu.com homepage.
+
 ## 2026-12-30 · Job titles and roles follow the page's sentence case
 Principle: one capitalisation style throughout. The page sets job titles in
 sentence case ("Senior superintendent", "Design manager"), and a stray
