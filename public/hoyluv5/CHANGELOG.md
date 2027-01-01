@@ -17,6 +17,33 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-31 · Footer: "Integrations" stays on the page, like the header's, and the FAQ is listed
+Principle: the same label should lead to the same place wherever it appears
+(Nielsen's heuristic 4, "Consistency and standards"), people who reach a
+footer are often looking for something they missed (NN/g, "Web Page Footers
+101", cited in the 12-26 footer entry), and a link shouldn't open a new tab
+when the visitor doesn't expect it (NN/g on opening links in new windows).
+Standing guidance, not fetched this run; no hoylu.com copy or claim changed.
+Problem shown: the header's "Integrations" jumps to this page's "Keep your
+master schedule" section (P6, Microsoft Project, demo ask), but the footer's
+"Integrations ↗" opened hoylu.com/integrations in a new tab, so a buyer
+looking for the P6 answer from the bottom of the page left the page that
+holds the demo ask for that question. The footer also had no way to the
+FAQ, the header's fifth link.
+- index.html (footer only): Product's "Integrations" links #integrations,
+  same tab, no ↗ (hoylu.com/integrations stays one click away, from the
+  section's "All integrations ↗"). Resources starts with "FAQ" (#faq).
+  styles.css and script.js unchanged (no ?v bump).
+- Measured: both footer links land their section's top 68-84px from the
+  viewport top (under the sticky header), same tab, at 1440x900, 390x844
+  and 844x390, normal and reduced motion. Footer +40px on desktop (Resources
+  has five rows); unchanged height on phones (it matches "Get started").
+- Checked: footer screenshots at 1440x900 and 390x844. Wheel-scrolled the
+  journey to the platform section and back to scrollY 0 at 1440x900 and
+  390x844, normal and reduced motion: chapters 0-9 activate forward and
+  9-0 backward; also 844x390. No console errors, no horizontal overflow.
+  check-content passes.
+
 ## 2026-12-31 · Hero: the "Built for" chips line up with each other
 Principle: items in one group should share one left edge, and a label should
 sit apart from the things it labels, so the eye reads a wrapped row as one
