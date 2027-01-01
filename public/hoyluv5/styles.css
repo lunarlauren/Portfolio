@@ -2272,6 +2272,24 @@ body:not(.show-review) .int-groups li { display: block; }
   .lc-rail li:last-child { justify-content: flex-end; }
 }
 
+/* V5 · Portrait tablets: the stage rail names all five stages (Jan 1 2027).
+   Tablets take the phone rail, where four of the five stages were bare dots
+   (only the current one named, and the first and last in the hero), although
+   at 700px and wider there is room for every name on one line, as desktop
+   shows them. A reader now sees the whole project, first sketch to handover,
+   and where this chapter sits in it. The current stage stays white with its
+   lit dot; the others are #9aa6cf (5.7:1 on the page navy, where the rail's
+   own #6f7ca8 is 3.3:1, too faint at 11px). Columns stay equal, so the dots
+   hold still as the stage changes. Phones keep the dots. */
+@media (min-width: 700px) and (max-width: 960px) and (min-height: 501px),
+       (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) {
+  .lc-rail li { width: min(19vw, 168px); font-size: 11px; letter-spacing: .04em; color: #9aa6cf; }
+  .lc-rail li:last-child { justify-content: center; }
+  .lc-rail[data-phase="pre"] li[data-p="pre"], .lc-rail[data-phase="schem"] li[data-p="schem"],
+  .lc-rail[data-phase="detail"] li[data-p="detail"], .lc-rail[data-phase="build"] li[data-p="build"],
+  .lc-rail[data-phase="hand"] li[data-p="hand"] { color: #fff; }
+}
+
 /* --- Phones: the Chandos result sits straight under the demo button (Dec 26 2026)
    Up to 700px wide the demo button takes the full width, so "Follow a project"
    took a 54px row of its own between the button and the proof, and on a 360×740

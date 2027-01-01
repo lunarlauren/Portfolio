@@ -17,6 +17,43 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-01 · Portrait tablets: the stage rail names all five stages, not one and four bare dots
+Principle: a progress indicator in a step-by-step story should name every
+step when there's room, so readers see the whole path and where they are on
+it (NN/g wizard and progress-indicator guidance; standing guidance, not
+fetched this run). hoylu.com pages still couldn't be fetched unattended
+(the /meet/ fetch permission went unanswered), so no copy or claim changed.
+Problem shown: portrait tablets (700-1100px wide) use the phone rail above
+the journey drawing, so in every chapter only the current stage was named
+and the other four were unlabelled dots in a 350px row, although desktop
+fits all five names in about 630px. Screenshots at 768x1024 showed
+"Schematic design" and "Construction" alone over four blank dots.
+- styles.css: from 700px wide on portrait layouts (700-960px any shape over
+  500px tall, and 961-1100px portrait) each stage takes an equal column of
+  min(19vw, 168px) with its name at 11px. The current stage stays white
+  with its lit dot; the others are #9aa6cf (5.7:1 on the navy; the rail's
+  own #6f7ca8 is 3.3:1, too faint at 11px). Columns stay equal, so the dots
+  still hold still as stages change. Phones under 700px and desktop are
+  unchanged. styles.css ?v bumped to v5-136; script.js unchanged.
+- Measured at 700x1000, 744x1133, 768x1024, 800x1280, 820x1180, 834x1194,
+  900x1000, 960x1280, 1024x1366 and 1100x1400 in the hero and chapters 2, 5
+  and 9: five names, one line each, at least 6px apart, all inside the
+  screen, no horizontal overflow. 390x844 and 600x960 still name one stage
+  (two in the hero).
+- Checked: screenshots at 768x1024 (chapters 2 and 9) and 700x1000
+  (chapter 6): names read, nothing runs into the drawing or the handover
+  board; 1440x900 and 390x844 rails look as before. Wheel-scrolled the
+  journey to the platform section and back at 1440x900, 390x844 and
+  768x1024, normal and reduced motion: chapters 0-9 forward, 9-0 backward,
+  no console errors, no horizontal overflow. axe-core: no violations at
+  1440x900 or 390x844. check-content passes.
+- Also re-measured last run's open note (FAQ demo card below the fold at
+  the end of the first long answers): opening each answer and scrolling
+  down through it as a reader does, the card was in view at the start and
+  end of all nine at 1440x900, 1280x720, 1920x1080 and 1024x768, so the
+  card stays where it is. The earlier reading came from jumping back up to
+  each answer's end.
+
 ## 2027-01-01 · Desktop: "Question not on the list?" stays beside the answers while they're read
 Principle: keep the next step in view at the moment a question is answered
 or left unanswered; a sticky side panel beside long content keeps the call
