@@ -17,6 +17,32 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-01 · The field and security answers end with a demo ask
+Principle: answers to buying questions should end with the next step, not
+only more reading (the 2026-12-23 entry's sources: DataDab and Genesys
+Growth on calls to action inside FAQ answers). Problem shown: the previous
+entry left "Can our field team use it on a tablet or phone?" and "Is our
+project data secure?" as two of the three answers with no way to act, only
+off-site help pages. Field use and IT review are the objections that stall
+a deal after the champion is sold, so each now hands the reader's own
+question to a demo. This run could not read hoylu.com/meet, the app
+downloads page or the Enterprise FAQ (the page-read permission went
+unanswered), so no words from them were added and no new claims made.
+- index.html: the field answer's links end "Bring your field team's
+  questions to a demo ↗", the security answer's "Bring your IT team's
+  questions to a demo ↗" (both opens-in-new-tab, to hoylu.com/meet like
+  every demo ask), in the existing .faq-more row. FAQ structured data
+  regenerated (links are stripped, so its text is unchanged). styles.css
+  and script.js unchanged, no ?v bump.
+- Checked: both answers opened at 1440x900, 390x844 and 360x740, normal and
+  reduced motion: the new link is one 28px line at 1440 and a 48px two-line
+  tap target at 390 and 360, inside the column (screenshots at 1440x900 and
+  390x844 inspected). Wheel-scrolled the journey to the platform section
+  and back at the same sizes and motion settings: back at scrollY 0, no
+  console errors, no horizontal overflow. check-content passes.
+- Left for a later run: the adoption answer still ends without a demo ask
+  (its link row already holds four story links, so it needs a lighter fix).
+
 ## 2027-01-01 · "Does Hoylu replace our master schedule?" ends with a demo ask for P6 and Microsoft Project teams
 Principle: answers to buying questions should end with the next step, not
 only more reading (the 2026-12-23 entry's sources: DataDab and Genesys
