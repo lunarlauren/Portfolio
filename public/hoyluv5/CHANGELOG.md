@@ -17,6 +17,38 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-01 · The design phase ends with its own demo ask: "Bring your design deliverables to a demo"
+Principle: let a reader act where they are convinced, with more than one ask
+on a long page as long as each has the same purpose (Unbounce, "Where's the
+best place to put your CTA?",
+https://unbounce.com/conversion-rate-optimization/landing-page-cta-placement/,
+already cited in the 2026-12-25 entry that added chapter 6's ask), placed
+right after proof. Problem shown: the journey's only mid-story ask is in
+chapter 6, a construction moment. Owners and design teams, whose part of
+the story ends with detailed design (chapter 3, AFRY's backwards-planning
+quote), had three construction chapters to scroll before any demo ask in
+the journey; the hero's "Design teams" chip and the design card's new FAQ
+link both send those readers into material that never asks in their terms.
+hoylu.com's design and design-build page could not be read this run (the
+page-read permission went unanswered), so no words from it were added; the
+ask uses the chapter's own words ("pull-plans its deliverables").
+- index.html: chapter 3 ("Make the vision buildable") ends with one text
+  link after the AFRY quote, "Bring your design deliverables to a demo ↗
+  (opens in a new tab)", to the same hoylu.com/meet page as every other
+  demo ask. It reuses chapter 6's .j-ask style: a text link, not a button,
+  so the button-weight ask stays at the end of the journey.
+- styles.css: comment only (.j-ask now names both chapters); ?v=v5-143.
+  script.js unchanged.
+- Checked: screenshots inspected with the link in view while chapter 3 is
+  active at 1440x900 (one line under the quote), 390x844 and 375x667 (two
+  lines, nothing clipped); at 390x844, 375x667 and 360x740 it reaches full
+  opacity fully on screen, exactly as chapter 6's ask does, and it is the
+  element under a tap. Wheel-scrolled the journey to the platform section
+  and back at 1440x900, 1024x768, 820x1180, 390x844, 375x667 and 360x740,
+  normal and reduced motion: chapters 0-9 forward and 9-0 backward, back at
+  scrollY 0, no console errors, no horizontal overflow. check-content
+  passes.
+
 ## 2027-01-01 · The design teams card links to "We plan on sticky notes, in Excel or on a general whiteboard today. Why switch?"
 Principle: answer an objection where the buyer raises it (the last three
 entries did this for the trade partners, general contractors and owners
