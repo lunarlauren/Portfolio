@@ -2354,12 +2354,17 @@ body:not(.show-review) .int-groups li { display: block; }
    desktop until the platform section, some 7,500px down (phones have it in
    the menu, Dec 27). hoylu.com publishes the video; the link ends the note's
    own line (about 400px of the 430px column at every desktop size measured,
-   1101-1920px wide), so the first screen loses no height. Phones (under 701px
-   wide, or sideways) have a narrower column and keep the menu link instead. */
+   1101-1920px wide), so the first screen loses no height.
+   V5 (Jan 1 2027): phones (under 701px wide, or sideways) show it too, on a
+   line of its own under the note, with a 32px-tall tap area. Hidden there, the
+   first visible offer of the video sat ~11,000px down (platform section). */
 .hero-video { white-space: nowrap; }
 .hero-video a { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .hero-video a:hover { color: var(--text); }
-@media (max-width: 700px), (max-width: 960px) and (max-height: 500px) { .hero-video { display: none; } }   /* phones, upright or sideways */
+@media (max-width: 700px), (max-width: 960px) and (max-height: 500px) {   /* phones, upright or sideways: its own line */
+  .hero-video { display: block; margin-top: 2px; }
+  .hero-video a { display: inline-block; padding-block: 7px; }
+}
 
 /* --- The smallest phones: the demo button back in the first screen (Dec 26 2026)
    Under 360px wide (320px phones, and 360px phones with larger display

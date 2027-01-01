@@ -17,6 +17,37 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-01 · Phones: the hero offers the 5-minute demo video under the demo ask
+Principle: pair the high-commitment ask with a lighter one for visitors not
+ready to talk to sales, where the first ask is made, and don't leave a key
+action only inside a hidden menu: hidden navigation is used and noticed far
+less than visible links (NN/g's research on hidden vs visible navigation;
+standing guidance, not fetched this run). hoylu.com pages could not be
+fetched unattended (homepage and /meet/: permission unanswered), so no copy
+or claim changed; the video is the one this page already links.
+Problem shown, measured: desktop got "Or watch 5 minutes" in the hero earlier
+today, but phones hid it (the note would wrap). There the only visible offer
+of the video before the platform section was inside the closed menu: the
+first on-page link sat at 11,001px on 390x844 (13 screens down), 10,129px on
+360x740, 9,442px on 375x667 and 7,291px on 844x390 sideways.
+- styles.css: on phones (under 701px wide, or sideways under 501px tall)
+  "Or watch 5 minutes ↗" shows on its own line under "A one-to-one demo,
+  about your project.", with 7px padding above and below so the tap area is
+  32px tall. Words, link and screen-reader text unchanged; desktop and
+  portrait tablets unchanged. styles.css ?v bumped to v5-140; script.js
+  unchanged.
+- Trade-off: the note grows 33px on phones. At 390x844 the Chandos proof
+  line still fits on the first screen (782-824px); at 360x740 and 375x667
+  it now starts just below it (it was already half cut off there).
+- Checked: phone hero screenshots at 390x844 and 360x740 (link on its own
+  line, readable, focus ring visible when tabbed to at 390x844) and 844x390
+  sideways (link under the note, clear of the drawing). Wheel-scrolled the
+  journey to the platform section and back at 1440x900 and 390x844, normal
+  and reduced motion: chapters 0-9 activate forward and 9-0 backward, the
+  hero is active at the top, no console errors, no horizontal overflow.
+  axe-core: no violations at 1440x900 and 390x844 (whole page). check-content
+  passes.
+
 ## 2027-01-01 · Detailed design shows the board and the model, without chapter 2's ghosted tender cards
 Principle: in scrollytelling each step's picture carries that step's one
 idea, and leftover faded elements read as disabled or unfinished UI, not
