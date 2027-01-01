@@ -17,6 +17,39 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-01 · Desktop: "Question not on the list?" stays beside the answers while they're read
+Principle: keep the next step in view at the moment a question is answered
+or left unanswered; a sticky side panel beside long content keeps the call
+to action reachable without competing with the reading column (common B2B
+landing-page and NN/g sticky-element guidance: stick secondary panels only
+within their own section, never over content; standing guidance, not fetched
+this run). hoylu.com pages could not be fetched this run (the fetch
+permission went unanswered while unattended: /meet/, /getting-started/,
+/hoylu-for-construction/), so no copy or claim changed.
+Problem shown, measured: on side-by-side layouts the FAQ's demo card sits
+under the resource links and scrolled away as answers were read. Opening each
+of the nine answers in turn and scrolling to it at 1440x900, the card was out
+of view at the start of the last three answers (security, lean, PPC) and at
+the end of the three longest (master schedule, why switch, field team); with
+several answers open it was gone for most of the list.
+- styles.css: in the two-column FAQ layout, .faq-ask is position: sticky,
+  top: header + 24px. Its grid row already runs to the end of the question
+  list, so it stops with the last question, never covers the resource links
+  above it or the closing section below. Phones and portrait tablets (one
+  column) are unchanged. styles.css ?v bumped to v5-135; script.js unchanged.
+- After: in view at the start of every answer at 1440x900, 1280x720,
+  1920x1080 and 1024x768; with all answers open it holds 92px from the top
+  through the list and leaves with the last answer. It is still below the
+  fold when the first long answers are read to their end (its natural spot
+  is lower than that), noted for a later run: moving the card above the
+  resource links would fix that too.
+- Checked: screenshots at 1440x900 with one answer open and with all open
+  (card stuck under the header, nothing overlapped) and at 390x844 (card
+  static, layout as before). Wheel-scrolled the journey to the platform
+  section and back to scrollY 0 at 1440x900 and 390x844, normal and reduced
+  motion: chapters 0-9 activate forward and 9-0 backward, no console errors,
+  no horizontal overflow. check-content passes.
+
 ## 2027-01-01 · Desktop: the hero offers the 5-minute demo video beside the demo ask
 Principle: pair the high-commitment ask with a lighter one for visitors who
 aren't ready to talk to sales, right where the first ask is made (common B2B
