@@ -17,6 +17,46 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-01 · The general contractors card links to "Does Hoylu replace our master schedule?"
+Principle: answer an objection where the buyer raises it (the previous
+entry did this for field adoption on the trade partners card). The other
+big objection is fit with the systems a team already runs: in Bluebeam's
+AEC Technology Outlook 2026 (more than 1,000 AEC professionals),
+"Twenty-three percent of respondents cited integration as their primary
+barrier", and the article says integration complexity has overtaken cost
+as the industry's top barrier. Source: Bluebeam blog, "AEC Tech Spending Is
+Up, Integration Still Lags", 7 Jan 2026,
+https://blog.bluebeam.com/aec-tech-spending-integration-still-lags/ (read
+this run; used as reasoning only, nothing from it is on the page). For a
+general contractor that system is the master schedule in P6 or Microsoft
+Project. The Dodge article cited in the previous entry could not be
+re-read this run (permission unanswered), and neither could hoylu.com, so
+Shawn Mongold's team-card quote and James Lessard's title are still to be
+checked.
+Problem shown: the FAQ's first answer ("No. Your master schedule stays in
+Primavera P6 or Microsoft Project...") is the page's most direct reply to
+that objection, but the General contractors card, where a GC picks their
+path, offered only the demo and hoylu.com links.
+- index.html: the General contractors card's actions end with "Does it
+  replace your master schedule? ↓", an in-page link to
+  #faq-master-schedule, which opens the answer on arrival. No other words
+  changed; the demo button stays first. The existing rule for a second
+  text link in a team card spaces it, so styles.css and script.js are
+  unchanged (no ?v bump).
+- Checked: card screenshots at 1440x900, 1024x768 and 390x844 (inspected):
+  the link reads under "Hoylu for general contractors" on two balanced
+  lines, inside the column. Clicked or tapped it at 1440x900, 1024x768,
+  820x1180, 390x844 and 360x740, normal and reduced motion: the answer
+  opens, the address becomes #faq-master-schedule, and the question lands
+  24-40px below the sticky header (screenshot at 390x844 inspected). Link
+  boxes touch but don't overlap. Wheel-scrolled the journey to the platform
+  section and back at 1440x900 and 390x844, normal and reduced motion:
+  chapters 0-9 activate forward and 9-0 backward, back at scrollY 0, no
+  console errors, no horizontal overflow (also none at 320, 360, 768, 844,
+  1024, 1280 and 1920 wide). check-content passes.
+- Noted, not changed: at 320x568 the journey drawing shrinks to a sliver
+  in most chapters so the words fit (by design for very short phones).
+
 ## 2027-01-01 · The trade partners card links to "Will our superintendents and trade partners actually use it?"
 Principle: answer an objection where it comes up, not only in a FAQ the
 visitor has to find. Field adoption is the objection construction buyers
