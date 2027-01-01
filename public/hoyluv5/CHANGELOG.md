@@ -17,6 +17,33 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-01 · "Does Hoylu replace our master schedule?" ends with a demo ask for P6 and Microsoft Project teams
+Principle: answers to buying questions should end with the next step, not
+only more reading (the 2026-12-23 entry's sources: DataDab and Genesys
+Growth on calls to action inside FAQ answers). Problem shown: the
+master-schedule answer is the general contractor's first objection, and
+since the 2027-01-01 GC card change it is where "Does it replace your
+master schedule? ↓" lands, yet it was one of three answers ending with no
+way to act, only the off-site import page. Source: hoylu.com's own P6 page
+(https://www.hoylu.com/p6-integration/, read this run) ends on "we'll
+tailor a demo to your P6 or Microsoft Project workflows", so the ask names
+those two tools; no new claims were added.
+- index.html: the answer's links now read "How the schedule import works ↗"
+  then "Bring your P6 or Microsoft Project schedule to a demo ↗ (opens in a
+  new tab)", to hoylu.com/meet like every demo ask, in the existing
+  .faq-more row. FAQ structured data regenerated (links are stripped, so
+  its text is unchanged). styles.css and script.js unchanged, no ?v bump.
+- Checked: clicked the GC card's link at 1440x900, 390x844 and 360x740,
+  normal and reduced motion: the answer opens, the address becomes
+  #faq-master-schedule, the question lands 92-108px from the top; the new
+  link is one 28px row at 1440 and a 64px two-line tap target at 390 and
+  360, inside the column (screenshots at 1440x900 and 390x844 inspected).
+  Wheel-scrolled the journey to the platform section and back at the same
+  sizes and motion settings: chapters 0-9 and 9-0, back at scrollY 0, no
+  console errors, no horizontal overflow. check-content passes.
+- Left for a later run: the security and field answers still end without
+  a demo ask.
+
 ## 2027-01-01 · The design phase ends with its own demo ask: "Bring your design deliverables to a demo"
 Principle: let a reader act where they are convinced, with more than one ask
 on a long page as long as each has the same purpose (Unbounce, "Where's the
