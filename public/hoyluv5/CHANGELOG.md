@@ -17,6 +17,39 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-01 · The owners card links to "How does Hoylu measure planning reliability?"
+Principle: answer an objection where the buyer raises it (the last two
+entries did this for the trade partners and general contractors cards).
+An owner's question is "where does my project really stand?". Hoylu's own
+post on owner communication says owners want "a better understanding of
+the project's real-time status", that many "are not familiar enough with
+construction scheduling tools like critical path method or Gantt charts",
+and that status "needs to be visually digestible and updated in real
+time". Source: hoylu.com, "4 benefits to better owner project
+communication", 12 Dec 2024,
+https://www.hoylu.com/4-benefits-to-better-owner-project-communication/
+(read this run; used as reasoning only, no new words from it on the page).
+https://www.hoylu.com/hoylu-for-owners/ returned an empty page this run.
+Problem shown: the page's most concrete answer to that question is the FAQ
+on percent plan complete (PPC calculated from the plan, with Skanska's
+quote), but the Owners and developers card, where an owner picks their
+path, offered only the demo and hoylu.com links.
+- index.html: the Owners and developers card's actions end with "How is
+  planning reliability measured? ↓", an in-page link to #faq-ppc, which
+  opens that answer on arrival. No other words changed; the demo button
+  stays first. Existing team-link styles apply, so styles.css and
+  script.js are unchanged (no ?v bump).
+- Checked: card screenshots at 1440x900, 1024x768 and 390x844
+  (1440 and 390 inspected): the link reads on two lines under "Hoylu for
+  owners", inside the column (right edge 691 of a 691px column at 1440;
+  366 of 390 on phones). Clicked it at 1440x900, 1024x768, 390x844 and
+  360x740, normal and reduced motion: the answer opens, the address becomes
+  #faq-ppc, and the question lands 23-39px below the sticky header
+  (screenshot at 390x844 inspected). Wheel-scrolled the journey to the
+  platform section and back at the same sizes and motion settings:
+  chapters 0-9 forward and 9-0 backward, back at scrollY 0, no console
+  errors, no horizontal overflow. check-content passes.
+
 ## 2027-01-01 · The general contractors card links to "Does Hoylu replace our master schedule?"
 Principle: answer an objection where the buyer raises it (the previous
 entry did this for field adoption on the trade partners card). The other
