@@ -64,6 +64,10 @@
               site frame (pass 8), so their one change is too small to read
               on a phone without it. Every other phone frame is already
               close on its subject.
+     phoneChapters  with phoneLabel: the chapters (SCENES keys) whose phone
+              frame shows the label; others hide it on phones. Scene 0 names
+              the trailer's plan in chapter 4 (the wide site frame), not in
+              the phone hero.
      pulse    true sends the dashed pulse from the foreman's phone to the board.
    ----------------------------------------------------------------------------- */
 const CHAPTERS = [
@@ -71,6 +75,7 @@ const CHAPTERS = [
     camera: { desktop: [40, 20, 900, 740], phone: [150, 10, 700, 720] },   // desktop (Dec 31): framed below the stage rail (CLEAR_RAIL), 740 tall (was 760: the 20 units cut sit under the mixer, empty plaza)
     cards: "sched", status: { c1: "committed", c2: "committed" }, links: false,
     labels: [["board", "The plan, in the site trailer", "blue", [0, -18]]],
+    phoneLabel: [0, -40], phoneChapters: [4],   // Jan 1 2027: chapter 4 ("Keep every trade moving together") shares this scene in the wide site frame, where the trailer's plan is ~50px wide on a phone and was unnamed; the pill names it there, not in the phone hero (its words already say it)
     pulse: true,
   },
   { // 1 · Visualize where work happens — pre-design: sketches on the empty plot
@@ -459,11 +464,13 @@ if (stage && site && chapters.length) {
     el.style.setProperty("--tag", `var(--${colour})`);
     el.dataset.chapter = n;
     if (chapter.phoneLabel) el.classList.add("on-phone");
+    if (chapter.phoneChapters) el.dataset.phoneChapters = chapter.phoneChapters.join(" ");
     el.dataset.sub = sub === undefined ? "" : String(sub);
     const [x, y] = blueprint.anchors[point];
     el.dataset.at = `${x + dx},${y + dy}`;          // in drawing units
     const [pdx, pdy] = Array.isArray(chapter.phoneLabel) ? chapter.phoneLabel : [dx, dy];
     el.dataset.atPhone = `${x + pdx},${y + pdy}`;   // where it sits on phones
+    el.dataset.point = `${x},${y}`;                 // what it names
     labelLayer.append(el);
     return el;
   }));
@@ -489,8 +496,16 @@ if (stage && site && chapters.length) {
       const sx = cam.x + cam.s * x, sy = cam.y + cam.s * y;
       label.style.visibility = !phone && camNarrow && (sx < 0 || sx > cam.w - 64 || sy < 0 || sy > cam.h) ? "hidden" : "";
       const bottom = phone ? Math.min(cam.h, fitWritten > 0 ? fitWritten : cam.h) * .72 : cam.h;
+      const top = Math.max(halfH, Math.min(bottom - halfH, cam.y + cam.s * y));
       label.style.left = `${Math.max(half, Math.min(cam.w - half - (phone ? 0 : 64), cam.x + cam.s * x)).toFixed(1)}px`;
-      label.style.top = `${Math.max(halfH, Math.min(bottom - halfH, cam.y + cam.s * y)).toFixed(1)}px`;
+      label.style.top = `${top.toFixed(1)}px`;
+      // Phones, labels limited to some chapters (phoneChapters): where the room is
+      // so short that the pill is pushed down onto the thing it names (375x667:
+      // onto the trailer's plan), it stays hidden rather than cover it.
+      if (phone && label.dataset.phoneChapters) {
+        const py = cam.y + cam.s * Number(label.dataset.point.split(",")[1]);
+        label.classList.toggle("covers", top + h / 2 > py + 6);   // the point is the plan's top edge
+      }
     });
   }
 
@@ -658,8 +673,12 @@ if (stage && site && chapters.length) {
   const applyBeat = (n, instant = false) => {
     stage.dataset.sub = beat;
     moveCamera(frameFor(n), instant);
-    labels.forEach(label => label.classList.toggle("is-on",
-      label.dataset.chapter === String(n) && (label.dataset.sub === "" || label.dataset.sub === beat)));
+    labels.forEach(label => {
+      label.classList.toggle("is-on",
+        label.dataset.chapter === String(n) && (label.dataset.sub === "" || label.dataset.sub === beat));
+      // phones: a label limited to some chapters (phoneChapters) stays off in the others
+      if (label.dataset.phoneChapters) label.classList.toggle("phone-off", !label.dataset.phoneChapters.split(" ").includes(String(chapterNow)));
+    });
   };
   const setRail = n => {
     if (!rail) return;

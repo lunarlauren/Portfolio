@@ -803,13 +803,15 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    drawing's soft faded edge never fades or clips them; they always read. */
 .art-tags { position: absolute; z-index: 3; inset: 1% 0 3% calc(var(--edge, 0px) + var(--content, 100vw) * var(--art-start, .38)); pointer-events: none; }
 /* Phones: the pinned text explains each chapter, so labels stay off, except
-   on the two chapters that share the wide site frame ("mark it done", "rain
-   stops the pour"; script.js, phoneLabel), whose one change is too small to
+   on the three chapters that share the wide site frame ("keep every trade
+   moving", "mark it done", "rain stops the pour"; script.js, phoneLabel and
+   phoneChapters), whose one change is too small to
    see at phone size. The box matches the drawing's (.stage-art on phones). */
 @media (max-width: 960px) and (min-height: 501px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) {
   .art-tags { inset: 34px 0 auto; height: calc(var(--art-h) - 38px); }
   .art-tags .art-tag:not(.on-phone) { display: none; }
   .art-tags .art-tag.on-phone { padding: 5px 10px 5px 9px; font-size: 12px; }
+  .art-tags .art-tag.on-phone.phone-off, .art-tags .art-tag.on-phone.covers { display: none; }   /* V5 (Jan 1 2027): a label shown on phones in some chapters only (script.js phoneChapters) */
 }
 
 /* Labels ("Weather logged", "Trades collide here"): a pill with a coloured

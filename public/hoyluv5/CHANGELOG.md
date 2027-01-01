@@ -17,6 +17,35 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-01 · Phones: the construction chapter names the plan in the site trailer
+Principle: in scrollytelling, each step's picture should show the thing its
+words are about, and annotate it when it is too small to spot; unlabelled
+detail reads as decoration (standing data-storytelling and NN/g guidance on
+labelling graphics; not fetched this run). hoylu.com pages still couldn't be
+fetched unattended (/meet/ and /success-stories/: the fetch permission went
+unanswered), so no copy or claim changed.
+Problem shown: chapters 4-6 share the wide site frame on phones. Chapters 5
+and 6 name their one change ("Level 2 ready", "Weather logged"), but chapter
+4, "Keep every trade moving together. On site, the plan lives where the work
+happens", had no label: the trailer's plan board was about 50px wide and
+unnamed at 390x844, while desktop names it "The plan, in the site trailer".
+- script.js: scene 0's label also shows on phones (phoneLabel [0, -40], just
+  above the board) but only in chapter 4 (new phoneChapters option); the
+  phone hero stays without it. Where the drawing room is so short that the
+  pill would be pushed onto the board it names (375x667), it stays hidden.
+  styles.css: .phone-off / .covers hide it. Desktop is unchanged.
+  styles.css ?v bumped to v5-137, script.js ?v to v5-130.
+- Measured with the label on in chapter 4: 390x844, 390x664, 360x740,
+  414x896, 430x932, 600x960, 768x1024, 820x1180 and 1024x1366: pill below
+  the stage rail, inside the screen, above the board; hidden at 375x667.
+- Checked: screenshots of chapter 4 at 390x844, 390x664, 360x740, 600x960,
+  768x1024 and 375x667, the phone hero (no label) and chapters 3, 5 and 6
+  (unchanged), and 1440x900 chapter 4 and hero (label as before). Wheel-
+  scrolled the journey to the platform section and back at 1440x900, 390x844,
+  768x1024 and 375x667, normal and reduced motion: label on only in chapter 4
+  on phones (hero and chapter 4 on desktop), no console errors, no horizontal
+  overflow. check-content passes.
+
 ## 2027-01-01 · Portrait tablets: the stage rail names all five stages, not one and four bare dots
 Principle: a progress indicator in a step-by-step story should name every
 step when there's room, so readers see the whole path and where they are on
