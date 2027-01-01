@@ -17,6 +17,34 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-31 · Phones: the source links line up with their text
+Principle: keep things aligned and keep line spacing even, so a link reads
+as part of the text above it and not as a stray element (Gestalt
+alignment and proximity; the same rule as the 12-31 "stray dot" entry).
+Standing guidance. hoylu.com and the live site couldn't be reached from
+this run's network, so no copy or claim changed.
+Problem shown: at 390x844, the closing section's "See their results ↑"
+(an inline-block with 6px of padding, there to make the tap target bigger)
+shared the last line of the customer-names sentence, so that line sat a few
+px lower than the rest. Below it, the customers' "All customer stories ↗"
+and integrations' "All integrations ↗" source links wrapped onto their own
+line but kept the 6px gap meant to follow "hoylu.com.", so they started 6px
+right of the text's left edge (30px against 24px; 26 against 20 at 360).
+- styles.css: ".close-proof a" is display: table and centred, so it sits on
+  its own line at every width, as it already did on desktop (same padding
+  and tap area). At 600px and narrower ".fine .text-link" gets its own line,
+  flush left. Above 600px the link still fits after the sentence (checked at
+  601 and 768). styles.css ?v=v5-131 (script.js unchanged).
+- Measured: link offsets from their paragraph 0px on phones (were 6px). The
+  closing link is centred at 1440, 768, 390 and 360 (218px from the left in
+  a 576px block at 1440).
+- Checked: screenshots of the three lines at 1440x900 and 390x844. Wheel-
+  scrolled the journey to the platform section and back to scrollY 0 at
+  1440x900 and 390x844, normal and reduced motion: chapters 0-9 activate
+  both ways, no console errors, no horizontal overflow. I looked at the
+  phone hero after scrolling back and at chapter 6 with reduced motion at
+  1440x900. check-content passes.
+
 ## 2026-12-31 · Desktop: the chapter picker names the chapter you're reading
 Principle: navigation should say where you are without making you hunt for
 it (Nielsen's heuristic 1, "Visibility of system status"), and icons or dots
