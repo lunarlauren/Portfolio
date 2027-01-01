@@ -1193,6 +1193,24 @@ html { scroll-snap-type: none !important; }
     mask-composite: intersect;
   }
 }
+/* V5 (Jan 1) · Design chapters 2-3 (scene 2) the same way: the workspace
+   board sits at the box's left, where the wider oval still faded its title,
+   "Project workspace · same tasks, every view", to 34-60% at its first word
+   and "Whiteboard" to 69-86%, at 1024-2560px. Thin edge bands keep the whole
+   board at 100%; the left band is narrower than the handover's (6%) because
+   the board starts closer to the box's left edge. */
+@media (min-width: 1101px), (min-width: 961px) and (min-aspect-ratio: 801/1000) {
+  .journey-stage[data-step="2"] .stage-art {
+    -webkit-mask-image:
+      linear-gradient(90deg, transparent, #000 6%, #000 90%, transparent),
+      linear-gradient(transparent, #000 6%, #000 88%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(90deg, transparent, #000 6%, #000 90%, transparent),
+      linear-gradient(transparent, #000 6%, #000 88%, transparent);
+    mask-composite: intersect;
+  }
+}
 
 /* --- The lifecycle rail ----------------------------------------------------
    Pre-design → Schematic → Detailed → Construction → Client handover. Quiet:

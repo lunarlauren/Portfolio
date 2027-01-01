@@ -17,6 +17,34 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-01 · Desktop: the design chapters' workspace board reads at full strength, title included
+Principle: the words a picture depends on must read at full contrast (WCAG
+1.4.3 contrast; NN/g on legibility), and this page already fixed the same
+fade on the handover board (12-31 "handover chapter shows the whole
+finished building" entry, the edge-band mask). Standing guidance, not
+fetched this run: hoylu.com pages could not be fetched (fetch permission
+unanswered while unattended), so no copy or claim changed.
+Problem shown, measured: in chapters 2-3 (schematic and detailed design) the
+oval fade over the drawing reached the workspace board at the box's left.
+The board's title, "Project workspace · same tasks, every view" (the point
+of both chapters), started at 34-60% opacity and "Whiteboard" at 69-86%, at
+every desktop size checked (1024x768 to 2560x1440; worst at 1280x720 and
+1366x768). The massing/detailed model's right face also faded to 60-79%.
+- styles.css: on side-by-side layouts, scene 2 uses thin edge bands instead
+  of the oval (6% left, 10% right, 6% top, 12% bottom), the handover's
+  pattern with a narrower left band. Landscape phones and phones keep their
+  own masks. styles.css ?v=v5-133 (script.js unchanged).
+- Measured: every board title, the tender package and all three bidders at
+  100% at 1024x768, 1195x800, 1280x720, 1280x800, 1366x768, 1440x900,
+  1536x864, 1680x1050, 1920x1080 and 2560x1440; the model's right edge and
+  top now 100% too, its base fades less than before at every size.
+- Checked: chapter 2 and 3 screenshots at 1440x900 and 1280x720 (board and
+  model whole, nothing clipped). Wheel-scrolled the journey to the platform
+  section and back to scrollY 0 at 1440x900 and 390x844 (normal and reduced
+  motion, phones with touch), 1280x720 and 1024x768: scenes advance and
+  return in order, no console errors, no horizontal overflow.
+  check-content passes.
+
 ## 2026-12-31 · Footer: "Integrations" stays on the page, like the header's, and the FAQ is listed
 Principle: the same label should lead to the same place wherever it appears
 (Nielsen's heuristic 4, "Consistency and standards"), people who reach a
