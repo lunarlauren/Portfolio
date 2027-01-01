@@ -17,6 +17,33 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-01 · The design teams card links to "We plan on sticky notes, in Excel or on a general whiteboard today. Why switch?"
+Principle: answer an objection where the buyer raises it (the last three
+entries did this for the trade partners, general contractors and owners
+cards; the design card was the one left without an answer link). A design
+team's first question is usually "we already plan this somewhere": the
+page's own answer to it is the "Why switch?" FAQ, whose Oslo government
+quarter example (Veidekke with AFRY, "It's Miro, just better.") is a
+design-and-build project, the same AFRY relationship the card's quote
+comes from. Sources: the AFRY and Veidekke/AFRY Oslo stories on hoylu.com
+already cited on the page; this run could not re-read them (the page-read
+permission went unanswered), so no new words from them were added.
+- index.html: the Design and design-build teams card's actions end with
+  "Planning in Excel or Miro today? ↓", an in-page link to
+  #faq-why-switch, which opens that answer on arrival. Both tools are
+  named in that answer. No other words changed; the demo button stays
+  first. Existing team-link styles apply, so styles.css and script.js are
+  unchanged (no ?v bump).
+- Checked: card screenshots at 1440x900 and 390x844 (inspected): the link
+  reads on two lines under "Hoylu for design teams" at 1440, one line at
+  390 (right edge 351 of 390), 44-61px tall. Clicked it at 1440x900,
+  1024x768, 390x844 and 360x740, normal and reduced motion: the answer
+  opens, the address becomes #faq-why-switch, and the question lands
+  92-108px from the top, below the sticky header (390x844 screenshot
+  inspected). Wheel-scrolled the journey to the platform section and back
+  to scrollY 0 at the same sizes and motion settings: no console errors,
+  no horizontal overflow. check-content passes.
+
 ## 2027-01-01 · The owners card links to "How does Hoylu measure planning reliability?"
 Principle: answer an objection where the buyer raises it (the last two
 entries did this for the trade partners and general contractors cards).
