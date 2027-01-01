@@ -17,6 +17,41 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-01 · Desktop: each FAQ answer ends with its next steps on a row of their own
+Principle: an objection answer should end with a clear, scannable next step,
+and a link shouldn't break across lines or sit crowded against its
+neighbours: WCAG 2.2 SC 2.5.8 (target size minimum, 24px, or 24px spacing)
+and NN/g's standing guidance that links need to stand out to be scanned
+(known references, not fetched this run). hoylu.com pages could not be
+fetched unattended (the DAVIS story and the trade partners page: permission
+unanswered), so no copy or claim changed; Shawn Mongold's team-card quote
+and James Lessard's title are still to be checked.
+Problem shown, measured at 1440x900 with a mouse: the links ending each
+answer ran on at the end of its last sentence, split only by " · ". Five
+broke across two lines ("Ask about safety planning in / a demo", "See your
+own PPC in / a demo", "Enterprise / security FAQ", "Skanska on / objective
+planning data", "Getting / trade partners started"), so three of the
+answers' demo asks were split in two, and seven pairs of the 19px-tall
+links failed 2.5.8's spacing test (also 6 pairs at 390x844 and 360x740
+without touch). Touch screens already put them on their own row
+(2026-12-24 entry); mouse screens didn't.
+- styles.css: on every screen the links sit on one row under the answer,
+  24px apart, each 28px tall, dots hidden, and (480px and wider) no link
+  breaks across lines. The touch rule still makes each 44px tall. Same
+  links, same words, same order. styles.css ?v bumped to v5-141; script.js
+  unchanged.
+- Also removed public/hoyluv5/s/focus-hero-390.png, a stray check
+  screenshot that was being served publicly and used by nothing.
+- Checked: FAQ screenshots (all answers open) at 1440x900: every answer's
+  links read on their own row, none broken; with touch at 390x844 the links
+  stack 44px tall as before. Link boxes measured at 1440, 1024, 820, 480 and
+  390 wide: all 28px tall (44px with touch), none past the column. The 2.5.8
+  spacing check now finds no failures at 1440x900, 390x844 and 360x740.
+  Wheel-scrolled the journey to the platform section and back at 1440x900
+  and 390x844, normal and reduced motion: chapters 1-9 activate forward and
+  9-1 backward, back at scrollY 0, no console errors, no horizontal
+  overflow. check-content passes.
+
 ## 2027-01-01 · The closing ask pairs "Request a demo" with the 5-minute demo video, not a pricing page
 Principle: at each decision point, pair the high-commitment ask with a
 lighter one for visitors not ready to talk to sales. The hero (desktop and

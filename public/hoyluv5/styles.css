@@ -2216,6 +2216,20 @@ body:not(.show-review) .int-groups li { display: block; }
   .foot-grid { break-inside: avoid; }
 }
 
+/* V5 · FAQ next-step links get their own row on every screen (Jan 1 2027).
+   With a mouse, the links that end each answer ran on at the end of the
+   answer's last sentence, split only by " · ", and five broke across two
+   lines ("Ask about safety planning in / a demo", "See your own PPC in / a
+   demo"), so the demo ask was hard to find and its click target split in
+   two; seven pairs of 19px links also failed WCAG 2.2 target spacing
+   (2.5.8). They now sit on one row under the answer, as touch screens
+   already had them (block below): each 28px tall, 24px apart, none broken
+   across lines where there's room. */
+.faq-list details p .faq-more { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 8px; }
+.faq-list details p .faq-more a { padding: 4px 0; line-height: 20px; }
+.faq-list details p .faq-sep { display: none; }
+@media (min-width: 480px) { .faq-list details p .faq-more a { white-space: nowrap; } }
+
 /* V5 · FAQ source and demo links get a full-size tap target on touch screens
    (Dec 24 2026). The links that end each answer ("How the schedule import
    works", "W. M. Jordan's story", "Bring your spreadsheet to a demo"...) were
