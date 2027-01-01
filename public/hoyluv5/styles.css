@@ -2349,3 +2349,19 @@ body:not(.show-review) .int-groups li { display: block; }
 @media (max-width: 960px) and (max-height: 500px) {
   .hero .eyebrow { max-width: calc(100% - 32px); margin-bottom: 10px; font-size: 11px; letter-spacing: .16em; }
 }
+
+/* V5 · Hero "Built for": wrapped chips line up with each other (Dec 31 2026).
+   The four team chips wrapped back under the "Built for" label at every width
+   from 360 to 1920px, so the second row started left of the first one and
+   "Owners" read as if it were the label. On tablets and desktops the chips
+   now wrap in a column of their own beside the label (a hanging indent, no
+   extra row at 1440x900); on phones, where that column would cost a third
+   row, the label sits on its own line above the chips, the same way "Read
+   how they plan with Hoylu" sits above the customer names. */
+.role-chips { flex-wrap: nowrap; align-items: flex-start; }
+.role-chips .role-chips-label { flex: none; line-height: 36px; }
+.role-chip-list { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+@media (max-width: 600px) {
+  .role-chips { display: block; }
+  .role-chips .role-chips-label { display: block; margin: 0 0 8px; line-height: 1.5; }
+}

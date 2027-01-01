@@ -17,6 +17,32 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-31 · Hero: the "Built for" chips line up with each other
+Principle: items in one group should share one left edge, and a label should
+sit apart from the things it labels, so the eye reads a wrapped row as one
+list (Gestalt alignment and proximity; NN/g on visual hierarchy). Standing
+guidance; no hoylu.com copy or claim changed.
+Problem shown, measured: the four team chips (General contractors, Trade
+partners, Owners, Design teams) wrapped back under the "Built for" label at
+every width checked except 768: the second row started at the label's x
+(168 against 231 at 1440x900; 24 against 87 at 390x844), so "Owners" or
+"Trade partners" sat where the label is and the row read as two lists.
+- index.html: the chips sit in a .role-chip-list of their own beside the
+  label (same links, same order, same nav landmark).
+- styles.css: above 600px the chips wrap in their own column (a hanging
+  indent); at 600px and narrower the label takes its own line above the
+  chips, like "Read how they plan with Hoylu" above the customer names.
+  styles.css ?v=v5-132 (script.js unchanged).
+- Measured: every row starts at the same x at 1920, 1440, 1280, 1024, 768,
+  390 and 360. Height: unchanged on desktop (the row ends at 894 of 900 at
+  1440x900, still in the first screen); +27px at 390 (label line), -17px at
+  360 (three chip rows became two).
+- Checked: hero screenshots at 1440x900 and 390x844. Wheel-scrolled the
+  journey to the platform section and back to scrollY 0 at 1440x900,
+  390x844 and 844x390, normal and reduced motion: chapters 1-9 activate
+  both ways, no console errors, no horizontal overflow. check-content
+  passes.
+
 ## 2026-12-31 · Phones: the source links line up with their text
 Principle: keep things aligned and keep line spacing even, so a link reads
 as part of the text above it and not as a stray element (Gestalt
