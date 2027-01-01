@@ -17,6 +17,33 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-01 · The owners card's caption ends like every other quote caption
+Principle: repeated elements should follow one pattern, so the eye reads a
+caption as a caption and not as a sentence running into its link (Nielsen's
+heuristic 4, "Consistency and standards"; standing guidance, not fetched
+this run). hoylu.com pages could not be fetched this run (the fetch
+permission prompt went unanswered while unattended: /getting-started/ and
+/meet/), so no copy or claim changed beyond one full stop.
+Problem shown: of the page's 13 quote captions, only the owners card's ended
+in a full stop ("…checking construction for the Swedish Transport
+Administration. Read the story"), though it is a fragment like Piquette &
+Howard Electric's "…on inviting GCs and clients into Hoylu" beside it. The
+stop put a sentence end between the attribution and its source link.
+- index.html: the stop is removed; words, link and layout otherwise
+  unchanged. styles.css and script.js unchanged (no ?v bump).
+- Looked for and not changed this run: a desktop spot for the 5-minute demo
+  video in the hero (phones have it in the menu, desktop first sees it in
+  the platform section); a second line under the hero's demo button would
+  push the last "Built for" links below the first screen at 1440x900, so it
+  needs a layout pass of its own.
+- Checked: the owners card screenshotted at 1440x900 and 390x844 (caption
+  reads cleanly into "Read the story", nothing clipped). Wheel-scrolled the
+  journey to the platform section and back to scrollY 0 at 1440x900 and
+  390x844, normal and reduced motion: chapters 0-9 activate forward and 9-0
+  backward, no console errors, no horizontal overflow. Also measured: no
+  layout shifts on load and the headline is the largest paint at both
+  sizes (4x CPU throttle). check-content passes.
+
 ## 2027-01-01 · The pricing answer says prices come from Hoylu's sales team, and the demo is how to get one
 Principle: B2B buyers who click "pricing" expect a number, and a page that
 sends them off to find none loses trust; when pricing is quote-based, say so
