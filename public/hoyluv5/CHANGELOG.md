@@ -17,6 +17,38 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2026-12-31 · Desktop: the chapter picker names the chapter you're reading
+Principle: navigation should say where you are without making you hunt for
+it (Nielsen's heuristic 1, "Visibility of system status"), and icons or dots
+that only reveal their meaning on hover are "mystery meat" navigation (NN/g
+on hover-only labels and unlabelled dot indicators). Standing guidance;
+hoylu.com could not be fetched this run (fetch permission unanswered for
+/meet/, /hoylu-for-construction/ and /success-stories/), so no copy or
+claim changed.
+Problem shown: on desktop the nine circles on the right are the only place
+the sub-chapters ("Mark it done", "Rain stops the pour", "Settle the order",
+"Clear reporting") are named, but their names showed only on hover or
+keyboard focus. The stage rail above the drawing names only the five
+phases, so four chapters in a row read as just "Construction".
+- styles.css: at 1200px and wider, the current chapter's circle keeps its
+  name showing beside it, in the hover label's style with the picker pill's
+  outline, scaled back to 12px (the current circle is drawn at 1.35x).
+  Other circles still name themselves on hover and focus. Narrower desktop
+  and landscape-tablet layouts keep hover-only labels: at 1024px a standing
+  label covered the design pull plan card (chapter 3) and the drywall
+  sticky (chapter 7). styles.css ?v=v5-130 (script.js unchanged).
+- Measured: labels 88-141px wide, ending 24px left of their circle, at
+  1200, 1440 and 1920px; at 1024px they stay hidden until hovered.
+- Checked: screenshots of all nine chapters inspected at 1200x800,
+  1440x900, 1920x1080 and 1024x768 (the label sits on the drawing's edge and
+  covers no board text or tag at 1200 and wider), plus chapter 6 with
+  reduced motion at 1440x900. Wheel-scrolled the journey to the platform
+  section and back to scrollY 0 at 1440x900 and 390x844, normal and reduced
+  motion: chapters 0-9 activate both ways, every chapter's name shows in
+  turn at 1440, none on phones (the picker stays hidden there), the picker
+  is off at the hero, no console errors, no horizontal overflow.
+  check-content passes.
+
 ## 2026-12-31 · Gilbane's quote links to the hoylu.com page that publishes it
 Principle: every customer quote must be checkable at its source (this
 playground's ground rules: only what hoylu.com publishes, linked to the

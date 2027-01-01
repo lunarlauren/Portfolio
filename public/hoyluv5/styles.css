@@ -552,6 +552,18 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   }
   .chapter-nav a:is(:hover, :focus-visible) .cn-label { opacity: 1; transform: translate(0, -50%); }
 }
+/* The chapter being read keeps its name showing, so the circles say where you
+   are without a hover (unlabelled dots are "mystery meat" navigation). The
+   circle is scaled 1.35, so its label is scaled back to 12px and sits the same
+   24px from the circle as the hover labels. Narrower screens keep hover-only
+   labels: there the boards reach the picker, and a standing label covered a
+   card (1024px, chapters 3 and 7). */
+@media (min-width: 1200px) {
+  .chapter-nav a[aria-current="step"] .cn-label {
+    opacity: 1; right: 18px; transform: translate(0, -50%) scale(.7407); transform-origin: right center;
+    box-shadow: 0 0 0 1px rgba(132, 148, 207, .22);
+  }
+}
 
 /* --- The stage (pinned drawing) ------------------------------------------- */
 .journey-stage {
