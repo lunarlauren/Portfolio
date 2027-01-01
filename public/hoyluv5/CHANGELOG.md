@@ -17,6 +17,33 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-01 · The pricing answer says prices come from Hoylu's sales team, and the demo is how to get one
+Principle: B2B buyers who click "pricing" expect a number, and a page that
+sends them off to find none loses trust; when pricing is quote-based, say so
+plainly and give the route to a price (NN/g on B2B websites and hidden
+pricing; standing guidance, not fetched this run). Source fetched this run:
+hoylu.com/pricing lists two plans, Project and Enterprise, each with only a
+"Contact Sales" button (mailto:sales@hoylu.com) and no price in the page
+text; hoylu.com/meet is the "1:1 demo with a Hoylu sales representative".
+Problem shown: the FAQ's "How is Hoylu priced?" answered only "By project or
+for your whole organization", and the closing section's secondary link said
+"Compare plans and pricing ↗", so a buyer expecting figures left for a page
+without any, and nothing told them the demo is where a price comes from.
+- index.html: the pricing answer now opens "By project or for your whole
+  organization, quoted by Hoylu's sales team: hoylu.com lists what each plan
+  includes, not a price." (plan details unchanged, now their own paragraph);
+  its demo link reads "Ask for your project's price in a demo ↗". The FAQ
+  structured data matches the new answer. The closing link reads "Compare
+  plans ↗" (same target). Header and footer "Pricing ↗" unchanged.
+  styles.css and script.js unchanged (no ?v bump).
+- Checked: the open pricing answer at 1440x900 and 390x844 and the closing
+  section at both sizes (screenshots inspected; nothing clipped). Wheel-
+  scrolled the journey to the platform section and back to scrollY 0 at
+  1440x900 and 390x844, normal and reduced motion: chapters 0-9 activate
+  forward and 9-0 backward, no console errors, no horizontal overflow.
+  axe-core reports no violations at 1440x900 or 390x844. check-content
+  passes.
+
 ## 2027-01-01 · Desktop: the design chapters' workspace board reads at full strength, title included
 Principle: the words a picture depends on must read at full contrast (WCAG
 1.4.3 contrast; NN/g on legibility), and this page already fixed the same
