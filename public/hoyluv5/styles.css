@@ -2311,6 +2311,18 @@ body:not(.show-review) .int-groups li { display: block; }
 }
 @media print { .hero-cta-note { color: #333; } }
 
+/* V5 · Desktop: the hero offers the 5-minute demo video beside the demo ask
+   (Jan 1 2027). Visitors not ready for a sales call had no lighter step on
+   desktop until the platform section, some 7,500px down (phones have it in
+   the menu, Dec 27). hoylu.com publishes the video; the link ends the note's
+   own line (about 400px of the 430px column at every desktop size measured,
+   1101-1920px wide), so the first screen loses no height. Phones (under 701px
+   wide, or sideways) have a narrower column and keep the menu link instead. */
+.hero-video { white-space: nowrap; }
+.hero-video a { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.hero-video a:hover { color: var(--text); }
+@media (max-width: 700px), (max-width: 960px) and (max-height: 500px) { .hero-video { display: none; } }   /* phones, upright or sideways */
+
 /* --- The smallest phones: the demo button back in the first screen (Dec 26 2026)
    Under 360px wide (320px phones, and 360px phones with larger display
    zoom) the 35px headline floor broke "One visual plan for" (311px) over

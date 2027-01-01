@@ -17,6 +17,36 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-01 · Desktop: the hero offers the 5-minute demo video beside the demo ask
+Principle: pair the high-commitment ask with a lighter one for visitors who
+aren't ready to talk to sales, right where the first ask is made (common B2B
+homepage guidance: a primary "book a demo" with a secondary "watch a demo";
+standing guidance, not fetched this run). The video is the one hoylu.com
+publishes and this page already links from the phone menu, the platform
+section and the footer; hoylu.com pages were not fetched this run, so no
+claim changed.
+Problem shown: on desktop (over 1040px wide, where the header has no menu)
+the first offer of the video came in the platform section, about 7,500px
+below the hero, so a visitor not ready for a call had no next step but
+scrolling the whole journey. The last run logged this and noted that a
+second line under the demo button would push "Built for" down.
+- index.html: the hero's note reads "A one-to-one demo, about your project.
+  Or watch 5 minutes ↗" (link to the 5-minute demo video; screen readers
+  hear "…of Hoylu's demo video (opens in a new tab)"). "own" is dropped so
+  the note stays one line: at 13px it measures about 406px of the 430px
+  column, checked at 1101x700, 1180x820, 1280x720/800, 1366x768, 1440x900,
+  1536x864 and 1920x1080, and the "Built for" links sit where they were.
+- styles.css: .hero-video keeps the link in one piece and underlines it;
+  it is hidden on phones (under 701px wide, or sideways under 501px tall),
+  where the note would wrap and the menu already offers the video.
+  styles.css ?v bumped to v5-134; script.js unchanged.
+- Checked: hero screenshotted at 1440x900 (note on one line, link readable,
+  focus ring visible when tabbed to) and 390x844 (note unchanged apart from
+  "own", no video link). Wheel-scrolled the journey to the platform section
+  and back to scrollY 0 at 1440x900 and 390x844, normal and reduced motion:
+  chapters 0-9 activate forward and 9-0 backward, no console errors, no
+  horizontal overflow. check-content passes.
+
 ## 2027-01-01 · The owners card's caption ends like every other quote caption
 Principle: repeated elements should follow one pattern, so the eye reads a
 caption as a caption and not as a sentence running into its link (Nielsen's
