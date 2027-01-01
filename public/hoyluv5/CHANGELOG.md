@@ -17,6 +17,37 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-01 · Detailed design shows the board and the model, without chapter 2's ghosted tender cards
+Principle: in scrollytelling each step's picture carries that step's one
+idea, and leftover faded elements read as disabled or unfinished UI, not
+as context (the trajectory's own rule, pass 2 of TRAJECTORY.md, and
+standing NN/g guidance on visual noise; not fetched this run). hoylu.com
+pages still couldn't be fetched unattended (customer-story-ph/ and the
+older Piquette & Howard page: permission unanswered), so no copy or claim
+changed and James Lessard's title is still to be checked by a later run.
+Problem shown: pass 2 (2026-12-22) says detailed design shows "the design
+model beside the full planning board" and drops the GC bid step, but the
+CSS still kept chapter 2's tender package, Bidders A-C and a "GC proposal"
+card at 35% opacity under the board. At 1440x900 and 1024x768 chapter 3
+showed them as three grey, half-legible cards, one titled "GC proposal",
+competing with the board and the model the words describe.
+- styles.css: in chapter 3 (scene 2, beat 2) the whole tender layer
+  (#v2-tender) fades to 0; the two 35% rules are gone. Chapter 2 keeps the
+  tender package, bidders and its pill at full strength. styles.css ?v
+  bumped to v5-139; script.js unchanged.
+- Measured the tender layer's opacity while wheel-scrolling the journey to
+  the platform section and back at 1440x900, 1024x768, 820x1180 and
+  390x844, normal and reduced motion: 1 in chapter 2, 0 in chapter 3 and
+  every other chapter, in both directions; no console errors, no
+  horizontal overflow.
+- Checked: screenshots of chapters 2 and 3 at 1440x900 (and chapter 3 with
+  reduced motion), 1024x768, 820x1180 and 390x844. Desktop chapter 3 now
+  reads as the board and the exploded model only; at 1024x768 the ground
+  under the board is empty; portrait tablets and phones never framed the
+  tender cards in chapter 3, so they look the same. Keyboard tab walk at
+  1440x900 and 390x844 found no focused control covered. axe-core: no
+  violations (hero, chapters 2-3, journey). check-content passes.
+
 ## 2027-01-01 · Desktop: the hero's six customer names each read on one line
 Principle: a row of customer names works as a logo wall only if each name
 scans as one unit; readers scan the first words of items, and a name broken

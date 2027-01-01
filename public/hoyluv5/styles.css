@@ -1137,11 +1137,13 @@ html { scroll-snap-type: none !important; }
 [data-step="2"][data-sub="2"] .site :is(.v4, .v5) { opacity: 1; }
 .site .live { opacity: 0; transition: opacity .5s var(--ease) .4s; }
 [data-step="2"] .site .live { opacity: .9; }                 /* the same live task, outlined in every view */
-/* tender (beat 0) and, faded, the GC's bid (beat 2) branch off the design work */
+/* tender (beat 0) branches off the design work. Jan 1 2027: detailed design
+   (beat 2) no longer keeps the tender package, its bidders and the GC's bid
+   as 35% ghosts under the board; pass 2 (Dec 22) gave that chapter one
+   picture, the design model beside the full planning board, and the ghosts
+   read as disabled cards. The whole tender layer fades out instead. */
 .site .tn-proposal { opacity: 0; transform: translateX(-14px); }
-[data-step="2"][data-sub="0"] .site .tn-proposal { opacity: 0; }
-[data-step="2"][data-sub="2"] .site :is(.tn-package, .tn-bidders) { opacity: .35; }
-[data-step="2"][data-sub="2"] .site .tn-proposal { opacity: .35; transform: none; }
+[data-step="2"][data-sub="2"] .site #v2-tender { opacity: 0; }
 /* beat 0 · schematic massing; beats 1-2 · the detailed model, exploded, with its structure and services */
 [data-step="2"][data-sub="0"] .site #v2-mass { opacity: 1; }
 [data-step="2"][data-sub="2"] .site :is(#building, #v2-mep) { opacity: 1; }
