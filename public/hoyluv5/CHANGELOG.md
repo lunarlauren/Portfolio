@@ -17,6 +17,29 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-01 · No page change this run: audit found nothing clearly better to ship
+This hour's run shipped no change to the page: nothing it found was clearly
+better than what's there (the rule is not to ship in that case). It's logged
+so later runs don't repeat these checks. hoylu.com still could not be fetched
+unattended (DAVIS and Piquette & Howard stories: permission unanswered), so
+Shawn Mongold's team-card quote and James Lessard's title are still to be
+checked. index.html, styles.css and script.js unchanged.
+- Checked and found fine: no running animation 6s after each chapter and
+  section settles, except the scroll-linked progress bar (1440x900 and
+  390x844); no layout shift on load, and the h1 is the largest paint (168ms
+  and 240ms locally); every in-page link lands its heading below the sticky
+  header (1440x900 and 390x844); WCAG 1.4.12 text spacing leaves no text
+  clipped, and the only overflow is the journey drawing's by-design crop
+  (1440, 390, 320 wide); with JavaScript off, the page reads top to bottom
+  with no horizontal overflow; the phone menu and the handover chapter
+  (phones and portrait tablets, once settled) read as intended.
+- Considered and left as is: at 1536x864 and 1280x800 the hero's "Built
+  for" chips cross the bottom of the first screen (the chips need 502px;
+  the column is 430px, so they can't fit on one row without renaming the
+  teams). A cut-off row there still signals that the page scrolls. The
+  458px of scroll after the handover chapter's asks at 1440x900 is the
+  pinned drawing letting go (2026-12-27 entry).
+
 ## 2027-01-01 · Desktop: each FAQ answer ends with its next steps on a row of their own
 Principle: an objection answer should end with a clear, scannable next step,
 and a link shouldn't break across lines or sit crowded against its
