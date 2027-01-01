@@ -17,6 +17,42 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-01 · The closing ask pairs "Request a demo" with the 5-minute demo video, not a pricing page
+Principle: at each decision point, pair the high-commitment ask with a
+lighter one for visitors not ready to talk to sales. The hero (desktop and
+phones) and the platform section already do this with Hoylu's 5-minute demo
+video (the same principle as today's hero entries; standing guidance, not
+fetched this run). hoylu.com pages could not be fetched unattended this run
+(the two Piquette & Howard pages: permission unanswered), so no claim or
+customer copy changed and James Lessard's title is still to be checked.
+Problem shown: the closing section, the page's last ask, paired "Request a
+demo" with "Compare plans ↗". Earlier today's pricing entry read
+hoylu.com/pricing: it lists plan contents with only a "Contact Sales" button
+and no price. So the closing section's lighter option also led back to
+sales, and gave the visitor nothing a demo wouldn't. Pricing stays one tap
+away in the sticky header ("Pricing ↗"), the footer and the FAQ's pricing
+answer.
+- index.html: the closing section's secondary link is now "Watch the
+  5-minute demo ↗" (the video the hero, platform section, menu and footer
+  already link; screen-reader name "Watch the 5-minute demo video (opens in
+  a new tab)"). hoylu.com/pricing is still linked three times. styles.css
+  and script.js unchanged (no ?v bump).
+- Checked: closing-section screenshots at 1440x900, 1024x768, 390x844,
+  360x740, 320x640 and 844x390 sideways. The link reads on one line beside
+  or under the button and is a 44px-tall target; no horizontal overflow.
+  Wheel-scrolled the journey to the platform section and back at 1440x900
+  and 390x844, normal and reduced motion: chapters 0-9 activate forward and
+  9-0 backward, no console errors, no horizontal overflow. axe-core (WCAG
+  2.2 AA + best practice, FAQ answers open): no violations at 1440x900 and
+  390x844, normal and reduced motion. check-content passes.
+- Also looked at this run, left as is: on phones, as chapter 1 becomes
+  active the hero's "Built for" pills are still at about 20% opacity over
+  the pre-design drawing. They are gone after roughly 100px more scroll,
+  before the chapter's words reach reading position, so it's a brief
+  handoff by design (script.js hero-line fade). Shawn Mongold's team-card
+  quote is the only quote without closing punctuation; left until the
+  DAVIS story can be read to confirm the wording.
+
 ## 2027-01-01 · Phones: the hero offers the 5-minute demo video under the demo ask
 Principle: pair the high-commitment ask with a lighter one for visitors not
 ready to talk to sales, where the first ask is made, and don't leave a key
