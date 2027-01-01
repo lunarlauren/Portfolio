@@ -17,6 +17,46 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-01 · Desktop: the hero's six customer names each read on one line
+Principle: a row of customer names works as a logo wall only if each name
+scans as one unit; readers scan the first words of items, and a name broken
+over two lines reads as two (NN/g guidance on scanning and logo walls;
+standing guidance, not fetched this run). Research this run: hoylu.com's
+own paid landing page (go.hoylu.com/construction-planning-software, read
+this run) puts a strip of eight customer logos straight after its headline
+and demo button, each one a single clean mark. V5's hero names stand in for
+logos until approved ones exist, so they should read as cleanly. No copy,
+names or links changed.
+Problem shown, measured: on side-by-side layouts the names sat in three
+equal columns (about 137px each in the 430px hero column at 1440x900), so
+"Chandos Construction" and "DAVIS Construction" broke onto two lines with
+the arrow under them, while EllisDon, Walbridge, Swinerton and AFRY sat on
+one; screenshots at 1024x768, 1280x720, 1366x768, 1440x900 and 1920x1080
+all showed it.
+- styles.css: from 1101px wide (and 961-1100px landscape) the name row is a
+  wrapping flex row; each tile sizes to its name (nowrap, 14px side padding)
+  and the rows share out the spare width, so the wall stays two full rows of
+  44px tiles, the same height as before. Phones and portrait tablets keep
+  their three-column grid. styles.css ?v bumped to v5-138; script.js
+  unchanged.
+- Measured at 961x700, 1024x768, 1100x900, 1180x820, 1280x720, 1366x768,
+  1440x900, 1920x1080 and 2560x1440: six names, one line each, two rows,
+  row edges flush with the hero column, no text past a tile border, no
+  horizontal overflow. 390x844, 768x1024, 820x1180 and 1024x1366 still use
+  the grid, unchanged.
+- Checked: screenshots of the hero at 1440x900 (with a tile focused: focus
+  ring intact), 1024x768 and 1280x720, and the phone hero at 390x844
+  (unchanged). Wheel-scrolled the journey to the platform section and back
+  at 1440x900 and 390x844, normal and reduced motion: chapters 0-9 forward,
+  9-0 backward, no console errors, no horizontal overflow. axe-core had no
+  violations before the change. check-content passes.
+- Also read this run: hoylu.com/customer-story-ph/ (Piquette & Howard
+  Electric) now names James Lessard "General foreman"; the trade partners
+  card quotes him as "General superintendent" from the older
+  how-a-new-england-electric-crane-contractor-uses-hoylu/ page, which could
+  not be fetched (permission unanswered). Left as is until that page can be
+  checked; a later run should compare the two.
+
 ## 2027-01-01 · Phones: the construction chapter names the plan in the site trailer
 Principle: in scrollytelling, each step's picture should show the thing its
 words are about, and annotate it when it is too small to spot; unlabelled
