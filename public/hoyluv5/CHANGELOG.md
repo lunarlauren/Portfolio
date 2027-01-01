@@ -17,6 +17,45 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-01 · The trade partners card links to "Will our superintendents and trade partners actually use it?"
+Principle: answer an objection where it comes up, not only in a FAQ the
+visitor has to find. Field adoption is the objection construction buyers
+raise first: in Dodge Data & Analytics' study of 153 US and Canadian
+contractors, "the top barrier to contractors' adoption of new cost
+management technologies is concern about getting field workers'
+acceptance" (61% named it in their top three). Source: Construction Dive,
+"Dodge: Worker acceptance, IT integration top challenges to construction
+tech adoption", 23 May 2018,
+https://www.constructiondive.com/news/dodge-worker-acceptance-it-integration-top-challenges-to-construction-tec/524111/
+(read this run; used as reasoning only, nothing from it is on the page).
+hoylu.com still could not be fetched unattended (both story pages:
+permission unanswered); a search of hoylu.com confirms both story pages
+exist but not their wording, so Shawn Mongold's team-card quote and James
+Lessard's title are still to be checked.
+Problem shown: the page answers "Will our superintendents and trade
+partners actually use it?" in the FAQ (Sweco, EllisDon, W. M. Jordan), but
+nothing on the page linked to it: no href to #faq-adoption (or to any FAQ
+answer) anywhere. A trade-partner visitor reading the Trade partners card
+met the question and only the demo and hoylu.com links.
+- index.html: the Trade partners card's actions end with "Will your trade
+  partners use it? ↓", an in-page link to #faq-adoption. The FAQ script
+  already opens an answer reached by its address, so the link lands on the
+  open answer. No words changed elsewhere; the demo button stays first.
+- styles.css: a second text link in a team card sits right under the first
+  (no 12px row gap); each keeps its 44px tap height and they don't overlap.
+  styles.css ?v bumped to v5-142; script.js unchanged.
+- Checked: card screenshots at 1440x900 and 1024x768 (inspected): the link
+  reads under "Hoylu for trade partners", wraps to two lines at 1024 and 360
+  wide, inside the column. Clicked it at 1440x900, 1024x768, 820x1180,
+  390x844 and 360x740, normal and reduced motion: the adoption answer opens,
+  the address becomes #faq-adoption, and the question lands 23-39px below
+  the sticky header (screenshot at 390x844 inspected). Link boxes touch but
+  don't overlap. Wheel-scrolled the journey to the platform section and back
+  at 1440x900 and 390x844, normal and reduced motion: chapters 0-9 activate
+  forward and 9-0 backward, back at scrollY 0, no console errors, no
+  horizontal overflow. axe-core (WCAG 2.2 AA + best practice) finds no
+  violations at 1440x900 or 390x844. check-content passes.
+
 ## 2027-01-01 · No page change this run: audit found nothing clearly better to ship
 This hour's run shipped no change to the page: nothing it found was clearly
 better than what's there (the rule is not to ship in that case). It's logged
