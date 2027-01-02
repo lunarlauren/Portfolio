@@ -17,6 +17,39 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-02 · No page change this run: two speed ideas measured and dropped
+This run shipped no change to the page: the one change it built was not
+clearly better when measured, so under the rules it was not shipped.
+It's logged here so later runs don't build it again. hoylu.com still could not be
+read unattended (homepage and /meet/: page-read permission unanswered),
+so no copy, claim or link was considered. index.html, styles.css and
+script.js unchanged.
+- Tried: serving a comment-free build of styles.css. Comments are 62% of
+  its compressed size (27 of 45KB gzipped; 16KB without them), and the
+  built file's 618 rules matched the source exactly (CSSOM compared rule
+  by rule). But on a throttled phone (390x844, 4x CPU slowdown, 1.6Mbps,
+  150ms latency, gzip on, 6 loads each) first paint stayed at about 940ms
+  either way: the stylesheet arrived 230ms sooner (575 vs 806ms) and the
+  paint didn't move. First paint is held by parsing and laying out the
+  284KB page, not by the CSS download. Dropped: a second file to keep in
+  step with styles.css isn't worth a 0ms gain.
+- Tried: content-visibility: auto on the sections after the journey. Same
+  throttled test, first paint 950 vs 948ms. Dropped (it would also throw
+  off the measured section positions the journey and header rely on).
+- Checked and found fine: axe-core (WCAG 2.2 AA + best practice) 0
+  violations at 1440x900 and 390x844 (top, journey, lower sections). Every
+  text colour on the page measured at least 5:1 against the navy, so a
+  prefers-contrast rule would change little. Direct loads of #platform,
+  #customers, #solutions, #integrations, #faq, #faq-ppc, #contact and
+  #journey land their target just under the sticky header (#faq-ppc open)
+  at both sizes. Settled journey chapters 1-9 at 768x1024 read as intended.
+  Screenshots inspected at 1440x900, 1366x768, 768x1024, 390x844 and
+  2560x1440: no console errors, no horizontal overflow. Reduced motion was
+  not rechecked this run (no page change). check-content passes.
+- A lead for later: because first paint is held by the page itself, the
+  lever is what the browser must parse before the hero (the inline SVGs
+  below the fold, for example). Measure it before building anything.
+
 ## 2027-01-02 · Schematic design shows the same task in every view, not two views and four ghosts
 Principle: in scrollytelling each step's picture carries that step's one
 idea, and faded leftovers read as disabled or unfinished UI (TRAJECTORY.md
