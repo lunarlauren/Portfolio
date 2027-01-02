@@ -17,6 +17,27 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-02 · The general contractors card marks where its DAVIS quote is cut: "…coordination meetings…"
+Principle: a quotation that stops mid-sentence should say so (the usual
+editorial rule, and this page's own: AFRY's "the right input…" and W. M.
+Jordan's "by 80 percent…" both mark their cuts). Of every quote on the page,
+only Shawn Mongold's on the general contractors card ended with no
+punctuation and no mark, so it read as a typo beside three siblings that end
+on a full stop. The run that added it logged that the source sentence goes
+on ("Quotes verbatim and unpunctuated where the source sentence goes on",
+entry adding the team-card quotes), so an ellipsis is the accurate mark.
+Source: that entry and the DAVIS story it read,
+https://www.hoylu.com/james-g-davis-davis-construction-corporation/
+(not re-read this run: hoylu.com page-read permission went unanswered again).
+Words unchanged; attribution, link and markup unchanged.
+- index.html: "…set up those coordination meetings" gains "…" inside the
+  closing quote mark. A scan of every “…” on the page finds no other quote
+  ending without punctuation. styles.css and script.js unchanged, no ?v= bump.
+- Checked: the card screenshotted at 1440x900 and 390x844 (still three lines
+  at both); journey wheel-scrolled forward through chapters 0-9 and back to
+  scrollY 0 at 1440x900 and 390x844, normal and reduced motion. No console
+  errors, no horizontal overflow. check-content passes.
+
 ## 2027-01-02 · Desktop: "Settle the order together" ends with the drawing saying "Order agreed", not "Trades collide here"
 Principle: in scrollytelling the picture should land on the chapter's
 point, and a label must name what is on screen (TRAJECTORY.md pass 4: one
