@@ -17,6 +17,38 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-02 · Desktop: the chapter picker names what happens in each chapter, not the stage the rail already shows
+Principle: a label should add information where the eye lands (NN/g on
+information scent and on labels that repeat a neighbour), and scrollytelling
+navigation works best as a table of contents of the story, not a list of
+phases. Standing guidance, not fetched this run; hoylu.com still could not
+be read unattended (homepage: page-read permission unanswered), so no claim,
+result or link changed.
+Problem shown: since the 2026-12-31 entry the current chapter's circle keeps
+its label showing at 1200px and wider. In chapters 1-4 and 9 that label said
+"Pre-design", "Schematic design", "Detailed design", "Construction", "Client
+handover", the same word the stage rail highlights right above the drawing,
+while chapters 5-8 named their point ("Mark it done", "Rain stops the pour").
+Hovering down the nine circles read as four phases and four ideas.
+- index.html: chapter picker labels 1-4 and 9 now come from each chapter's
+  own heading: "Plan from day one", "Coordinated plan", "Make it buildable",
+  "Trades move together", "Deliver as planned". Chapters 5-8 unchanged; the
+  stage rail still names the phases. styles.css and script.js unchanged, no
+  ?v= bump. Phones and tablets don't show the picker, so they look the same.
+- Measured label widths at 1200px: 127-156px (old 88-131; widest on the page
+  stays near "Rain stops the pour", 141). "A coordinated plan" was tried
+  first and touched the workspace board's edge at 1200x800, so it became
+  "Coordinated plan" (127px, narrower than the old "Schematic design").
+- Checked: journey wheel-scrolled chapter by chapter and back to scrollY 0
+  at 1440x900 and 390x844 (normal and reduced motion), 1200x800 and
+  1920x1080; picker area screenshots inspected for chapters 1-9 at 1200,
+  1440 and 1920: each standing label sits over empty drawing or building,
+  covering no board text or tag. No console errors, no horizontal overflow.
+  Also checked this run, no change needed: WCAG 1.4.12 text-spacing
+  overrides at 1440x900 and 390x844 clip no HTML text (only the placeholder
+  illustration's drawn title, which is artwork), and 320x640 reflows with no
+  overflow. check-content passes.
+
 ## 2027-01-02 · The header's and footer's "Pricing" open the page's own pricing answer, with its demo ask, instead of leaving for hoylu.com
 Principle: a visitor who clicks "Pricing" is close to buying, and on
 hoylu.com that page lists plans, not prices, so the header sent the most
