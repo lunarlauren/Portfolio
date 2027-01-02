@@ -17,6 +17,31 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-01 · The adoption answer ends with a demo ask: "Ask how to start small in a demo"
+Principle: answers to buying questions should end with the next step, not
+only more reading (the 2026-12-23 entry's sources: DataDab and Genesys
+Growth on calls to action inside FAQ answers). Problem shown: the previous
+entry left "Will our superintendents and trade partners actually use it?"
+as the only one of nine answers with no demo ask, yet it is where the trade
+partners card's "Will your trade partners use it? ↓" lands. The lighter fix
+it asked for: no story links removed (each backs a quote in the answer);
+one short link added that picks up the answer's own first words, "Start
+small." This run could not read hoylu.com/hoylu-for-trade-contractors (the
+page-read permission went unanswered), so no words from it were added and
+no new claims made.
+- index.html: the answer's link row ends "Ask how to start small in a demo ↗
+  (opens in a new tab)", to hoylu.com/meet like every demo ask, in the
+  existing .faq-more row. FAQ structured data regenerated (links are
+  stripped, so its text is unchanged). styles.css and script.js unchanged,
+  no ?v bump.
+- Checked: answer opened at 1440x900, 390x844 and 360x740, normal and
+  reduced motion: the new link is one 28px line inside the column at every
+  size, wrapping to the row's second line at 1440 and its own line on phones
+  (screenshots at 1440x900 and 390x844 inspected). Wheel-scrolled the
+  journey down and back at the same sizes and motion settings: back at
+  scrollY 0, no console errors, no horizontal overflow. check-content passes.
+- Every FAQ answer now ends with a demo ask.
+
 ## 2027-01-01 · The field and security answers end with a demo ask
 Principle: answers to buying questions should end with the next step, not
 only more reading (the 2026-12-23 entry's sources: DataDab and Genesys
