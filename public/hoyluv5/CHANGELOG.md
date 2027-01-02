@@ -17,6 +17,38 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-02 · The FAQ opens on "Why switch?", not the master-schedule question the section above just answered
+Principle: an FAQ should let a buyer "rule out most of the topics quickly"
+and echo the concerns still open (Susan Farrell, "FAQs still deliver great
+value", Nielsen Norman Group, nngroup.com/articles/faqs-deliver-value, the
+source of the 2026-12-22 buying-questions order). Fixes a problem shown by
+measurement; it keeps that entry's order otherwise. hoylu.com could not be
+read unattended this run (page-read permission unanswered), so no copy,
+claim or link changed.
+Problem shown: the FAQ sits straight after the integrations section, whose
+heading is "Keep your master schedule.", whose lede says Hoylu "doesn't
+replace your master schedule" and whose panel asks P6 and Microsoft Project
+teams to a demo. The FAQ then opened on "Does Hoylu replace our master
+schedule?", answered no, with the same P6 demo ask: the same point twice in
+a row, and it pushed the buying questions down. At 390x844 (FAQ link from
+the header) "How is Hoylu priced?" ended at y=900, below the fold.
+- index.html: "Does Hoylu replace our master schedule?" moves from first to
+  seventh, after pricing and security, before lean and PPC. Wording, links
+  and its #faq-master-schedule id unchanged; the FAQPage structured data
+  follows the new order (--faq-only). styles.css and script.js unchanged,
+  no ?v= bump.
+- Measured after (question bottoms, #faq loaded): 390x844 pricing 801
+  (was 900), security 871 (was 970); 375x667 and 1440x900 each move the
+  first six up one slot (1440: pricing 529, security 598, all nine on the
+  first screen as before).
+- Checked: the general contractors card's "Does it replace your master
+  schedule? ↓" still opens the answer and sets #faq-master-schedule, the
+  question landing 92-108px from the top at 1440x900 and 390x844, normal
+  and reduced motion (screenshots inspected at both sizes, plus the FAQ's
+  first screen at 390x844). Journey wheel-scrolled forward to the platform
+  section and back to scrollY 0 at the same sizes and motion settings: no
+  console errors, no horizontal overflow. check-content passes.
+
 ## 2027-01-02 · "5-minute" reads inline again: the platform section's demo sentence no longer breaks into three lines
 Principle: a sentence next to the primary call to action should read as one
 run of words; a stray line break there looks like an error at the point of
