@@ -17,6 +17,38 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-02 · Hyphenated words stay whole: "look-ahead", "design-build" and "sticky-note" no longer break at the hyphen
+Principle: a line should not break inside a compound word, least of all a
+product term or a link label (the usual typesetting rule; the page already
+keeps "5-minute" whole for this reason, see the .nowrap entry). Browsers
+treat a hyphen as a break opportunity, so on phones the footer read
+"Design and design-" / "build ↗" and chapter 6's demo ask split Hoylu's own
+feature name as "Bring your look-" / "ahead to a demo". Standing guidance,
+measured on this page; no source fetched for it. Also read this run,
+looking for unused published proof: go.hoylu.com's two demo landing pages
+(construction-planning-software, right-tech-for-job); their quotes carry no
+job titles, so none was added.
+Problem shown, measured: a scan of every hyphenated word in the visible
+text at 12 widths (320-1920px, FAQ answers open) found 13 splitting at the
+hyphen, among them look-ahead (chapter 4, chapter 6's demo ask, the closing
+lede), look-aheads (platform tab and panel), design-build (team card
+heading at 360-375px, footer at 390-768px), sticky-note (EllisDon result,
+also at 1920px), high-level, short-interval, design-phase, high-hazard and
+sign-on.
+- index.html: each hyphenated word in running text sits in the existing
+  .nowrap span (32 words; list items that were already nowrap, like the
+  stage rail and "In Hoylu" lists, left alone). Words unchanged, so the
+  FAQ structured data, rebuilt with --faq-only, is unchanged. styles.css
+  and script.js unchanged, no ?v= bump.
+- Checked: the same scan afterwards finds no split at any width, and no
+  .nowrap word runs past its container or the screen at 320-1440px.
+  Screenshots inspected of the phone footer (390x844), the design team card
+  (375x844) and the hero at 1440x900. Journey wheel-scrolled forward
+  through chapters 1-9 and back to scrollY 0 at 1440x900, 390x844 and
+  320x568 (normal) and 1440x900 and 390x844 (reduced motion): no console
+  errors, no horizontal overflow. axe-core WCAG 2.2 AA at 1440x900 and
+  390x844: no violations before the change. check-content passes.
+
 ## 2027-01-02 · The general contractors card marks where its DAVIS quote is cut: "…coordination meetings…"
 Principle: a quotation that stops mid-sentence should say so (the usual
 editorial rule, and this page's own: AFRY's "the right input…" and W. M.
