@@ -17,6 +17,32 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-02 · The header's and footer's "Pricing" open the page's own pricing answer, with its demo ask, instead of leaving for hoylu.com
+Principle: a visitor who clicks "Pricing" is close to buying, and on
+hoylu.com that page lists plans, not prices, so the header sent the most
+purchase-minded visitors off this page, in a new tab, away from every demo
+ask. The page already answers the question ("How is Hoylu priced?": quoted
+by Hoylu's sales team, what each plan includes), and that answer ends with
+"See plans on hoylu.com" and "Ask for your project's price in a demo". Same
+reasoning as the 2026-12-31 footer entry that kept "Integrations" on the
+page, and as standing B2B guidance that buyers look for pricing early and
+should get a straight answer with a next step (not fetched this run:
+hoylu.com and the web could not be read unattended, page-read permission
+unanswered, so no copy or claim changed).
+- index.html: header nav (desktop and the phone menu) and footer "Pricing"
+  now link to #faq-pricing, without the ↗ and "opens in a new tab", since
+  they stay on the page. The answer opens and is marked as the linked one
+  (the existing FAQ deep-link behaviour); the header shows FAQ as current.
+  The answer's own hoylu.com/pricing link is unchanged, so the plans page
+  is one click away. styles.css and script.js unchanged, no ?v= bump.
+- Checked: header and footer "Pricing" clicked at 1440x900 and 390x844 (via
+  the menu), with and without reduced motion: the answer opens, its
+  question lands just under the sticky header (92px / 108px from the top),
+  screenshots inspected. Journey wheel-scrolled forward to the platform and
+  back to scrollY 0 at both sizes, both motion settings: no console errors,
+  no horizontal overflow. Header links stay one line at 1101, 1280 and
+  1366px wide. check-content passes.
+
 ## 2027-01-02 · The customers section says how many published stories sit behind its link: "All 12 customer stories"
 Principle: specific, checkable numbers read as more credible than vague
 ones, and a buyer deciding whether to book a demo wants to know there is
