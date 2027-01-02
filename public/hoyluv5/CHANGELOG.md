@@ -17,6 +17,33 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-02 · Desktop: "Settle the order together" ends with the drawing saying "Order agreed", not "Trades collide here"
+Principle: in scrollytelling the picture should land on the chapter's
+point, and a label must name what is on screen (TRAJECTORY.md pass 4: one
+label naming the one thing that changed). Chapter 7's heading promises a
+settled order; its drawing settles the board and fades Level 2's coral
+clash (styles.css, .seq-done), yet the pill kept saying "Trades collide
+here" in the settled picture, pointing at a clash no longer drawn, so the
+last thing a reader saw contradicted the heading. No source fetched this
+run (hoylu.com: page-read permission unanswered again); no copy, claim or
+link changed beyond the drawing's own label.
+- script.js: CHAPTERS[5] gains doneLabel "Order agreed"; a new setDone()
+  adds .seq-done and swaps a doneLabel pill's words (re-measured, so it
+  stays centred), and showChapter() swaps them back when the chapter
+  replays. Same coral pill, same place: the opening clash still reads
+  "Trades collide here" for the ~3.5s the drag takes. Reduced motion,
+  which shows the settled board from the start, shows "Order agreed" at
+  once. Chapter 3's sequence unchanged. ?v=v5-152 (script.js only).
+- Phones, portrait tablets and narrow desktops (NARROW_MAX_W) never showed
+  this pill and still don't.
+- Checked: chapter 7 at 0.7s and 5.7s after arriving, then on to chapter 8
+  and back (it replays: collide, then agreed) at 1440x900, 1920x1080,
+  1100x800 and 390x844, normal and reduced motion; journey wheel-scrolled
+  forward and back to scrollY 0 in each. Screenshots inspected at
+  1440x900 and 1920x1080 (settled) and 390x844. No console errors, no
+  horizontal overflow; an axe-core WCAG 2.2 AA pass at 1440x900 and
+  390x844 found no violations before the change. check-content passes.
+
 ## 2027-01-02 · The pre-design chapter gets a customer voice: AFRY on bringing the owner into planning
 Principle: proof works best beside the claim it backs, and the first chapter
 is where a scrolling visitor decides whether to keep going. Chapters 2-9 each

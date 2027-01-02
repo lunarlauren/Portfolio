@@ -120,6 +120,7 @@ const CHAPTERS = [
             // phones: the six cards, titles at 10px (pass 6)
     cards: "conflict", status: { c1: "complete", c2: "complete", c3: "clash", c4: "clash", c5: "committed" }, links: true,
     labels: [["conflict", "Trades collide here", "coral", [60, -10]]],
+    doneLabel: "Order agreed",   // Jan 2 2027: once the board settles (.seq-done) the clash on Level 2 fades, so the pill says what the chapter ends on instead of naming a collision that is no longer drawn
   },
   { // 6 · Daily planning becomes clear reporting — the board becomes reports
     camera: { desktop: [-60, -40, 640, 500], phone: [182, 82, 196, 230], short: [182, 84, 196, 177, 1.06] },   // phone and short (Dec 31): from the card's top edge (y 82, was 76 and 78), with the card 12 units shorter (hoyluv5-site.py, simplify_insights), so "Crew", its last row, ends above the fade instead of inside it (390x844: Crew dimmed to a ghost)   // short (Dec 27): with 188-204px of room (390x664, 390x844) the full frame put PPC and "Why work slipped" at 7-8px (hidden); at zoom 1.06 they land at 9.5px
@@ -471,6 +472,7 @@ if (stage && site && chapters.length) {
     el.textContent = text;
     el.style.setProperty("--tag", `var(--${colour})`);
     el.dataset.chapter = n;
+    if (chapter.doneLabel) { el.dataset.text = text; el.dataset.done = chapter.doneLabel; }
     if (chapter.phoneLabel) el.classList.add("on-phone");
     if (chapter.phoneChapters) el.dataset.phoneChapters = chapter.phoneChapters.join(" ");
     el.dataset.sub = sub === undefined ? "" : String(sub);
@@ -487,6 +489,20 @@ if (stage && site && chapters.length) {
   // resizes), so placing them while the camera moves never forces a layout.
   const labelSize = new Map();
   const measureLabels = () => labels.forEach(label => labelSize.set(label, [label.offsetWidth || 120, label.offsetHeight || 28]));
+  /** The scene's move has finished (or reduced motion skipped it): styles.css
+      shows the settled picture on .seq-done, and a label with a doneLabel says
+      so. off: back to the opening state when a chapter (re)starts. */
+  const setDone = (on = true) => {
+    stage.classList.toggle("seq-done", on);
+    labels.forEach(label => {
+      if (!label.dataset.done) return;
+      const text = on && label.dataset.chapter === String(sceneStep) ? label.dataset.done : label.dataset.text;
+      if (label.textContent === text) return;
+      label.textContent = text;
+      labelSize.set(label, [label.offsetWidth || 120, label.offsetHeight || 28]);
+    });
+    placeLabels();
+  };
   function placeLabels() {
     if (!cam) return;
     labels.forEach(label => {
@@ -649,7 +665,7 @@ if (stage && site && chapters.length) {
         // instead of pointing at empty board where the cards used to be.
         moveCursor(cursorPM, ...grip("c4"));
         moveCursor(cursorDry, cardPos.c5[0] + 80, cardPos.c5[1] + 50);
-        drawLinks(true, false); stage.classList.add("seq-done");
+        drawLinks(true, false); setDone();
         return;
       }
       await pause(700);
@@ -668,7 +684,7 @@ if (stage && site && chapters.length) {
       if (!(await pause(200))) return;
       if (run !== glideRun) return;
       if (!(await follow(["c5", "c6"], blueprint.layouts.resolved, 700, cursorDry))) return;
-      stage.classList.add("seq-done");
+      setDone();
     },
   };
 
@@ -709,7 +725,7 @@ if (stage && site && chapters.length) {
     const chapter = CHAPTERS[sc];
     cancelLater();
     stage.dataset.step = String(sc);                 // styles.css §11 and §16 do the rest
-    stage.classList.remove("seq-done");
+    setDone(false);
     arrangeCards(chapter.cards, chapter.status);
     drawLinks(chapter.links, sc === 5);              // scene 5 starts with the clash in coral
     applyBeat(sc);
