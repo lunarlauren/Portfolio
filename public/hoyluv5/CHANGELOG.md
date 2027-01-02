@@ -17,6 +17,31 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-02 · The customers section's demo ask offers the 5-minute demo video too
+Principle: at each decision point, pair the high-commitment ask with a
+lighter one for visitors not ready to talk to sales (the rule the hero,
+platform, closing and phone-menu entries already follow; standing guidance,
+not fetched this run). hoylu.com could not be read this run (page-read
+permission unanswered for /meet/ and /success-stories/), so no copy or
+claim changed; the video link is the one already used on the page, from
+hoylu.com's "Hoylu for construction" page.
+Problem shown: "Planning a project like these?" after the published
+results and quotes, the page's strongest trust moment, was the only demo
+panel with a lone "Request a demo" button; a visitor the proof persuaded but
+who wasn't ready for a call had no next step there.
+- index.html: "Watch the 5-minute demo ↗" beside the demo button, same link
+  and screen-reader text as the closing section's.
+- styles.css: on desktop and landscape tablets the panel's words take the
+  room beside the actions, as in the integrations panel, so both actions sit
+  on the right on one row; comment updated. ?v=v5-148 (script.js unchanged).
+- Checked: 1440x900, 1024x768, 820x1180, 390x844, 360x740 and 390x844 with
+  reduced motion: wheel-scrolled top to bottom and back to scrollY 0, no
+  console errors, no horizontal overflow; panel measured (button 224x48,
+  link 255x44, side by side at 1024 and wider and at 820, stacked on phones,
+  nothing overflows the panel) and screenshots inspected at 1440, 820 and
+  390. axe-core (WCAG 2.2 AA + best practice) reports 0 violations at 1440,
+  390 and 320 before the change. check-content passes.
+
 ## 2027-01-02 · Phones: the dark band behind the chapter words glides with the drawing instead of jumping, and the journey no longer shifts layout
 Principle: Core Web Vitals counts unexpected movement of laid-out content as
 Cumulative Layout Shift (good is 0.1 or less; web.dev "Cumulative Layout

@@ -1918,7 +1918,8 @@ body:not(.show-review) .int-groups li { display: block; }
 /* --- Customers: a demo ask straight after the proof -----------------------------
    The named results and quotes are the page's strongest trust moment, and the
    next in-page demo button was about seven screens later (closing section).
-   One primary button, same destination as every other demo ask. */
+   The demo button, same destination as every other demo ask, with the
+   5-minute demo video beside it for visitors not ready for a call (2027-01-02). */
 .proof-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px;
   margin-top: 40px; padding: 22px 26px; border: 1px solid var(--line); border-radius: 10px; background: rgba(96, 130, 250, .08); }
 .proof-cta p { margin: 0; max-width: 52ch; color: #fff; font-size: clamp(16px, 1.3vw, 19px); font-weight: 600; line-height: 1.45; }
@@ -1927,8 +1928,8 @@ body:not(.show-review) .int-groups li { display: block; }
    room left beside them, so the actions sit on the right as they do in the
    customers panel instead of dropping to a row of their own (2026-12-26). */
 @media (min-width: 1101px), (min-width: 961px) and (min-aspect-ratio: 801/1000) {
-  .int-cta p { flex: 1 1 340px; }
-  .int-cta .j-cta-actions { flex: none; }
+  :is(.int-cta, #customers .proof-cta) p { flex: 1 1 340px; }
+  :is(.int-cta, #customers .proof-cta) .j-cta-actions { flex: none; }
 }
 @media (max-width: 760px) {
   .proof-cta { margin-top: 32px; padding: 18px; }
