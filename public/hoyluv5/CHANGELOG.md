@@ -17,6 +17,40 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-02 · Each team card's demo button names the team it is for
+Principle: a call to action matched to who the visitor is outperforms a
+generic one (HubSpot's analysis of 330,000+ CTAs, "Personalized calls to
+action perform 202% better than basic CTAs", the source the 2026-12-22
+"Each team card ends with its own demo ask" entry already cites; standing
+guidance, not fetched this run). hoylu.com could not be read this run (the
+page-read permission went unanswered for the homepage and success
+stories), so no claim or link changed; the buttons still open
+hoylu.com/meet/ like every other demo button.
+Problem shown: that earlier entry put the role only in screen-reader text
+("Request a demo for general contractors"). Sighted visitors saw four
+identical "Request a demo" buttons in the 2x2 Solutions grid, so the card
+a "Built for" chip lands on looked no different from the other three at
+its decision point.
+- index.html: the visible labels now read "Request a GC demo", "Request a
+  trade demo", "Request an owner demo" and "Request a design demo"; the
+  screen-reader part keeps only "(opens in a new tab)", so the accessible
+  name starts with the visible label. Longer labels ("Request a trade
+  partner demo", "...design team demo") wrapped to two lines at 1024x768,
+  1920x1080 and 360px and were cut; an <abbr> for GC picked up the
+  button's 10px flex gap on both sides and was dropped (the card heading
+  above it says "General contractors").
+- styles.css: below 360px wide the team buttons use .08em tracking and 14px
+  side padding so "Request an owner demo ↗" stays on one line at 320px.
+  ?v=v5-150 (script.js unchanged).
+- Checked: all four buttons measured one line (44px tall) and inside their
+  card at 1440x900, 1280x720, 1024x768, 1920x1080, 820x1180, 390x844,
+  360x740 and 320x640; screenshots inspected at 1440, 1024, 390 and 320,
+  and at 390x844 with reduced motion. Wheel-scrolled top to bottom and back
+  to scrollY 0 at 1440x900, 1024x768, 390x844 and 390x844 with reduced
+  motion: no console errors, no horizontal overflow. axe-core (WCAG 2.2 AA
+  + best practice) 0 violations at 1440 (FAQ open, chapter 8) and 390 (menu
+  open, chapter 6). check-content passes.
+
 ## 2027-01-02 · The team cards' question links read as questions, in sentence case on one line
 Principle: text set in all capitals is read more slowly than mixed case,
 because word shapes are lost (Nielsen Norman Group's long-standing
