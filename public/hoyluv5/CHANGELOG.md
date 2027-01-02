@@ -17,6 +17,34 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-02 · The pre-design chapter gets a customer voice: AFRY on bringing the owner into planning
+Principle: proof works best beside the claim it backs, and the first chapter
+is where a scrolling visitor decides whether to keep going. Chapters 2-9 each
+carry a published quote or fact; chapter 1 ("Plan it together from day one",
+owners, architects and engineers in one shared space) was the only one that
+made its claim with no customer behind it.
+Source (read this run): AFRY's story on hoylu.com,
+https://www.hoylu.com/afry-improves-design-phase-planning-accuracy-and-schedule-visualization-with-hoylu/
+where design manager Aleksander Svien says "When we get the owner involved
+in our planning, they see how important it is for us to get the right input
+at the right time so we can keep the progress going" (Results section, about
+working with the project owner during the design phase). Also read, with no
+early-phase quote found: the Walbridge "Digital from the beginning" and
+W. M. Jordan stories.
+- index.html: chapter 1 adds the quote, cut with a marked ellipsis after
+  "the right input…", captioned "Aleksander Svien, Design manager, AFRY ·
+  planning with the owner" and linked to the story. The caption names the
+  owner collaboration rather than pre-design, since the story places it in
+  design. Same j-proof markup as chapters 2-8; styles.css and script.js
+  unchanged, no ?v= bump.
+- The full quote was tried first: at 360x640 the longer card covered the
+  whole drawing, "Concept sketches" label included. Cut, the card's top sits
+  at 142px at 360x640 and 187px at 375x667, in line with chapters 2-3 there.
+- Checked: journey wheel-scrolled forward and back, chapter 1 screenshots at
+  1440x900, 390x844 (normal and reduced motion), 360x640, 375x667; measured
+  at 1200x800, 1920x1080, 1024x768, 820x1180 and 844x390 too. No console
+  errors, no horizontal overflow. check-content passes.
+
 ## 2027-01-02 · Desktop: the chapter picker names what happens in each chapter, not the stage the rail already shows
 Principle: a label should add information where the eye lands (NN/g on
 information scent and on labels that repeat a neighbour), and scrollytelling
