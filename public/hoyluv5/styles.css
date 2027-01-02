@@ -318,6 +318,7 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 .text-link span { display: inline-block; transition: transform .35s var(--ease); }
 .text-link:hover { color: var(--text); }
 .text-link:hover span { transform: translateY(3px); }
+.text-link .nowrap, .site-nav a .nowrap { display: contents; }   /* a kept-whole word ("5-minute", "look-ahead") is part of the label: no flex gap around it, no hover nudge */
 
 
 /* =============================================================================
@@ -1925,7 +1926,7 @@ body:not(.show-review) .int-groups li { display: block; }
 .proof-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px;
   margin-top: 40px; padding: 22px 26px; border: 1px solid var(--line); border-radius: 10px; background: rgba(96, 130, 250, .08); }
 .proof-cta p { margin: 0; max-width: 52ch; color: #fff; font-size: clamp(16px, 1.3vw, 19px); font-weight: 600; line-height: 1.45; }
-.proof-cta p span { display: block; color: var(--muted); font-weight: 500; }
+.proof-cta p > span { display: block; color: var(--muted); font-weight: 500; }   /* > : a .nowrap word inside the second sentence stays inline */
 /* Integrations' panel has a button and a link: let its words take the
    room left beside them, so the actions sit on the right as they do in the
    customers panel instead of dropping to a row of their own (2026-12-26). */

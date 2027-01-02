@@ -17,6 +17,30 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-02 · "5-minute" reads inline again: the platform section's demo sentence no longer breaks into three lines
+Principle: a sentence next to the primary call to action should read as one
+run of words; a stray line break there looks like an error at the point of
+decision. Fixes a side effect of the previous entry (hyphenated words kept
+whole), shown by measurement, not a new idea. No source fetched this run.
+Problem shown: the .nowrap span is a <span>, and two existing span rules
+caught it. (1) .proof-cta p span { display: block } turned "5-minute" in the
+platform section's ask into its own line, so desktop and phone read "Watch
+Hoylu's" / "5-minute" / "demo, then walk through..." (screenshot, 1440x900).
+(2) In flex links (.text-link, the phone menu's video link) the span became
+a flex item, so "Watch the 5-minute demo" got 8px gaps around "5-minute",
+and .text-link:hover span nudged the word down 3px with the arrow.
+- styles.css: .proof-cta p > span (child only); new .text-link .nowrap,
+  .site-nav a .nowrap { display: contents } so the word joins the label's
+  text run, keeps white-space: nowrap, and no longer moves on hover.
+  ?v=v5-153 (styles.css only). Words, links and markup unchanged.
+- Checked: no .nowrap renders as block or flex and none splits across lines
+  at 1440x900, 768x1024, 390x844, 375x667 and 320x568. Screenshots inspected
+  of the platform ask (1440, 390), the customers ask hovered (390) and the
+  open phone menu (390x844). Journey wheel-scrolled forward past chapter 9
+  and back to scrollY 0 at 1440x900, 390x844, 375x667, 320x568 (normal) and
+  1440x900, 390x844 (reduced motion): no console errors, no horizontal
+  overflow. check-content passes.
+
 ## 2027-01-02 · Hyphenated words stay whole: "look-ahead", "design-build" and "sticky-note" no longer break at the hyphen
 Principle: a line should not break inside a compound word, least of all a
 product term or a link label (the usual typesetting rule; the page already
