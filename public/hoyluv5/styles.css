@@ -284,6 +284,10 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @media (forced-colors: active) { .site-nav.open::after { display: none; } }
 @media (max-width: 400px) { .nav-toggle { gap: 8px; padding-inline: 12px; } }
+/* V5 (Jan 2 2027) · The menu opens with script.js; without it the button did
+   nothing. It is hidden then, and the header keeps its demo button; the
+   footer lists the same links. */
+@media (max-width: 1040px) { html:not(.js) .nav-toggle { display: none; } }
 @media (max-width: 340px) { .nav-toggle::after { display: none; } }   /* the smallest phones keep the header on one line */
 
 
@@ -758,6 +762,19 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
    stage name or the drawing's lines. Cards that fit are unchanged. */
 @media (max-width: 960px) and (min-height: 501px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) {
   .j-card.is-tall { background: linear-gradient(rgba(37, 45, 67, 0), rgb(37, 45, 67) 34px); }
+}
+/* V5 (Jan 2 2027) · Phones and portrait tablets with JavaScript off or
+   blocked (no .js class on <html>, set in index.html's <head>). The pinned
+   drawing, tall scroll tracks and sticky cards all rely on script.js to
+   change the scene and fade passed cards; without it the hero scene stayed
+   pinned and every chapter's words scrolled up over the building (measured:
+   112 of 214 scroll positions at 390x844). Here the drawing shows once, with
+   the hero, and the chapters read as one plain column under it. */
+@media (max-width: 960px) and (min-height: 501px), (min-width: 961px) and (max-width: 1100px) and (max-aspect-ratio: 4/5) and (min-height: 501px) {
+  html:not(.js) .journey-stage { position: relative; top: auto; }
+  html:not(.js) .journey-stage::after { display: none; }
+  html:not(.js) .j-step:not(.j-hero) { min-height: 0; }
+  html:not(.js) .j-card { position: static; min-height: 0; padding-block: 32px; }
 }
 /* V5 · Very short phones (600px of page or less: an iPhone SE in Safari with
    its bars showing, small Androids). Six chapters' words were taller than the

@@ -17,6 +17,45 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-02 · Phones without JavaScript: the story reads as one column, and the dead Menu button is gone
+Principle: progressive enhancement. The words and the demo ask must work
+before any script does (GOV.UK Service Manual, "Building a resilient
+frontend using progressive enhancement"; GDS's 2013 measurement found about
+1 in 93 visits got no JavaScript enhancements). Corporate browsers and
+content blockers that switch scripts off are a realistic case for a B2B
+construction buyer. Problem shown, with JavaScript off in Playwright: on
+phones and portrait tablets the hero scene stayed pinned under the header
+and every chapter's words scrolled up over the building and board. Chapter
+text overlapped the drawing at 112 of 214 scroll positions at 390x844. The
+header's Menu button did nothing, because the menu opens from script.js.
+Standing guidance, not fetched this run. hoylu.com could not be read (the
+page-read permission went unanswered, so Shawn Mongold's DAVIS quote is
+still not re-checked). No copy or claims changed.
+- styles.css: with no .js class on <html> (the class is set in the <head>),
+  in the phone and portrait-tablet layout the journey stage is not sticky
+  (it shows once, with the hero, and scrolls away), the shared text
+  backdrop is off, and the chapter tracks and cards lose their screen-tall
+  heights and sticky pinning. Below 1041px the Menu button is hidden without
+  JavaScript; the header keeps its demo button and the footer lists the
+  same links. With JavaScript on nothing changes: every rule is gated on
+  html:not(.js), and the stage and cards compute as sticky as before.
+  styles.css ?v bumped to v5-145; script.js unchanged.
+- Checked with JavaScript off: text-over-drawing sweep every 40px through
+  the journey shows 0 overlapping positions at 390x844, 360x740 and
+  820x1180 (it was 112 at 390x844). Screenshots at 390x844 and 1440x900
+  inspected: phone chapters read in one column under the hero drawing,
+  desktop unchanged. With JavaScript on, 1440x900 and 390x844, normal and
+  reduced motion: wheel-scrolled to the closing section and back to scrollY
+  0, no console errors, no horizontal overflow at any step; the phone menu
+  still opens; a construction chapter screenshot at 390x844 matches the
+  pinned layout. check-content passes. Also audited this run, nothing to
+  fix: axe-core (WCAG 2.2 AA plus best practice) found 0 violations at both
+  sizes; CLS 0; a keyboard Tab sweep found no focused control hidden under
+  the sticky header.
+- Left as is: if the inline .js class is set but script.js itself fails to
+  load, the pinned layout still assumes script.js. Covering that would mean
+  setting the class from script.js, a wider change for a later run.
+
 ## 2027-01-01 · The trade partners quote comes from the P&H story hoylu.com publishes today, with James Lessard's current title
 Principle: a quote is proof only if a buyer who clicks through finds it,
 word for word, under the same name and title (the ground rule: customer
