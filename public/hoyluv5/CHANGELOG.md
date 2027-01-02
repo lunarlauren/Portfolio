@@ -17,6 +17,39 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-02 · Phones: the dark band behind the chapter words glides with the drawing instead of jumping, and the journey no longer shifts layout
+Principle: Core Web Vitals counts unexpected movement of laid-out content as
+Cumulative Layout Shift (good is 0.1 or less; web.dev "Cumulative Layout
+Shift"), and animating transform instead of top or height is the standard
+way to move something without re-laying out the page (web.dev "How to
+create high-performance CSS animations"). Standing guidance, not fetched
+this run; hoylu.com could not be read (the page-read permission went
+unanswered), so no copy or claims changed.
+Problem shown, with a PerformanceObserver in Playwright scrolling the page
+top to bottom: at 390x844 the journey logged 0.098 of layout shift (five
+shifts, all a 390x260 box), and 0.073 at 360x740, right at the "good"
+limit. The box was the shared backdrop behind the chapter words
+(.journey-stage::after): on chapter changes script.js sets --fit-cut and
+the backdrop's top jumped 70-95px at once, while the drawing above it
+glided into its new frame over .4s. Desktop (1440x900) and portrait
+tablets (820x1180) logged 0.
+- styles.css: the backdrop keeps its resting top and is moved by
+  translateY(-var(--fit-cut)) (fitted chapters: 56px - --fit-cut, the same
+  resting place as before), with a .4s transition matching the phone
+  camera. Reduced motion: no transition, it lands at once, as before.
+  styles.css ?v bumped to v5-147; script.js unchanged.
+- Checked: layout shift over a full top-to-bottom scroll is now 0 at
+  390x844, 360x740, 375x667, 820x1180 and 1440x900. Chapters 1-9 forward
+  and back at 390x844, 360x740, 820x1180 and 390x844 with reduced motion:
+  resting screenshots pixel-compared with the previous version show the
+  band in the same place (only the drawing's animated cursors and figures
+  differ; reduced motion identical), side-by-side inspected for chapter 7
+  at 360x740. Sampled mid-change at 390x844 the band moves -69 to 26px
+  over the .4s; with reduced motion it lands on the next frame. No console
+  errors, no horizontal overflow at any step. 1440x900, normal and reduced
+  motion: wheel-scrolled through the journey and back to scrollY 0, no
+  console errors or overflow, screenshot inspected. check-content passes.
+
 ## 2027-01-02 · If script.js is blocked or fails, phones get the readable one-column story, not words over a pinned drawing
 Principle: progressive enhancement means the enhanced layout is switched on
 only once the enhancing code has actually run (GOV.UK Service Manual,

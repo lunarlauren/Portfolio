@@ -668,7 +668,10 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
      starts just above that edge, not 96px up: the words already sit under the
      fitted part, so the old start dimmed the lower half of every fitted board
      (at 390x844 the clear part of "Settle the order" was 97px of 193). */
-  .journey-stage[style*="--fit-h"]::after { top: calc(var(--art-h) - 40px - var(--fit-cut, 0px)); }
+  /* V5 (Jan 2 2027) · moved with a transform, not top: changing top made the
+     band jump 70-95px at chapter changes while the drawing glided, and counted
+     as layout shift (CLS 0.098 at 390x844). See the .journey-stage::after rule. */
+  .journey-stage[style*="--fit-h"]::after { transform: translateY(calc(56px - var(--fit-cut, 0px))); }
 }
 
 /* "Illustration with fictional project data; not product screenshots." */
@@ -735,7 +738,13 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
      hexagons still show further down. */
   .journey-stage::after {
     content: ""; position: absolute; z-index: 2; left: 0; right: 0;
-    top: calc(var(--art-h) - 96px - var(--fit-cut, 0px)); height: 260px;   /* --fit-cut: script.js, roomFor */
+    top: calc(var(--art-h) - 96px); height: 260px;
+    /* V5 (Jan 2 2027) · --fit-cut (script.js, roomFor) moves the band with a
+       transform that glides with the camera (.site, .4s here), so a chapter
+       change no longer snaps it or shifts layout. Reduced motion: no
+       transition, it simply lands. */
+    transform: translateY(calc(-1 * var(--fit-cut, 0px)));
+    transition: transform .4s var(--ease-in-out);
     background: linear-gradient(rgba(37, 45, 67, 0), rgba(37, 45, 67, .92) 56px, rgba(37, 45, 67, .92) 150px, rgba(37, 45, 67, 0));
     pointer-events: none;
   }
