@@ -38,6 +38,14 @@
        data attributes and transforms. Reduced-motion users get instant changes.
    ============================================================================= */
 
+/* script.js loaded and parsed. The inline script in index.html's <head> sets
+   html.js straight away, so the pinned story layout shows from the first
+   frame; at DOMContentLoaded it takes .js off again unless this flag is set,
+   so if this file is blocked, fails to load or doesn't parse, the page falls
+   back to the one-column no-JavaScript layout (styles.css, html:not(.js))
+   instead of chapter words scrolling over a pinned drawing. */
+window.hoyluV5Script = true;
+
 
 /* -----------------------------------------------------------------------------
    THE CHAPTERS — one entry per chapter, in page order (0 is the hero).

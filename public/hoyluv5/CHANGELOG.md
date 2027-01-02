@@ -17,6 +17,40 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-02 · If script.js is blocked or fails, phones get the readable one-column story, not words over a pinned drawing
+Principle: progressive enhancement means the enhanced layout is switched on
+only once the enhancing code has actually run (GOV.UK Service Manual,
+"Building a resilient frontend using progressive enhancement": most
+no-JavaScript visits are scripts that failed or were blocked, not browsers
+with JavaScript off). Standing guidance, not fetched this run. This closes
+the open item from the previous entry. Problem shown, in Playwright with
+script.js aborted, and again with it answered by an HTML error page (a
+parse error): the inline <head> script had already set html.js, so the
+pinned story layout stayed on with nothing driving it. At 390x844 the
+chapter words scrolled over the sticky drawing (screenshot inspected) and
+the header's Menu button did nothing; the same at 360x740 and 820x1180.
+No copy or claims changed.
+- index.html: the inline script that sets html.js also listens for
+  DOMContentLoaded and takes .js off again unless script.js has set
+  window.hoyluV5Script. Deferred scripts run before DOMContentLoaded, so
+  when script.js works nothing changes, and .js is still there from the
+  first frame (no flash of the fallback layout).
+- script.js: sets window.hoyluV5Script = true as its first statement.
+  script.js ?v bumped to v5-146; styles.css unchanged.
+- Checked: with script.js aborted and with it unparseable, html.js is off
+  at 390x844, 360x740 and 820x1180, the stage is position: relative, the
+  text-over-drawing sweep (every 40px through the journey) finds 0
+  overlapping positions, the dead Menu button is hidden and there is no
+  horizontal overflow; screenshots at 390x844 and 1440x900 inspected
+  (desktop shows the chapters beside the still drawing, at full
+  strength). With script.js working, at 1440x900 and 390x844, normal and
+  reduced motion: wheel-scrolled past the journey and back to scrollY 0,
+  no console errors, no horizontal overflow at any step, html.js kept,
+  and the phone menu opens (screenshot inspected). check-content passes.
+- Left as is: a runtime error inside script.js after its first line would
+  still leave the pinned layout on; the file loads whole or not at all far
+  more often than it throws part-way.
+
 ## 2027-01-02 · Phones without JavaScript: the story reads as one column, and the dead Menu button is gone
 Principle: progressive enhancement. The words and the demo ask must work
 before any script does (GOV.UK Service Manual, "Building a resilient
