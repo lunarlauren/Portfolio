@@ -1162,10 +1162,12 @@ html { scroll-snap-type: none !important; }
 [data-step="2"] .site :is(#v2-views, #v2-tender) { opacity: 1; }
 [data-step="2"] .site #ground { opacity: .45; }
 [data-step="2"] .site .tn-line { animation-play-state: running; }
-.site .v2-view { opacity: .16; }
-[data-step="2"] .site :is(.v0, .v1) { opacity: 1; }
-[data-step="2"][data-sub="2"] .site :is(.v2, .v3) { opacity: 1; }
-[data-step="2"][data-sub="2"] .site :is(.v4, .v5) { opacity: 1; }
+/* Jan 2 2027: all six views show in both design chapters. Chapter 2 used to
+   light only the whiteboard and kanban and keep the design pull plan, phase
+   plan, look-ahead and weekly work plan as 16% ghosts, so a board titled
+   "same tasks, every view" showed the task in two, and the design pull
+   planning the chapter names read as a disabled card. */
+.site .v2-view { opacity: 1; }
 .site .live { opacity: 0; transition: opacity .5s var(--ease) .4s; }
 [data-step="2"] .site .live { opacity: .9; }                 /* the same live task, outlined in every view */
 /* tender (beat 0) branches off the design work. Jan 1 2027: detailed design

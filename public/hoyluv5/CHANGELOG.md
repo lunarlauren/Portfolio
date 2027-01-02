@@ -17,6 +17,33 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-02 · Schematic design shows the same task in every view, not two views and four ghosts
+Principle: in scrollytelling each step's picture carries that step's one
+idea, and faded leftovers read as disabled or unfinished UI (TRAJECTORY.md
+pass 2, and the 2027-01-01 "Detailed design shows the board and the model"
+entry, which applied it to chapter 3's tender cards; standing NN/g
+guidance on visual noise, not fetched this run). hoylu.com could not be
+read this run (page-read permission unanswered for /meet/, the homepage
+and success stories), so no copy, claim or link changed.
+Problem shown: in chapter 2 ("Turn ideas into a coordinated plan") on
+side-by-side layouts the board titled "Project workspace · same tasks,
+every view" lit only Whiteboard and Kanban. Design pull plan, Phase plan,
+Look-ahead and Weekly work plan sat at 16% opacity, their titles barely
+legible (screenshot at 1440x900, settled), so the same live task showed in
+two views, and "design pull planning", which the chapter's "In Hoylu" line
+names, looked switched off. They only lit up in chapter 3.
+- styles.css: .v2-view is at full strength whenever the board shows; the
+  three per-chapter opacity rules are gone. Chapter 3 is unchanged (same
+  board; its new picture is the design model). ?v=v5-151 (script.js
+  unchanged). Phones frame only the tender package in chapter 2, so they
+  look the same.
+- Checked: all six views measured at opacity 1 in chapters 2 and 3 at
+  1440x900, 1024x768, 820x1180 and 390x844, and at 1440x900 and 390x844
+  with reduced motion. Screenshots inspected: chapter 2 at 1440, 1024, 820,
+  390 and 1440 reduced motion, chapter 3 at 1440. Wheel-scrolled from the
+  top to the platform section and back to scrollY 0 at all six setups: no
+  console errors, no horizontal overflow. check-content passes.
+
 ## 2027-01-02 · Each team card's demo button names the team it is for
 Principle: a call to action matched to who the visitor is outperforms a
 generic one (HubSpot's analysis of 330,000+ CTAs, "Personalized calls to
