@@ -17,6 +17,35 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-01 · The trade partners quote comes from the P&H story hoylu.com publishes today, with James Lessard's current title
+Principle: a quote is proof only if a buyer who clicks through finds it,
+word for word, under the same name and title (the ground rule: customer
+claims must match hoylu.com, linked to the source). Problem shown: runs since
+2026-12-31 flagged that the trade partners card quoted James Lessard as
+"General superintendent" from the older
+how-a-new-england-electric-crane-contractor-uses-hoylu/ page, while
+hoylu.com/customer-story-ph/ ("Leading electrical contractor supercharges
+operations with Hoylu", read this run) names him "General foreman,
+Piquette & Howard Electric" and does not contain the card's quote. The
+older page still could not be read (fetch permission unanswered), so the
+card's quote could not be checked anywhere.
+- index.html: the card now quotes the story's own pull quote, opening
+  sentence verbatim: "Basically, you're doing a two-year project in seven
+  months." Caption: "James Lessard, General foreman, Piquette & Howard
+  Electric, on the build schedules that moved its planning out of Excel"
+  (the story gives those compressed life-sciences schedules as why P&H left
+  Excel-based planning). "Read the story" now opens customer-story-ph/.
+  No other copy, no new claim; styles.css and script.js unchanged, no ?v
+  bump.
+- Checked: the card at 1440x900 and 390x844, normal and reduced motion
+  (screenshots inspected): quote and caption inside the card, no clipping.
+  Wheel-scrolled the whole page down and back at both sizes and motion
+  settings: back at scrollY 0, no console errors, no horizontal overflow at
+  any step. check-content passes.
+- Open item closed: James Lessard's title. Also read: Shawn Mongold's title
+  on the general contractors card matches his DAVIS story ("Senior
+  superintendent"); his quote's wording was not re-checked this run.
+
 ## 2027-01-01 · Phones: a chapter's hidden links no longer open a tab when you tap blank space
 Principle: nothing invisible should catch a tap (WCAG 2.2's focus on
 predictable targets, 3.2 "Predictable"; Apple HIG: controls respond only
