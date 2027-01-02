@@ -17,6 +17,31 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-02 · The team cards' question links read as questions, in sentence case on one line
+Principle: text set in all capitals is read more slowly than mixed case,
+because word shapes are lost (Nielsen Norman Group's long-standing
+guidance on all-caps text; standing guidance, not fetched this run). Caps
+suit short labels like "Request a demo", not full questions. hoylu.com was
+not read this run, so no copy or claims changed.
+Problem shown: each solutions card ends with an in-page link to the FAQ
+answer for that team's main objection ("Does it replace your master
+schedule?", "Will your trade partners use it?", "How is planning
+reliability measured?", "Planning in Excel or Miro today?"). In the
+page's 13px tracked capitals they read as two more labels under "Hoylu
+for ..." and, measured in Playwright, wrapped to two lines: 2 of 4 at
+1440x900, 3 of 4 at 1024x768, all 4 at 1920x1080.
+- index.html: the four links get class team-faq (text and targets
+  unchanged). styles.css ?v=v5-149 (script.js unchanged).
+- styles.css: .team-faq is 14px, weight 600, sentence case, no tracking,
+  underlined like the cards' "Read the story" links.
+- Checked: at 1440x900, 1024x768, 1920x1080, 820x1180, 390x844 and 360x740
+  all four links are one line (235-288px wide, 46px tap height) inside
+  their card; screenshots inspected at 1440, 1024 and 390 (reduced motion).
+  Wheel-scrolled top to bottom and back to scrollY 0 at 1440x900,
+  1024x768, 390x844 and 390x844 with reduced motion: no console errors, no
+  horizontal overflow. Clicking the owners card's link lands on #faq-ppc
+  with the answer open. check-content passes.
+
 ## 2027-01-02 · The customers section's demo ask offers the 5-minute demo video too
 Principle: at each decision point, pair the high-commitment ask with a
 lighter one for visitors not ready to talk to sales (the rule the hero,
