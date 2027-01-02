@@ -17,6 +17,27 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-02 · The customers section says how many published stories sit behind its link: "All 12 customer stories"
+Principle: specific, checkable numbers read as more credible than vague
+ones, and a buyer deciding whether to book a demo wants to know there is
+more proof than the six stories shown (the same reason the hero names
+"130,000+ users"). Source: hoylu.com/success-stories/, read this run,
+lists 12 customer stories (Walbridge, DAVIS, W. M. Jordan, AF Gruppen,
+Swinerton, Veidekke Sweden, Veidekke and AFRY, AFRY, Sweco, EllisDon,
+Chandos, and the P&H electrical contractor story).
+- index.html: the customers section's fine-print link "All customer
+  stories" now reads "All 12 customer stories", same link. No other copy,
+  claim or style changed; styles.css and script.js unchanged, so no ?v=
+  bump. If hoylu.com adds or removes a story, update the count.
+- Also read this run (no change made): the Walbridge / Scout Motors and
+  AF Gruppen stories publish no measured results, only qualitative ones,
+  so neither adds a result card.
+- Checked: screenshots inspected at 1440x900 and 390x844 (link on one
+  line, 44px tall, no wrap), and at both sizes with reduced motion. Journey
+  screenshotted chapter by chapter at 1440x900 and 390x844, then
+  wheel-scrolled back to scrollY 0: no console errors, no horizontal
+  overflow. check-content passes.
+
 ## 2027-01-02 · No page change this run: two speed ideas measured and dropped
 This run shipped no change to the page: the one change it built was not
 clearly better when measured, so under the rules it was not shipped.
