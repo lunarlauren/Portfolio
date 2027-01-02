@@ -739,7 +739,12 @@ html::-webkit-scrollbar { display: none; }    /* …and in Chrome and Safari */
   .j-card h2 { max-width: none; margin-bottom: 10px; font-size: clamp(1.75rem, 7.8vw, 2.5rem); line-height: 1.06; }
   .j-card .step-detail { margin: 0; font-size: 16px; line-height: 1.45; }
   .js .j-step:not(.j-hero) > .j-card { transition: opacity .35s var(--ease), transform .6s cubic-bezier(.16, 1, .3, 1); }
-  .js .j-step.is-past > .j-card { opacity: 0; }
+  .js .j-step.is-past > .j-card { opacity: 0; pointer-events: none; }
+  /* V5 (Jan 1 2027) · pointer-events: a passed card is hidden at once, but
+     script.js only made it untappable once its scroll fade reached 0, ~50px
+     later, so its invisible "Read the story" and demo links caught taps in
+     the blank band above the next chapter's words. Focus and Tab still reach
+     them (focusin scrolls the chapter back into view). */
   /* A card whose chapter has passed fades as it scrolls up towards the
      drawing (script.js writes --card-fade, 1 → 0), so its words never sit
      over the building or the board. Scroll-linked, so no opacity transition. */

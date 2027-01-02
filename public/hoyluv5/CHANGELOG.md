@@ -17,6 +17,37 @@ pass by pass, following TRAJECTORY.md. All nine passes are done (pass 9 on
 2026-12-22); until Lauren sets a new focus, runs go back to picking one
 researched conversion or clarity improvement.
 
+## 2027-01-01 · Phones: a chapter's hidden links no longer open a tab when you tap blank space
+Principle: nothing invisible should catch a tap (WCAG 2.2's focus on
+predictable targets, 3.2 "Predictable"; Apple HIG: controls respond only
+where people can see them). An unexpected new tab mid-story is a lost
+reader, not a demo request. Problem shown, measured at 390x844 with touch
+emulation: once a chapter passes (.is-past) its card snaps to opacity 0,
+but script.js only made it untappable when its scroll fade reached 0,
+~50px of scroll later. In that band the passed card's "Read the story" and
+demo links sat invisible in the blank space above the next chapter's words:
+at scrollY 2960 a tap at (195, 695), empty navy on screen, opened
+hoylu.com/meet/ in a new tab ("Bring your design deliverables to a demo");
+the same at 2200 (AF Gruppen story) and 5400 (Swinerton story, look-ahead
+demo ask). Seen too at 360x740, 375x667 and 820x1180 (the tablet's phone
+layout). No hoylu.com claims or copy involved.
+- styles.css (phone card layout, §9): `.js .j-step.is-past > .j-card` gets
+  `pointer-events: none` beside its opacity 0, so a passed card stops
+  catching taps the moment it hides. Keyboard and switch focus still reach
+  its links: focusing one scrolls its chapter back, where it shows and taps
+  as before. Desktop is unchanged (the rule is inside the phone query).
+  styles.css ?v bumped to v5-144; script.js unchanged.
+- Checked: swept the journey every 20px at 390x844 (normal and reduced
+  motion), 360x740, 375x667 and 820x1180: zero opacity-0 links catch taps
+  (was 9-12 per pass); the same tap at scrollY 2960 now opens nothing.
+  Focusing AFRY's "Read the story" from a later scroll brings the card back
+  at full opacity, tappable (screenshots at 390x844, both motion settings,
+  inspected, plus 1440x900 and 390x844 tops). Wheel-scrolled to the closing
+  section and back at 1440x900 and 390x844, both motion settings: back at
+  scrollY 0, no console errors, no horizontal overflow. check-content passes.
+- Left as is: hero lines fading under the drawing stay tappable until fully
+  gone; they are still partly visible, so a tap there hits what it shows.
+
 ## 2027-01-01 · The adoption answer ends with a demo ask: "Ask how to start small in a demo"
 Principle: answers to buying questions should end with the next step, not
 only more reading (the 2026-12-23 entry's sources: DataDab and Genesys
